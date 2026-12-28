@@ -57,6 +57,7 @@ All colors are CSS variables in [app/globals.css](app/globals.css), with day and
 - **Strict 4-Hour Complaint Cooldown:** Each client network/IP is normalized server-side in [lib/networkIdentity.ts](lib/networkIdentity.ts) and locked for `4 hours` (`14,400 seconds`) per vote by the atomic `file_complaint` SQL function ([lib/voteStore.ts](lib/voteStore.ts)).
 - **High-Concurrency Read Path:** `GET /api/votes` serves shared leaderboard snapshots from memory/Redis caches with burst protection on `POST /api/votes`, scaling cleanly under traffic spikes.
 - **Active Visitor Presence:** Real concurrent active sessions are tracked via 45-second heartbeats in [lib/presenceStore.ts](lib/presenceStore.ts).
+- **Same region as the database:** [vercel.json](vercel.json) runs the server in Dublin because Supabase is in `eu-west-1`. Move both together.
 - **Totals come from SQL:** `complaint_summary` aggregates in Postgres. Never count rows fetched through the API, which are capped.
 
 ---
