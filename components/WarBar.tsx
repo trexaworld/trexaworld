@@ -4,7 +4,7 @@ import { memo, type ReactNode } from "react";
 
 import { CooldownText } from "@/components/CooldownText";
 import { AttackTicker } from "@/components/AttackFeed";
-import { CountryRace } from "@/components/CountryRace";
+import { TopCountries } from "@/components/TopCountries";
 import { XLogo } from "@/components/XLogo";
 import {
   getCountryByCode,
@@ -28,8 +28,7 @@ function WarBarComponent({
   isLocating,
   originCode,
   target,
-  leader,
-  rival,
+  top,
   lastWinner,
   roundEndsAt,
   isBusy,
@@ -55,8 +54,8 @@ function WarBarComponent({
   originCode: string | null;
   /** The strongest enemy, one tap away. */
   target: CountryDefinition | null;
-  leader: RankedCountryItem | undefined;
-  rival: RankedCountryItem | undefined;
+  /** The best three with points; empty while a round is fresh. */
+  top: readonly RankedCountryItem[];
   lastWinner: RoundWinner | undefined;
   roundEndsAt: string | null;
   isBusy: boolean;
@@ -68,8 +67,7 @@ function WarBarComponent({
   onCallBackup: () => void;
   onOpenRanking: () => void;
 }) {
-  const hasRace = Boolean(leader && rival && rival.votes > 0);
-  const isFreshRound = !leader || leader.votes === 0;
+  const isFreshRound = top.length === 0;
   const winner =
     isFreshRound && lastWinner
       ? getCountryByCode(lastWinner.countryCode)
@@ -89,28 +87,8 @@ function WarBarComponent({
       >
       {chat}
       {isFreshRound ? null : (
-        <p className="surface rise-in mb-2 flex [@media(max-height:700px)]:hidden items-center gap-3.5 rounded-full px-3.5 py-1.5 text-[13px] leading-none font-medium text-ink">
-          <span className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent" />
-            Attackers
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="h-2.5 w-2.5 rounded-full bg-[#7d7674] dark:bg-black dark:ring-1 dark:ring-white/40"
-            />
-            Victims
-          </span>
-        </p>
+        <TopCountries entries={top} endsAt={roundEndsAt} onOpen={onOpenRanking} />
       )}
-      {hasRace && leader && rival ? (
-        <CountryRace
-          leader={leader}
-          rival={rival}
-          endsAt={roundEndsAt}
-          onOpen={onOpenRanking}
-        />
-      ) : null}
       <div className="my-1.5 flex h-[66px] w-full max-w-[24rem] items-center justify-center text-center [@media(max-height:700px)]:h-[52px]">
         {isFreshRound ? (
           isLoading ? null : (
@@ -179,7 +157,7 @@ function WarBarComponent({
               {origin ? ` from ${origin.flag} ${origin.name}` : ""}
               <span className="text-accent-text"> Change</span>
             </button>
-          ) : hasRace ? (
+          ) : !isFreshRound ? (
             "one attack a minute"
           ) : (
             <>

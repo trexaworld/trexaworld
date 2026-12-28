@@ -82,31 +82,49 @@ function TopHudComponent({
         </div>
       </div>
       {/* The coin takes the title's place once the opening is over. */}
-      <div className="hud-rises mt-3 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onCoinClick}
-          aria-label={
-            coinChange === null
-              ? COIN_TICKER
-              : `${COIN_TICKER}, ${formatChange(coinChange)} today`
-          }
-          className="press surface pointer-events-auto flex h-12 items-center gap-2.5 rounded-full pr-4 pl-1.5 text-left"
-        >
-          <BrandLogo size={36} className="rounded-full ring-2 ring-[#ffb347]" />
-          <span className="text-[15px] leading-tight font-bold tracking-[-0.01em] text-ink">
-            {COIN_TICKER}
-            <span className="block text-[13px] font-semibold tracking-normal tabular-nums">
-              {coinChange === null ? (
-                <span className="text-sub">See the coin</span>
-              ) : (
-                <span className={coinChange >= 0 ? "text-up" : "text-down"}>
-                  {formatChange(coinChange)} today
-                </span>
-              )}
+      <div className="mt-3 flex items-center justify-between gap-2 lg:justify-start">
+        <div className="hud-rises">
+          <button
+            type="button"
+            onClick={onCoinClick}
+            aria-label={
+              coinChange === null
+                ? COIN_TICKER
+                : `${COIN_TICKER}, ${formatChange(coinChange)} today`
+            }
+            className="press surface pointer-events-auto flex h-12 items-center gap-2.5 rounded-full pr-4 pl-1.5 text-left"
+          >
+            <BrandLogo size={36} className="rounded-full ring-2 ring-[#ffb347]" />
+            <span className="text-[15px] leading-tight font-bold tracking-[-0.01em] text-ink">
+              {COIN_TICKER}
+              <span className="block text-[13px] font-semibold tracking-normal tabular-nums">
+                {coinChange === null ? (
+                  <span className="text-sub">See the coin</span>
+                ) : (
+                  <span className={coinChange >= 0 ? "text-up" : "text-down"}>
+                    {formatChange(coinChange)} today
+                  </span>
+                )}
+              </span>
             </span>
-          </span>
-        </button>
+          </button>
+        </div>
+        {/* What the colours on the globe mean, once there are any. */}
+        {attackCount > 0 ? (
+          <ul className="surface space-y-1.5 rounded-[18px] px-3.5 py-2.5 text-[13px] leading-none font-medium text-ink">
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent" />
+              Attackers
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="h-2.5 w-2.5 rounded-full bg-[#7d7674] dark:bg-black dark:ring-1 dark:ring-white/40"
+              />
+              Victims
+            </li>
+          </ul>
+        ) : null}
       </div>
     </header>
   );

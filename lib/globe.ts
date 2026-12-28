@@ -80,7 +80,12 @@ const MIN_ZOOM = 0.85;
 const MAX_ZOOM = 14;
 const HOME: { lon: number; lat: number } = { lon: 18, lat: 24 };
 const IDLE_SPIN_DEG_PER_S = 2;
+/** Degrees a second at which a finger is catching the globe, not picking. */
+const CATCH_SPEED = 60;
 const TAP_SLOP_PX = 8;
+/** A thumb rolls while it taps, and lands beside small countries. */
+const TOUCH_SLOP_PX = 14;
+const TOUCH_REACH_PX = [8, 15, 22] as const;
 const PULSE_MS = 1_100;
 /** A country that takes a hit lights up and cools down again. */
 const FLASH_MS = 1_000;
@@ -728,6 +733,11 @@ export class Globe {
     this.flyTo(fallback[0], fallback[1], clamp(zoom, 1.35, 4.5), 0.5);
   }
 
+  /** True once someone has put a finger or the mouse on the globe. */
+  get isTouched() {
+    return this.downAt.time > 0;
+  }
+
   goHome(longitude: number | null) {
     this.flyTo(longitude ?? this.lon.value, HOME.lat, 1, 0.5);
     this.isSpinning = !this.reducedMotion;
@@ -934,7 +944,11 @@ export class Globe {
           // The pointer is already gone.
         }
         this.pointers.set(event.pointerId, point);
-        const wasMoving = this.isGliding;
+        // Catching a fast spin only stops it; on a slow one it is a tap.
+        const wasMoving =
+          this.isGliding &&
+          Math.hypot(this.glideLon, this.glideLat) >
+            CATCH_SPEED / Math.exp(Math.max(0, this.zoom.value));
         this.settle();
         this.zoom.set(this.zoom.value);
         this.isSpinning = false;
@@ -967,12 +981,17 @@ export class Globe {
         if (
           this.isTap &&
           Math.hypot(point.x - this.downAt.x, point.y - this.downAt.y) <
-            TAP_SLOP_PX
+            (event.pointerType === "mouse" ? TAP_SLOP_PX : TOUCH_SLOP_PX)
         ) {
           return;
         }
-        this.isTap = false;
         this.pointers.set(event.pointerId, point);
+        if (this.isTap) {
+          // The drag starts here, so the globe doesn't jump to catch up.
+          this.isTap = false;
+          this.regrab();
+          return;
+        }
 
         if (this.pointers.size === 1) {
           this.dragTo(
@@ -1110,7 +1129,9 @@ export class Globe {
       this.zoomBy(2);
       return;
     }
-    this.handlers.onTap(this.pick(x, y, event.pointerType === "mouse" ? 6 : 18));
+    this.handlers.onTap(
+      event.pointerType === "mouse" ? this.pick(x, y, 6) : this.pickNear(x, y),
+    );
   }
 
   private setHover(code: string | null, x: number, y: number) {
@@ -1120,6 +1141,24 @@ export class Globe {
       this.refreshColors(false);
     }
     this.handlers.onHover(code, x, y);
+  }
+
+  /** What a finger meant: the country under it, or else the closest one. */
+  private pickNear(x: number, y: number): string | null {
+    const direct = this.pick(x, y, 18);
+    if (direct) return direct;
+    for (const reach of TOUCH_REACH_PX) {
+      for (let i = 0; i < 12; i += 1) {
+        const angle = (i / 12) * 2 * Math.PI;
+        const code = this.pick(
+          x + Math.cos(angle) * reach,
+          y + Math.sin(angle) * reach,
+          0,
+        );
+        if (code) return code;
+      }
+    }
+    return null;
   }
 
   private pick(x: number, y: number, slop = 4): string | null {

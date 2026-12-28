@@ -58,7 +58,7 @@ function paddingFor(hasSelection: boolean, isImmersive: boolean) {
       : {
           top: 124,
           right: 0,
-          bottom: Math.min(350, window.innerHeight * 0.41),
+          bottom: Math.min(380, window.innerHeight * 0.45),
           left: 0,
         };
 }
@@ -168,10 +168,16 @@ function WorldGlobeComponent({
     }
   }, [selectedCountry]);
 
+  // The visitor's country can arrive late on a slow phone. By then they may be
+  // exploring, so the first turn towards it never takes the globe from them.
+  const isHomeKnownRef = useRef(false);
   useEffect(() => {
-    if (homeSignal > 0 || homeLongitude !== null) {
-      globeRef.current?.goHome(homeLongitude);
-    }
+    const globe = globeRef.current;
+    if (!globe || (homeSignal === 0 && homeLongitude === null)) return;
+    const isFirst = !isHomeKnownRef.current;
+    isHomeKnownRef.current = true;
+    if (isFirst && homeSignal === 0 && globe.isTouched) return;
+    globe.goHome(homeLongitude);
   }, [homeSignal, homeLongitude]);
 
   useEffect(() => globeRef.current?.setPaused(isCovered), [isCovered]);

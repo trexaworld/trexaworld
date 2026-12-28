@@ -14,7 +14,7 @@ export interface SheetProps {
   side?: "left" | "right";
   /** A tab's page: the tab bar stays on top so you can switch directly. */
   isTab?: boolean;
-  /** Leaves what is behind it bright, like a place card in Maps. */
+  /** Leaves what is behind it bright and in reach, like a place card in Maps. */
   isClear?: boolean;
   /** Swap content without sliding, when moving from one tab to another. */
   instant?: boolean;
@@ -175,7 +175,7 @@ export function Sheet({
         onClick={onClose}
         className={cn(
           "scrim fixed inset-0 lg:hidden",
-          isClear ? "bg-transparent" : "bg-black/40",
+          isClear ? "pointer-events-none bg-transparent" : "bg-black/40",
           isTab ? "z-30" : "z-50",
         )}
       />

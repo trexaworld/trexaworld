@@ -86,6 +86,17 @@ const PANELS = [
   "search",
 ] as const;
 type LazyPanel = (typeof PANELS)[number];
+const PANEL_LOADERS: Record<LazyPanel, () => Promise<unknown>> = {
+  country: loadCountryDrawer,
+  leaderboard: loadLeaderboard,
+  activity: loadComplaints,
+  chat: loadChat,
+  coin: loadCoin,
+  install: loadInstall,
+  nickname: loadNickname,
+  search: loadSearch,
+};
+const PANEL_GAP_MS = 350;
 
 /** What the visitor is choosing a country for. */
 type Search = "browse" | "home" | "target" | "complaint";
@@ -219,24 +230,28 @@ export default function HomePage() {
   }, []);
 
   // Build the closed panels once the globe is up, so the first tap only has to
-  // slide something into view.
+  // slide something into view. The country card comes first, the rest one by
+  // one: all at once would freeze a phone just as someone starts tapping.
   useEffect(() => {
     if (!isMapReady) return;
-    const timer = window.setTimeout(() => {
-      void Promise.allSettled([
-        loadCountryDrawer(),
-        loadCertificate(),
-        loadLeaderboard(),
-        loadComplaints(),
-        loadChat(),
-        loadSearch(),
-        loadCoin(),
-        loadInstall(),
-        loadNickname(),
-      ]).then(() => startTransition(() => setMounted(new Set(PANELS))));
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [isMapReady]);
+    let isStopped = false;
+    const pause = (ms: number) =>
+      new Promise((resolve) => window.setTimeout(resolve, ms));
+    const build = async () => {
+      for (const panel of PANELS) {
+        await PANEL_LOADERS[panel]().catch(() => undefined);
+        if (isStopped) return;
+        startTransition(() => mountPanel(panel));
+        await pause(PANEL_GAP_MS);
+        if (isStopped) return;
+      }
+      void loadCertificate().catch(() => undefined);
+    };
+    void build();
+    return () => {
+      isStopped = true;
+    };
+  }, [isMapReady, mountPanel]);
 
   const {
     isOpened: isImmersive,
@@ -468,6 +483,10 @@ export default function HomePage() {
     return () => cancelAnimationFrame(frame);
   }, [certificate]);
 
+  const topCountries = useMemo(
+    () => rankedCountries.slice(0, 3).filter(({ votes }) => votes > 0),
+    [rankedCountries],
+  );
   const selectedCode = selectedCountry?.code ?? null;
   const selectedVotes = selectedCode ? (scoresByCode[selectedCode] ?? 0) : 0;
   const selectedRank = selectedCode ? (rankByCode[selectedCode] ?? 0) : 0;
@@ -565,8 +584,7 @@ export default function HomePage() {
         isLocating={locatedCode === undefined}
         originCode={originCode}
         target={enemy}
-        leader={rankedCountries[0]}
-        rival={rankedCountries[1]}
+        top={topCountries}
         lastWinner={winners[0]}
         roundEndsAt={roundEndsAt}
         isBusy={isBusy}

@@ -4,7 +4,7 @@ import { memo, useEffect } from "react";
 
 import type { CountryDefinition } from "@/data/countries";
 
-const SHOWN_MS = 2_900;
+const SHOWN_MS = 2_100;
 
 /** The first thing a visitor sees: their own flag, then the world. */
 function WelcomeFlagComponent({
