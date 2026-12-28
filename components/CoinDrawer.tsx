@@ -1,0 +1,189 @@
+"use client";
+
+import { memo, useState } from "react";
+import { Check, ChevronRight, Copy, LineChart } from "lucide-react";
+import { toast } from "sonner";
+
+import { BrandLogo } from "@/components/BrandLogo";
+import { CoinChart } from "@/components/CoinChart";
+import { Sheet, SheetBody } from "@/components/Sheet";
+import { XLogo } from "@/components/XLogo";
+import { useCoinCharts } from "@/hooks/useCoin";
+import {
+  COIN_ADDRESS,
+  COIN_BUY_URL,
+  COIN_CHART_URL,
+  COIN_TICKER,
+  X_HANDLE,
+  X_URL,
+} from "@/lib/brand";
+import type { CoinStats } from "@/lib/coin";
+import { postOnX } from "@/lib/share";
+import { formatCompactNumber } from "@/lib/utils";
+
+const LINK_ICON = "h-5 w-[30px] shrink-0 text-ink";
+
+function Arrow() {
+  return <ChevronRight className="h-4 w-4 text-sub opacity-50" strokeWidth={2.6} />;
+}
+
+function Stat({ label, value }: { label: string; value: string | null }) {
+  return (
+    <div className="bg-cell px-4 py-3">
+      <dt className="text-[13px] text-sub">{label}</dt>
+      <dd className="mt-0.5 text-[17px] font-semibold text-ink tabular-nums">
+        {value ?? "\u2013"}
+      </dd>
+    </div>
+  );
+}
+
+const dollars = (value: number | null | undefined) =>
+  value == null ? null : `$${formatCompactNumber(value)}`;
+
+function CoinDrawerComponent({
+  open,
+  instant,
+  stats,
+  onClose,
+}: {
+  open: boolean;
+  instant: boolean;
+  stats: CoinStats | null;
+  onClose: () => void;
+}) {
+  const charts = useCoinCharts(open);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(COIN_ADDRESS);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1_800);
+    } catch {
+      toast.error("Couldn't copy the address.");
+    }
+  };
+
+  return (
+    <Sheet
+      open={open}
+      instant={instant}
+      isTab
+      onClose={onClose}
+      label="The coin"
+      header={
+        <div className="flex items-center gap-3.5">
+          <span className="coin" data-open={open}>
+            <BrandLogo size={46} className="rounded-full" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-[24px] leading-tight font-bold tracking-[-0.025em] text-ink">
+              {COIN_TICKER}
+            </h2>
+            <p className="truncate text-[15px] text-sub">
+              Does nothing, promises nothing
+            </p>
+          </div>
+        </div>
+      }
+    >
+      <SheetBody isTab>
+        <section
+          aria-label="Price"
+          className="overflow-hidden rounded-[24px] bg-cell px-5 pt-5 pb-4"
+        >
+          <CoinChart charts={charts} stats={stats} />
+        </section>
+
+        <a
+          href={COIN_BUY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="press mt-4 flex min-h-[52px] w-full items-center justify-center rounded-full bg-accent text-[17px] font-semibold text-white hover:bg-accent-hover"
+        >
+          Buy on pump.fun
+        </a>
+
+        <button
+          type="button"
+          onClick={handleCopy}
+          aria-label="Copy contract address"
+          className="press mt-2.5 flex w-full items-center gap-3 rounded-[24px] bg-cell px-4 py-3 text-left"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] text-sub">Contract address (CA)</span>
+            <span className="mt-0.5 block text-[15px] leading-snug font-medium break-all text-ink">
+              {COIN_ADDRESS}
+            </span>
+          </span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-fill text-ink">
+            {copied ? (
+              <Check className="h-[18px] w-[18px] text-up" strokeWidth={2.6} />
+            ) : (
+              <Copy className="h-[17px] w-[17px]" strokeWidth={2.2} />
+            )}
+          </span>
+        </button>
+
+        <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-[24px] bg-line">
+          <Stat label="Market cap" value={dollars(stats?.marketCap)} />
+          <Stat label="Volume, 24h" value={dollars(stats?.volume24h)} />
+          <Stat label="Liquidity" value={dollars(stats?.liquidity)} />
+          <Stat
+            label="Buys / sells, 24h"
+            value={
+              stats?.buys24h == null || stats.sells24h == null
+                ? null
+                : `${formatCompactNumber(stats.buys24h)} / ${formatCompactNumber(stats.sells24h)}`
+            }
+          />
+        </dl>
+
+        <ul className="group-list mt-4">
+          <li>
+            <a
+              href={COIN_CHART_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="row"
+            >
+              <LineChart className={LINK_ICON} strokeWidth={2} />
+              <span className="flex-1 text-[17px] text-ink">Full chart</span>
+              <Arrow />
+            </a>
+          </li>
+          <li>
+            <a href={X_URL} target="_blank" rel="noopener noreferrer" className="row">
+              <XLogo className={LINK_ICON} />
+              <span className="flex-1 text-[17px] text-ink">Follow @{X_HANDLE}</span>
+              <Arrow />
+            </a>
+          </li>
+          <li>
+            <button
+              type="button"
+              onClick={() =>
+                postOnX(
+                  `${COIN_TICKER} does nothing and promises nothing.\n\nFinally, an honest one. @${X_HANDLE}`,
+                )
+              }
+              className="row"
+            >
+              <XLogo className={LINK_ICON} />
+              <span className="flex-1 text-[17px] text-ink">Post about it</span>
+              <Arrow />
+            </button>
+          </li>
+        </ul>
+        <p className="px-4 pt-2.5 text-[13px] text-sub">
+          Live data from DexScreener and GeckoTerminal. You never need a wallet to
+          complain here.
+        </p>
+      </SheetBody>
+    </Sheet>
+  );
+}
+
+export const CoinDrawer = memo(CoinDrawerComponent);
+export default CoinDrawer;

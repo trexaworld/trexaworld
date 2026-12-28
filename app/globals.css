@@ -2,20 +2,67 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f5f5f7;
-  --foreground: #1d1d1f;
-  --muted-foreground: #86868b;
+  --ground: #f2f2f7; /* behind the globe */
+  --page: #f2f2f7; /* sheets */
+  --panel: #ffffff; /* floating controls */
+  --cell: #ffffff; /* grouped rows inside sheets */
+  --fill: rgb(118 118 128 / 0.12);
+  --fill-strong: rgb(118 118 128 / 0.22);
+  --line: rgb(60 60 67 / 0.14);
+  --ink: #000000;
+  --sub: rgb(60 60 67 / 0.7);
+  --accent: #e5431b;
+  --accent-hover: #cf3911;
+  --accent-text: #cc3510;
+  --accent-soft: rgb(229 67 27 / 0.1);
+  --live: #34c759;
+  --up: #248a3d;
+  --down: #d70015;
+  --float: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 6px 24px rgb(0 0 0 / 0.1);
+
+  /* The curve iOS sheets use */
+  --glide: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 html.dark {
-  --background: #090d14;
-  --foreground: #f5f5f7;
-  --muted-foreground: #98989f;
+  --ground: #000000;
+  --page: #1c1c1e;
+  --panel: #1c1c1e;
+  --cell: #2c2c2e;
+  --fill: rgb(118 118 128 / 0.28);
+  --fill-strong: rgb(118 118 128 / 0.42);
+  --line: rgb(84 84 88 / 0.6);
+  --ink: #ffffff;
+  --sub: rgb(235 235 245 / 0.62);
+  --accent: #e5431b;
+  --accent-hover: #f25a33;
+  --accent-text: #ff7a55;
+  --accent-soft: rgb(255 100 60 / 0.16);
+  --live: #30d158;
+  --up: #30d158;
+  --down: #ff453a;
+  --float: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 8px 28px rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-ground: var(--ground);
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-cell: var(--cell);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-live: var(--live);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --shadow-float: var(--float);
+  --ease-glide: var(--glide);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -27,34 +74,305 @@ body {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--ground);
+  color: var(--ink);
   font-family:
-    var(--font-geist-sans),
-    -apple-system,
-    BlinkMacSystemFont,
-    "SF Pro Text",
+    -apple-system, BlinkMacSystemFont, var(--font-geist-sans), "Segoe UI",
     sans-serif;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
-.maplibregl-canvas-container,
-.maplibregl-canvas {
-  touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* A text field already shows its caret. */
+input:focus-visible {
+  outline: none;
+}
+
+/* Floating chrome. Opaque on purpose: blurring a live WebGL canvas drops frames. */
+.surface {
+  background: var(--panel);
+  box-shadow: var(--float);
+}
+
+/* Keeps the title readable when the globe is zoomed in underneath it. */
+.hud-fade {
+  background: linear-gradient(
+    to bottom,
+    var(--ground) 30%,
+    color-mix(in srgb, var(--ground) 70%, transparent) 62%,
+    transparent
+  );
+}
+
+.press {
+  cursor: pointer;
+  transition:
+    transform 120ms var(--glide),
+    background-color 120ms ease,
+    color 120ms ease,
+    opacity 120ms ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.press:disabled {
+  cursor: default;
+}
+
+/* ------------------------------------------------------------------ Sheet --
+   Transform and opacity only, so the compositor animates it even while the
+   map is busy flying on the main thread. */
+.sheet {
+  --closed: translate3d(0, calc(100% + 2rem), 0);
+  transform: var(--closed);
+  visibility: hidden;
+  transition:
+    transform 240ms var(--glide),
+    visibility 0s 240ms;
+  contain: layout paint style;
+}
+.sheet[data-open="true"] {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 320ms var(--glide),
+    visibility 0s;
+  will-change: transform;
+}
+@starting-style {
+  .sheet[data-open="true"] {
+    transform: var(--closed);
+  }
+}
+@media (min-width: 1024px) {
+  .sheet {
+    --closed: translate3d(calc(100% + 3rem), 0, 0);
+  }
+  .sheet[data-side="left"] {
+    --closed: translate3d(calc(-100% - 3rem), 0, 0);
+  }
+}
+
+/* Moving between tabs swaps pages in place, like a native tab bar. */
+@media not (min-width: 1024px) {
+  .sheet[data-instant="true"],
+  .scrim[data-instant="true"] {
+    transition: none;
+  }
+  .sheet[data-instant="true"][data-open="true"] > * {
+    animation: page-in 140ms ease-out;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Rows grouped in a rounded card with inset separators. */
+.group-list {
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--cell);
+}
+.group-list > li + li {
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(
+      to right,
+      transparent 60px,
+      var(--line) 60px
+    )
+    1;
+}
+@media (min-resolution: 2dppx) {
+  .group-list > li + li {
+    border-top-width: 0.5px;
+  }
+}
+.row {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 220ms ease;
+}
+.row:active {
+  background: var(--fill);
+  transition-duration: 0s;
+}
+@media (hover: hover) {
+  .row:hover {
+    background: var(--fill);
+  }
+}
+
+/* Pinned bars clear the floating tab bar, until the keyboard takes its place. */
+.above-dock {
+  padding-bottom: calc(env(safe-area-inset-bottom) * 0.6 + 5rem);
+}
+@media (min-width: 1024px) {
+  .above-dock {
+    padding-bottom: 0.75rem;
+  }
+}
+@media (pointer: coarse) {
+  body:has(input:focus) .dock {
+    visibility: hidden;
+  }
+  body:has(input:focus) .above-dock {
+    padding-bottom: 0.5rem;
+  }
+}
+
+.scrim {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 180ms ease,
+    visibility 0s 180ms;
+}
+.scrim[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 200ms ease,
+    visibility 0s;
+}
+@starting-style {
+  .scrim[data-open="true"] {
+    opacity: 0;
+  }
+}
+
+.pop {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 10px, 0) scale(0.96);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    visibility 0s 120ms;
+}
+.pop[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 140ms ease,
+    transform 240ms var(--glide),
+    visibility 0s;
+}
+@starting-style {
+  .pop[data-open="true"] {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+.rise-in {
+  animation: rise-in 220ms var(--glide) backwards;
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-4deg) scale(2.4);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-11deg) scale(0.94);
+  }
+  100% {
+    transform: rotate(-9deg) scale(1);
+  }
+}
+.stamp {
+  transform: rotate(-9deg);
+}
+.stamp-in {
+  animation: stamp 300ms 140ms cubic-bezier(0.3, 0.9, 0.4, 1) backwards;
+}
+
+/* Already running from the Home Screen: nothing left to install. */
+.install-only {
+  display: flex;
+}
+@media (display-mode: standalone), (display-mode: fullscreen), (min-width: 1024px) {
+  .install-only {
+    display: none;
+  }
+}
+
+@keyframes live-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+.live-dot {
+  animation: live-dot 2s ease-in-out infinite;
+}
+
+/* The coin flips once each time its page opens, then stays put. */
+@keyframes coin-flip {
+  from {
+    transform: perspective(700px) rotateY(-540deg) scale(0.8);
+  }
+}
+.coin {
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 2.5px #ffb347,
+    0 0 0 4px #d97a18;
+}
+.coin[data-open="true"] {
+  animation: coin-flip 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes chart-in {
+  from {
+    opacity: 0;
+  }
+}
+.chart-in {
+  animation: chart-in 160ms ease-out;
+}
+
+.overflow-y-auto {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill-strong) transparent;
+}
+@media (pointer: coarse) {
+  .overflow-y-auto {
+    scrollbar-width: none;
+  }
 }
 
 .cv-row {
   content-visibility: auto;
-  contain-intrinsic-size: auto 58px;
+  contain-intrinsic-size: auto 60px;
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
 }

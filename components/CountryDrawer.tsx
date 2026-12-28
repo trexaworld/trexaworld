@@ -1,324 +1,304 @@
 "use client";
 
-import { memo, useEffect, useState, useSyncExternalStore } from "react";
-import { AnimatePresence, motion, useDragControls } from "framer-motion";
-import { CheckCircle2, Loader2, Sparkles, Timer } from "lucide-react";
+import { memo, useRef, useState } from "react";
+import { Check, Loader2 } from "lucide-react";
 
 import { CooldownText } from "@/components/CooldownText";
+import { Sheet, SheetBody } from "@/components/Sheet";
+import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
-import { cn, formatCompactNumber } from "@/lib/utils";
-
-const NICK_STORAGE_KEY = "wt_voter_nick_v1";
+import { X_HANDLE } from "@/lib/brand";
+import {
+  COMPLAINT_REASONS,
+  COOLDOWN_HOURS,
+  NOTE_MAX_LENGTH,
+  OWN_REASON,
+  type ComplaintReasonId,
+} from "@/lib/complaints";
+import { postOnX } from "@/lib/share";
+import { formatCompactNumber } from "@/lib/utils";
 
 export interface CountryDrawerProps {
   country: CountryDefinition | null;
   votes: number;
   rank: number;
-  totalGlobalVotes: number;
-  votesToNextRank?: number | null;
-  nextRankCountryName?: string | null;
-  leadMargin?: number | null;
+  /** This week's complaints from this country, by reason. */
+  reasonCounts: Readonly<Record<string, number>>;
+  /** One line about the race, e.g. "3 more to pass Germany". */
+  standing: string;
   canVote: boolean;
   nextVoteAt: string | null;
-  ipAddress: string;
-  lastVotedCountryCode?: string | null;
-  isSubmitting?: boolean;
+  isSubmitting: boolean;
+  hasCertificate: boolean;
   onClose: () => void;
-  onVote?: (country: CountryDefinition, nick?: string) => void;
-}
-
-const DESKTOP_MEDIA_QUERY = "(min-width: 1024px)";
-
-function subscribeDesktopMedia(listener: () => void): () => void {
-  const mql = window.matchMedia(DESKTOP_MEDIA_QUERY);
-  mql.addEventListener("change", listener);
-  return () => mql.removeEventListener("change", listener);
-}
-
-function getDesktopMediaSnapshot(): boolean {
-  return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
-}
-
-function getDesktopMediaServerSnapshot(): boolean {
-  return true;
+  onFile: (
+    country: CountryDefinition,
+    reason: ComplaintReasonId,
+    note: string | null,
+  ) => void;
+  onShowCertificate: () => void;
 }
 
 function CountryDrawerComponent({
-  country,
+  country: selected,
   votes,
   rank,
-  totalGlobalVotes,
-  votesToNextRank = null,
-  nextRankCountryName = null,
-  leadMargin = null,
+  reasonCounts,
+  standing,
   canVote,
   nextVoteAt,
-  ipAddress,
-  lastVotedCountryCode = null,
-  isSubmitting = false,
+  isSubmitting,
+  hasCertificate,
   onClose,
-  onVote,
+  onFile,
+  onShowCertificate,
 }: CountryDrawerProps) {
-  const [nick, setNick] = useState<string>(() => {
-    if (typeof window === "undefined") return "";
-    try {
-      return window.localStorage.getItem(NICK_STORAGE_KEY) ?? "";
-    } catch {
-      return "";
-    }
-  });
-  const dragControls = useDragControls();
-  const isDesktop = useSyncExternalStore(
-    subscribeDesktopMedia,
-    getDesktopMediaSnapshot,
-    getDesktopMediaServerSnapshot,
-  );
+  const [reason, setReason] = useState<ComplaintReasonId | null>(null);
+  const [note, setNote] = useState("");
+  const noteRef = useRef<HTMLInputElement | null>(null);
+  const isOwn = reason === OWN_REASON.id;
+  const isReady = reason !== null && (!isOwn || note.trim().length > 0);
+  // Keep showing the last country while the sheet slides away.
+  const [shown, setShown] = useState({ country: selected, votes, rank, standing });
+  if (
+    selected &&
+    (shown.country !== selected ||
+      shown.votes !== votes ||
+      shown.rank !== rank ||
+      shown.standing !== standing)
+  ) {
+    setShown({ country: selected, votes, rank, standing });
+  }
+  const country = selected ?? shown.country;
+  // Most common first. Fixed while the card is open, so nothing jumps away from
+  // a finger when a complaint arrives; the numbers themselves stay live.
+  const [order, setOrder] = useState<{
+    code: string | null;
+    reasons: readonly (typeof COMPLAINT_REASONS)[number][];
+  }>({ code: null, reasons: COMPLAINT_REASONS });
+  if (order.code !== (selected?.code ?? null)) {
+    setOrder({
+      code: selected?.code ?? null,
+      reasons: selected
+        ? COMPLAINT_REASONS.toSorted(
+            (a, b) => (reasonCounts[b.id] ?? 0) - (reasonCounts[a.id] ?? 0),
+          )
+        : order.reasons,
+    });
+  }
+  if (!country) return null;
 
-  useEffect(() => {
-    if (!country) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [country, onClose]);
+  const ranked = [...COMPLAINT_REASONS, OWN_REASON]
+    .filter(({ id }) => (reasonCounts[id] ?? 0) > 0)
+    .sort((a, b) => (reasonCounts[b.id] ?? 0) - (reasonCounts[a.id] ?? 0));
 
-  const voteSharePercent =
-    totalGlobalVotes > 0 && votes > 0
-      ? Math.min(100, Number(((votes / totalGlobalVotes) * 100).toFixed(1)))
-      : 0;
-
-  const isJustVotedForThis =
-    Boolean(country && lastVotedCountryCode === country.code) && !canVote;
+  const shareCountry = () => {
+    const place =
+      shown.rank > 0
+        ? `${country.flag} ${country.name} is the #${shown.rank} angriest country at the Global Complaint Department.`
+        : `${country.flag} ${country.name} has zero complaints about Anthropic this week. Suspicious.`;
+    postOnX(`${place}\n\nFix the ranking: @${X_HANDLE}`);
+  };
 
   return (
-    <AnimatePresence>
-      {country ? (
+    <Sheet
+      open={selected !== null}
+      onClose={onClose}
+      label={`Complain from ${country.name}`}
+      side="right"
+      isClear
+      header={
+        <div className="flex items-center gap-3.5">
+          <span className="text-[46px] leading-none" aria-hidden="true">
+            {country.flag}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-[24px] leading-tight font-bold tracking-[-0.022em] text-ink">
+              {country.name}
+            </h2>
+            <p className="truncate text-[15px] text-sub tabular-nums">
+              {selected ? standing : shown.standing}
+            </p>
+          </div>
+          <div className="shrink-0 text-right leading-none tabular-nums">
+            <p className="text-[24px] font-bold tracking-[-0.022em] text-ink">
+              {formatCompactNumber(selected ? votes : shown.votes)}
+            </p>
+            <p className="mt-1.5 text-[13px] text-sub">
+              {(selected ? rank : shown.rank) > 0
+                ? `Rank #${selected ? rank : shown.rank}`
+                : "Unranked"}
+            </p>
+          </div>
+        </div>
+      }
+    >
+      {canVote ? (
         <>
-          {!isDesktop ? (
-            <motion.div
-              key="country-drawer-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.16 }}
-              onClick={onClose}
-              className="fixed inset-0 z-30 bg-black/20 lg:hidden dark:bg-black/55"
-            />
-          ) : null}
-
-          <motion.aside
-            key={isDesktop ? "desktop-country-sheet" : "mobile-country-sheet"}
-            role="complementary"
-            aria-label={`${country.name} country details`}
-            drag={isDesktop ? false : "y"}
-            dragListener={false}
-            dragControls={dragControls}
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0.04, bottom: 0.5 }}
-            onDragEnd={(_, info) => {
-              if (!isDesktop && (info.offset.y > 85 || info.velocity.y > 380)) {
-                onClose();
-              }
-            }}
-            initial={
-              isDesktop ? { x: "105%", opacity: 0 } : { y: "105%", opacity: 0 }
-            }
-            animate={{ x: 0, y: 0, opacity: 1 }}
-            exit={
-              isDesktop ? { x: "105%", opacity: 0 } : { y: "105%", opacity: 0 }
-            }
-            transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
-            className={cn(
-              "fixed z-40 flex flex-col overflow-hidden border border-black/[0.08] bg-white/[0.97] shadow-[0_20px_60px_rgba(0,0,0,0.14)] dark:border-white/[0.1] dark:bg-[#0D121B]/[0.97] dark:shadow-[0_24px_70px_rgba(0,0,0,0.75)]",
-              "inset-x-2.5 bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] mx-auto max-h-[min(74dvh,calc(100dvh-env(safe-area-inset-top)-5rem))] max-w-xl rounded-3xl",
-              "lg:inset-x-auto lg:top-[calc(env(safe-area-inset-top)+5.5rem)] lg:right-16 lg:bottom-auto lg:mx-0 lg:max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-7rem)] lg:w-[376px]",
-            )}
-          >
-            {/* Swipeable grabber & header */}
-            <div
-              onPointerDown={(event) => {
-                if (!isDesktop) {
-                  dragControls.start(event);
-                }
-              }}
-              className="touch-none lg:touch-auto"
+          <SheetBody className="pb-1">
+            <p className="px-4 pb-1.5 text-[13px] text-sub">
+              One complaint every {COOLDOWN_HOURS} hours, so choose well.
+            </p>
+            <ul
+              role="radiogroup"
+              aria-label="Reason"
+              className="group-list"
             >
-              <div className="flex justify-center pt-2.5 pb-1 lg:hidden">
-                <span className="h-1 w-10 rounded-full bg-black/15 dark:bg-white/20" />
-              </div>
-
-              {/* Header */}
-              <div className="flex items-center gap-3.5 border-b border-black/[0.08] px-5 pt-2.5 pb-3.5 lg:pt-5 dark:border-white/[0.1]">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-black/[0.08] bg-white text-3xl shadow-xs sm:h-14 sm:w-14 sm:text-4xl dark:border-white/[0.12] dark:bg-white/[0.08]">
-                  <span role="img" aria-label={country.name}>
-                    {country.flag}
-                  </span>
-                </div>
-
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center rounded-full border border-black/[0.08] bg-[#F5F5F7] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#1D1D1F] uppercase dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-[#F5F5F7]">
-                      {country.continent}
+              {order.reasons.map((option) => (
+                <li key={option.id} role="none">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={reason === option.id}
+                    onClick={() => setReason(option.id)}
+                    className="row"
+                  >
+                    <span className="w-[30px] text-center text-[24px] leading-none">
+                      {option.emoji}
                     </span>
-                    <span className="font-mono text-[11px] font-medium text-[#86868B] dark:text-[#98989F]">
-                      {country.code}
+                    <span className="min-w-0 flex-1 text-[17px] leading-snug text-ink">
+                      {option.label}
                     </span>
-                  </div>
-                  <h2 className="mt-1 truncate text-lg font-bold tracking-tight text-[#1D1D1F] sm:text-xl dark:text-[#F5F5F7]">
-                    {country.name}
-                  </h2>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
-              <div className="flex items-end justify-between gap-4">
-                <div>
-                  <p className="text-[11px] font-medium text-[#86868B] dark:text-[#98989F]">
-                    This week
-                  </p>
-                  <p className="mt-0.5 text-[34px] leading-none font-semibold tracking-tight text-[#1D1D1F] tabular-nums dark:text-[#F5F5F7]">
-                    {formatCompactNumber(votes)}
-                  </p>
-                  <p className="mt-1 text-[12px] text-[#86868B] dark:text-[#98989F]">
-                    {votes === 1 ? "person" : "people"}
-                    {voteSharePercent > 0 ? ` · ${voteSharePercent}%` : ""}
-                  </p>
-                </div>
-                <div className="pb-1 text-right">
-                  <p className="text-[11px] font-medium text-[#86868B] dark:text-[#98989F]">
-                    Rank
-                  </p>
-                  <p className="mt-0.5 text-[28px] leading-none font-semibold tracking-tight text-[#1D1D1F] tabular-nums dark:text-[#F5F5F7]">
-                    {rank > 0 ? `#${rank}` : "—"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F5F5F7] dark:bg-white/[0.08]">
+                    {reasonCounts[option.id] ? (
+                      <span className="text-[17px] text-sub tabular-nums">
+                        {formatCompactNumber(reasonCounts[option.id] ?? 0)}
+                      </span>
+                    ) : null}
+                    {reason === option.id ? (
+                      <Check
+                        className="h-5 w-5 shrink-0 text-accent-text"
+                        strokeWidth={2.6}
+                      />
+                    ) : null}
+                  </button>
+                </li>
+              ))}
+              <li role="none">
+                {/* The field exists from the start, so the tap can focus it and
+                    iOS opens the keyboard straight away. */}
                 <div
-                  className="h-full rounded-full bg-[#007AFF] transition-[width] duration-500 ease-out dark:bg-[#0A84FF]"
-                  style={{
-                    width: `${Math.max(voteSharePercent, votes > 0 ? 4 : 0)}%`,
+                  className="row"
+                  onClick={() => {
+                    setReason(OWN_REASON.id);
+                    noteRef.current?.focus();
                   }}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-2xl border border-black/[0.06] bg-black/[0.025] px-3 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.035]">
-                  <p className="text-[10px] font-semibold tracking-[0.06em] text-[#86868B] uppercase dark:text-[#98989F]">
-                    Standing
-                  </p>
-                  <p className="mt-1 text-xs font-semibold text-[#1D1D1F] tabular-nums dark:text-[#F5F5F7]">
-                    {rank === 1
-                      ? leadMargin && leadMargin > 0
-                        ? `Leading by +${formatCompactNumber(leadMargin)}`
-                        : "World #1"
-                      : rank > 1 && votesToNextRank && votesToNextRank > 0
-                        ? `+${formatCompactNumber(votesToNextRank)} to pass ${nextRankCountryName ?? `#${rank - 1}`}`
-                        : votes > 0
-                          ? `Ranked #${rank}`
-                          : "Unclaimed (+1 opens)"}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-black/[0.06] bg-black/[0.025] px-3 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.035]">
-                  <p className="text-[10px] font-semibold tracking-[0.06em] text-[#86868B] uppercase dark:text-[#98989F]">
-                    Your IP
-                  </p>
-                  <p className="mt-1 truncate font-mono text-xs font-semibold text-[#1D1D1F] tabular-nums dark:text-[#F5F5F7]">
-                    {ipAddress} · 1/4h
-                  </p>
-                </div>
-              </div>
-
-              {canVote ? (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <label
-                      htmlFor="wt-voter-nick"
-                      className="font-medium text-[#86868B] dark:text-[#98989F]"
-                    >
-                      Nickname (optional)
-                    </label>
-                    <span className="font-mono text-[10px] text-[#86868B] dark:text-[#98989F]">
-                      Shown next to {ipAddress}
-                    </span>
-                  </div>
+                >
+                  <span className="w-[30px] text-center text-[24px] leading-none">
+                    {OWN_REASON.emoji}
+                  </span>
                   <input
-                    id="wt-voter-nick"
-                    type="text"
-                    maxLength={20}
-                    value={nick}
+                    ref={noteRef}
+                    value={note}
+                    onFocus={() => setReason(OWN_REASON.id)}
                     onChange={(event) => {
-                      const val = event.target.value;
-                      setNick(val);
-                      try {
-                        window.localStorage.setItem(NICK_STORAGE_KEY, val);
-                      } catch {
-                        // Ignore private storage errors.
-                      }
+                      setReason(OWN_REASON.id);
+                      setNote(event.target.value);
                     }}
-                    placeholder="Add nickname (e.g. Alex)"
-                    className="min-h-[44px] w-full rounded-2xl border border-black/[0.08] bg-[#F5F5F7] px-3.5 py-2.5 text-base text-[#1D1D1F] placeholder:text-[#86868B] focus:border-[#007AFF]/50 focus:bg-white focus:outline-none sm:text-xs dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#F5F5F7] dark:placeholder:text-[#98989F] dark:focus:bg-white/[0.1]"
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") event.currentTarget.blur();
+                    }}
+                    maxLength={NOTE_MAX_LENGTH}
+                    placeholder="Write your own"
+                    aria-label="Write your own reason"
+                    autoComplete="off"
+                    enterKeyHint="done"
+                    className="min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-sub"
                   />
+                  {isOwn ? (
+                    <span className="text-[13px] text-sub tabular-nums">
+                      {NOTE_MAX_LENGTH - note.length}
+                    </span>
+                  ) : reasonCounts[OWN_REASON.id] ? (
+                    <span className="text-[17px] text-sub tabular-nums">
+                      {formatCompactNumber(reasonCounts[OWN_REASON.id] ?? 0)}
+                    </span>
+                  ) : null}
                 </div>
-              ) : null}
-            </div>
-
-            {/* Bottom Tactile Vote Button */}
-            <div className="border-t border-black/[0.08] bg-white/60 px-5 py-4 dark:border-white/[0.08] dark:bg-white/[0.02]">
-              <motion.button
-                type="button"
-                whileHover={canVote && !isSubmitting ? { scale: 1.01 } : undefined}
-                whileTap={canVote && !isSubmitting ? { scale: 0.97 } : undefined}
-                transition={{ type: "spring", stiffness: 520, damping: 28 }}
-                disabled={!canVote || isSubmitting}
-                onClick={() => onVote?.(country, nick)}
-                className={cn(
-                  "flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold shadow-sm transition-colors",
-                  canVote
-                    ? "cursor-pointer bg-[#007AFF] text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#3399FF]"
-                    : isJustVotedForThis
-                      ? "cursor-default border border-emerald-500/25 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-                      : "cursor-not-allowed border border-black/[0.08] bg-[#F5F5F7] text-[#86868B] dark:border-white/[0.1] dark:bg-white/[0.08] dark:text-[#98989F]",
-                  isSubmitting && "cursor-wait opacity-80",
-                )}
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2.2} />
-                    <span>Recording Vote...</span>
-                  </>
-                ) : canVote ? (
-                  <>
-                    <Sparkles className="h-4 w-4" strokeWidth={2.2} />
-                    <span>Vote for {country.name} · +1 Person</span>
-                  </>
-                ) : isJustVotedForThis ? (
-                  <>
-                    <CheckCircle2 className="h-4 w-4" strokeWidth={2.2} />
-                    <span className="tabular-nums">
-                      Voted · next in <CooldownText endsAt={nextVoteAt} />
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Timer className="h-4 w-4" strokeWidth={2.1} />
-                    <span className="tabular-nums">
-                      Next vote in <CooldownText endsAt={nextVoteAt} />
-                    </span>
-                  </>
-                )}
-              </motion.button>
-            </div>
-          </motion.aside>
+              </li>
+            </ul>
+          </SheetBody>
+          <div className="flex shrink-0 gap-2.5 p-4">
+            <button
+              type="button"
+              onClick={shareCountry}
+              aria-label={`Post about ${country.name} on X`}
+              className="press flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-fill text-ink hover:bg-fill-strong"
+            >
+              <XLogo className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              disabled={!isReady || isSubmitting}
+              onClick={() =>
+                reason && onFile(country, reason, isOwn ? note.trim() : null)
+              }
+              className="press flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-accent px-5 text-[17px] font-semibold text-white hover:bg-accent-hover disabled:bg-fill disabled:text-sub"
+            >
+              {isSubmitting ? (
+                <Loader2 className="h-5 w-5 animate-spin" aria-label="Filing" />
+              ) : isReady ? (
+                "File complaint"
+              ) : isOwn ? (
+                "Write your reason"
+              ) : (
+                "Pick a reason"
+              )}
+            </button>
+          </div>
         </>
-      ) : null}
-    </AnimatePresence>
+      ) : (
+        <SheetBody className="pt-4 text-center">
+          <p className="text-[20px] leading-snug font-bold tracking-[-0.02em] text-ink">
+            You&apos;ve reached your complaint limit.
+          </p>
+          <p className="mt-1 text-[15px] text-sub">
+            Annoying, isn&apos;t it? You can be mad again in
+          </p>
+          <p className="mt-4 text-[44px] leading-none font-bold tracking-tight text-accent-text tabular-nums">
+            <CooldownText endsAt={nextVoteAt} />
+          </p>
+          {hasCertificate ? (
+            <button
+              type="button"
+              onClick={onShowCertificate}
+              className="press mt-7 min-h-[52px] w-full rounded-full bg-fill text-[17px] font-semibold text-ink hover:bg-fill-strong"
+            >
+              Show my certificate
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={shareCountry}
+            className="press mt-2.5 flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-fill text-[17px] font-semibold text-ink hover:bg-fill-strong"
+          >
+            <XLogo className="h-[18px] w-[18px]" />
+            Post {country.name} on X
+          </button>
+          {ranked.length > 0 ? (
+            <section className="mt-6 text-left">
+              <h3 className="px-4 pb-1.5 text-[13px] text-sub">
+                What {country.name} complains about
+              </h3>
+              <ol className="group-list">
+                {ranked.map((option) => (
+                  <li key={option.id} className="row !cursor-default">
+                    <span className="w-[30px] text-center text-[24px] leading-none">
+                      {option.emoji}
+                    </span>
+                    <span className="min-w-0 flex-1 text-[17px] leading-snug text-ink">
+                      {option.label}
+                    </span>
+                    <span className="text-[17px] text-sub tabular-nums">
+                      {formatCompactNumber(reasonCounts[option.id] ?? 0)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+        </SheetBody>
+      )}
+    </Sheet>
   );
 }
 

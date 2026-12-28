@@ -3,19 +3,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import type { CountryVoteVisual, VotePulseTarget } from "@/components/WorldMap";
+import type { CountryVoteVisual, VotePulseTarget } from "@/components/WorldGlobe";
+import { COUNTRIES, type CountryDefinition } from "@/data/countries";
 import {
-  COUNTRIES,
-  getCountryByCode,
-  type CountryDefinition,
-} from "@/data/countries";
+  getComplaintReason,
+  type ComplaintReasonId,
+  type FiledComplaint,
+} from "@/lib/complaints";
+import { NICKNAME_NEEDED } from "@/lib/chatLimits";
 import type { ThemeMode } from "@/hooks/useTheme";
-import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
-import {
-  formatCompactNumber,
-  formatCooldownHMS,
-  scoreToHeatColor,
-} from "@/lib/utils";
+import { subscribeToInserts } from "@/lib/supabaseClient";
+import { scoreToHeatColor } from "@/lib/utils";
 import type {
   VoteEvent,
   VoterCooldownStatus,
@@ -26,24 +24,21 @@ export interface RankedCountryItem {
   country: CountryDefinition;
   votes: number;
   rank: number;
-  sharePercent: number;
 }
 
 const VISITOR_SID_STORAGE_KEY = "wt_visitor_sid_v1";
 const LIVE_REFRESH_MS = 4_000;
 const REALTIME_RECONCILE_MS = 20_000;
+const LIVE_FLUSH_MS = 400;
 const MAX_RECENT_EVENTS = 50;
+const COUNTRIES_BY_NAME = [...COUNTRIES].sort((a, b) =>
+  a.name.localeCompare(b.name, "en"),
+);
 
 const DEFAULT_COOLDOWN: VoterCooldownStatus = {
   canVote: true,
-  remainingMs: 0,
   nextVoteAt: null,
   lastVotedCountryCode: null,
-  dnsLabel: "...",
-  shortTag: "Voter",
-  maskedIp: "...",
-  resolvedHost: null,
-  cooldownHours: 4,
 };
 
 function getOrCreateVisitorSessionId(): string {
@@ -83,21 +78,6 @@ let initialWarmPromise: Promise<{
         .catch(() => null)
     : null;
 
-async function fireVoteConfetti(accentHex: string) {
-  try {
-    const { default: confetti } = await import("canvas-confetti");
-    confetti({
-      particleCount: 28,
-      spread: 62,
-      origin: { y: 0.65 },
-      colors: [accentHex, "#007AFF", "#30D158", "#FF9F0A", "#FFFFFF"],
-      disableForReducedMotion: true,
-    });
-  } catch {
-    // Ignore confetti errors in restricted environments.
-  }
-}
-
 function areScoresEqual(
   prev: Record<string, number>,
   next: Record<string, number>,
@@ -112,6 +92,11 @@ function areScoresEqual(
   return true;
 }
 
+/** Changes when a moderator removes somebody's words. */
+function countNotes(events: readonly VoteEvent[] | undefined): number {
+  return events?.filter((event) => event.note || event.name).length ?? 0;
+}
+
 function areVoteEventsEqual(
   prev: VoteEvent[],
   next: VoteEvent[],
@@ -119,6 +104,7 @@ function areVoteEventsEqual(
   if (prev === next) return true;
   if (prev.length !== next.length) return false;
   if (prev.length === 0) return true;
+  if (countNotes(prev) !== countNotes(next)) return false;
   return (
     prev[0]?.id === next[0]?.id &&
     prev[prev.length - 1]?.id === next[next.length - 1]?.id
@@ -132,17 +118,18 @@ function areCooldownsEqual(
   return (
     prev.canVote === next.canVote &&
     prev.nextVoteAt === next.nextVoteAt &&
-    prev.lastVotedCountryCode === next.lastVotedCountryCode &&
-    prev.shortTag === next.shortTag &&
-    prev.dnsLabel === next.dnsLabel
+    prev.lastVotedCountryCode === next.lastVotedCountryCode
   );
 }
 
 export function useVoteWorld(theme: ThemeMode) {
   const [scoresByCode, setScoresByCode] = useState<Record<string, number>>({});
   const [totalVotes, setTotalVotes] = useState<number>(0);
-  const [votedCountriesCount, setVotedCountriesCount] = useState<number>(0);
   const [activeUsers, setActiveUsers] = useState<number>(1);
+  const [reasonTotals, setReasonTotals] = useState<Record<string, number>>({});
+  const [reasonsByCountry, setReasonsByCountry] = useState<
+    Record<string, Record<string, number>>
+  >({});
   const [recentVotes, setRecentVotes] = useState<VoteEvent[]>([]);
   const [cooldown, setCooldown] = useState<VoterCooldownStatus>(DEFAULT_COOLDOWN);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -172,6 +159,7 @@ export function useVoteWorld(theme: ThemeMode) {
       snapshot.votedCountriesCount ?? 0,
       snapshot.activeUsers ?? 0,
       snapshot.recentVotes?.[0]?.id ?? "",
+      countNotes(snapshot.recentVotes),
       snapshot.cooldown?.nextVoteAt ?? "",
       snapshot.cooldown?.lastVotedCountryCode ?? "",
       snapshot.cooldown?.canVote ? "1" : "0",
@@ -183,8 +171,10 @@ export function useVoteWorld(theme: ThemeMode) {
 
     const nextScores = snapshot.scoresByCode ?? {};
     setScoresByCode((prev) => (areScoresEqual(prev, nextScores) ? prev : nextScores));
+    const nextReasons = snapshot.reasonTotals ?? {};
+    setReasonTotals((prev) => (areScoresEqual(prev, nextReasons) ? prev : nextReasons));
+    setReasonsByCountry(snapshot.reasonsByCountry ?? {});
     setTotalVotes(snapshot.totalVotes ?? 0);
-    setVotedCountriesCount(snapshot.votedCountriesCount ?? 0);
     if (
       typeof snapshot.activeUsers === "number" &&
       Number.isFinite(snapshot.activeUsers)
@@ -270,59 +260,78 @@ export function useVoteWorld(theme: ThemeMode) {
       await refreshVotes();
     })();
 
-    const supabase = getSupabaseBrowserClient();
-    const channel = supabase
-      ? supabase
-          .channel("world-throne-live-votes")
-          .on(
-            "postgres_changes",
-            { event: "INSERT", schema: "public", table: "vote_history" },
-            (payload) => {
-              const row = payload.new as {
-                id?: string;
-                country_code?: string;
-                voter_tag?: string;
-                dns_label?: string;
-                created_at?: string;
-              } | null;
-              if (!row?.id || !row.country_code) return;
-              if (knownVoteIdsRef.current.has(row.id)) return;
-              knownVoteIdsRef.current.add(row.id);
+    // Realtime rows are applied in batches, so a burst of complaints costs one
+    // render instead of one per row.
+    let pendingEvents: VoteEvent[] = [];
+    let flushTimer: number | null = null;
+    const flushEvents = () => {
+      flushTimer = null;
+      const batch = pendingEvents;
+      pendingEvents = [];
+      setScoresByCode((prev) => {
+        const next = { ...prev };
+        for (const { countryCode } of batch) {
+          next[countryCode] = (next[countryCode] ?? 0) + 1;
+        }
+        return next;
+      });
+      setReasonTotals((prev) => {
+        const next = { ...prev };
+        for (const { reason } of batch) {
+          if (reason) next[reason] = (next[reason] ?? 0) + 1;
+        }
+        return next;
+      });
+      setReasonsByCountry((prev) => {
+        const next = { ...prev };
+        for (const { countryCode, reason } of batch) {
+          if (!reason) continue;
+          const reasons = next[countryCode] ?? {};
+          next[countryCode] = { ...reasons, [reason]: (reasons[reason] ?? 0) + 1 };
+        }
+        return next;
+      });
+      setTotalVotes((prev) => prev + batch.length);
+      setRecentVotes((prev) =>
+        [...batch.reverse(), ...prev].slice(0, MAX_RECENT_EVENTS),
+      );
+    };
 
-              const code = row.country_code.trim().toUpperCase();
-              const rawTag = String(row.voter_tag ?? "").trim();
-              const parsedNick =
-                rawTag && !/^(Voter #|DNS-)/.test(rawTag) ? rawTag : null;
-              const event: VoteEvent = {
-                id: String(row.id),
-                countryCode: code,
-                voterTag: parsedNick ?? "",
-                dnsLabel: String(row.dns_label ?? ""),
-                nick: parsedNick,
-                votedAt: String(row.created_at ?? new Date().toISOString()),
-              };
-
-              etagRef.current = null;
-              setScoresByCode((prev) => {
-                const nextScore = (prev[code] ?? 0) + 1;
-                if (prev[code] === undefined) {
-                  setVotedCountriesCount((c) => c + 1);
-                }
-                return { ...prev, [code]: nextScore };
-              });
-              setTotalVotes((prev) => prev + 1);
-              setRecentVotes((prev) =>
-                [event, ...prev.filter((item) => item.id !== event.id)].slice(
-                  0,
-                  MAX_RECENT_EVENTS,
-                ),
-              );
-            },
-          )
-          .subscribe((status) => {
-            hasRealtimeRef.current = status === "SUBSCRIBED";
-          })
-      : null;
+    const unsubscribe = subscribeToInserts({
+      channelName: "world-throne-live-votes",
+      table: "vote_history",
+      onRow: (raw) => {
+        const row = raw as {
+          id?: string;
+          country_code?: string;
+          reason?: string | null;
+          note?: string | null;
+          author_name?: string | null;
+          complaint_no?: number | null;
+          created_at?: string;
+        };
+        if (!row.id || !row.country_code) return;
+        if (knownVoteIdsRef.current.has(row.id)) return;
+        knownVoteIdsRef.current.add(row.id);
+        etagRef.current = null;
+        snapshotKeyRef.current = "";
+        pendingEvents.push({
+          id: row.id,
+          countryCode: row.country_code.trim().toUpperCase(),
+          reason: getComplaintReason(row.reason)?.id ?? null,
+          note: row.note ?? null,
+          name: row.author_name ?? null,
+          number: row.complaint_no ?? null,
+          votedAt: row.created_at ?? new Date().toISOString(),
+        });
+        flushTimer ??= window.setTimeout(flushEvents, LIVE_FLUSH_MS);
+      },
+      onStatus: (isLive) => {
+        hasRealtimeRef.current = isLive;
+        // Catch up on anything filed while the connection was opening.
+        if (isLive) void refreshVotes();
+      },
+    });
 
     const pollInterval = window.setInterval(() => {
       if (document.visibilityState !== "visible") return;
@@ -330,13 +339,11 @@ export function useVoteWorld(theme: ThemeMode) {
       void refreshVotes();
     }, LIVE_REFRESH_MS);
 
-    const reconcileInterval = channel
-      ? window.setInterval(() => {
-          if (document.visibilityState === "visible") {
-            void refreshVotes();
-          }
-        }, REALTIME_RECONCILE_MS)
-      : null;
+    const reconcileInterval = window.setInterval(() => {
+      if (hasRealtimeRef.current && document.visibilityState === "visible") {
+        void refreshVotes();
+      }
+    }, REALTIME_RECONCILE_MS);
 
     const handleVisibility = () => {
       if (document.visibilityState === "visible") {
@@ -349,13 +356,10 @@ export function useVoteWorld(theme: ThemeMode) {
       cancelled = true;
       hasRealtimeRef.current = false;
       window.clearInterval(pollInterval);
-      if (reconcileInterval !== null) {
-        window.clearInterval(reconcileInterval);
-      }
+      if (flushTimer !== null) window.clearTimeout(flushTimer);
+      window.clearInterval(reconcileInterval);
       document.removeEventListener("visibilitychange", handleVisibility);
-      if (supabase && channel) {
-        void supabase.removeChannel(channel);
-      }
+      unsubscribe();
     };
   }, [refreshVotes]);
 
@@ -376,13 +380,11 @@ export function useVoteWorld(theme: ThemeMode) {
   const canVote = !Number.isFinite(nextVoteAtMs) || nextVoteAtMs <= nowMs;
 
   const { rankedCountries, rankByCode, maxScore } = useMemo(() => {
-    const scored = COUNTRIES.map((country) => ({
+    // Already alphabetical, and the sort is stable, so ties stay in name order.
+    const scored = COUNTRIES_BY_NAME.map((country) => ({
       country,
       votes: scoresByCode[country.code] ?? 0,
-    })).sort(
-      (a, b) =>
-        b.votes - a.votes || a.country.name.localeCompare(b.country.name, "en"),
-    );
+    })).sort((a, b) => b.votes - a.votes);
 
     const topVotes = scored[0]?.votes ?? 0;
     const rankMap: Record<string, number> = {};
@@ -402,10 +404,6 @@ export function useVoteWorld(theme: ThemeMode) {
         country: entry.country,
         votes: entry.votes,
         rank: entry.votes > 0 ? currentRank : 0,
-        sharePercent:
-          totalVotes > 0 && entry.votes > 0
-            ? Number(((entry.votes / totalVotes) * 100).toFixed(1))
-            : 0,
       });
     }
 
@@ -414,7 +412,7 @@ export function useVoteWorld(theme: ThemeMode) {
       rankByCode: rankMap,
       maxScore: topVotes,
     };
-  }, [scoresByCode, totalVotes]);
+  }, [scoresByCode]);
 
   const countryVisuals = useMemo<Record<string, CountryVoteVisual>>(() => {
     const isDark = theme === "dark";
@@ -436,115 +434,79 @@ export function useVoteWorld(theme: ThemeMode) {
     return map;
   }, [scoresByCode, maxScore, rankByCode, theme]);
 
-  const castVote = useCallback(
-    async (country: CountryDefinition, nick?: string): Promise<boolean> => {
-      if (isVoting) return false;
-      if (!canVote) {
-        const leftMs = Number.isFinite(nextVoteAtMs)
-          ? Math.max(0, nextVoteAtMs - Date.now())
-          : 0;
-        toast.info(`Cooldown active · Next vote in ${formatCooldownHMS(leftMs)}`);
-        return false;
-      }
-
+  const fileComplaint = useCallback(
+    async (
+      country: CountryDefinition,
+      reason: ComplaintReasonId,
+      note: string | null,
+    ): Promise<FiledComplaint | typeof NICKNAME_NEEDED | null> => {
+      if (isVoting) return null;
       setIsVoting(true);
+      toast.dismiss();
       try {
-        const cleanNick = nick?.trim().slice(0, 20) || undefined;
         const response = await fetch("/api/votes", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             ...getVisitorHeaders(),
           },
-          body: JSON.stringify({
-            countryCode: country.code,
-            ...(cleanNick ? { nick: cleanNick } : {}),
-          }),
+          body: JSON.stringify({ countryCode: country.code, reason, note }),
         });
-
-        const payload = (await response.json()) as WorldVoteSnapshot & {
-          ok?: boolean;
+        const payload = (await response.json()) as Partial<WorldVoteSnapshot> & {
           error?: string;
+          code?: string;
+          complaint?: FiledComplaint;
         };
 
-        applySnapshot(payload, true);
+        if (payload.code === NICKNAME_NEEDED) return NICKNAME_NEEDED;
+        // Burst-limit and validation errors carry no snapshot.
+        if (payload.scoresByCode) {
+          applySnapshot(payload as WorldVoteSnapshot, true);
+        }
         etagRef.current = null;
 
-        if (!response.ok || payload.ok === false) {
-          toast.error(payload.error || "Unable to submit vote.");
-          return false;
+        if (!response.ok || !payload.complaint) {
+          toast.error(payload.error ?? "Couldn't file your complaint. Ironic.");
+          return null;
         }
 
         const nextScore = payload.scoresByCode?.[country.code] ?? 1;
-        const color =
-          scoreToHeatColor(
-            nextScore,
-            Math.max(maxScore, nextScore),
-            theme === "dark",
-          ) ?? "#007AFF";
         votePulseSeqRef.current += 1;
         setLastVotePulse({
           code: country.code,
           coordinates: country.coordinates,
-          colorHex: color,
+          colorHex:
+            scoreToHeatColor(nextScore, nextScore, theme === "dark") ?? undefined,
           seq: votePulseSeqRef.current,
         });
-        void fireVoteConfetti(color);
-
-        const ipDisplay = payload.cooldown?.maskedIp ?? cooldown.maskedIp;
-        const identityText = cleanNick ? `${cleanNick} (${ipDisplay})` : ipDisplay;
-        toast.success(`Vote counted for ${country.flag} ${country.name}!`, {
-          description: `${formatCompactNumber(nextScore)} ${nextScore === 1 ? "Person" : "People"} · ${identityText} · Next vote in 4h`,
-        });
-        return true;
+        return payload.complaint;
       } catch {
-        toast.error("Network error while submitting your vote.");
-        return false;
+        toast.error("Network error. Even the complaint desk is down.");
+        return null;
       } finally {
         setIsVoting(false);
       }
     },
-    [
-      applySnapshot,
-      canVote,
-      cooldown.maskedIp,
-      getVisitorHeaders,
-      isVoting,
-      maxScore,
-      nextVoteAtMs,
-      theme,
-    ],
+    [applySnapshot, getVisitorHeaders, isVoting, theme],
   );
-
-  const cooldownState = useMemo(() => {
-    const lastVotedCountry = cooldown.lastVotedCountryCode
-      ? (getCountryByCode(cooldown.lastVotedCountryCode) ?? null)
-      : null;
-
-    return {
-      ...cooldown,
-      canVote,
-      remainingMs: canVote ? 0 : Math.max(0, nextVoteAtMs - nowMs),
-      lastVotedCountry,
-    };
-  }, [canVote, cooldown, nextVoteAtMs, nowMs]);
 
   return {
     scoresByCode,
+    reasonTotals,
+    reasonsByCountry,
     totalVotes,
-    votedCountriesCount,
-    totalCountriesCount: COUNTRIES.length,
+    votedCountriesCount: Object.keys(rankByCode).length,
     activeUsers,
     recentVotes,
     rankedCountries,
     rankByCode,
-    maxScore,
     countryVisuals,
     lastVotePulse,
-    cooldown: cooldownState,
+    canVote,
+    nextVoteAt: cooldown.nextVoteAt,
+    lastVotedCountryCode: cooldown.lastVotedCountryCode,
     isLoading,
     isVoting,
-    castVote,
-    refreshVotes,
+    fileComplaint,
   };
 }

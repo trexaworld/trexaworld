@@ -95,14 +95,14 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
-      // Long-lived browser and CDN cache for the world GeoJSON dataset
+      // Long-lived browser and CDN cache for the globe data
       {
-        source: "/data/world.geojson",
+        source: "/globe.bin",
         headers: [
           {
             key: "Cache-Control",
             value:
-              "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400",
+              "public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400",
           },
         ],
       },

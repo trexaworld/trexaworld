@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const DEFAULT_APP_NAME = "trexaworld";
+const DEFAULT_APP_NAME = "Misanthropic";
 
 function optionalUrlSchema() {
   return z.preprocess(
@@ -23,6 +23,7 @@ const serverEnvSchema = z.object({
   UPSTASH_REDIS_REST_URL: optionalUrlSchema(),
   UPSTASH_REDIS_REST_TOKEN: z.string().trim().default(""),
   DNS_HASH_SECRET: z.string().trim().default(""),
+  MODERATOR_TOKEN: z.string().trim().default(""),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -43,6 +44,7 @@ function getRawServerEnvInput() {
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL ?? "",
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN ?? "",
     DNS_HASH_SECRET: process.env.DNS_HASH_SECRET ?? "",
+    MODERATOR_TOKEN: process.env.MODERATOR_TOKEN ?? "",
   };
 }
 
@@ -72,6 +74,7 @@ export function getServerEnv(): ServerEnv {
     UPSTASH_REDIS_REST_URL: "",
     UPSTASH_REDIS_REST_TOKEN: "",
     DNS_HASH_SECRET: "",
+    MODERATOR_TOKEN: "",
   };
 }
 

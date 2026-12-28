@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 
-import { publicEnv } from "@/lib/env";
+import { BRAND_DESCRIPTION, BRAND_NAME, BRAND_TAGLINE, X_HANDLE } from "@/lib/brand";
 
 import "./globals.css";
 
@@ -25,28 +25,31 @@ function resolveMetadataBase(): URL {
       // Fallback to default below
     }
   }
-  const vercelUrl = process.env.VERCEL_URL?.trim();
+  // The production domain first: per-deployment URLs can sit behind a login,
+  // which would break link previews.
+  const vercelUrl =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+    process.env.VERCEL_URL?.trim();
   if (vercelUrl) {
     return new URL(`https://${vercelUrl}`);
   }
   return new URL("http://localhost:3000");
 }
 
-const APP_TITLE = publicEnv.NEXT_PUBLIC_APP_NAME;
-const APP_OG_TITLE = `${APP_TITLE} — Weekly Country Rankings`;
-const APP_DESCRIPTION =
-  "Vote for any nation once every 4 hours. The weekly leaderboard resets each Monday, and the 2026 champion is decided on December 30.";
+const APP_TITLE = BRAND_NAME;
+const APP_OG_TITLE = `${BRAND_NAME}: ${BRAND_TAGLINE}`;
+const APP_DESCRIPTION = BRAND_DESCRIPTION;
 
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
-  title: APP_TITLE,
+  title: APP_OG_TITLE,
   description: APP_DESCRIPTION,
   applicationName: APP_TITLE,
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     title: APP_TITLE,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
   },
   openGraph: {
     type: "website",
@@ -58,6 +61,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    site: `@${X_HANDLE}`,
     title: APP_OG_TITLE,
     description: APP_DESCRIPTION,
   },
@@ -75,9 +79,10 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
+  interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#070B12" },
-    { media: "(prefers-color-scheme: light)", color: "#F5F5F7" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#F2F2F7" },
   ],
 };
 
@@ -92,23 +97,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(localStorage.getItem('wt_theme_mode_v1')==='light'){var r=document.documentElement;r.classList.remove('dark');r.style.colorScheme='light';}}catch(e){}",
+              "try{var t=localStorage.getItem('wt_theme_mode_v1'),r=document.documentElement;if(t?t==='light':matchMedia('(prefers-color-scheme: light)').matches){r.classList.remove('dark');r.style.colorScheme='light'}}catch(e){}",
           }}
         />
         <link
           rel="preload"
-          href="/data/world.geojson"
+          href="/globe.bin"
           as="fetch"
           crossOrigin="anonymous"
         />
       </head>
-      <body className="flex min-h-full flex-col bg-[#DCE6F2] text-[#1D1D1F] dark:bg-[#070B12] dark:text-[#F5F5F7]">
+      <body className="flex min-h-full flex-col bg-ground text-ink">
         {children}
         <Toaster
-          position="bottom-right"
+          position="top-center"
+          offset={24}
+          mobileOffset={{ top: "calc(env(safe-area-inset-top) + 12px)" }}
           toastOptions={{
             className:
-              "!rounded-2xl !border !border-black/[0.08] dark:!border-white/[0.12] !bg-white/[0.97] dark:!bg-[#16181D]/[0.97] !text-[#1D1D1F] dark:!text-[#F5F5F7] !shadow-lg",
+              "!rounded-2xl !border-0 !bg-panel !text-ink !shadow-float !font-sans",
           }}
         />
       </body>

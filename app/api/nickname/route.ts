@@ -1,0 +1,59 @@
+import { NextRequest, NextResponse, connection } from "next/server";
+import { z } from "zod";
+
+import { cleanChatName } from "@/lib/chatFilter";
+import { detectNetworkIdentity } from "@/lib/networkIdentity";
+import { claimNickname, getNickname, nicknameKey } from "@/lib/nicknameStore";
+import {
+  createVisitorToken,
+  hashVisitorToken,
+  readVisitorToken,
+  writeVisitorToken,
+} from "@/lib/visitor";
+
+const NO_STORE = { "Cache-Control": "no-store" };
+const bodySchema = z.object({ name: z.string().max(100) });
+
+const CLAIM_ERRORS = {
+  taken: [409, "Someone already has that nickname."],
+  limit: [429, "Too many new nicknames from your network today."],
+  unavailable: [503, "Couldn't save that. Try again in a moment."],
+} as const;
+
+export async function GET(request: NextRequest) {
+  await connection();
+  try {
+    const name = await getNickname(request);
+    return NextResponse.json({ name }, { headers: NO_STORE });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json({ name: null }, { status: 503, headers: NO_STORE });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  await connection();
+  const fail = (status: number, error: string) =>
+    NextResponse.json({ error }, { status, headers: NO_STORE });
+
+  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  const name = parsed.success ? cleanChatName(parsed.data.name) : null;
+  if (!name || nicknameKey(name).length < 2) {
+    return fail(422, "That nickname won't work. Try another.");
+  }
+
+  const token = readVisitorToken(request) ?? createVisitorToken();
+  const { voterKey } = await detectNetworkIdentity(request);
+  const result = await claimNickname({
+    name,
+    ownerKey: hashVisitorToken(token),
+    networkKey: voterKey,
+  });
+  if (result !== "ok") {
+    const [status, error] = CLAIM_ERRORS[result];
+    return fail(status, error);
+  }
+  const response = NextResponse.json({ name }, { headers: NO_STORE });
+  writeVisitorToken(response, token);
+  return response;
+}

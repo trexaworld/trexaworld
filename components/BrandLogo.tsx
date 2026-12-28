@@ -1,47 +1,49 @@
 import type { SVGProps } from "react";
-import { clsx } from "clsx";
+
+import { MASCOT_PETALS } from "@/lib/mascot";
+import { cn } from "@/lib/utils";
 
 export interface BrandLogoProps extends SVGProps<SVGSVGElement> {
-  /** Pixel size for both width and height (defaults to 24). */
   size?: number;
 }
 
-/**
- * Minimalist geometric bold uppercase "T" brand mark for trexaworld.
- */
-export function BrandLogo({
-  size = 24,
-  className,
-  ...props
-}: BrandLogoProps) {
+/** The tired splat: mismatched eyes, open mouth, a bit of drool. */
+export function BrandLogo({ size = 24, className, ...props }: BrandLogoProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       width={size}
       height={size}
-      viewBox="0 0 32 32"
-      preserveAspectRatio="xMidYMid meet"
-      fill="currentColor"
-      shapeRendering="geometricPrecision"
-      aria-hidden={props["aria-label"] ? undefined : true}
-      className={clsx(
-        "shrink-0 object-contain text-[#1D1D1F] dark:text-[#F5F5F7]",
-        className,
-      )}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      className={cn("shrink-0", className)}
       {...props}
     >
-      <rect x="5" y="5.5" width="22" height="5.5" rx="1.6" />
-      <rect x="13" y="9" width="6" height="17.5" rx="1.6" />
+      <rect width="100" height="100" rx="26" fill="#D9431F" />
+      <g fill="#FFFDFA">
+        <circle cx="50" cy="50" r="19" />
+        {MASCOT_PETALS.map(([angle, length, width]) => (
+          <rect
+            key={angle}
+            x={50 - width / 2}
+            y={50 - length}
+            width={width}
+            height={length}
+            rx={width / 2}
+            transform={`rotate(${angle} 50 50)`}
+          />
+        ))}
+      </g>
+      <g fill="#211813">
+        <circle cx="42" cy="47" r="4.2" />
+        <circle cx="59" cy="44.5" r="2.9" />
+        <ellipse cx="51" cy="57" rx="6.4" ry="4.4" transform="rotate(-8 51 57)" />
+      </g>
+      <path
+        d="M52 58.5h5v9.5a2.5 2.5 0 0 1-5 0z"
+        fill="#7CC7BC"
+      />
     </svg>
-  );
-}
-
-export function BrandWordmark({ className }: { className?: string }) {
-  return (
-    <span className={clsx("font-semibold tracking-[-0.02em] lowercase", className)}>
-      <span className="text-[#1D1D1F] dark:text-[#F5F5F7]">trexa</span>
-      <span className="text-[#FF9500] dark:text-[#FF9F0A]">world</span>
-    </span>
   );
 }
 

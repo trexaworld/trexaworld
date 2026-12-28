@@ -1689,7 +1689,7 @@ export const COUNTRIES: readonly CountryDefinition[] = [
   },
   {
     "code": "TUR",
-    "name": "Turkiye",
+    "name": "Türkiye",
     "flag": "🇹🇷",
     "continent": "Europe",
     "coordinates": [

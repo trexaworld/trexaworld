@@ -1,19 +1,8 @@
-/** ISO weeks start Monday 00:00 UTC. The 2026 champion locks at the end of December 30. */
-export const CHAMPION_DECIDED_AT_MS = Date.UTC(2026, 11, 30, 23, 59, 59, 999);
+const DAY_MS = 86_400_000;
 
 const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ] as const;
 
 export interface SeasonWindow {
@@ -23,10 +12,10 @@ export interface SeasonWindow {
   weekStartsAt: string;
   weekResetsAt: string;
   rangeLabel: string;
-  daysUntilChampion: number;
-  championDecided: boolean;
+  daysUntilReset: number;
 }
 
+/** ISO weeks start Monday 00:00 UTC. */
 export function startOfIsoWeekUtc(nowMs: number): number {
   const date = new Date(nowMs);
   const midnight = Date.UTC(
@@ -35,7 +24,7 @@ export function startOfIsoWeekUtc(nowMs: number): number {
     date.getUTCDate(),
   );
   const day = new Date(midnight).getUTCDay() || 7;
-  return midnight - (day - 1) * 86_400_000;
+  return midnight - (day - 1) * DAY_MS;
 }
 
 function formatUtcDay(ms: number): string {
@@ -45,8 +34,7 @@ function formatUtcDay(ms: number): string {
 
 export function getSeasonWindow(nowMs = Date.now()): SeasonWindow {
   const weekStartsAtMs = startOfIsoWeekUtc(nowMs);
-  const weekResetsAtMs = weekStartsAtMs + 7 * 86_400_000;
-  const remainingMs = CHAMPION_DECIDED_AT_MS - nowMs;
+  const weekResetsAtMs = weekStartsAtMs + 7 * DAY_MS;
 
   return {
     weekId: new Date(weekStartsAtMs).toISOString().slice(0, 10),
@@ -55,7 +43,6 @@ export function getSeasonWindow(nowMs = Date.now()): SeasonWindow {
     weekStartsAt: new Date(weekStartsAtMs).toISOString(),
     weekResetsAt: new Date(weekResetsAtMs).toISOString(),
     rangeLabel: `${formatUtcDay(weekStartsAtMs)} – ${formatUtcDay(weekResetsAtMs - 1)}`,
-    daysUntilChampion: remainingMs <= 0 ? 0 : Math.ceil(remainingMs / 86_400_000),
-    championDecided: remainingMs <= 0,
+    daysUntilReset: Math.max(1, Math.ceil((weekResetsAtMs - nowMs) / DAY_MS)),
   };
 }

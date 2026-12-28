@@ -1,17 +1,22 @@
 import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
+import { checkComplaintNote } from "@/lib/chatFilter";
+import { COMPLAINT_REASON_IDS, OWN_REASON } from "@/lib/complaints";
+import { getNickname } from "@/lib/nicknameStore";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
+import { NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { touchAndCountActiveUsers } from "@/lib/presenceStore";
 import {
-  castCountryVote,
   computeSnapshotEtag,
+  fileComplaint,
   getWorldVoteSnapshot,
 } from "@/lib/voteStore";
 
 const voteBodySchema = z.object({
   countryCode: z.string().trim().min(2).max(3),
-  nick: z.string().max(32).optional(),
+  reason: z.enum(COMPLAINT_REASON_IDS),
+  note: z.string().max(1_000).nullish(),
 });
 
 const BURST_WINDOW_MS = 10_000;
@@ -106,24 +111,57 @@ export async function POST(request: NextRequest) {
   const parsed = voteBodySchema.safeParse(rawBody);
   if (!parsed.success) {
     return NextResponse.json(
-      { ok: false, error: "Invalid country code." },
+      { ok: false, error: "Pick a country and a reason." },
       { status: 400 },
+    );
+  }
+
+  let note: string | null = null;
+  if (parsed.data.reason === OWN_REASON.id) {
+    const checked = checkComplaintNote(parsed.data.note ?? "");
+    if ("error" in checked) {
+      return NextResponse.json(
+        { ok: false, error: checked.error },
+        { status: 422, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    note = checked.note;
+  }
+
+  const name = await getNickname(request).catch(() => undefined);
+  if (!name) {
+    const isDown = name === undefined;
+    return NextResponse.json(
+      {
+        ok: false,
+        code: isDown ? undefined : NICKNAME_NEEDED,
+        error: isDown
+          ? "The complaint desk is overwhelmed. Try again in a moment."
+          : "Pick a nickname first.",
+      },
+      {
+        status: isDown ? 503 : 401,
+        headers: { "Cache-Control": "no-store" },
+      },
     );
   }
 
   const visitorSid = resolveVisitorSessionId(request, identity.voterKey);
   const activeUsers = await touchAndCountActiveUsers(visitorSid);
-  const result = await castCountryVote(
+  const result = await fileComplaint(
     parsed.data.countryCode,
+    parsed.data.reason,
+    note,
+    name,
     identity,
     activeUsers,
-    parsed.data.nick,
   );
 
   return NextResponse.json(
     {
-      ok: result.ok,
+      ok: result.status === 200,
       error: result.error,
+      complaint: result.complaint,
       ...result.snapshot,
     },
     {

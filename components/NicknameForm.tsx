@@ -1,0 +1,75 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Loader2 } from "lucide-react";
+
+import { CHAT_NAME_MAX_LENGTH, CHAT_NAME_MIN_LENGTH } from "@/lib/chatLimits";
+
+/** Used by the chat and by the first complaint. */
+export function NicknameForm({
+  id,
+  current,
+  action,
+  onClaim,
+  onDone,
+}: {
+  id: string;
+  current: string | null;
+  action: string;
+  onClaim: (name: string) => Promise<string | null>;
+  onDone: () => void;
+}) {
+  const [draft, setDraft] = useState(current ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const isReady = draft.trim().length >= CHAT_NAME_MIN_LENGTH && !isSaving;
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!isReady) return;
+    setIsSaving(true);
+    const problem = await onClaim(draft.trim());
+    setIsSaving(false);
+    setError(problem);
+    if (!problem) onDone();
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div className="flex h-[52px] items-center rounded-full bg-cell pr-1 pl-5">
+        <input
+          id={id}
+          value={draft}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setError(null);
+          }}
+          maxLength={CHAT_NAME_MAX_LENGTH}
+          placeholder="Nickname"
+          aria-label="Nickname"
+          autoComplete="off"
+          autoCapitalize="off"
+          enterKeyHint="done"
+          className="min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-sub"
+        />
+        <button
+          type="submit"
+          disabled={!isReady}
+          className="press flex h-11 min-w-20 shrink-0 items-center justify-center rounded-full bg-accent px-5 text-[15px] font-semibold text-white disabled:bg-fill-strong disabled:text-sub"
+        >
+          {isSaving ? (
+            <Loader2 className="h-5 w-5 animate-spin" aria-label="Saving" />
+          ) : (
+            action
+          )}
+        </button>
+      </div>
+      <p
+        role={error ? "alert" : undefined}
+        className={`px-5 pt-2 text-[13px] ${error ? "text-accent-text" : "text-sub"}`}
+      >
+        {error ?? "First come, first served. Nobody else can use it."}
+      </p>
+    </form>
+  );
+}

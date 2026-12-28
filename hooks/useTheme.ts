@@ -5,15 +5,23 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 export type ThemeMode = "light" | "dark";
 
 const THEME_STORAGE_KEY = "wt_theme_mode_v1";
+const LIGHT_QUERY = "(prefers-color-scheme: light)";
 const THEME_EVENT_NAME = "wt-theme-change";
 
 function subscribeTheme(listener: () => void): () => void {
   window.addEventListener("storage", listener);
   window.addEventListener(THEME_EVENT_NAME, listener);
+  const system = window.matchMedia(LIGHT_QUERY);
+  system.addEventListener("change", listener);
   return () => {
     window.removeEventListener("storage", listener);
     window.removeEventListener(THEME_EVENT_NAME, listener);
+    system.removeEventListener("change", listener);
   };
+}
+
+function systemTheme(): ThemeMode {
+  return window.matchMedia(LIGHT_QUERY).matches ? "light" : "dark";
 }
 
 function getThemeClientSnapshot(): ThemeMode {
@@ -22,9 +30,9 @@ function getThemeClientSnapshot(): ThemeMode {
     if (stored === "dark" || stored === "light") {
       return stored;
     }
-    return "dark";
+    return systemTheme();
   } catch {
-    return "dark";
+    return systemTheme();
   }
 }
 
@@ -47,7 +55,8 @@ export function useTheme() {
   );
 
   useEffect(() => {
-    applyThemeToDocument(theme);
+    // Not `theme`: during hydration that is still the server's guess.
+    applyThemeToDocument(getThemeClientSnapshot());
   }, [theme]);
 
   const setTheme = useCallback((nextTheme: ThemeMode) => {

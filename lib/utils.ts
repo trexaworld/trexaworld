@@ -40,49 +40,34 @@ export function formatCooldownHMS(remainingMs: number): string {
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-/**
- * Maps a country's vote score relative to the current world leader to a crisp
- * Apple-inspired color scale (Sky -> Apple Blue -> Emerald -> Gold).
- */
+/** Complaint heat, from mildly annoyed to furious, relative to the leader. */
 export function scoreToHeatColor(
   score: number,
   maxScore: number,
   isDark: boolean,
 ): string | null {
-  if (!Number.isFinite(score) || score <= 0 || maxScore <= 0) {
-    return null;
-  }
+  if (!(score > 0) || maxScore <= 0) return null;
   const ratio = Math.min(1, score / maxScore);
-  if (ratio >= 0.8) {
-    return isDark ? "#FF9F0A" : "#FF9500"; // Leading Gold
-  }
-  if (ratio >= 0.5) {
-    return isDark ? "#30D158" : "#34C759"; // High Emerald
-  }
-  if (ratio >= 0.22) {
-    return isDark ? "#0A84FF" : "#007AFF"; // Strong Apple Blue
-  }
-  return isDark ? "#64D2FF" : "#32ADE6"; // Active Sky Cyan
+  if (ratio >= 0.8) return isDark ? "#FF4A1C" : "#E33A12";
+  if (ratio >= 0.5) return isDark ? "#DB4A25" : "#F4683F";
+  if (ratio >= 0.22) return isDark ? "#B0503A" : "#FB956F";
+  return isDark ? "#875044" : "#FFC2AA";
 }
 
-export function formatVoterIdentity(params: {
-  nick?: string | null;
-  voterTag?: string | null;
-  dnsLabel?: string | null;
-}): { nick: string | null; ip: string; combined: string } {
-  const rawNick =
-    params.nick?.trim() ||
-    (params.voterTag &&
-    !/^(Voter #|DNS-)/.test(params.voterTag.trim()) &&
-    params.voterTag.trim() !== (params.dnsLabel ?? "").trim()
-      ? params.voterTag.trim()
-      : "");
-  const ip = params.dnsLabel?.trim() || "0.0.x.x";
-  const nick = rawNick ? rawNick.slice(0, 20) : null;
+export function formatRelativeTime(iso: string): string {
+  const delta = Date.now() - Date.parse(iso);
+  if (!Number.isFinite(delta)) return "";
+  if (delta < 45_000) return "now";
+  if (delta < 3_600_000) return `${Math.max(1, Math.floor(delta / 60_000))}m`;
+  if (delta < 86_400_000) return `${Math.floor(delta / 3_600_000)}h`;
+  return `${Math.floor(delta / 86_400_000)}d`;
+}
 
-  return {
-    nick,
-    ip,
-    combined: nick ? `${nick} (${ip})` : ip,
-  };
+/** Lowercase without accents, so "turkiye" finds "Türkiye". */
+export function foldText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/ı/g, "i");
 }

@@ -1,0 +1,1400 @@
+/**
+ * A small WebGL globe made for this site: countries, borders, dots for tiny
+ * states and one pulse. It draws only when something moves, and the camera is
+ * driven by interruptible springs, so a finger can always grab it mid-flight.
+ */
+
+export type GlobeTheme = "light" | "dark";
+type Vec3 = [number, number, number];
+type Rgb = [number, number, number];
+
+export interface GlobePadding {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+export interface GlobeHandlers {
+  onTap: (code: string | null) => void;
+  onHover: (code: string | null, x: number, y: number) => void;
+  onReady: () => void;
+}
+
+interface CountryShape {
+  code: string;
+  /** lon1, lat1, lon2, lat2 per edge, every ring closed */
+  edges: Float32Array;
+  west: number;
+  east: number;
+  south: number;
+  north: number;
+  lineStart: number;
+  lineCount: number;
+  isTiny: boolean;
+}
+
+interface Palette {
+  space: string;
+  ocean: string;
+  oceanEdge: string;
+  land: string;
+  selected: string;
+  border: string;
+  outline: string;
+  glow: string;
+  glowStrength: number;
+  shade: number;
+}
+
+const PALETTES: Record<GlobeTheme, Palette> = {
+  light: {
+    space: "#F2F2F7",
+    ocean: "#C4E1F6",
+    oceanEdge: "#A3CDEC",
+    land: "#FDFDFB",
+    selected: "#FFD9CC",
+    border: "#BFCBD3",
+    outline: "#7A1B05",
+    glow: "#8CC4F0",
+    glowStrength: 0.5,
+    shade: 0.9,
+  },
+  dark: {
+    space: "#000000",
+    ocean: "#13283F",
+    oceanEdge: "#081422",
+    land: "#525D6A",
+    selected: "#7A5348",
+    border: "#1B2735",
+    outline: "#FFFFFF",
+    glow: "#4C93E0",
+    glowStrength: 0.42,
+    shade: 0.74,
+  },
+};
+
+const RAD = Math.PI / 180;
+const MAX_STEP_DEG = 4;
+const MIN_ZOOM = 0.85;
+const MAX_ZOOM = 14;
+const HOME: { lon: number; lat: number } = { lon: 18, lat: 24 };
+const IDLE_SPIN_DEG_PER_S = 5;
+const TAP_SLOP_PX = 8;
+const PULSE_MS = 1_100;
+const COLOR_SLOTS = 256;
+const MAX_CANVAS_PIXELS = 5_000_000;
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+const wrapLon = (lon: number) => ((((lon + 180) % 360) + 360) % 360) - 180;
+
+function hexToRgb(hex: string): Rgb {
+  const value = parseInt(hex.slice(1), 16);
+  return [(value >> 16) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
+}
+
+function toVec3(lon: number, lat: number): Vec3 {
+  const cosLat = Math.cos(lat * RAD);
+  return [
+    cosLat * Math.sin(lon * RAD),
+    Math.sin(lat * RAD),
+    cosLat * Math.cos(lon * RAD),
+  ];
+}
+
+/** Critically damped spring, solved exactly so any frame length is stable. */
+class Spring {
+  value: number;
+  target: number;
+  velocity = 0;
+
+  constructor(value: number) {
+    this.value = value;
+    this.target = value;
+  }
+
+  set(value: number) {
+    this.value = value;
+    this.target = value;
+    this.velocity = 0;
+  }
+
+  /** Returns true while still moving. */
+  step(seconds: number, response: number, rest: number): boolean {
+    const omega = (2 * Math.PI) / response;
+    const delta = this.value - this.target;
+    const drift = (this.velocity + omega * delta) * seconds;
+    const decay = Math.exp(-omega * seconds);
+    this.value = this.target + (delta + drift) * decay;
+    this.velocity = (this.velocity - omega * drift) * decay;
+    if (
+      Math.abs(this.value - this.target) < rest &&
+      Math.abs(this.velocity) < rest * 10
+    ) {
+      this.set(this.target);
+      return false;
+    }
+    return true;
+  }
+}
+
+// ------------------------------------------------------------------ geometry --
+
+interface GlobeMesh {
+  countries: CountryShape[];
+  vertices: Float32Array; // x, y, z, country slot
+  indices: Uint16Array | Uint32Array;
+  lines: Float32Array; // ax, ay, az, bx, by, bz, slot
+  dots: Float32Array; // x, y, z, slot
+}
+
+function decodeMesh(buffer: ArrayBuffer): GlobeMesh {
+  const headerLength = new Uint32Array(buffer, 0, 1)[0] ?? 0;
+  const header = JSON.parse(
+    new TextDecoder().decode(new Uint8Array(buffer, 4, headerLength)),
+  ) as Array<[string, number[], number]>;
+  const pointCount = header.reduce(
+    (sum, [, rings]) => sum + rings.reduce((a, b) => a + b, 0),
+    0,
+  );
+  const packed = new Int16Array(buffer, 4 + headerLength, pointCount * 2);
+  const triangles = new Uint16Array(buffer, 4 + headerLength + pointCount * 4);
+
+  const lonLat: number[] = new Array<number>(pointCount * 2);
+  for (let i = 0; i < pointCount; i += 1) {
+    lonLat[i * 2] = ((packed[i * 2] ?? 0) / 32767) * 180;
+    lonLat[i * 2 + 1] = ((packed[i * 2 + 1] ?? 0) / 32767) * 90;
+  }
+  const slots: number[] = [];
+  const indices: number[] = [];
+  const lines: number[] = [];
+  const dots: number[] = [];
+  const countries: CountryShape[] = [];
+
+  let point = 0;
+  let triangle = 0;
+
+  header.forEach(([code, rings, triangleCount], slot) => {
+    const edges: number[] = [];
+    const lineStart = lines.length / 7;
+    let west = 180;
+    let east = -180;
+    let south = 90;
+    let north = -90;
+
+    for (const length of rings) {
+      for (let i = 0; i < length; i += 1) {
+        const a = point + i;
+        const b = point + ((i + 1) % length);
+        slots[a] = slot;
+        const lonA = lonLat[a * 2] ?? 0;
+        const latA = lonLat[a * 2 + 1] ?? 0;
+        const lonB = lonLat[b * 2] ?? 0;
+        const latB = lonLat[b * 2 + 1] ?? 0;
+        edges.push(lonA, latA, lonB, latB);
+        west = Math.min(west, lonA);
+        east = Math.max(east, lonA);
+        south = Math.min(south, latA);
+        north = Math.max(north, latA);
+
+        // Map-edge seams (antimeridian, south pole) are not real borders.
+        const isSeam =
+          (Math.abs(lonA) > 179.9 && Math.abs(lonB) > 179.9) ||
+          (latA < -89.9 && latB < -89.9);
+        if (isSeam) continue;
+        const steps = Math.ceil(
+          Math.max(Math.abs(lonB - lonA), Math.abs(latB - latA)) / MAX_STEP_DEG,
+        );
+        for (let s = 0; s < steps; s += 1) {
+          const from = s / steps;
+          const to = (s + 1) / steps;
+          lines.push(
+            ...toVec3(lonA + (lonB - lonA) * from, latA + (latB - latA) * from),
+            ...toVec3(lonA + (lonB - lonA) * to, latA + (latB - latA) * to),
+            slot,
+          );
+        }
+      }
+      point += length;
+    }
+
+    const isTiny = Math.max(east - west, north - south) < 1.1;
+    if (isTiny) {
+      dots.push(...toVec3((west + east) / 2, (south + north) / 2), slot);
+    }
+
+    // Long triangles would cut through the sphere. Every edge is split by the
+    // same rule on both of its sides, so no cracks open between neighbours.
+    const midpoints = new Map<number, number>();
+    const midpoint = (a: number, b: number): number => {
+      const key = a < b ? a * 1e6 + b : b * 1e6 + a;
+      const known = midpoints.get(key);
+      if (known !== undefined) return known;
+      const index = lonLat.length / 2;
+      lonLat.push(
+        ((lonLat[a * 2] ?? 0) + (lonLat[b * 2] ?? 0)) / 2,
+        ((lonLat[a * 2 + 1] ?? 0) + (lonLat[b * 2 + 1] ?? 0)) / 2,
+      );
+      slots[index] = slot;
+      midpoints.set(key, index);
+      return index;
+    };
+    const span = (a: number, b: number) =>
+      Math.max(
+        Math.abs((lonLat[a * 2] ?? 0) - (lonLat[b * 2] ?? 0)),
+        Math.abs((lonLat[a * 2 + 1] ?? 0) - (lonLat[b * 2 + 1] ?? 0)),
+      );
+
+    const stack: number[] = [];
+    for (let i = 0; i < triangleCount * 3; i += 1) {
+      stack.push(triangles[triangle + i] ?? 0);
+    }
+    triangle += triangleCount * 3;
+
+    while (stack.length > 0) {
+      const c = stack.pop() as number;
+      const b = stack.pop() as number;
+      const a = stack.pop() as number;
+      const ab = span(a, b);
+      const bc = span(b, c);
+      const ca = span(c, a);
+      const longest = Math.max(ab, bc, ca);
+      // Always the longest edge: halving a shorter one may never finish.
+      if (longest <= MAX_STEP_DEG) {
+        indices.push(a, b, c);
+      } else if (longest === ab) {
+        const x = midpoint(a, b);
+        stack.push(a, x, c, x, b, c);
+      } else if (longest === bc) {
+        const y = midpoint(b, c);
+        stack.push(a, b, y, a, y, c);
+      } else {
+        const z = midpoint(c, a);
+        stack.push(a, b, z, z, b, c);
+      }
+    }
+
+    countries.push({
+      code,
+      edges: Float32Array.from(edges),
+      west,
+      east,
+      south,
+      north,
+      lineStart,
+      lineCount: lines.length / 7 - lineStart,
+      isTiny,
+    });
+  });
+
+  const vertexCount = lonLat.length / 2;
+  const vertices = new Float32Array(vertexCount * 4);
+  for (let i = 0; i < vertexCount; i += 1) {
+    vertices.set(toVec3(lonLat[i * 2] ?? 0, lonLat[i * 2 + 1] ?? 0), i * 4);
+    vertices[i * 4 + 3] = slots[i] ?? 0;
+  }
+
+  return {
+    countries,
+    vertices,
+    indices:
+      vertexCount > 65_535 ? Uint32Array.from(indices) : Uint16Array.from(indices),
+    lines: Float32Array.from(lines),
+    dots: Float32Array.from(dots),
+  };
+}
+
+// ------------------------------------------------------------------- shaders --
+
+const COMMON = `#version 300 es
+precision highp float;
+uniform mat3 u_rot;
+uniform vec3 u_view; // center x, center y, radius (css px)
+uniform vec2 u_size;
+uniform sampler2D u_colors;
+vec2 toScreen(vec3 p) { return vec2(u_view.x + p.x * u_view.z, u_view.y - p.y * u_view.z); }
+vec4 toClip(vec2 s) { return vec4(s.x / u_size.x * 2.0 - 1.0, 1.0 - s.y / u_size.y * 2.0, 0.0, 1.0); }
+`;
+
+const SHADERS = {
+  ball: [
+    `${COMMON}
+out vec2 v_px;
+void main() {
+  vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+  v_px = corner * u_size;
+  gl_Position = toClip(v_px);
+}`,
+    `#version 300 es
+precision highp float;
+uniform vec3 u_view;
+uniform vec3 u_ocean, u_edge, u_glow, u_space;
+uniform float u_glowStrength;
+in vec2 v_px;
+out vec4 o;
+void main() {
+  vec2 d = (v_px - u_view.xy) / u_view.z;
+  float r = length(d);
+  float aa = 1.0 / u_view.z;
+  float z = sqrt(max(0.0, 1.0 - r * r));
+  float light = clamp(dot(vec3(d.x, -d.y, z), normalize(vec3(-0.45, 0.6, 0.75))), 0.0, 1.0);
+  vec3 ball = mix(u_edge, u_ocean, smoothstep(0.0, 0.85, light));
+  ball = mix(ball, u_glow, pow(1.0 - z, 4.0) * 0.45 * u_glowStrength);
+  float halo = exp(-max(0.0, r - 1.0) * 13.0) * (0.55 + 0.45 * clamp(dot(d, vec2(-0.5, -0.7)), 0.0, 1.0));
+  vec3 outside = mix(u_space, u_glow, halo * u_glowStrength);
+  float noise = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  o = vec4(mix(ball, outside, smoothstep(1.0 - aa, 1.0 + aa, r)) + noise / 255.0, 1.0);
+}`,
+  ],
+  land: [
+    `${COMMON}
+layout(location = 0) in vec4 a_point;
+out vec3 v_color;
+out vec3 v_normal;
+void main() {
+  vec3 p = u_rot * a_point.xyz;
+  v_normal = p;
+  v_color = texelFetch(u_colors, ivec2(int(a_point.w), 0), 0).rgb;
+  gl_Position = toClip(toScreen(p));
+}`,
+    `#version 300 es
+precision highp float;
+uniform float u_shade; // brightness on the far side of the light
+in vec3 v_color;
+in vec3 v_normal;
+out vec4 o;
+void main() {
+  float light = clamp(dot(v_normal, normalize(vec3(-0.45, 0.6, 0.75))), 0.0, 1.0);
+  o = vec4(v_color * mix(u_shade, 1.0, smoothstep(0.0, 0.8, light)), 1.0);
+}`,
+  ],
+  line: [
+    `${COMMON}
+uniform float u_width;
+layout(location = 0) in vec3 a_from;
+layout(location = 1) in vec3 a_to;
+out float v_side;
+out float v_fade;
+void main() {
+  vec3 a = u_rot * a_from;
+  vec3 b = u_rot * a_to;
+  vec2 pa = toScreen(a);
+  vec2 pb = toScreen(b);
+  vec2 along = pb - pa;
+  float len = max(length(along), 0.0001);
+  along /= len;
+  float side = float(gl_VertexID & 1) * 2.0 - 1.0;
+  float end = float(gl_VertexID >> 1);
+  float half_ = u_width * 0.5 + 0.5;
+  vec2 p = mix(pa, pb, end) + vec2(-along.y, along.x) * side * half_
+    + along * (end * 2.0 - 1.0) * u_width * 0.35;
+  float z = min(a.z, b.z);
+  v_side = side * half_;
+  v_fade = smoothstep(0.0, 0.25, z);
+  gl_Position = z < 0.0 ? vec4(2.0, 2.0, 0.0, 1.0) : toClip(p);
+}`,
+    `#version 300 es
+precision highp float;
+uniform vec4 u_color;
+uniform float u_width;
+in float v_side;
+in float v_fade;
+out vec4 o;
+void main() {
+  float a = clamp(u_width * 0.5 + 0.5 - abs(v_side), 0.0, 1.0) * u_color.a * v_fade;
+  o = vec4(u_color.rgb * a, a);
+}`,
+  ],
+  dot: [
+    `${COMMON}
+uniform float u_radius;
+layout(location = 0) in vec4 a_point;
+out vec2 v_uv;
+out vec3 v_color;
+void main() {
+  vec3 p = u_rot * a_point.xyz;
+  vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;
+  v_uv = corner * (u_radius + 1.0);
+  v_color = texelFetch(u_colors, ivec2(int(a_point.w), 0), 0).rgb;
+  gl_Position = p.z < 0.05 ? vec4(2.0, 2.0, 0.0, 1.0) : toClip(toScreen(p) + v_uv);
+}`,
+    `#version 300 es
+precision highp float;
+uniform float u_radius;
+uniform float u_ring; // 0 = filled dot, 1 = pulse
+uniform vec4 u_color;
+in vec2 v_uv;
+in vec3 v_color;
+out vec4 o;
+void main() {
+  float r = length(v_uv);
+  float disc = clamp(u_radius + 0.5 - r, 0.0, 1.0);
+  float rim = disc * clamp(r - u_radius + 2.5, 0.0, 1.0);
+  vec3 color = mix(mix(v_color, u_color.rgb, rim), u_color.rgb, u_ring);
+  float a = mix(disc, disc * 0.22 + rim * 0.78, u_ring) * u_color.a;
+  o = vec4(color * a, a);
+}`,
+  ],
+} as const;
+
+type ProgramName = keyof typeof SHADERS;
+
+interface Program {
+  handle: WebGLProgram;
+  uniform: (name: string) => WebGLUniformLocation | null;
+}
+
+function buildProgram(
+  gl: WebGL2RenderingContext,
+  [vertex, fragment]: readonly [string, string],
+): Program {
+  const handle = gl.createProgram();
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ] as const) {
+    const shader = gl.createShader(type);
+    if (!shader) throw new Error("WebGL is unavailable");
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(handle, shader);
+  }
+  gl.linkProgram(handle);
+  if (!gl.getProgramParameter(handle, gl.LINK_STATUS) && !gl.isContextLost()) {
+    throw new Error(gl.getProgramInfoLog(handle) ?? "Shader link failed");
+  }
+  const locations = new Map<string, WebGLUniformLocation | null>();
+  return {
+    handle,
+    uniform: (name) => {
+      const known = locations.get(name);
+      if (known !== undefined) return known;
+      const location = gl.getUniformLocation(handle, name);
+      locations.set(name, location);
+      return location;
+    },
+  };
+}
+
+interface Gpu {
+  programs: Record<ProgramName, Program>;
+  empty: WebGLVertexArrayObject;
+  land: WebGLVertexArrayObject;
+  lines: WebGLVertexArrayObject;
+  lineBuffer: WebGLBuffer;
+  dots: WebGLVertexArrayObject;
+  pulse: WebGLVertexArrayObject;
+  pulseBuffer: WebGLBuffer;
+  colors: WebGLTexture;
+}
+
+// --------------------------------------------------------------------- globe --
+
+export class Globe {
+  private readonly gl: WebGL2RenderingContext;
+  private gpu: Gpu | null = null;
+  private mesh: GlobeMesh | null = null;
+  private slotByCode = new Map<string, number>();
+
+  private width = 1;
+  private height = 1;
+  private pixelRatio = 1;
+  private maxPixelRatio = 2.5;
+  private slowFrames = 0;
+  private padding: GlobePadding = { top: 0, right: 0, bottom: 0, left: 0 };
+
+  private lon = new Spring(HOME.lon - 40);
+  private lat = new Spring(HOME.lat);
+  private zoom = new Spring(Math.log(0.9)); // logarithmic, so zooming feels even
+  private centerX = new Spring(0);
+  private centerY = new Spring(0);
+  private response = 0.55;
+
+  private rotation = new Float32Array(9);
+  private isSpinning = true;
+  private isPaused = false;
+  private isGliding = false;
+  private glideLon = 0;
+  private glideLat = 0;
+
+  private palette: Palette = PALETTES.dark;
+  private heat: Readonly<Record<string, string>> = {};
+  private selected: string | null = null;
+  private hovered: string | null = null;
+  private colorNow = new Float32Array(COLOR_SLOTS * 3);
+  private colorTarget = new Float32Array(COLOR_SLOTS * 3);
+  private colorBytes = new Uint8Array(COLOR_SLOTS * 4).fill(255);
+  private isColoring = false;
+  private hasColors = false;
+  private spaceNow: Rgb = hexToRgb(PALETTES.dark.space);
+
+  private pulseColor: Rgb = [1, 0.3, 0.1];
+  private pulseStart = 0;
+
+  private pointers = new Map<number, { x: number; y: number }>();
+  private grab: Vec3 | null = null;
+  private pinchDistance = 0;
+  private downAt = { x: 0, y: 0, time: 0 };
+  private isTap = false;
+  private lastTap = { x: 0, y: 0, time: 0 };
+  private trail: Array<{ time: number; lon: number; lat: number }> = [];
+
+  private frame = 0;
+  private lastTime = 0;
+  private readonly reducedMotion: boolean;
+  private readonly abort = new AbortController();
+  private readonly resizer: ResizeObserver;
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly handlers: GlobeHandlers,
+    dataUrl: string,
+  ) {
+    const gl = canvas.getContext("webgl2", {
+      alpha: false,
+      antialias: true,
+      depth: false,
+      stencil: false,
+      powerPreference: "high-performance",
+    });
+    if (!gl) throw new Error("WebGL is unavailable");
+    this.gl = gl;
+    this.reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (this.reducedMotion) this.isSpinning = false;
+
+    this.resizer = new ResizeObserver(() => this.resize());
+    this.resizer.observe(canvas);
+    this.listen();
+    this.resize();
+    this.centerX.set(this.centerX.target);
+    this.centerY.set(this.centerY.target);
+
+    void fetch(dataUrl, { signal: this.abort.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Globe data: ${response.status}`);
+        return response.arrayBuffer();
+      })
+      .then((buffer) => {
+        this.mesh = decodeMesh(buffer);
+        this.mesh.countries.forEach(({ code }, slot) =>
+          this.slotByCode.set(code, slot),
+        );
+        this.upload();
+        this.refreshColors(true);
+        this.lon.target = HOME.lon;
+        this.zoom.target = 0;
+        this.response = 0.8;
+        this.handlers.onReady();
+        this.wake();
+      })
+      .catch((error: unknown) => {
+        if (!this.abort.signal.aborted) console.error(error);
+      });
+  }
+
+  destroy() {
+    this.abort.abort();
+    this.resizer.disconnect();
+    cancelAnimationFrame(this.frame);
+    this.frame = -1;
+  }
+
+  // -- public controls
+
+  setTheme(theme: GlobeTheme) {
+    this.palette = PALETTES[theme];
+    this.refreshColors(!this.hasColors);
+    if (!this.hasColors) this.spaceNow = hexToRgb(this.palette.space);
+    this.wake();
+  }
+
+  setHeat(heat: Readonly<Record<string, string>>) {
+    this.heat = heat;
+    this.refreshColors(false);
+  }
+
+  setPadding(padding: GlobePadding) {
+    this.padding = padding;
+    this.placeCenter();
+    this.wake();
+  }
+
+  /** Stops idle motion while a panel covers the globe. */
+  setPaused(paused: boolean) {
+    this.isPaused = paused;
+    this.wake();
+  }
+
+  select(code: string | null) {
+    if (this.selected === code) return;
+    this.selected = code;
+    this.refreshColors(false);
+    this.wake();
+  }
+
+  flyToCountry(code: string, fallback: readonly [number, number]) {
+    const shape = this.mesh?.countries[this.slotByCode.get(code) ?? -1];
+    let zoom = 2.6;
+    if (shape) {
+      const spanLon =
+        Math.min(120, shape.east - shape.west) *
+        Math.cos(((shape.north + shape.south) / 2) * RAD);
+      const span = Math.max(3, spanLon, shape.north - shape.south);
+      const visible = Math.min(
+        this.width - this.padding.left - this.padding.right,
+        this.height - this.padding.top - this.padding.bottom,
+      );
+      zoom =
+        (visible * 0.55) / (2 * this.baseRadius() * Math.sin((span / 2) * RAD));
+    }
+    this.flyTo(fallback[0], fallback[1], clamp(zoom, 1.35, 4.5), 0.5);
+  }
+
+  goHome() {
+    this.flyTo(this.lon.value, HOME.lat, 1, 0.5);
+    this.isSpinning = !this.reducedMotion;
+  }
+
+  zoomBy(factor: number) {
+    this.settle();
+    this.response = 0.3;
+    this.zoom.target = clamp(
+      this.zoom.target + Math.log(factor),
+      Math.log(MIN_ZOOM),
+      Math.log(MAX_ZOOM),
+    );
+    this.wake();
+  }
+
+  pulse(code: string, coordinates: readonly [number, number], color: string) {
+    if (!this.gpu) return;
+    const { gl } = this;
+    this.pulseColor = hexToRgb(color);
+    this.pulseStart = performance.now();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.gpu.pulseBuffer);
+    gl.bufferSubData(
+      gl.ARRAY_BUFFER,
+      0,
+      Float32Array.of(
+        ...toVec3(coordinates[0], coordinates[1]),
+        this.slotByCode.get(code) ?? 0,
+      ),
+    );
+    this.wake();
+  }
+
+  // -- camera
+
+  private baseRadius() {
+    const width = this.width - this.padding.left - this.padding.right;
+    const height = this.height - this.padding.top - this.padding.bottom;
+    return Math.max(90, Math.min(width * 0.46, height * 0.47));
+  }
+
+  private radius() {
+    return this.baseRadiusNow * Math.exp(this.zoom.value);
+  }
+
+  private baseRadiusNow = 100;
+
+  private placeCenter() {
+    const { left, right, top, bottom } = this.padding;
+    this.centerX.target = left + (this.width - left - right) / 2;
+    this.centerY.target = top + (this.height - top - bottom) / 2;
+  }
+
+  private flyTo(lon: number, lat: number, zoom: number, response: number) {
+    this.settle();
+    this.isSpinning = false;
+    // Take the short way around the planet.
+    this.lon.target = this.lon.value + wrapLon(lon - this.lon.value);
+    this.lat.target = lat;
+    this.zoom.target = Math.log(zoom);
+    this.response = response;
+    if (this.reducedMotion) {
+      this.lon.set(this.lon.target);
+      this.lat.set(this.lat.target);
+      this.zoom.set(this.zoom.target);
+    }
+    this.wake();
+  }
+
+  /** Drop any fling or spin, keeping the camera where it is. */
+  private settle() {
+    this.isGliding = false;
+    this.lon.set(this.lon.value);
+    this.lat.set(this.lat.value);
+  }
+
+  /** Screen point → unit vector in view space, or null off the globe. */
+  private toView(x: number, y: number): Vec3 | null {
+    const radius = this.radius();
+    const vx = (x - this.centerX.value) / radius;
+    const vy = (this.centerY.value - y) / radius;
+    const rest = 1 - vx * vx - vy * vy;
+    return rest < 0 ? null : [vx, vy, Math.sqrt(rest)];
+  }
+
+  /** View space → globe space, undoing the camera tilt and turn. */
+  private toGlobe([vx, vy, vz]: Vec3): Vec3 {
+    const lat = this.lat.value * RAD;
+    const lon = this.lon.value * RAD;
+    const y = vy * Math.cos(lat) + vz * Math.sin(lat);
+    const z = vz * Math.cos(lat) - vy * Math.sin(lat);
+    return [
+      vx * Math.cos(lon) + z * Math.sin(lon),
+      y,
+      z * Math.cos(lon) - vx * Math.sin(lon),
+    ];
+  }
+
+  /** Turns the globe so the grabbed place stays under the finger. */
+  private dragTo(x: number, y: number, dx: number, dy: number) {
+    const view = this.toView(x, y);
+    const nearCenter = view !== null && view[2] > 0.5;
+    if (this.grab && view && nearCenter) {
+      const [gx, gy, gz] = this.grab;
+      const flat = Math.hypot(gx, gz);
+      if (Math.abs(view[0]) < flat * 0.98) {
+        const turn = Math.asin(view[0] / flat);
+        const lat =
+          Math.atan2(gy, flat * Math.cos(turn)) - Math.atan2(view[1], view[2]);
+        if (Math.abs(lat) < 85 * RAD) {
+          const lon = Math.atan2(gx, gz) - turn;
+          this.lon.set(this.lon.value + wrapLon(lon / RAD - this.lon.value));
+          this.lat.set(lat / RAD);
+          return;
+        }
+      }
+    }
+    // Near the rim the exact solution races; follow the finger evenly instead.
+    const perPixel = 1 / RAD / this.radius();
+    const cosLat = Math.max(0.35, Math.cos(this.lat.value * RAD));
+    this.lon.set(this.lon.value - (dx * perPixel) / cosLat);
+    this.lat.set(clamp(this.lat.value + dy * perPixel, -85, 85));
+    this.grab = view && view[2] > 0.5 ? this.toGlobe(view) : null;
+  }
+
+  private zoomAt(x: number, y: number, logDelta: number) {
+    const before = this.toView(x, y);
+    const anchor = before && before[2] > 0.3 ? this.toGlobe(before) : null;
+    this.zoom.set(
+      clamp(this.zoom.value + logDelta, Math.log(MIN_ZOOM), Math.log(MAX_ZOOM)),
+    );
+    if (!anchor) return;
+    const held = this.grab;
+    this.grab = anchor;
+    this.dragTo(x, y, 0, 0);
+    this.grab = held;
+  }
+
+  // -- input
+
+  private listen() {
+    const { canvas } = this;
+    const options = { signal: this.abort.signal };
+    const active = { signal: this.abort.signal, passive: false };
+
+    const local = (event: PointerEvent | WheelEvent) => {
+      // The canvas fills the window, so client coordinates are canvas ones.
+      return { x: event.clientX, y: event.clientY };
+    };
+
+    canvas.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        const point = local(event);
+        try {
+          canvas.setPointerCapture(event.pointerId);
+        } catch {
+          // The pointer is already gone.
+        }
+        this.pointers.set(event.pointerId, point);
+        const wasMoving = this.isGliding;
+        this.settle();
+        this.zoom.set(this.zoom.value);
+        this.isSpinning = false;
+        this.trail = [];
+        this.setHover(null, 0, 0);
+        if (this.pointers.size === 1) {
+          this.downAt = { ...point, time: event.timeStamp };
+          this.isTap = !wasMoving;
+          this.regrab();
+        } else {
+          this.isTap = false;
+          this.startPinch();
+        }
+        this.wake();
+      },
+      options,
+    );
+
+    canvas.addEventListener(
+      "pointermove",
+      (event) => {
+        const point = local(event);
+        const previous = this.pointers.get(event.pointerId);
+        if (!previous) {
+          if (event.pointerType === "mouse") {
+            this.setHover(this.pick(point.x, point.y), point.x, point.y);
+          }
+          return;
+        }
+        if (
+          this.isTap &&
+          Math.hypot(point.x - this.downAt.x, point.y - this.downAt.y) <
+            TAP_SLOP_PX
+        ) {
+          return;
+        }
+        this.isTap = false;
+        this.pointers.set(event.pointerId, point);
+
+        if (this.pointers.size === 1) {
+          this.dragTo(
+            point.x,
+            point.y,
+            point.x - previous.x,
+            point.y - previous.y,
+          );
+        } else {
+          const { x, y, distance } = this.pinchState();
+          if (this.pinchDistance > 0 && distance > 0) {
+            this.zoomAt(x, y, Math.log(distance / this.pinchDistance));
+          }
+          this.pinchDistance = distance;
+          this.dragTo(
+            x,
+            y,
+            (point.x - previous.x) / 2,
+            (point.y - previous.y) / 2,
+          );
+        }
+        this.trail.push({
+          time: event.timeStamp,
+          lon: this.lon.value,
+          lat: this.lat.value,
+        });
+        if (this.trail.length > 8) this.trail.shift();
+        this.wake();
+      },
+      options,
+    );
+
+    const release = (event: PointerEvent) => {
+      if (!this.pointers.delete(event.pointerId)) return;
+      if (this.pointers.size > 0) {
+        this.trail = [];
+        this.regrab();
+        return;
+      }
+      this.grab = null;
+      if (event.type === "pointercancel") return;
+      if (this.isTap) {
+        this.handleTap(event);
+        return;
+      }
+      const recent = this.trail.filter(
+        (sample) => event.timeStamp - sample.time < 90,
+      );
+      const first = recent[0];
+      const last = recent.at(-1);
+      if (!first || !last || last.time - first.time < 8 || this.reducedMotion) {
+        return;
+      }
+      const seconds = (last.time - first.time) / 1_000;
+      const limit = 420 / Math.exp(Math.max(0, this.zoom.value));
+      this.glideLon = clamp((last.lon - first.lon) / seconds, -limit, limit);
+      this.glideLat = clamp((last.lat - first.lat) / seconds, -limit, limit);
+      this.isGliding = true;
+      this.wake();
+    };
+    canvas.addEventListener("pointerup", release, options);
+    canvas.addEventListener("pointercancel", release, options);
+    canvas.addEventListener(
+      "pointerleave",
+      () => this.setHover(null, 0, 0),
+      options,
+    );
+
+    canvas.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        const { x, y } = local(event);
+        const lines = event.deltaMode === 1 ? 16 : 1;
+        const speed = event.ctrlKey ? 0.011 : 0.0022;
+        this.settle();
+        this.isSpinning = false;
+        this.zoomAt(x, y, clamp(-event.deltaY * lines * speed, -0.35, 0.35));
+        this.setHover(null, 0, 0);
+        this.wake();
+      },
+      active,
+    );
+    // Safari would otherwise zoom the whole page on a pinch.
+    canvas.addEventListener("gesturestart", (e) => e.preventDefault(), active);
+    canvas.addEventListener(
+      "webglcontextlost",
+      (event) => {
+        event.preventDefault();
+        this.gpu = null;
+      },
+      active,
+    );
+    canvas.addEventListener(
+      "webglcontextrestored",
+      () => {
+        this.upload();
+        this.uploadColors();
+        this.wake();
+      },
+      options,
+    );
+  }
+
+  private regrab() {
+    const [point] = this.pointers.values();
+    const view = point ? this.toView(point.x, point.y) : null;
+    this.grab = view && view[2] > 0.5 ? this.toGlobe(view) : null;
+  }
+
+  private pinchState() {
+    const [a, b] = [...this.pointers.values()];
+    if (!a || !b) return { x: 0, y: 0, distance: 0 };
+    return {
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
+      distance: Math.hypot(a.x - b.x, a.y - b.y),
+    };
+  }
+
+  private startPinch() {
+    const { x, y, distance } = this.pinchState();
+    this.pinchDistance = distance;
+    const view = this.toView(x, y);
+    this.grab = view && view[2] > 0.5 ? this.toGlobe(view) : null;
+  }
+
+  private handleTap(event: PointerEvent) {
+    const { x, y } = { x: event.clientX, y: event.clientY };
+    const isDouble =
+      event.timeStamp - this.lastTap.time < 300 &&
+      Math.hypot(x - this.lastTap.x, y - this.lastTap.y) < 30;
+    this.lastTap = { x, y, time: isDouble ? 0 : event.timeStamp };
+    if (isDouble && this.selected === null) {
+      this.zoomBy(2);
+      return;
+    }
+    this.handlers.onTap(this.pick(x, y, event.pointerType === "mouse" ? 6 : 18));
+  }
+
+  private setHover(code: string | null, x: number, y: number) {
+    if (code !== this.hovered) {
+      this.hovered = code;
+      this.canvas.style.cursor = code ? "pointer" : "";
+      this.refreshColors(false);
+    }
+    this.handlers.onHover(code, x, y);
+  }
+
+  private pick(x: number, y: number, slop = 4): string | null {
+    const view = this.toView(x, y);
+    if (!view || !this.mesh) return null;
+
+    // Tiny states win when the finger lands on their dot.
+    if (this.dotRadius() > 0) {
+      const { dots, countries } = this.mesh;
+      let best: string | null = null;
+      let bestDistance = this.dotRadius() + slop;
+      for (let i = 0; i < dots.length; i += 4) {
+        const p = this.project(dots[i] ?? 0, dots[i + 1] ?? 0, dots[i + 2] ?? 0);
+        if (p[2] < 0.05) continue;
+        const distance = Math.hypot(p[0] - x, p[1] - y);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = countries[dots[i + 3] ?? 0]?.code ?? null;
+        }
+      }
+      if (best) return best;
+    }
+
+    const [gx, gy, gz] = this.toGlobe(view);
+    const lat = Math.asin(clamp(gy, -1, 1)) / RAD;
+    const lon = Math.atan2(gx, gz) / RAD;
+    for (const shape of this.mesh.countries) {
+      if (
+        lon < shape.west ||
+        lon > shape.east ||
+        lat < shape.south ||
+        lat > shape.north
+      ) {
+        continue;
+      }
+      let inside = false;
+      const { edges } = shape;
+      for (let i = 0; i < edges.length; i += 4) {
+        const latA = edges[i + 1] ?? 0;
+        const latB = edges[i + 3] ?? 0;
+        if (latA > lat === latB > lat) continue;
+        const lonA = edges[i] ?? 0;
+        const lonB = edges[i + 2] ?? 0;
+        if (lon < ((lonB - lonA) * (lat - latA)) / (latB - latA) + lonA) {
+          inside = !inside;
+        }
+      }
+      if (inside) return shape.code;
+    }
+    return null;
+  }
+
+  private project(x: number, y: number, z: number): Vec3 {
+    const r = this.rotation;
+    const vx = (r[0] ?? 0) * x + (r[3] ?? 0) * y + (r[6] ?? 0) * z;
+    const vy = (r[1] ?? 0) * x + (r[4] ?? 0) * y + (r[7] ?? 0) * z;
+    const vz = (r[2] ?? 0) * x + (r[5] ?? 0) * y + (r[8] ?? 0) * z;
+    const radius = this.radius();
+    return [this.centerX.value + vx * radius, this.centerY.value - vy * radius, vz];
+  }
+
+  private dotRadius() {
+    const zoom = Math.exp(this.zoom.value);
+    return zoom < 1.7 ? 0 : clamp(1.5 + zoom * 0.7, 2.5, 6);
+  }
+
+  // -- colour
+
+  private refreshColors(instantly: boolean) {
+    if (!this.mesh) return;
+    const { palette, colorTarget } = this;
+    const land = hexToRgb(palette.land);
+    const picked = hexToRgb(palette.selected);
+    this.mesh.countries.forEach(({ code }, slot) => {
+      const heat = this.heat[code];
+      let color = heat ? hexToRgb(heat) : land;
+      if (code === this.selected || code === this.hovered) {
+        const strength = code === this.selected ? 1 : 0.55;
+        const toward = heat ? ([1, 1, 1] as const) : picked;
+        const amount = heat ? strength * 0.18 : strength;
+        color = color.map(
+          (channel, i) => channel + ((toward[i] ?? 0) - channel) * amount,
+        ) as Rgb;
+      }
+      colorTarget.set(color, slot * 3);
+    });
+    if (instantly) {
+      this.colorNow.set(colorTarget);
+      this.hasColors = true;
+      this.uploadColors();
+    } else {
+      this.isColoring = true;
+    }
+    this.wake();
+  }
+
+  private stepColors(seconds: number): boolean {
+    const blend = 1 - Math.exp(-seconds / 0.09);
+    let largest = 0;
+    for (let i = 0; i < this.colorNow.length; i += 1) {
+      const delta = (this.colorTarget[i] ?? 0) - (this.colorNow[i] ?? 0);
+      this.colorNow[i] = (this.colorNow[i] ?? 0) + delta * blend;
+      largest = Math.max(largest, Math.abs(delta));
+    }
+    const moving = largest > 0.003;
+    if (!moving) this.colorNow.set(this.colorTarget);
+    this.uploadColors();
+    return moving;
+  }
+
+  private uploadColors() {
+    if (!this.gpu) return;
+    const { gl, colorNow, colorBytes } = this;
+    for (let slot = 0; slot < COLOR_SLOTS; slot += 1) {
+      for (let c = 0; c < 3; c += 1) {
+        colorBytes[slot * 4 + c] = Math.round((colorNow[slot * 3 + c] ?? 0) * 255);
+      }
+    }
+    gl.bindTexture(gl.TEXTURE_2D, this.gpu.colors);
+    gl.texSubImage2D(
+      gl.TEXTURE_2D, 0, 0, 0, COLOR_SLOTS, 1, gl.RGBA, gl.UNSIGNED_BYTE, colorBytes,
+    );
+  }
+
+  // -- drawing
+
+  private upload() {
+    const { gl, mesh } = this;
+    if (!mesh || gl.isContextLost()) return;
+
+    const buffer = (target: number, data: ArrayBufferView, usage: number) => {
+      const handle = gl.createBuffer();
+      gl.bindBuffer(target, handle);
+      gl.bufferData(target, data, usage);
+      return handle;
+    };
+    const attribute = (index: number, size: number, stride: number, offset: number, divisor: number) => {
+      gl.enableVertexAttribArray(index);
+      gl.vertexAttribPointer(index, size, gl.FLOAT, false, stride, offset);
+      gl.vertexAttribDivisor(index, divisor);
+    };
+
+    const land = gl.createVertexArray();
+    gl.bindVertexArray(land);
+    buffer(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
+    attribute(0, 4, 16, 0, 0);
+    buffer(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
+
+    const lines = gl.createVertexArray();
+    gl.bindVertexArray(lines);
+    const lineBuffer = buffer(gl.ARRAY_BUFFER, mesh.lines, gl.STATIC_DRAW);
+    attribute(0, 3, 28, 0, 1);
+    attribute(1, 3, 28, 12, 1);
+
+    const dots = gl.createVertexArray();
+    gl.bindVertexArray(dots);
+    buffer(gl.ARRAY_BUFFER, mesh.dots, gl.STATIC_DRAW);
+    attribute(0, 4, 16, 0, 1);
+
+    const pulse = gl.createVertexArray();
+    gl.bindVertexArray(pulse);
+    const pulseBuffer = buffer(gl.ARRAY_BUFFER, new Float32Array(4), gl.DYNAMIC_DRAW);
+    attribute(0, 4, 16, 0, 1);
+
+    const colors = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, colors);
+    gl.texImage2D(
+      gl.TEXTURE_2D, 0, gl.RGBA8, COLOR_SLOTS, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null,
+    );
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+
+    this.gpu = {
+      programs: {
+        ball: buildProgram(gl, SHADERS.ball),
+        land: buildProgram(gl, SHADERS.land),
+        line: buildProgram(gl, SHADERS.line),
+        dot: buildProgram(gl, SHADERS.dot),
+      },
+      empty: gl.createVertexArray(),
+      land,
+      lines,
+      lineBuffer,
+      dots,
+      pulse,
+      pulseBuffer,
+      colors,
+    };
+  }
+
+  private resize() {
+    const width = this.canvas.clientWidth;
+    const height = this.canvas.clientHeight;
+    if (width === 0 || height === 0) return;
+    this.width = width;
+    this.height = height;
+    this.pixelRatio = Math.max(
+      1,
+      Math.min(
+        window.devicePixelRatio || 1,
+        this.maxPixelRatio,
+        Math.sqrt(MAX_CANVAS_PIXELS / (width * height)),
+      ),
+    );
+    this.canvas.width = Math.round(width * this.pixelRatio);
+    this.canvas.height = Math.round(height * this.pixelRatio);
+    this.placeCenter();
+    if (!this.mesh) {
+      this.centerX.set(this.centerX.target);
+      this.centerY.set(this.centerY.target);
+    }
+    this.baseRadiusNow = this.baseRadius();
+    // Resizing clears the canvas, so repaint before the browser shows it.
+    this.draw(performance.now());
+    this.wake();
+  }
+
+  private wake() {
+    if (this.frame !== 0) return;
+    this.lastTime = 0;
+    this.frame = requestAnimationFrame(this.tick);
+  }
+
+  private readonly tick = (now: number) => {
+    this.frame = 0;
+    const elapsed = this.lastTime === 0 ? 16 : now - this.lastTime;
+    this.lastTime = now;
+    this.watchFrameRate(elapsed);
+    const seconds = Math.min(elapsed, 64) / 1_000;
+    let moving = false;
+
+    if (this.isGliding) {
+      const decay = Math.exp(-seconds / 0.325); // UIScrollView's normal glide
+      this.lon.set(this.lon.value + this.glideLon * seconds);
+      this.lat.set(clamp(this.lat.value + this.glideLat * seconds, -85, 85));
+      this.glideLon *= decay;
+      this.glideLat *= decay;
+      const slowest = 1.5 / Math.exp(Math.max(0, this.zoom.value));
+      this.isGliding =
+        Math.hypot(this.glideLon, this.glideLat) > slowest;
+      moving = true;
+    } else if (this.pointers.size === 0) {
+      if (this.isSpinning && !this.isPaused && this.mesh) {
+        this.lon.target += IDLE_SPIN_DEG_PER_S * seconds;
+        moving = true;
+      }
+      moving = this.lon.step(seconds, this.response, 0.002) || moving;
+      moving = this.lat.step(seconds, this.response, 0.002) || moving;
+    }
+    moving = this.zoom.step(seconds, this.response, 0.0005) || moving;
+    moving = this.centerX.step(seconds, 0.5, 0.1) || moving;
+    moving = this.centerY.step(seconds, 0.5, 0.1) || moving;
+
+    const base = this.baseRadius();
+    const gap = base - this.baseRadiusNow;
+    if (Math.abs(gap) > 0.1) {
+      this.baseRadiusNow += gap * (1 - Math.exp(-seconds / 0.11));
+      moving = true;
+    } else {
+      this.baseRadiusNow = base;
+    }
+
+    if (this.isColoring) {
+      this.isColoring = this.stepColors(seconds);
+      moving = true;
+    }
+    const space = hexToRgb(this.palette.space);
+    const blend = 1 - Math.exp(-seconds / 0.09);
+    for (let i = 0; i < 3; i += 1) {
+      const delta = (space[i] ?? 0) - (this.spaceNow[i] ?? 0);
+      if (Math.abs(delta) < 0.003) this.spaceNow[i] = space[i] ?? 0;
+      else {
+        this.spaceNow[i] = (this.spaceNow[i] ?? 0) + delta * blend;
+        moving = true;
+      }
+    }
+    if (this.pulseStart > 0) moving = true;
+
+    this.draw(now);
+    if (moving && this.frame === 0) {
+      this.frame = requestAnimationFrame(this.tick);
+    }
+  };
+
+  /** On a phone that can't keep up, trade a little sharpness for smoothness. */
+  private watchFrameRate(elapsed: number) {
+    if (elapsed > 21 && elapsed < 100) this.slowFrames += 1;
+    else this.slowFrames = Math.max(0, this.slowFrames - 0.5);
+    if (this.slowFrames > 24 && this.maxPixelRatio > 1.25) {
+      this.slowFrames = 0;
+      this.maxPixelRatio = Math.max(1.25, Math.min(this.maxPixelRatio, this.pixelRatio) - 0.5);
+      this.resize();
+    }
+  }
+
+  private draw(now: number) {
+    const { gl, gpu, mesh, palette, rotation } = this;
+    if (gl.isContextLost()) return;
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    if (!gpu || !mesh) {
+      gl.clearColor(...this.spaceNow, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      return;
+    }
+
+    const lon = this.lon.value * RAD;
+    const lat = this.lat.value * RAD;
+    const [sinLon, cosLon, sinLat, cosLat] = [
+      Math.sin(lon), Math.cos(lon), Math.sin(lat), Math.cos(lat),
+    ];
+    // Column-major: turn by longitude, then tilt by latitude.
+    rotation.set([
+      cosLon, -sinLat * sinLon, cosLat * sinLon,
+      0, cosLat, sinLat,
+      -sinLon, -sinLat * cosLon, cosLat * cosLon,
+    ]);
+
+    const radius = this.radius();
+    const zoom = Math.exp(this.zoom.value);
+    const bind = (name: ProgramName) => {
+      const program = gpu.programs[name];
+      gl.useProgram(program.handle);
+      gl.uniformMatrix3fv(program.uniform("u_rot"), false, rotation);
+      gl.uniform3f(
+        program.uniform("u_view"), this.centerX.value, this.centerY.value, radius,
+      );
+      gl.uniform2f(program.uniform("u_size"), this.width, this.height);
+      return program;
+    };
+
+    gl.disable(gl.BLEND);
+    gl.disable(gl.CULL_FACE);
+    const ball = bind("ball");
+    gl.uniform3f(ball.uniform("u_space"), ...this.spaceNow);
+    gl.uniform3f(ball.uniform("u_ocean"), ...hexToRgb(palette.ocean));
+    gl.uniform3f(ball.uniform("u_edge"), ...hexToRgb(palette.oceanEdge));
+    gl.uniform3f(ball.uniform("u_glow"), ...hexToRgb(palette.glow));
+    gl.uniform1f(ball.uniform("u_glowStrength"), palette.glowStrength);
+    gl.bindVertexArray(gpu.empty);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    gl.bindTexture(gl.TEXTURE_2D, gpu.colors);
+    gl.enable(gl.CULL_FACE);
+    gl.uniform1f(bind("land").uniform("u_shade"), palette.shade);
+    gl.bindVertexArray(gpu.land);
+    gl.drawElements(
+      gl.TRIANGLES,
+      mesh.indices.length,
+      mesh.indices instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
+      0,
+    );
+    gl.disable(gl.CULL_FACE);
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    const line = bind("line");
+    gl.bindVertexArray(gpu.lines);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gpu.lineBuffer);
+    const drawLines = (start: number, count: number, width: number, color: string) => {
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, start * 28);
+      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, start * 28 + 12);
+      gl.uniform1f(line.uniform("u_width"), width);
+      gl.uniform4f(line.uniform("u_color"), ...hexToRgb(color), 1);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+    };
+    drawLines(0, mesh.lines.length / 7, clamp(0.45 + zoom * 0.18, 0.6, 1.4), palette.border);
+    const shape = this.selected
+      ? mesh.countries[this.slotByCode.get(this.selected) ?? -1]
+      : undefined;
+    if (shape) {
+      drawLines(shape.lineStart, shape.lineCount, 2.25, palette.outline);
+    }
+
+    const dot = bind("dot");
+    const dotRadius = this.dotRadius();
+    if (dotRadius > 0) {
+      gl.bindVertexArray(gpu.dots);
+      gl.uniform1f(dot.uniform("u_radius"), dotRadius);
+      gl.uniform1f(dot.uniform("u_ring"), 0);
+      gl.uniform4f(dot.uniform("u_color"), ...hexToRgb(palette.border), 1);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, mesh.dots.length / 4);
+    }
+    if (this.pulseStart > 0) {
+      const progress = (now - this.pulseStart) / PULSE_MS;
+      if (progress >= 1) {
+        this.pulseStart = 0;
+      } else if (progress >= 0) {
+        gl.bindVertexArray(gpu.pulse);
+        gl.uniform1f(dot.uniform("u_radius"), 8 + (1 - Math.pow(1 - progress, 3)) * 90);
+        gl.uniform1f(dot.uniform("u_ring"), 1);
+        gl.uniform4f(dot.uniform("u_color"), ...this.pulseColor, 1 - progress);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
+      }
+    }
+    gl.bindVertexArray(null);
+  }
+}

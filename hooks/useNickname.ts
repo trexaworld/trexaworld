@@ -1,0 +1,43 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+/** The nickname this browser owns. The server decides who has which one. */
+export function useNickname() {
+  const [nickname, setNickname] = useState<string | null>(null);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch("/api/nickname", { cache: "no-store", signal: abort.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { name: string | null } | null) => {
+        // Never undo a nickname that was claimed while this was loading.
+        if (data?.name) setNickname((current) => current ?? data.name);
+      })
+      .catch(() => undefined);
+    return () => abort.abort();
+  }, []);
+
+  /** Returns what went wrong, or null once the nickname is yours. */
+  const claimNickname = useCallback(async (name: string): Promise<string | null> => {
+    try {
+      const response = await fetch("/api/nickname", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const data = (await response.json()) as { name?: string; error?: string };
+      if (!response.ok || !data.name) {
+        return data.error ?? "Couldn't save that. Try again.";
+      }
+      setNickname(data.name);
+      return null;
+    } catch {
+      return "Couldn't save that. Check your connection.";
+    }
+  }, []);
+
+  const forgetNickname = useCallback(() => setNickname(null), []);
+
+  return { nickname, claimNickname, forgetNickname };
+}
