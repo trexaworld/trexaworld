@@ -30,7 +30,7 @@ function NicknameSheetComponent({
           title={current ? "Change your nickname" : "What do we call you?"}
           subtitle={
             current
-              ? `You are ${current} now.`
+              ? `You are ${current} now. Old nicknames stay visible.`
               : "Pick a nickname. Everyone will see it."
           }
         />

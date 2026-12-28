@@ -2,7 +2,7 @@
 const HIDDEN_ANYWHERE = [
   "pornhub", "porno", "porn", "hentai", "xnxx", "xvideos", "blowjob", "dildo",
   "cumshot", "penis", "vagina", "pussy", "bitch", "fuck", "fucker",
-  "motherfucker", "asshole", "whore", "nigger", "nigga", "faggot", "hitler",
+  "motherfucker", "asshole", "fck", "whore", "nigger", "nigga", "faggot", "hitler",
   "orospu", "siktir", "sikeyim", "sikerim", "yarrak", "yarak", "amcik",
   "pezevenk", "gotveren", "kahpe",
 ];

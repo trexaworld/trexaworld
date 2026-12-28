@@ -22,6 +22,15 @@ import type { CoinStats } from "@/lib/coin";
 import { postOnX } from "@/lib/share";
 import { formatCompactNumber } from "@/lib/utils";
 
+/** The whole game, one short line each. */
+const ABOUT = [
+  ["Attack a country", "+2 points"],
+  ["Get hit", "\u22121 point"],
+  ["You can attack", "once a minute"],
+  ["Most points", "wins the hour"],
+  ["Most hours won", "wins the week"],
+] as const;
+
 const LINK_ICON = "h-5 w-[30px] shrink-0 text-ink";
 
 function Arrow() {
@@ -139,6 +148,21 @@ function CoinDrawerComponent({
                 : `${formatCompactNumber(stats.buys24h)} / ${formatCompactNumber(stats.sells24h)}`
             }
           />
+        </dl>
+
+        <h3 className="mt-6 px-4 text-[20px] font-bold tracking-[-0.02em] text-ink">
+          About
+        </h3>
+        <p className="px-4 pt-0.5 text-[15px] text-sub">
+          A parody. Pick a country and fight for it.
+        </p>
+        <dl className="mt-2.5 overflow-hidden rounded-[24px] bg-cell px-5 py-1.5">
+          {ABOUT.map(([what, result]) => (
+            <div key={what} className="flex justify-between gap-3 py-2 text-[15px]">
+              <dt className="text-sub">{what}</dt>
+              <dd className="font-semibold text-ink tabular-nums">{result}</dd>
+            </div>
+          ))}
         </dl>
 
         <ul className="group-list mt-4">

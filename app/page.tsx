@@ -215,6 +215,8 @@ export default function HomePage() {
   const complainer = complaintCountry ?? located ?? home;
   const [activeTab, setActiveTab] = useState<DockTabId>("map");
   const coinStats = useCoinStats(activeTab === "coin");
+  /** The country they chose last; the attack button follows it. */
+  const [aim, setAim] = useState<CountryDefinition | null>(null);
   const [selectedCountry, setSelectedCountry] =
     useState<CountryDefinition | null>(null);
   const [homeSignal, setHomeSignal] = useState(0);
@@ -357,6 +359,7 @@ export default function HomePage() {
     (country: CountryDefinition) => {
       mountPanel("country");
       setSelectedCountry(country);
+      setAim(country);
       setIsTabSwap(false);
       setActiveTab("map");
     },
@@ -646,7 +649,9 @@ export default function HomePage() {
         homeRank={homeCode ? (rankByCode[homeCode] ?? 0) : 0}
         isLocating={locatedCode === undefined}
         originCode={originCode}
-        target={enemy}
+        target={
+          aim && aim.code !== home?.code && aim.code !== originCode ? aim : enemy
+        }
         top={topCountries}
         nickname={nickname}
         onNicknameClick={changeNickname}

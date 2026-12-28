@@ -141,6 +141,26 @@ export async function listChatMessages(): Promise<ChatMessage[]> {
   return inflightList;
 }
 
+/** As it was written, unmasked: only for looking the author up. */
+export async function getMessageAuthorName(id: string): Promise<string | null> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    const state = await getLocalChat();
+    return (
+      state.messages.find((message) => message.id === id && !message.hidden)
+        ?.name ?? null
+    );
+  }
+  const { data, error } = await supabase
+    .from("chat_messages")
+    .select("author_name")
+    .eq("id", id)
+    .eq("hidden", false)
+    .maybeSingle();
+  if (error) throw new Error(`[chat] ${error.message}`);
+  return (data?.author_name as string | undefined) ?? null;
+}
+
 export async function postChatMessage(input: {
   authorKey: string;
   name: string;

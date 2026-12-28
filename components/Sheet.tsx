@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -201,7 +202,17 @@ export function Sheet({
       >
         <div className="shrink-0 px-5 pt-2 pb-3 lg:pt-5">
           <div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-ink/20 lg:hidden" />
-          {header}
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1">{header}</div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={`Close ${label}`}
+              className="press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-fill-strong text-ink"
+            >
+              <X className="h-5 w-5" strokeWidth={2.6} />
+            </button>
+          </div>
         </div>
         {children}
         {isTab ? (

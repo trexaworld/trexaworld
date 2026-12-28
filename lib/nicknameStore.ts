@@ -3,6 +3,12 @@ import path from "node:path";
 
 import type { NextRequest } from "next/server";
 
+import { maskName } from "@/lib/maskName";
+import {
+  getFormerOwner,
+  getOldNames,
+  rememberOldName,
+} from "@/lib/nicknameHistory";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { hashVisitorToken, readVisitorToken } from "@/lib/visitor";
 
@@ -41,9 +47,10 @@ export function nicknameKey(name: string): string {
 /** The nickname this browser owns. Throws when the database cannot answer. */
 export async function getNickname(request: NextRequest): Promise<string | null> {
   const token = readVisitorToken(request);
-  if (!token) return null;
-  const ownerKey = hashVisitorToken(token);
+  return token ? getNicknameOf(hashVisitorToken(token)) : null;
+}
 
+async function getNicknameOf(ownerKey: string): Promise<string | null> {
   const supabase = getSupabaseAdmin();
   if (supabase) {
     const { data, error } = await supabase
@@ -61,8 +68,73 @@ export async function getNickname(request: NextRequest): Promise<string | null> 
   );
 }
 
+async function getOwnerOf(nameKey: string): Promise<string | null> {
+  const supabase = getSupabaseAdmin();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("nicknames")
+      .select("owner_key")
+      .eq("name_key", nameKey)
+      .maybeSingle();
+    if (error) throw new Error(`[nickname] ${error.message}`);
+    return (data?.owner_key as string | undefined) ?? null;
+  }
+  return (await getLocalNicknames())[nameKey]?.ownerKey ?? null;
+}
+
+export interface OtherNames {
+  /** What they are called now, when that is no longer the name asked about. */
+  current: string | null;
+  /** Newest first. */
+  old: string[];
+}
+
+export async function getOtherNames(name: string): Promise<OtherNames> {
+  const key = nicknameKey(name);
+  const [holder, former] = await Promise.all([
+    getOwnerOf(key),
+    getFormerOwner(key),
+  ]);
+  const owner = holder ?? former;
+  // One gave it up and another took it: no telling whose message it was.
+  if (!owner || (holder && former && holder !== former)) {
+    return { current: null, old: [] };
+  }
+  const [current, oldNames] = await Promise.all([
+    getNicknameOf(owner),
+    getOldNames(owner),
+  ]);
+  const seen = new Set([key, nicknameKey(current ?? "")]);
+  const old = oldNames.filter((entry) => {
+    const entryKey = nicknameKey(entry);
+    if (seen.has(entryKey)) return false;
+    seen.add(entryKey);
+    return true;
+  });
+  return {
+    current: current && nicknameKey(current) !== key ? maskName(current) : null,
+    old: old.map(maskName),
+  };
+}
+
 /** First come, first served. Picking a new nickname frees the old one. */
 export async function claimNickname(input: {
+  name: string;
+  ownerKey: string;
+  networkKey: string;
+}): Promise<ClaimResult> {
+  const previous = await getNicknameOf(input.ownerKey).catch(() => null);
+  const result = await saveNickname(input);
+  if (result === "ok" && previous) {
+    const previousKey = nicknameKey(previous);
+    if (previousKey !== nicknameKey(input.name)) {
+      await rememberOldName(input.ownerKey, previous, previousKey);
+    }
+  }
+  return result;
+}
+
+async function saveNickname(input: {
   name: string;
   ownerKey: string;
   networkKey: string;

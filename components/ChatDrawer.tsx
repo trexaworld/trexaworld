@@ -21,6 +21,7 @@ import { useChat } from "@/hooks/useChat";
 import { CHAT_MAX_LENGTH } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
 import { complaintFeedText, formatComplaintNumber } from "@/lib/complaints";
+import type { OtherNames } from "@/lib/nicknameStore";
 import { cn, formatCompactNumber, formatRelativeTime } from "@/lib/utils";
 import type { VoteEvent } from "@/lib/voteStore";
 
@@ -45,6 +46,33 @@ function writeStorage(key: string, value: string) {
   }
 }
 
+/** What else they were called, under their message. */
+function OtherNamesLine({ messageId }: { messageId: string }) {
+  const [text, setText] = useState("Looking");
+  useEffect(() => {
+    const stop = new AbortController();
+    fetch(`/api/chat/names?id=${messageId}`, { signal: stop.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        const { current, old } = (await response.json()) as OtherNames;
+        const parts = [
+          current ? `Now ${current}` : "",
+          old.length > 0 ? `Before: ${old.join(", ")}` : "",
+        ].filter(Boolean);
+        setText(parts.join(". ") || "No other nicknames");
+      })
+      .catch(() => {
+        if (!stop.signal.aborted) setText("Couldn't load that. Try again.");
+      });
+    return () => stop.abort();
+  }, [messageId]);
+  return (
+    <p aria-live="polite" className="rise-in px-3 pt-1 text-[12px] [overflow-wrap:anywhere] text-sub">
+      {text}
+    </p>
+  );
+}
+
 const MessageRow = memo(function MessageRow({
   message,
   onReport,
@@ -52,6 +80,7 @@ const MessageRow = memo(function MessageRow({
   message: ChatMessage;
   onReport: (id: string) => void;
 }) {
+  const [showsNames, setShowsNames] = useState(false);
   return (
     <li className="group rise-in flex items-end gap-2 px-4 py-1.5">
       <span className="mb-1 text-[26px] leading-none">
@@ -59,7 +88,15 @@ const MessageRow = memo(function MessageRow({
       </span>
       <div className="min-w-0 flex-1">
         <p className="flex items-baseline gap-1.5 px-3 text-[12px] text-sub">
-          <span className="truncate font-semibold">{message.name}</span>
+          <button
+            type="button"
+            onClick={() => setShowsNames((shown) => !shown)}
+            aria-expanded={showsNames}
+            title="Other nicknames"
+            className="press -my-2 min-w-0 truncate py-2 font-semibold"
+          >
+            {message.name}
+          </button>
           <span className="shrink-0">
             {formatRelativeTime(message.createdAt)}
           </span>
@@ -67,6 +104,7 @@ const MessageRow = memo(function MessageRow({
         <p className="mt-0.5 w-fit max-w-full rounded-[20px] bg-cell px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-ink">
           {message.body}
         </p>
+        {showsNames ? <OtherNamesLine messageId={message.id} /> : null}
       </div>
       <button
         type="button"
