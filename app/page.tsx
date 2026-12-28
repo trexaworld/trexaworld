@@ -630,6 +630,7 @@ export default function HomePage() {
           week={week}
           lastWeek={lastWeek}
           attacks={recentAttacks}
+          war={war}
           roundEndsAt={roundEndsAt}
           onSelectCountry={selectCountry}
           onInstallClick={openInstall}

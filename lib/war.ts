@@ -19,11 +19,15 @@ export interface Attack {
   at: string;
 }
 
-/** What an attack earns; it also costs the target one point. */
+/** What an attack earns, and what it costs the target. */
 export const ATTACK_POINTS = 2;
+export const HIT_POINTS = 1;
+
+/** Every country that attacked or was hit this hour. */
+export type WarTallies = Readonly<Record<string, WarTally>>;
 
 export function warScore({ attacks, hits }: WarTally): number {
-  return Math.max(0, attacks * ATTACK_POINTS - hits);
+  return Math.max(0, attacks * ATTACK_POINTS - hits * HIT_POINTS);
 }
 
 /** Adds one attack to the totals, without touching the original. */

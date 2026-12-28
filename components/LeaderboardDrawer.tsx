@@ -19,7 +19,12 @@ import {
 } from "@/lib/rounds";
 import { postOnX } from "@/lib/share";
 import { cn, formatCompactNumber } from "@/lib/utils";
-import type { Attack } from "@/lib/war";
+import {
+  ATTACK_POINTS,
+  HIT_POINTS,
+  type Attack,
+  type WarTallies,
+} from "@/lib/war";
 
 const PERIODS = [
   { id: "hour", label: "This hour" },
@@ -36,12 +41,17 @@ const WINNER_TIME = new Intl.DateTimeFormat("en", {
 const LeaderboardRow = memo(function LeaderboardRow({
   country,
   votes,
+  attacks,
+  hits,
   rank,
   share,
   onSelectCountry,
 }: {
   country: CountryDefinition;
   votes: number;
+  /** Made and taken this hour. */
+  attacks: number;
+  hits: number;
   rank: number;
   share: number;
   onSelectCountry: (country: CountryDefinition) => void;
@@ -66,6 +76,14 @@ const LeaderboardRow = memo(function LeaderboardRow({
           <span className="block truncate text-[17px] leading-snug text-ink">
             {country.name}
           </span>
+          <span className="block truncate text-[13px] leading-snug text-sub tabular-nums">
+            {formatCompactNumber(attacks)} {attacks === 1 ? "attack" : "attacks"},{" "}
+            {hits === 0
+              ? "never hit"
+              : hits === 1
+                ? "hit once"
+                : `hit ${formatCompactNumber(hits)} times`}
+          </span>
           <span className="mt-1 mb-0.5 block h-1 overflow-hidden rounded-full bg-fill">
             <span
               className="block h-full w-full origin-left rounded-full bg-accent transition-transform duration-500 ease-glide"
@@ -73,8 +91,11 @@ const LeaderboardRow = memo(function LeaderboardRow({
             />
           </span>
         </span>
-        <span className="w-12 shrink-0 text-right text-[17px] text-sub tabular-nums">
+        <span className="w-14 shrink-0 text-right text-[20px] leading-none font-bold text-ink tabular-nums">
           {formatCompactNumber(votes)}
+          <span className="mt-1 block text-[13px] leading-none font-normal text-sub">
+            {votes === 1 ? "point" : "points"}
+          </span>
         </span>
       </button>
     </li>
@@ -90,6 +111,7 @@ function LeaderboardDrawerComponent({
   week,
   lastWeek,
   attacks,
+  war,
   roundEndsAt,
   onSelectCountry,
   onInstallClick,
@@ -103,6 +125,8 @@ function LeaderboardDrawerComponent({
   week: readonly WeekStanding[];
   lastWeek: WeekStanding | null;
   attacks: readonly Attack[];
+  /** Attacks made and taken by country this hour. */
+  war: WarTallies;
   roundEndsAt: string | null;
   onSelectCountry: (country: CountryDefinition) => void;
   onInstallClick: () => void;
@@ -213,12 +237,18 @@ function LeaderboardDrawerComponent({
           </div>
         ) : null}
 
+        <p className="px-4 pb-2.5 text-[15px] leading-snug text-pretty text-sub">
+          Attack: +{ATTACK_POINTS} points. Get hit: −{HIT_POINTS}. The country with the
+          most points wins the hour.
+        </p>
         <ol className="group-list">
           {(showCalm ? entries : scoring).map((entry) => (
             <LeaderboardRow
               key={entry.country.code}
               country={entry.country}
               votes={entry.votes}
+              attacks={war[entry.country.code]?.attacks ?? 0}
+              hits={war[entry.country.code]?.hits ?? 0}
               rank={entry.rank}
               share={topScore > 0 ? entry.votes / topScore : 0}
               onSelectCountry={onSelectCountry}

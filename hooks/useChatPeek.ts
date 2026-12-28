@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ChatMessage } from "@/lib/chatStore";
 
 const SEEN_KEY = "ms_chat_seen_v1";
+/** An empty chat has nothing to pop up, but the opening still takes its time. */
+const EMPTY_OPENING_MS = 8_000;
 
 /**
  * Decides which messages pop up outside the chat: the latest few when the site
@@ -40,6 +42,12 @@ export function useChatPeek(latest: readonly ChatMessage[] | null) {
   const endPeek = useCallback(() => setPeekedSeq(lastSeq), [lastSeq]);
 
   const isOpening = peekedSeq === null;
+  const isEmptyOpening = isOpening && latest?.length === 0;
+  useEffect(() => {
+    if (!isEmptyOpening) return;
+    const timer = window.setTimeout(() => setPeekedSeq(0), EMPTY_OPENING_MS);
+    return () => window.clearTimeout(timer);
+  }, [isEmptyOpening]);
   const messages = useMemo(
     () =>
       latest?.filter(

@@ -2,10 +2,8 @@ import { memo, useEffect, useState, useSyncExternalStore } from "react";
 
 import { getCountryByCode, originLabel } from "@/data/countries";
 import type { AttackStream } from "@/lib/attackStream";
-import { cn, formatRelativeTime } from "@/lib/utils";
+import { formatRelativeTime } from "@/lib/utils";
 import type { Attack } from "@/lib/war";
-
-const FADES = ["", "opacity-50"] as const;
 
 const zero = () => 0;
 const TIMES_REFRESH_MS = 15_000;
@@ -22,7 +20,7 @@ function useFreshTimes() {
   }, []);
 }
 
-/** The last hits as they take off, newest on top. */
+/** The last hits as they take off, newest on top; scroll for the earlier ones. */
 export const AttackTicker = memo(function AttackTicker({
   attacks,
   stream,
@@ -38,8 +36,12 @@ export const AttackTicker = memo(function AttackTicker({
   );
   const shown = attacks.filter(({ number }) => number <= shownNumber);
   return (
-    <ul aria-label="Latest attacks" className="w-full space-y-0.5">
-      {shown.slice(0, FADES.length).map((attack, index) => {
+    <ul
+      aria-label="Latest attacks"
+      tabIndex={0}
+      className="attack-ticker pointer-events-auto h-full w-full space-y-0.5 overflow-y-auto overscroll-contain"
+    >
+      {shown.map((attack) => {
         const from = getCountryByCode(attack.countryCode);
         const to = getCountryByCode(attack.targetCode);
         const origin = attack.originCode && getCountryByCode(attack.originCode);
@@ -47,11 +49,7 @@ export const AttackTicker = memo(function AttackTicker({
         return (
           <li
             key={attack.number}
-            className={cn(
-              "flex justify-center gap-2 text-[15px] leading-snug text-sub transition-opacity duration-300",
-              index === 0 && "rise-in",
-              FADES[index],
-            )}
+            className="rise-in flex justify-center gap-2 text-[15px] leading-snug text-sub"
           >
             <span className="min-w-0 truncate">
               {from.flag} {attack.name ?? from.name}

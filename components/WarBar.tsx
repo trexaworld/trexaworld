@@ -111,7 +111,7 @@ function WarBarComponent({
           onOpen={onOpenRanking}
         />
       ) : null}
-      <div className="flex h-[60px] w-full max-w-[24rem] items-center justify-center text-center">
+      <div className="my-1.5 flex h-[66px] w-full max-w-[24rem] items-center justify-center text-center [@media(max-height:700px)]:h-[52px]">
         {isFreshRound ? (
           isLoading ? null : (
             <p className="rise-in text-[15px] leading-snug text-sub">

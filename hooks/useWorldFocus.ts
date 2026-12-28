@@ -40,18 +40,22 @@ export function useWorldFocus(isReady: boolean, isBusy: boolean) {
   useEffect(() => {
     if (!isOpened) return;
     let lastMove = 0;
-    const handleMove = (event: PointerEvent) => {
-      // One update a second is plenty to keep the controls up.
-      if (event.pointerType !== "mouse" || event.timeStamp - lastMove < 1_000) {
-        return;
-      }
+    // One update a second is plenty to keep the controls up.
+    const keepUp = (event: Event) => {
+      if (event.timeStamp - lastMove < 1_000) return;
       lastMove = event.timeStamp;
       reveal();
     };
+    const handleMove = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") keepUp(event);
+    };
     window.addEventListener("pointermove", handleMove, { passive: true });
+    // Someone reading back through the attacks is still here.
+    window.addEventListener("scroll", keepUp, { capture: true, passive: true });
     window.addEventListener("keydown", reveal);
     return () => {
       window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("scroll", keepUp, { capture: true });
       window.removeEventListener("keydown", reveal);
     };
   }, [isOpened, reveal]);

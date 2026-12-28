@@ -489,3 +489,13 @@ main[data-world-only="true"] .world-hint {
     opacity: 0;
   }
 }
+
+/* The attack feed scrolls; its last line fades to say there is more. */
+.attack-ticker {
+  touch-action: pan-y;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+.attack-ticker::-webkit-scrollbar {
+  display: none;
+}
