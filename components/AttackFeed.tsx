@@ -1,5 +1,6 @@
 import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";
 
+import { Flag } from "@/components/Flag";
 import { getCountryByCode, originLabel } from "@/data/countries";
 import type { AttackStream } from "@/lib/attackStream";
 import { getRound, type RoundWinner } from "@/lib/rounds";
@@ -33,7 +34,13 @@ function RoundDivider({
   return (
     <li className="flex items-center gap-2.5 py-1 text-[13px] leading-snug font-semibold text-accent-text">
       <span aria-hidden="true" className="h-px flex-1 bg-accent/30" />
-      {country ? `${country.flag} ${country.name} won this round` : "Earlier round"}
+      {country ? (
+        <span>
+          <Flag country={country} /> {country.name} won this round
+        </span>
+      ) : (
+        "Earlier round"
+      )}
       <span aria-hidden="true" className="h-px flex-1 bg-accent/30" />
     </li>
   );
@@ -85,8 +92,14 @@ export const AttackTicker = memo(function AttackTicker({
             className="rise-in flex justify-center gap-2 text-[15px] leading-snug text-sub"
           >
             <span className="min-w-0 truncate">
-              {from.flag} {attack.name ?? from.name}
-              {origin ? ` (from ${origin.flag})` : ""} hit {to.flag}{" "}
+              <Flag country={from} /> {attack.name ?? from.name}
+              {origin ? (
+                <>
+                  {" "}
+                  (from <Flag country={origin} />)
+                </>
+              ) : null}{" "}
+              hit <Flag country={to} />{" "}
               <span className="font-semibold text-ink">{to.name}</span>
             </span>
             <span className="shrink-0 tabular-nums">
@@ -126,9 +139,9 @@ export const AttackList = memo(function AttackList({
               className="cv-row flex items-center gap-3 px-4 py-2.5"
             >
               <span className="shrink-0 text-[24px] leading-none">
-                {from.flag}
+                <Flag country={from} />
                 <span className="px-1.5 text-[15px] text-sub">→</span>
-                {to.flag}
+                <Flag country={to} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] text-ink">

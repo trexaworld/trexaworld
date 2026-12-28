@@ -3,6 +3,7 @@
 import { memo, useEffect, useEffectEvent } from "react";
 import { MessageCircle } from "lucide-react";
 
+import { Flag } from "@/components/Flag";
 import { getCountryByCode } from "@/data/countries";
 import type { ChatMessage } from "@/lib/chatStore";
 
@@ -45,7 +46,7 @@ function ChatPeekComponent({
             className="chat-bubble surface max-w-[88%] rounded-[20px] rounded-bl-[6px] px-4 py-2.5"
           >
             <span className="block text-[13px] leading-tight font-semibold text-sub">
-              {getCountryByCode(message.countryCode ?? "")?.flag ?? "🌍"}{" "}
+              <Flag country={getCountryByCode(message.countryCode ?? "")} />{" "}
               {message.name}
             </span>
             <span className="line-clamp-2 text-[15px] leading-snug break-words text-ink">

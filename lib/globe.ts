@@ -19,6 +19,8 @@ export interface GlobeHandlers {
   onTap: (code: string | null) => void;
   onHover: (code: string | null, x: number, y: number) => void;
   onReady: () => void;
+  /** A finger started turning or pinching the globe. */
+  onExplore: () => void;
 }
 
 interface CountryShape {
@@ -567,6 +569,23 @@ interface Gpu {
 
 // --------------------------------------------------------------------- globe --
 
+const TONE_KEYS = ["space", "ocean", "oceanEdge", "glow", "border", "levels"] as const;
+interface Tones extends Record<"space" | "ocean" | "oceanEdge" | "glow" | "border", Rgb> {
+  /** Glow strength and shade. */
+  levels: [number, number];
+}
+
+function tonesOf(palette: Palette): Tones {
+  return {
+    space: hexToRgb(palette.space),
+    ocean: hexToRgb(palette.ocean),
+    oceanEdge: hexToRgb(palette.oceanEdge),
+    glow: hexToRgb(palette.glow),
+    border: hexToRgb(palette.border),
+    levels: [palette.glowStrength, palette.shade],
+  };
+}
+
 export class Globe {
   private readonly gl: WebGL2RenderingContext;
   private gpu: Gpu | null = null;
@@ -607,7 +626,8 @@ export class Globe {
   /** Country slot and when it was hit. */
   private flashes = new Map<number, number>();
   private hasColors = false;
-  private spaceNow: Rgb = hexToRgb(PALETTES.dark.space);
+  /** The palette as drawn, on its way to the chosen one. */
+  private tones: Tones = tonesOf(PALETTES.dark);
 
   private pulses: Pulse[] = [];
   private strikes: Strike[] = [];
@@ -688,7 +708,7 @@ export class Globe {
   setTheme(theme: GlobeTheme) {
     this.palette = PALETTES[theme];
     this.refreshColors(!this.hasColors);
-    if (!this.hasColors) this.spaceNow = hexToRgb(this.palette.space);
+    if (!this.hasColors) this.tones = tonesOf(this.palette);
     this.wake();
   }
 
@@ -967,6 +987,7 @@ export class Globe {
         } else {
           this.isTap = false;
           this.startPinch();
+          this.handlers.onExplore();
         }
         this.wake();
       },
@@ -995,6 +1016,7 @@ export class Globe {
         if (this.isTap) {
           // The drag starts here, so the globe doesn't jump to catch up.
           this.isTap = false;
+          if (event.pointerType !== "mouse") this.handlers.onExplore();
           this.regrab();
           return;
         }
@@ -1081,6 +1103,9 @@ export class Globe {
       },
       active,
     );
+    // A tap can bring buttons up under the finger. The click a phone sends right
+    // after it would then press one of them.
+    canvas.addEventListener("touchend", (e) => e.preventDefault(), active);
     // Safari would otherwise zoom the whole page on a pinch.
     canvas.addEventListener("gesturestart", (e) => e.preventDefault(), active);
     canvas.addEventListener(
@@ -1442,16 +1467,7 @@ export class Globe {
       this.isColoring = this.stepColors(seconds);
       moving = true;
     }
-    const space = hexToRgb(this.palette.space);
-    const blend = 1 - Math.exp(-seconds / 0.09);
-    for (let i = 0; i < 3; i += 1) {
-      const delta = (space[i] ?? 0) - (this.spaceNow[i] ?? 0);
-      if (Math.abs(delta) < 0.003) this.spaceNow[i] = space[i] ?? 0;
-      else {
-        this.spaceNow[i] = (this.spaceNow[i] ?? 0) + delta * blend;
-        moving = true;
-      }
-    }
+    moving = this.stepTones(seconds) || moving;
     if (this.pulses.length > 0 || this.strikes.length > 0) moving = true;
 
     this.draw(now);
@@ -1459,6 +1475,25 @@ export class Globe {
       this.frame = requestAnimationFrame(this.tick);
     }
   };
+
+  /** Night turns to day over about a second. */
+  private stepTones(seconds: number): boolean {
+    const target = tonesOf(this.palette);
+    const blend = 1 - Math.exp(-seconds / 0.2);
+    let moving = false;
+    for (const key of TONE_KEYS) {
+      const now = this.tones[key];
+      target[key].forEach((goal, i) => {
+        const delta = goal - (now[i] ?? 0);
+        if (Math.abs(delta) < 0.003) now[i] = goal;
+        else {
+          now[i] = (now[i] ?? 0) + delta * blend;
+          moving = true;
+        }
+      });
+    }
+    return moving;
+  }
 
   /**
    * On a phone that can't keep up, trade a little sharpness and half of the
@@ -1492,11 +1527,11 @@ export class Globe {
   }
 
   private draw(now: number) {
-    const { gl, gpu, mesh, palette, rotation } = this;
+    const { gl, gpu, mesh, palette, tones, rotation } = this;
     if (gl.isContextLost()) return;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     if (!gpu || !mesh) {
-      gl.clearColor(...this.spaceNow, 1);
+      gl.clearColor(...this.tones.space, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       return;
     }
@@ -1529,17 +1564,17 @@ export class Globe {
     gl.disable(gl.BLEND);
     gl.disable(gl.CULL_FACE);
     const ball = bind("ball");
-    gl.uniform3f(ball.uniform("u_space"), ...this.spaceNow);
-    gl.uniform3f(ball.uniform("u_ocean"), ...hexToRgb(palette.ocean));
-    gl.uniform3f(ball.uniform("u_edge"), ...hexToRgb(palette.oceanEdge));
-    gl.uniform3f(ball.uniform("u_glow"), ...hexToRgb(palette.glow));
-    gl.uniform1f(ball.uniform("u_glowStrength"), palette.glowStrength);
+    gl.uniform3f(ball.uniform("u_space"), ...tones.space);
+    gl.uniform3f(ball.uniform("u_ocean"), ...tones.ocean);
+    gl.uniform3f(ball.uniform("u_edge"), ...tones.oceanEdge);
+    gl.uniform3f(ball.uniform("u_glow"), ...tones.glow);
+    gl.uniform1f(ball.uniform("u_glowStrength"), tones.levels[0]);
     gl.bindVertexArray(gpu.empty);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     gl.bindTexture(gl.TEXTURE_2D, gpu.colors);
     gl.enable(gl.CULL_FACE);
-    gl.uniform1f(bind("land").uniform("u_shade"), palette.shade);
+    gl.uniform1f(bind("land").uniform("u_shade"), tones.levels[1]);
     gl.bindVertexArray(gpu.land);
     gl.drawElements(
       gl.TRIANGLES,
@@ -1555,19 +1590,19 @@ export class Globe {
     const line = bind("line");
     gl.bindVertexArray(gpu.lines);
     gl.bindBuffer(gl.ARRAY_BUFFER, gpu.lineBuffer);
-    const drawLines = (start: number, count: number, width: number, color: string) => {
+    const drawLines = (start: number, count: number, width: number, color: Rgb) => {
       gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, start * 28);
       gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, start * 28 + 12);
       gl.uniform1f(line.uniform("u_width"), width);
-      gl.uniform4f(line.uniform("u_color"), ...hexToRgb(color), 1);
+      gl.uniform4f(line.uniform("u_color"), ...color, 1);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     };
-    drawLines(0, mesh.lines.length / 7, clamp(0.45 + zoom * 0.18, 0.6, 1.4), palette.border);
+    drawLines(0, mesh.lines.length / 7, clamp(0.45 + zoom * 0.18, 0.6, 1.4), tones.border);
     const shape = this.selected
       ? mesh.countries[this.slotByCode.get(this.selected) ?? -1]
       : undefined;
     if (shape) {
-      drawLines(shape.lineStart, shape.lineCount, 2.25, palette.outline);
+      drawLines(shape.lineStart, shape.lineCount, 2.25, hexToRgb(palette.outline));
     }
 
     const dot = bind("dot");
@@ -1576,7 +1611,7 @@ export class Globe {
       gl.bindVertexArray(gpu.dots);
       gl.uniform1f(dot.uniform("u_radius"), dotRadius);
       gl.uniform1f(dot.uniform("u_ring"), 0);
-      gl.uniform4f(dot.uniform("u_color"), ...hexToRgb(palette.border), 1);
+      gl.uniform4f(dot.uniform("u_color"), ...tones.border, 1);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, mesh.dots.length / 4);
     }
     if (this.strikes.length > 0) {

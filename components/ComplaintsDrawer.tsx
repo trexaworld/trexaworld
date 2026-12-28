@@ -3,6 +3,7 @@
 import { memo, useState } from "react";
 import { ChevronDown, Loader2 } from "lucide-react";
 
+import { Flag } from "@/components/Flag";
 import { CooldownText } from "@/components/CooldownText";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import {
@@ -33,7 +34,7 @@ const LatestComplaint = memo(function LatestComplaint({
   const origin = originLabel(event.originCode);
   return (
     <li className="cv-row flex items-start gap-3.5 px-4 py-3.5">
-      <span className="text-[26px] leading-none">{country.flag}</span>
+      <span className="text-[26px] leading-none"><Flag country={country} /></span>
       <div className="min-w-0 flex-1">
         <p className="text-[17px] leading-snug text-pretty break-words text-ink">
           {event.note ? `“${event.note}”` : (reason?.label ?? "Filed a complaint")}
@@ -139,7 +140,7 @@ function ComplaintsDrawerComponent({
             }
             className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-fill pr-3 pl-3.5 text-[15px] font-semibold text-ink hover:bg-fill-strong"
           >
-            <span className="text-[24px] leading-none">{country?.flag ?? "🌍"}</span>
+            <span className="text-[24px] leading-none"><Flag country={country} /></span>
             <ChevronDown className="h-4 w-4 text-sub" strokeWidth={2.6} />
           </button>
         </div>

@@ -1,12 +1,12 @@
 "use client";
 
 import { memo } from "react";
-import { Moon, Search, Sun } from "lucide-react";
+import { Moon, Pin, Search, Sun } from "lucide-react";
 
 import { BrandLogo } from "@/components/BrandLogo";
 import { BRAND_NAME, COIN_TICKER } from "@/lib/brand";
 import { formatChange } from "@/lib/coin";
-import { formatCompactNumber } from "@/lib/utils";
+import { cn, formatCompactNumber } from "@/lib/utils";
 
 const ICON_BUTTON =
   "press flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-fill";
@@ -18,6 +18,8 @@ function TopHudComponent({
   isDark,
   onToggleTheme,
   onSearchClick,
+  isPinned,
+  onTogglePin,
   coinChange,
   onCoinClick,
 }: {
@@ -28,6 +30,9 @@ function TopHudComponent({
   isDark: boolean;
   onToggleTheme: () => void;
   onSearchClick: () => void;
+  /** Pinned, the controls stay on screen. */
+  isPinned: boolean;
+  onTogglePin: () => void;
   coinChange: number | null;
   onCoinClick: () => void;
 }) {
@@ -92,10 +97,10 @@ function TopHudComponent({
                 ? COIN_TICKER
                 : `${COIN_TICKER}, ${formatChange(coinChange)} today`
             }
-            className="press surface pointer-events-auto flex h-12 items-center gap-2.5 rounded-full pr-4 pl-1.5 text-left"
+            className="press surface pointer-events-auto flex h-12 items-center gap-2 rounded-full pr-3.5 pl-1.5 text-left lg:gap-2.5 lg:pr-4"
           >
             <BrandLogo size={36} className="rounded-full ring-2 ring-[#ffb347]" />
-            <span className="text-[15px] leading-tight font-bold tracking-[-0.01em] text-ink">
+            <span className="text-[14px] leading-tight font-bold tracking-[-0.01em] text-ink lg:text-[15px]">
               {COIN_TICKER}
               <span className="block text-[13px] font-semibold tracking-normal tabular-nums">
                 {coinChange === null ? (
@@ -124,6 +129,36 @@ function TopHudComponent({
           </li>
         </ul>
       </div>
+      {/* Ink on white, reversed when pinned: clear among the reds. */}
+      <button
+        type="button"
+        onClick={onTogglePin}
+        aria-label="Keep everything on screen"
+        aria-pressed={isPinned}
+        className={cn(
+          "surface pointer-events-auto absolute top-[calc(env(safe-area-inset-top)+8.5rem)] right-5 flex h-[54px] w-[54px] cursor-pointer flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full transition-transform duration-200 ease-glide active:scale-90 lg:top-24 lg:right-6",
+          isPinned ? "text-panel" : "text-ink",
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-0 rounded-full bg-ink transition-[transform,opacity] duration-300 ease-glide",
+            isPinned ? "scale-100 opacity-100" : "scale-50 opacity-0",
+          )}
+        />
+        <Pin
+          className={cn(
+            "relative h-5 w-5 transition-transform duration-300 ease-glide",
+            isPinned ? "" : "rotate-45",
+          )}
+          strokeWidth={2.2}
+          fill="currentColor"
+        />
+        <span className="relative text-[11px] leading-none font-semibold">
+          {isPinned ? "Pinned" : "Pin"}
+        </span>
+      </button>
     </header>
   );
 }

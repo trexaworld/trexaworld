@@ -9,9 +9,9 @@ const IDLE_MS = 6_000;
 /**
  * The opening shows everything, then the interface steps aside and only the
  * planet is left, like the controls of a full-screen video. A tap, a key or the
- * mouse brings it back until things go quiet again.
+ * mouse brings it back until things go quiet again. Pinned, it always stays.
  */
-export function useWorldFocus(isReady: boolean, isBusy: boolean) {
+export function useWorldFocus(isReady: boolean, isBusy: boolean, isPinned: boolean) {
   const [isOpened, setIsOpened] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const [activity, setActivity] = useState(0);
@@ -19,6 +19,10 @@ export function useWorldFocus(isReady: boolean, isBusy: boolean) {
   const reveal = useCallback(() => {
     setIsHidden(false);
     setActivity((count) => count + 1);
+  }, []);
+  const hide = useCallback(() => {
+    setIsOpened(true);
+    setIsHidden(true);
   }, []);
   const toggle = useCallback(() => {
     setIsHidden((hidden) => !hidden);
@@ -60,5 +64,5 @@ export function useWorldFocus(isReady: boolean, isBusy: boolean) {
     };
   }, [isOpened, reveal]);
 
-  return { isOpened, isWorldOnly: isHidden && !isBusy, reveal, toggle };
+  return { isOpened, isWorldOnly: isHidden && !isBusy && !isPinned, reveal, hide, toggle };
 }

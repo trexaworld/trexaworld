@@ -92,14 +92,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      style={{ colorScheme: "dark" }}
     >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{var t=localStorage.getItem('wt_theme_mode_v1'),r=document.documentElement;if(t?t==='light':matchMedia('(prefers-color-scheme: light)').matches){r.classList.remove('dark');r.style.colorScheme='light'}}catch(e){}",
-          }}
-        />
+        <link rel="preload" href="/flags.webp" as="image" />
         <link
           rel="preload"
           href="/globe.bin"

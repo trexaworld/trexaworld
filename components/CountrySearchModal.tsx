@@ -3,6 +3,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Search } from "lucide-react";
 
+import { Flag } from "@/components/Flag";
 import { Sheet, SheetBody } from "@/components/Sheet";
 import { COUNTRIES, type CountryDefinition } from "@/data/countries";
 import { foldText, formatCompactNumber } from "@/lib/utils";
@@ -106,7 +107,7 @@ function CountrySearchModalComponent({
                   onClick={() => choose(country)}
                   className="row"
                 >
-                  <span className="text-[28px] leading-none">{country.flag}</span>
+                  <span className="text-[28px] leading-none"><Flag country={country} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[17px] text-ink">
                       {country.name}

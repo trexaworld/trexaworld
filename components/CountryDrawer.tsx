@@ -3,6 +3,7 @@
 import { memo, useState } from "react";
 import { Loader2 } from "lucide-react";
 
+import { Flag } from "@/components/Flag";
 import { CooldownText } from "@/components/CooldownText";
 import { Sheet, SheetBody } from "@/components/Sheet";
 import { XLogo } from "@/components/XLogo";
@@ -87,7 +88,7 @@ function CountryDrawerComponent({
       header={
         <div className="flex items-center gap-3.5">
           <span className="text-[46px] leading-none" aria-hidden="true">
-            {country.flag}
+            <Flag country={country} isLarge />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-[24px] leading-tight font-bold tracking-[-0.022em] text-ink">
@@ -158,7 +159,9 @@ function CountryDrawerComponent({
               {isBusy ? (
                 <Loader2 className="h-5 w-5 animate-spin" aria-label="Attacking" />
               ) : enemy ? (
-                `Attack ${enemy.flag} ${enemy.name}`
+                <>
+                  Attack <Flag country={enemy} /> {enemy.name}
+                </>
               ) : (
                 "Pick who to attack"
               )}

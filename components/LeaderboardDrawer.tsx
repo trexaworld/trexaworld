@@ -2,6 +2,7 @@
 
 import { memo, useMemo, useState } from "react";
 
+import { Flag } from "@/components/Flag";
 import { AttackList } from "@/components/AttackFeed";
 import { CooldownText } from "@/components/CooldownText";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
@@ -75,7 +76,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
         >
           {rank || "–"}
         </span>
-        <span className="text-2xl leading-none">{country.flag}</span>
+        <span className="text-2xl leading-none"><Flag country={country} /></span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[17px] leading-snug text-ink">
             {country.name}
@@ -131,7 +132,7 @@ function WinnerList({
                 onClick={() => onSelectCountry(country)}
                 className="row"
               >
-                <span className="text-[28px] leading-none">{country.flag}</span>
+                <span className="text-[28px] leading-none"><Flag country={country} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[17px] leading-snug text-ink">
                     {country.name}
@@ -339,7 +340,7 @@ function LeaderboardDrawerComponent({
                 onClick={() => onSelectCountry(champion)}
                 className="press mb-4 flex w-full items-center gap-4 rounded-[22px] bg-accent p-4 text-left text-white"
               >
-                <span className="text-[44px] leading-none">{champion.flag}</span>
+                <span className="text-[44px] leading-none"><Flag country={champion} isLarge /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px]">Last week’s champion</span>
                   <span className="block truncate text-[22px] leading-tight font-bold tracking-[-0.02em]">
@@ -368,7 +369,7 @@ function LeaderboardDrawerComponent({
                         >
                           {index + 1}
                         </span>
-                        <span className="text-2xl leading-none">{country.flag}</span>
+                        <span className="text-2xl leading-none"><Flag country={country} /></span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[17px] leading-snug text-ink">
                             {country.name}

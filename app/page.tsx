@@ -10,6 +10,9 @@ import {
   useState,
 } from "react";
 
+import { ChevronUp } from "lucide-react";
+
+import { Flag } from "@/components/Flag";
 import { ChatBar } from "@/components/ChatBar";
 import { ChatPeek } from "@/components/ChatPeek";
 import { FloatingDock, type DockTabId } from "@/components/FloatingDock";
@@ -62,6 +65,7 @@ const CountrySearchModal = dynamic(loadSearch, { ssr: false });
 const LAST_COMPLAINT_KEY = "ms_last_complaint_v2";
 const HOME_KEY = "ms_home_v1";
 const WELCOMED_KEY = "ms_welcomed_v1";
+const PINNED_KEY = "ms_pinned_v1";
 
 function readWelcomed(): string | null {
   try {
@@ -97,6 +101,8 @@ const PANEL_LOADERS: Record<LazyPanel, () => Promise<unknown>> = {
   search: loadSearch,
 };
 const PANEL_GAP_MS = 350;
+const SUNRISE_MS = 1_100;
+const SUNRISE_AT_LATEST_MS = 6_000;
 
 /** What the visitor is choosing a country for. */
 type Search = "browse" | "home" | "target" | "complaint";
@@ -142,7 +148,7 @@ function describeStanding(
 }
 
 export default function HomePage() {
-  const { theme, isDark, toggleTheme } = useTheme();
+  const { theme, isDark, toggleTheme, lightUp } = useTheme();
   const {
     war,
     scoresByCode,
@@ -223,6 +229,17 @@ export default function HomePage() {
   );
   const [isCertificateOpen, setIsCertificateOpen] = useState(false);
   const [isMapReady, setIsMapReady] = useState(false);
+  const [isPinned, setIsPinned] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      try {
+        if (window.localStorage.getItem(PINNED_KEY)) setIsPinned(true);
+      } catch {
+        // Storage blocked: it just starts unpinned.
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const [mounted, setMounted] = useState<ReadonlySet<LazyPanel>>(new Set());
 
   const mountPanel = useCallback((panel: LazyPanel) => {
@@ -257,6 +274,7 @@ export default function HomePage() {
     isOpened: isImmersive,
     isWorldOnly,
     reveal,
+    hide: hideControls,
     toggle: toggleControls,
   } = useWorldFocus(
     isMapReady,
@@ -268,7 +286,40 @@ export default function HomePage() {
       isInstallOpen ||
       isCertificateOpen ||
       pending !== null,
+    isPinned,
   );
+
+  // Everything shows at first; after that the board waits as one line.
+  const [isBoardOpen, setIsBoardOpen] = useState(true);
+  const expandBoard = useCallback(() => setIsBoardOpen(true), []);
+  const togglePin = useCallback(() => {
+    const next = !isPinned;
+    setIsPinned(next);
+    if (next) setIsBoardOpen(true);
+    reveal();
+    try {
+      if (next) window.localStorage.setItem(PINNED_KEY, "1");
+      else window.localStorage.removeItem(PINNED_KEY);
+    } catch {
+      // Private mode: it lasts until the page closes.
+    }
+  }, [isPinned, reveal]);
+  const foldBoard = useCallback(() => setIsBoardOpen(false), []);
+  useEffect(() => {
+    if (!isWorldOnly) return;
+    const timer = window.setTimeout(foldBoard, 450);
+    return () => window.clearTimeout(timer);
+  }, [foldBoard, isWorldOnly]);
+
+  // The world appears at night, then the sun comes up.
+  const isSunriseReady = isMapReady && locatedCode !== undefined && !isWelcoming;
+  useEffect(() => {
+    const timer = window.setTimeout(
+      lightUp,
+      isSunriseReady ? SUNRISE_MS : SUNRISE_AT_LATEST_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [isSunriseReady, lightUp]);
 
   const openInstall = useCallback(() => {
     mountPanel("install");
@@ -339,6 +390,10 @@ export default function HomePage() {
   );
   const closeCertificate = useCallback(() => setIsCertificateOpen(false), []);
   const handleMapReady = useCallback(() => setIsMapReady(true), []);
+  const handleExplore = useCallback(() => {
+    endPeek();
+    hideControls();
+  }, [endPeek, hideControls]);
   // A tap on the sea closes what is open, or shows and hides the controls.
   const clearSelection = useCallback(() => {
     if (selectedCountry === null && activeTab === "map") toggleControls();
@@ -398,7 +453,8 @@ export default function HomePage() {
         }
         if (!made) return;
         setSelectedCountry(null);
-        toast(`${target.flag} Direct hit on ${target.name}`, {
+        toast(`Direct hit on ${target.name}`, {
+          icon: <Flag country={target} />,
           description: `+${ATTACK_POINTS} for ${home.name}, −1 for ${target.name}`,
           duration: 3_000,
         });
@@ -549,6 +605,7 @@ export default function HomePage() {
         onSelectCountry={selectCountry}
         onClearSelection={clearSelection}
         onReady={handleMapReady}
+        onExplore={handleExplore}
       />
 
       <TopHud
@@ -558,6 +615,8 @@ export default function HomePage() {
         isDark={isDark}
         onToggleTheme={toggleTheme}
         onSearchClick={browse}
+        isPinned={isPinned}
+        onTogglePin={togglePin}
         coinChange={coinStats?.change24h ?? null}
         onCoinClick={openCoin}
       />
@@ -570,14 +629,14 @@ export default function HomePage() {
         chat={
           isWorldOnly
             ? null
-            : (peek ?? (
+            : (peek ?? (isBoardOpen ? (
                 <ChatBar
                   latest={latestChat?.at(-1)}
                   activeUsers={activeUsers}
                   hasNew={hasNewChat}
                   onOpen={openChat}
                 />
-              ))
+              ) : null))
         }
         attacks={recentAttacks}
         attackStream={attackStream}
@@ -595,6 +654,12 @@ export default function HomePage() {
         roundEndsAt={roundEndsAt}
         isBusy={isBusy}
         isCovered={selectedCountry !== null}
+        isCompact={!isBoardOpen}
+        activeUsers={activeUsers}
+        hasNewChat={hasNewChat}
+        onOpenChat={openChat}
+        onExpand={expandBoard}
+        onCollapse={isImmersive && !isPinned ? foldBoard : null}
         onPickCountry={pickHome}
         onPickTarget={pickTarget}
         onAttack={attackCountry}
@@ -606,10 +671,13 @@ export default function HomePage() {
           type="button"
           onClick={reveal}
           aria-label="Show controls"
-          className="world-handle fixed bottom-[calc(env(safe-area-inset-bottom)*0.6)] left-1/2 z-10 flex h-14 w-52 -translate-x-1/2 cursor-pointer flex-col items-center justify-end gap-2.5 pb-3 text-[15px] font-semibold text-ink"
+          className="world-handle fixed bottom-[calc(env(safe-area-inset-bottom)*0.6)] left-1/2 z-10 flex -translate-x-1/2 cursor-pointer flex-col items-center justify-end gap-2.5 pb-3 text-[15px] font-semibold text-ink"
         >
           <span className="world-hint">Tap a country</span>
-          <span className="h-[5px] w-32 rounded-full bg-ink/30" />
+          <span className="surface flex h-11 items-center gap-1.5 rounded-full px-5">
+            <ChevronUp className="h-4 w-4 text-sub" strokeWidth={2.6} />
+            Menu
+          </span>
         </button>
       ) : null}
       {/* A new message still shows when only the planet is left. */}

@@ -1,3 +1,4 @@
+import { Flag } from "@/components/Flag";
 import { BrandLogo } from "@/components/BrandLogo";
 import { originLabel } from "@/data/countries";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
@@ -37,7 +38,7 @@ export function CertificateCard({
       </p>
 
       <p className="mt-5 text-[17px] leading-snug font-medium text-balance">
-        {country.flag} {complaintAuthorPrefix(name)} {country.name}:{" "}
+        <Flag country={country} /> {complaintAuthorPrefix(name)} {country.name}:{" "}
         {note ? `“${note}”` : reason.certificate}
       </p>
       {origin ? (

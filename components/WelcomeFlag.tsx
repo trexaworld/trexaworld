@@ -2,6 +2,7 @@
 
 import { memo, useEffect } from "react";
 
+import { Flag } from "@/components/Flag";
 import type { CountryDefinition } from "@/data/countries";
 
 const SHOWN_MS = 2_100;
@@ -29,7 +30,7 @@ function WelcomeFlagComponent({
         aria-hidden="true"
         className="welcome-flag text-[min(46vw,220px)] leading-none"
       >
-        {country.flag}
+        <Flag country={country} isLarge />
       </span>
       <span className="welcome-text mt-4 block text-[17px] text-sub">
         You are fighting for

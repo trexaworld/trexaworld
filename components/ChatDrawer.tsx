@@ -10,9 +10,10 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { ArrowDown, ArrowUp, Flag } from "lucide-react";
+import { ArrowDown, ArrowUp, Flag as FlagIcon } from "lucide-react";
 import { toast } from "sonner";
 
+import { Flag } from "@/components/Flag";
 import { NicknameForm } from "@/components/NicknameForm";
 import { Sheet, SheetTitle } from "@/components/Sheet";
 import { COUNTRIES, getCountryByCode, originLabel } from "@/data/countries";
@@ -51,10 +52,11 @@ const MessageRow = memo(function MessageRow({
   message: ChatMessage;
   onReport: (id: string) => void;
 }) {
-  const flag = getCountryByCode(message.countryCode ?? "")?.flag ?? "🌍";
   return (
     <li className="group rise-in flex items-end gap-2 px-4 py-1.5">
-      <span className="mb-1 text-[26px] leading-none">{flag}</span>
+      <span className="mb-1 text-[26px] leading-none">
+        <Flag country={getCountryByCode(message.countryCode ?? "")} />
+      </span>
       <div className="min-w-0 flex-1">
         <p className="flex items-baseline gap-1.5 px-3 text-[12px] text-sub">
           <span className="truncate font-semibold">{message.name}</span>
@@ -73,7 +75,7 @@ const MessageRow = memo(function MessageRow({
         title="Report"
         className="press -mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sub opacity-45 hover:bg-fill hover:opacity-100 focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-70"
       >
-        <Flag className="h-3.5 w-3.5" strokeWidth={2} />
+        <FlagIcon className="h-3.5 w-3.5" strokeWidth={2} />
       </button>
     </li>
   );
@@ -88,7 +90,7 @@ const ComplaintRow = memo(function ComplaintRow({
   if (!country) return null;
   return (
     <li className="rise-in truncate px-4 py-1.5 text-center text-[12px] text-sub">
-      {country.flag}{" "}
+      <Flag country={country} />{" "}
       {event.number ? `${formatComplaintNumber(event.number)}: ` : ""}
       {event.name ? `${event.name} from ` : ""}
       {country.name}
@@ -185,7 +187,7 @@ function Composer({
       ) : null}
       <div className="flex items-center gap-2">
         <label className="press relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cell text-[24px] leading-none hover:bg-fill-strong">
-          <span aria-hidden="true">{country?.flag ?? "🌍"}</span>
+          <Flag country={country} />
           <select
             aria-label="Your country"
             value={country?.code ?? ""}

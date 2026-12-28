@@ -3,6 +3,7 @@
 import { memo, useEffect, useEffectEvent, useRef } from "react";
 import { Globe as GlobeIcon, Minus, Plus } from "lucide-react";
 
+import { flagPosition } from "@/components/Flag";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import type { ThemeMode } from "@/hooks/useTheme";
 import type { AttackStream } from "@/lib/attackStream";
@@ -36,6 +37,8 @@ export interface WorldGlobeProps {
   onSelectCountry: (country: CountryDefinition) => void;
   onClearSelection: () => void;
   onReady: () => void;
+  /** They turn the globe with a finger, so everything else can step aside. */
+  onExplore: () => void;
 }
 
 const CONTROL =
@@ -75,6 +78,7 @@ function WorldGlobeComponent({
   onSelectCountry,
   onClearSelection,
   onReady,
+  onExplore,
 }: WorldGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const globeRef = useRef<Globe | null>(null);
@@ -103,10 +107,12 @@ function WorldGlobeComponent({
         hits === 0
           ? points
           : `${points}, hit ${hits === 1 ? "once" : `${formatCompactNumber(hits)} times`}`;
-      const [name, detail] = tooltip.children;
-      if (name && detail && tooltip.dataset.key !== `${country.code}${label}`) {
+      const [title, detail] = tooltip.children;
+      const [flag, name] = title?.children ?? [];
+      if (flag instanceof HTMLElement && name && detail && tooltip.dataset.key !== `${country.code}${label}`) {
         tooltip.dataset.key = `${country.code}${label}`;
-        name.textContent = `${country.flag} ${country.name}`;
+        flag.style.backgroundPosition = flagPosition(country);
+        name.textContent = country.name;
         detail.textContent = label;
       }
       const left = Math.min(x + 16, window.innerWidth - tooltip.offsetWidth - 12);
@@ -114,6 +120,7 @@ function WorldGlobeComponent({
     },
   );
   const handleReady = useEffectEvent(onReady);
+  const handleExplore = useEffectEvent(onExplore);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -126,6 +133,7 @@ function WorldGlobeComponent({
           onTap: (code) => handleTap(code),
           onHover: (code, x, y) => handleHover(code, x, y),
           onReady: () => handleReady(),
+          onExplore: () => handleExplore(),
         },
         GLOBE_DATA_URL,
       );
@@ -209,7 +217,10 @@ function WorldGlobeComponent({
         aria-hidden="true"
         className="surface pointer-events-none fixed top-0 left-0 z-10 hidden rounded-2xl px-3.5 py-2 opacity-0 transition-opacity duration-150 will-change-transform lg:block"
       >
-        <p className="text-[14px] font-semibold whitespace-nowrap text-ink" />
+        <p className="text-[14px] font-semibold whitespace-nowrap text-ink">
+          <span className="flag mr-1.5" />
+          <span />
+        </p>
         <p className="text-[13px] whitespace-nowrap text-sub tabular-nums" />
       </div>
       {/* Phones pinch; a mouse needs buttons. */}

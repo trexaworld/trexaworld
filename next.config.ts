@@ -95,9 +95,9 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
-      // Long-lived browser and CDN cache for the globe data
+      // Long-lived browser and CDN cache for the globe data and the flags
       {
-        source: "/globe.bin",
+        source: "/:file(globe.bin|flags.webp|flags/.*)",
         headers: [
           {
             key: "Cache-Control",

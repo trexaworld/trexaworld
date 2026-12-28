@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { createElement, useEffect, useRef } from "react";
 import { toast } from "sonner";
 
+import { Flag } from "@/components/Flag";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import { X_HANDLE } from "@/lib/brand";
 import {
@@ -22,7 +23,8 @@ function announce(
   description: string,
 ) {
   const title = `${country.flag} ${country.name} won the ${won === "week" ? "week" : "hour"}`;
-  toast(title, {
+  toast(`${country.name} won the ${won === "week" ? "week" : "hour"}`, {
+    icon: createElement(Flag, { country }),
     description,
     duration: won === "week" ? 15_000 : 9_000,
     action: {

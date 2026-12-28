@@ -1,8 +1,9 @@
 "use client";
 
 import { memo } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 
+import { Flag } from "@/components/Flag";
 import { CooldownText } from "@/components/CooldownText";
 import { getCountryByCode } from "@/data/countries";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
@@ -10,6 +11,8 @@ import { LAST_CALL_MS, type RoundWinner } from "@/lib/rounds";
 import { cn, formatCompactNumber } from "@/lib/utils";
 
 const WINNERS_SHOWN = 5;
+const ROUND =
+  "flex h-[30px] w-[30px] items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 ease-glide group-hover:brightness-95 group-active:scale-90";
 
 /** The podium as it stands, and how long is left to change it. */
 function TopCountriesComponent({
@@ -17,6 +20,7 @@ function TopCountriesComponent({
   winners,
   endsAt,
   onOpen,
+  onCollapse,
 }: {
   /** Best first, only countries with points. */
   entries: readonly RankedCountryItem[];
@@ -24,6 +28,7 @@ function TopCountriesComponent({
   winners: readonly RoundWinner[];
   endsAt: string | null;
   onOpen: () => void;
+  onCollapse: (() => void) | null;
 }) {
   const past = winners
     .slice(0, WINNERS_SHOWN)
@@ -34,18 +39,19 @@ function TopCountriesComponent({
   const topScore = entries[0]?.votes ?? 1;
 
   return (
+    <div className="rise-in pointer-events-auto relative w-full max-w-[24rem]">
     <button
       type="button"
       onClick={onOpen}
       aria-label="Open the ranking"
-      className="press surface rise-in pointer-events-auto w-full max-w-[24rem] rounded-[26px] p-2 text-left"
+      className="press surface block w-full rounded-[26px] p-2 text-left"
     >
-      <span className="flex items-center justify-between px-2.5 pt-0.5 pb-1.5 text-[13px] leading-none">
+      <span className="flex items-center justify-between h-7 px-2.5 pb-1 text-[13px] leading-none">
         <span className="flex items-center font-semibold text-ink">
           Leaderboard
           <ChevronRight className="h-3.5 w-3.5 text-sub" strokeWidth={2.6} />
         </span>
-        <span className="text-sub tabular-nums">
+        <span className={cn("text-sub tabular-nums", onCollapse && "mr-8")}>
           Winner in <CooldownText endsAt={endsAt} urgentMs={LAST_CALL_MS} />
         </span>
       </span>
@@ -70,7 +76,7 @@ function TopCountriesComponent({
           >
             {rank}
           </span>
-          <span className="relative text-[20px]">{country.flag}</span>
+          <span className="relative text-[20px]"><Flag country={country} /></span>
           <span className="relative min-w-0 flex-1 truncate py-1 font-semibold">
             {country.name}
           </span>
@@ -89,7 +95,7 @@ function TopCountriesComponent({
           </span>
           {past.map(({ startsAt, country }) => (
             <span key={startsAt} className="text-[20px]">
-              {country.flag}
+              <Flag country={country} />
             </span>
           ))}
           {past.length === 1 ? (
@@ -100,6 +106,22 @@ function TopCountriesComponent({
         </span>
       ) : null}
     </button>
+      {/* Small to look at, 44 points to touch. */}
+      <span className="absolute -top-1 right-0 flex">
+        {onCollapse ? (
+          <button
+            type="button"
+            onClick={onCollapse}
+            aria-label="Fold the leaderboard"
+            className="group flex h-11 w-10 cursor-pointer items-center justify-center"
+          >
+            <span className={cn(ROUND, "bg-fill text-sub")}>
+              <ChevronDown className="h-4 w-4" strokeWidth={2.6} />
+            </span>
+          </button>
+        ) : null}
+      </span>
+    </div>
   );
 }
 

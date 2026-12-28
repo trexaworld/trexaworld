@@ -8,6 +8,10 @@ const THEME_STORAGE_KEY = "wt_theme_mode_v1";
 const LIGHT_QUERY = "(prefers-color-scheme: light)";
 const THEME_EVENT_NAME = "wt-theme-change";
 
+/** Every visit opens in the dark; `lightUp` hands over to the chosen theme. */
+let isNight = true;
+const LIGHTING_MS = 900;
+
 function subscribeTheme(listener: () => void): () => void {
   window.addEventListener("storage", listener);
   window.addEventListener(THEME_EVENT_NAME, listener);
@@ -25,6 +29,10 @@ function systemTheme(): ThemeMode {
 }
 
 function getThemeClientSnapshot(): ThemeMode {
+  return isNight ? "dark" : getChosenTheme();
+}
+
+function getChosenTheme(): ThemeMode {
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (stored === "dark" || stored === "light") {
@@ -71,13 +79,27 @@ export function useTheme() {
 
   const toggleTheme = useCallback(() => {
     const current = getThemeClientSnapshot();
+    isNight = false;
     setTheme(current === "dark" ? "light" : "dark");
   }, [setTheme]);
+
+  const lightUp = useCallback(() => {
+    if (!isNight) return;
+    isNight = false;
+    if (getChosenTheme() === "dark") return;
+    // Colours ease over instead of snapping, only for this moment.
+    const root = document.documentElement;
+    root.classList.add("lighting");
+    window.setTimeout(() => root.classList.remove("lighting"), LIGHTING_MS);
+    applyThemeToDocument("light");
+    window.dispatchEvent(new Event(THEME_EVENT_NAME));
+  }, []);
 
   return {
     theme,
     isDark: theme === "dark",
     setTheme,
     toggleTheme,
+    lightUp,
   };
 }

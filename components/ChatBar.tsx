@@ -3,6 +3,7 @@
 import { memo } from "react";
 import { MessageCircle } from "lucide-react";
 
+import { Flag } from "@/components/Flag";
 import { getCountryByCode } from "@/data/countries";
 import type { ChatMessage } from "@/lib/chatStore";
 import { formatCompactNumber } from "@/lib/utils";
@@ -44,9 +45,14 @@ function ChatBarComponent({
           key={latest?.id}
           className="rise-in block truncate text-[15px] leading-snug text-sub"
         >
-          {latest
-            ? `${getCountryByCode(latest.countryCode ?? "")?.flag ?? "🌍"} ${latest.name}: ${latest.body}`
-            : "Say something first"}
+          {latest ? (
+            <>
+              <Flag country={getCountryByCode(latest.countryCode ?? "")} />{" "}
+              {latest.name}: {latest.body}
+            </>
+          ) : (
+            "Say something first"
+          )}
         </span>
       </span>
       <span className="flex h-10 shrink-0 items-center rounded-full bg-accent px-4 text-[15px] font-semibold text-white">
