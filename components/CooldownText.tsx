@@ -2,32 +2,42 @@
 
 import { memo, useEffect, useState } from "react";
 
-import { formatCooldownHMS } from "@/lib/utils";
+import { cn, formatCooldown } from "@/lib/utils";
 
-function labelFor(endsAt: string | null): string {
-  if (!endsAt) return "00:00:00";
-  const endsMs = Date.parse(endsAt);
-  if (!Number.isFinite(endsMs)) return "00:00:00";
-  return formatCooldownHMS(endsMs - Date.now());
+function remaining(endsAt: string | null): number {
+  const endsMs = endsAt ? Date.parse(endsAt) : NaN;
+  return Number.isFinite(endsMs) ? Math.max(0, endsMs - Date.now()) : 0;
 }
 
-/** Ticks locally so a 4-hour cooldown does not re-render the map every second. */
+/** Ticks locally so the wait does not re-render the map every second. */
 export const CooldownText = memo(function CooldownText({
   endsAt,
+  urgentMs = 0,
   className,
 }: {
   endsAt: string | null;
+  /** Below this it lights up, because it is almost over. */
+  urgentMs?: number;
   className?: string;
 }) {
-  const [label, setLabel] = useState(() => labelFor(endsAt));
+  const [leftMs, setLeftMs] = useState(() => remaining(endsAt));
 
   useEffect(() => {
-    const update = () => setLabel(labelFor(endsAt));
+    const update = () => setLeftMs(remaining(endsAt));
     update();
     if (!endsAt) return;
     const timer = window.setInterval(update, 1_000);
     return () => window.clearInterval(timer);
   }, [endsAt]);
 
-  return <span className={className}>{label}</span>;
+  return (
+    <span
+      className={cn(
+        className,
+        leftMs > 0 && leftMs <= urgentMs && "font-semibold text-accent-text",
+      )}
+    >
+      {formatCooldown(leftMs)}
+    </span>
+  );
 });

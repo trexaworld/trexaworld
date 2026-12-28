@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+import { originLabel } from "@/data/countries";
 import { BRAND_NAME, BRAND_TAGLINE, X_HANDLE } from "@/lib/brand";
 import {
   complaintAuthorPrefix,
@@ -16,7 +17,8 @@ export async function GET(
   const complaint = parseComplaintSlug((await params).slug);
   if (!complaint) return new Response("Not found", { status: 404 });
   const { country, reason, number } = complaint;
-  const { note, name } = await getComplaintWords(complaint);
+  const { note, name, originCode } = await getComplaintWords(complaint);
+  const origin = originLabel(originCode);
 
   return new ImageResponse(
     (
@@ -79,7 +81,7 @@ export async function GET(
               alignItems: "flex-end",
             }}
           >
-            <div style={{ fontSize: 22, color: "#7A6A5F" }}>{`@${X_HANDLE}`}</div>
+            <div style={{ fontSize: 22, color: "#7A6A5F" }}>{origin ? `Really ${origin}` : `@${X_HANDLE}`}</div>
             <div
               style={{
                 padding: "6px 30px",

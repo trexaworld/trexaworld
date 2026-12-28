@@ -35,8 +35,8 @@ export async function generateMetadata({
 async function Certificate({ params }: PageProps<"/c/[slug]">) {
   const complaint = parseComplaintSlug((await params).slug);
   if (!complaint) notFound();
-  const { note, name } = await getComplaintWords(complaint);
-  return <CertificateCard complaint={{ ...complaint, note, name }} animate />;
+  const words = await getComplaintWords(complaint);
+  return <CertificateCard complaint={{ ...complaint, ...words }} animate />;
 }
 
 export default function ComplaintPage(props: PageProps<"/c/[slug]">) {

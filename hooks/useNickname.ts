@@ -2,19 +2,25 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-/** The nickname this browser owns. The server decides who has which one. */
+/** Who the visitor is and where they are. The server decides both. */
 export function useNickname() {
   const [nickname, setNickname] = useState<string | null>(null);
+
+  /** Null when the server cannot tell, undefined until it has answered. */
+  const [locatedCode, setLocatedCode] = useState<string | null>();
 
   useEffect(() => {
     const abort = new AbortController();
     fetch("/api/nickname", { cache: "no-store", signal: abort.signal })
       .then((response) => (response.ok ? response.json() : null))
-      .then((data: { name: string | null } | null) => {
+      .then((data: { name: string | null; countryCode: string | null } | null) => {
+        setLocatedCode(data?.countryCode ?? null);
         // Never undo a nickname that was claimed while this was loading.
         if (data?.name) setNickname((current) => current ?? data.name);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!abort.signal.aborted) setLocatedCode(null);
+      });
     return () => abort.abort();
   }, []);
 
@@ -39,5 +45,5 @@ export function useNickname() {
 
   const forgetNickname = useCallback(() => setNickname(null), []);
 
-  return { nickname, claimNickname, forgetNickname };
+  return { nickname, locatedCode, claimNickname, forgetNickname };
 }

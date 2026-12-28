@@ -13,6 +13,7 @@ import {
   COIN_ADDRESS,
   COIN_BUY_URL,
   COIN_CHART_URL,
+  COIN_TAGLINE,
   COIN_TICKER,
   X_HANDLE,
   X_URL,
@@ -82,7 +83,7 @@ function CoinDrawerComponent({
               {COIN_TICKER}
             </h2>
             <p className="truncate text-[15px] text-sub">
-              Does nothing, promises nothing
+              {COIN_TAGLINE}
             </p>
           </div>
         </div>
@@ -165,7 +166,7 @@ function CoinDrawerComponent({
               type="button"
               onClick={() =>
                 postOnX(
-                  `${COIN_TICKER} does nothing and promises nothing.\n\nFinally, an honest one. @${X_HANDLE}`,
+                  `${COIN_TAGLINE}.\n\n${COIN_TICKER} @${X_HANDLE}`,
                 )
               }
               className="row"

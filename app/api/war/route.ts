@@ -1,0 +1,38 @@
+import { NextRequest, NextResponse, connection } from "next/server";
+import { z } from "zod";
+
+import { getCountryByCode } from "@/data/countries";
+import { identifyPlayer, NO_STORE, refuse, refuseTurn } from "@/lib/player";
+import { attackCountry } from "@/lib/voteStore";
+
+const code = z.string().trim().min(2).max(3);
+const bodySchema = z.object({ countryCode: code, targetCode: code });
+
+export async function POST(request: NextRequest) {
+  await connection();
+  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return refuse(400, "Pick a country to fight for.");
+  const country = getCountryByCode(parsed.data.countryCode);
+  const target = getCountryByCode(parsed.data.targetCode);
+  if (!country || !target) {
+    return refuse(400, "Pick a country to fight for.");
+  }
+  if (target.code === country.code) {
+    return refuse(400, "That's your own country. Read the room.");
+  }
+
+  const player = await identifyPlayer(request, "war", country.code);
+  if (player instanceof Response) return player;
+  // Switching sides is fine; using it against the country you are in is not.
+  if (player.originCode === target.code) {
+    return refuse(400, `You are in ${target.name}. You can't attack it.`);
+  }
+  const result = await attackCountry({
+    ...player,
+    targetCode: target.code,
+  });
+  if ("error" in result) {
+    return refuseTurn(result, "One attack a minute. Even wars have rules.");
+  }
+  return NextResponse.json(result, { headers: NO_STORE });
+}

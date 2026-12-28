@@ -15,7 +15,7 @@ import { toast } from "sonner";
 
 import { NicknameForm } from "@/components/NicknameForm";
 import { Sheet, SheetTitle } from "@/components/Sheet";
-import { COUNTRIES, getCountryByCode } from "@/data/countries";
+import { COUNTRIES, getCountryByCode, originLabel } from "@/data/countries";
 import { useChat } from "@/hooks/useChat";
 import { CHAT_MAX_LENGTH } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
@@ -91,7 +91,9 @@ const ComplaintRow = memo(function ComplaintRow({
       {country.flag}{" "}
       {event.number ? `${formatComplaintNumber(event.number)}: ` : ""}
       {event.name ? `${event.name} from ` : ""}
-      {country.name} {complaintFeedText(event)}
+      {country.name}
+      {originLabel(event.originCode) ? ` (${originLabel(event.originCode)})` : ""}{" "}
+      {complaintFeedText(event)}
     </li>
   );
 });
@@ -248,6 +250,7 @@ function ChatDrawerComponent({
   open,
   instant,
   onClose,
+  onSeen,
   complaints,
   activeUsers,
   defaultCountryCode,
@@ -258,6 +261,8 @@ function ChatDrawerComponent({
   open: boolean;
   instant: boolean;
   onClose: () => void;
+  /** Tells which message the visitor has seen last. */
+  onSeen: (lastSeq: number) => void;
   complaints: readonly VoteEvent[];
   activeUsers: number;
   defaultCountryCode: string | null;
@@ -267,6 +272,10 @@ function ChatDrawerComponent({
 }) {
   const chat = useChat(open, onNicknameNeeded);
   const { report } = chat;
+  const lastSeq = chat.messages.at(-1)?.seq ?? 0;
+  useEffect(() => {
+    if (open && lastSeq > 0) onSeen(lastSeq);
+  }, [lastSeq, onSeen, open]);
   const listRef = useRef<HTMLDivElement | null>(null);
   const isNearBottomRef = useRef(true);
   const [hasUnseen, setHasUnseen] = useState(false);

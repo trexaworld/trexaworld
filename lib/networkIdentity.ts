@@ -71,10 +71,11 @@ function parseRfcForwardedFor(headerValue: string | null): string | null {
 
 function extractClientIp(request: NextRequest): string {
   const candidates = [
-    request.headers.get("cf-connecting-ip"),
-    request.headers.get("true-client-ip"),
+    // Vercel sets these two itself; visitors could send the others.
     request.headers.get("x-vercel-forwarded-for")?.split(",")[0],
     request.headers.get("x-real-ip"),
+    request.headers.get("cf-connecting-ip"),
+    request.headers.get("true-client-ip"),
     request.headers.get("x-client-ip"),
     request.headers.get("x-forwarded-for")?.split(",")[0],
     parseRfcForwardedFor(request.headers.get("forwarded")),
@@ -90,8 +91,8 @@ function extractClientIp(request: NextRequest): string {
 }
 
 function normalizeNetworkFingerprint(ip: string): string {
-  // Normalize IPv6 to /64 prefix so privacy address rotations on the same DNS/router
-  // still share the strict 4-hour vote lock.
+  // Normalize IPv6 to /64 prefix so privacy address rotations on the same router
+  // still share the per-network limits.
   if (ip.includes(":")) {
     const parts = ip.split(":").filter((part) => part.length > 0);
     return `ipv6:${parts.slice(0, 4).join(":")}`;
@@ -162,7 +163,7 @@ async function resolveReverseDnsCached(ip: string): Promise<string | null> {
 
 /**
  * Automatically detects the visitor's client IP and derives a deterministic
- * HMAC voter key for the 4-hour 1-vote lock without blocking on PTR DNS timeouts.
+ * HMAC network key for the per-network limits without blocking on PTR DNS timeouts.
  */
 export async function detectNetworkIdentity(
   request: NextRequest,

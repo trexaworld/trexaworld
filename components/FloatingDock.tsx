@@ -3,8 +3,8 @@
 import { memo, type ComponentType } from "react";
 import {
   Globe,
+  Megaphone,
   MessageCircle,
-  Radio,
   Trophy,
 } from "lucide-react";
 
@@ -20,24 +20,36 @@ function CoinIcon({ className }: { className?: string }) {
   );
 }
 
+/** The middle of the bar, filled in: this is where people talk. */
+function ChatIcon() {
+  return (
+    <span className="-mt-1 flex h-[30px] w-[44px] items-center justify-center rounded-full bg-accent text-white">
+      <MessageCircle className="h-[19px] w-[19px]" strokeWidth={2.4} />
+    </span>
+  );
+}
+
 const DOCK_ITEMS: ReadonlyArray<{
   id: DockTabId;
   label: string;
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
 }> = [
-  { id: "map", label: "Globe", icon: Globe },
+  { id: "map", label: "War", icon: Globe },
   { id: "leaderboard", label: "Ranking", icon: Trophy },
-  { id: "activity", label: "Live", icon: Radio },
-  { id: "chat", label: "Chat", icon: MessageCircle },
+  { id: "chat", label: "Chat", icon: ChatIcon },
+  { id: "activity", label: "Complaints", icon: Megaphone },
   { id: "coin", label: "Coin", icon: CoinIcon },
 ];
 
 /** The tab bar floats above tab pages, so switching never needs a detour. */
 function FloatingDockComponent({
   activeTab,
+  hasNewChat,
   onTabChange,
 }: {
   activeTab: DockTabId;
+  /** A dot while there is something they have not read. */
+  hasNewChat: boolean;
   onTabChange: (tab: DockTabId) => void;
 }) {
   const activeIndex = DOCK_ITEMS.findIndex((item) => item.id === activeTab);
@@ -45,7 +57,7 @@ function FloatingDockComponent({
   return (
     <nav
       aria-label="Main"
-      className="dock pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)*0.6+0.75rem)] z-40 flex justify-center px-5"
+      className="dock chrome pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)*0.6+0.75rem)] z-40 flex justify-center px-5"
     >
       <div className="surface pointer-events-auto w-full max-w-[24rem] rounded-full p-1">
         <div className="relative grid grid-cols-5">
@@ -66,6 +78,9 @@ function FloatingDockComponent({
               )}
             >
               <Icon className="h-[22px] w-[22px]" strokeWidth={2} />
+              {id === "chat" && hasNewChat ? (
+                <span className="absolute top-0.5 left-1/2 ml-3.5 h-3 w-3 rounded-full bg-live ring-2 ring-panel" />
+              ) : null}
               {label}
             </button>
           ))}

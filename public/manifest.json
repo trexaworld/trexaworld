@@ -1,7 +1,7 @@
 {
   "name": "Misanthropic",
   "short_name": "Misanthropic",
-  "description": "The Global Complaint Department.",
+  "description": "Countries at war. A new winner every hour.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

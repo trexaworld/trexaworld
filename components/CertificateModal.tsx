@@ -54,7 +54,7 @@ function CertificateModalComponent({
     const { country, number, note } = complaint;
     const standing =
       rank > 0
-        ? `${country.flag} ${country.name} is now the #${rank} angriest country at @${X_HANDLE}.`
+        ? `${country.flag} ${country.name} complains the #${rank} most at @${X_HANDLE}.`
         : `${country.flag} ${country.name} is not happy, @${X_HANDLE}.`;
     const quote = note ? `\n“${note}”` : "";
     postOnX(

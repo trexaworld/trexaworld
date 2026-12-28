@@ -1,110 +1,87 @@
 "use client";
 
-import { memo, useRef, useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { memo, useState } from "react";
+import { Loader2 } from "lucide-react";
 
 import { CooldownText } from "@/components/CooldownText";
 import { Sheet, SheetBody } from "@/components/Sheet";
 import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
-import { X_HANDLE } from "@/lib/brand";
-import {
-  COMPLAINT_REASONS,
-  COOLDOWN_HOURS,
-  NOTE_MAX_LENGTH,
-  OWN_REASON,
-  type ComplaintReasonId,
-} from "@/lib/complaints";
-import { postOnX } from "@/lib/share";
 import { formatCompactNumber } from "@/lib/utils";
+import { ATTACK_POINTS } from "@/lib/war";
 
-export interface CountryDrawerProps {
-  country: CountryDefinition | null;
-  votes: number;
-  rank: number;
-  /** This week's complaints from this country, by reason. */
-  reasonCounts: Readonly<Record<string, number>>;
-  /** One line about the race, e.g. "3 more to pass Germany". */
-  standing: string;
-  canVote: boolean;
-  nextVoteAt: string | null;
-  isSubmitting: boolean;
-  hasCertificate: boolean;
-  onClose: () => void;
-  onFile: (
-    country: CountryDefinition,
-    reason: ComplaintReasonId,
-    note: string | null,
-  ) => void;
-  onShowCertificate: () => void;
-}
+const PRIMARY =
+  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-accent px-5 text-[17px] font-semibold text-white hover:bg-accent-hover";
+const SECONDARY =
+  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-fill px-5 text-[17px] font-semibold text-ink hover:bg-fill-strong";
 
+/** One country in the war: your own, or one to attack. */
 function CountryDrawerComponent({
   country: selected,
-  votes,
+  home,
+  originCode,
+  target,
+  score,
   rank,
-  reasonCounts,
+  attacks,
+  hits,
   standing,
-  canVote,
-  nextVoteAt,
-  isSubmitting,
-  hasCertificate,
+  nextAttackAt,
+  isBusy,
   onClose,
-  onFile,
-  onShowCertificate,
-}: CountryDrawerProps) {
-  const [reason, setReason] = useState<ComplaintReasonId | null>(null);
-  const [note, setNote] = useState("");
-  const noteRef = useRef<HTMLInputElement | null>(null);
-  const isOwn = reason === OWN_REASON.id;
-  const isReady = reason !== null && (!isOwn || note.trim().length > 0);
+  onJoin,
+  onAttack,
+  onPickTarget,
+  onCallBackup,
+}: {
+  country: CountryDefinition | null;
+  home: CountryDefinition | null;
+  /** Where they are connected from, when that is another country. */
+  originCode: string | null;
+  /** The strongest enemy of the visitor's own country. */
+  target: CountryDefinition | null;
+  score: number;
+  rank: number;
+  /** Made and taken this hour. */
+  attacks: number;
+  hits: number;
+  /** One line about the race, e.g. "3 points behind Germany". */
+  standing: string;
+  nextAttackAt: string | null;
+  isBusy: boolean;
+  onClose: () => void;
+  onJoin: (country: CountryDefinition) => void;
+  onAttack: (target: CountryDefinition) => void;
+  onPickTarget: () => void;
+  onCallBackup: () => void;
+}) {
+  const current = { country: selected, score, rank, attacks, hits, standing };
   // Keep showing the last country while the sheet slides away.
-  const [shown, setShown] = useState({ country: selected, votes, rank, standing });
+  const [shown, setShown] = useState(current);
   if (
     selected &&
     (shown.country !== selected ||
-      shown.votes !== votes ||
+      shown.score !== score ||
       shown.rank !== rank ||
+      shown.attacks !== attacks ||
+      shown.hits !== hits ||
       shown.standing !== standing)
   ) {
-    setShown({ country: selected, votes, rank, standing });
+    setShown(current);
   }
-  const country = selected ?? shown.country;
-  // Most common first. Fixed while the card is open, so nothing jumps away from
-  // a finger when a complaint arrives; the numbers themselves stay live.
-  const [order, setOrder] = useState<{
-    code: string | null;
-    reasons: readonly (typeof COMPLAINT_REASONS)[number][];
-  }>({ code: null, reasons: COMPLAINT_REASONS });
-  if (order.code !== (selected?.code ?? null)) {
-    setOrder({
-      code: selected?.code ?? null,
-      reasons: selected
-        ? COMPLAINT_REASONS.toSorted(
-            (a, b) => (reasonCounts[b.id] ?? 0) - (reasonCounts[a.id] ?? 0),
-          )
-        : order.reasons,
-    });
-  }
+  const { country } = shown;
   if (!country) return null;
 
-  const ranked = [...COMPLAINT_REASONS, OWN_REASON]
-    .filter(({ id }) => (reasonCounts[id] ?? 0) > 0)
-    .sort((a, b) => (reasonCounts[b.id] ?? 0) - (reasonCounts[a.id] ?? 0));
-
-  const shareCountry = () => {
-    const place =
-      shown.rank > 0
-        ? `${country.flag} ${country.name} is the #${shown.rank} angriest country at the Global Complaint Department.`
-        : `${country.flag} ${country.name} has zero complaints about Anthropic this week. Suspicious.`;
-    postOnX(`${place}\n\nFix the ranking: @${X_HANDLE}`);
-  };
+  const isHome = home?.code === country.code;
+  // Nobody attacks their own country, not even from another side.
+  const isOrigin = originCode === country.code;
+  const enemy = isHome || isOrigin ? target : country;
 
   return (
     <Sheet
       open={selected !== null}
       onClose={onClose}
-      label={`Complain from ${country.name}`}
+      label={country.name}
       side="right"
       isClear
       header={
@@ -117,187 +94,92 @@ function CountryDrawerComponent({
               {country.name}
             </h2>
             <p className="truncate text-[15px] text-sub tabular-nums">
-              {selected ? standing : shown.standing}
+              {shown.standing}
             </p>
           </div>
           <div className="shrink-0 text-right leading-none tabular-nums">
             <p className="text-[24px] font-bold tracking-[-0.022em] text-ink">
-              {formatCompactNumber(selected ? votes : shown.votes)}
+              {formatCompactNumber(shown.score)}
             </p>
             <p className="mt-1.5 text-[13px] text-sub">
-              {(selected ? rank : shown.rank) > 0
-                ? `Rank #${selected ? rank : shown.rank}`
-                : "Unranked"}
+              {shown.rank > 0 ? `Rank #${shown.rank}` : "Unranked"}
             </p>
           </div>
         </div>
       }
     >
-      {canVote ? (
-        <>
-          <SheetBody className="pb-1">
-            <p className="px-4 pb-1.5 text-[13px] text-sub">
-              One complaint every {COOLDOWN_HOURS} hours, so choose well.
-            </p>
-            <ul
-              role="radiogroup"
-              aria-label="Reason"
-              className="group-list"
+      <SheetBody className="flex flex-col gap-2.5 pt-2 pb-5">
+        <dl className="grid grid-cols-2 gap-2.5 pb-1 text-center tabular-nums">
+          {[
+            { label: "Attacks made", value: shown.attacks },
+            { label: "Times hit", value: shown.hits },
+          ].map(({ label, value }) => (
+            <div
+              key={label}
+              className="flex flex-col-reverse rounded-[18px] bg-fill px-3 py-2.5"
             >
-              {order.reasons.map((option) => (
-                <li key={option.id} role="none">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={reason === option.id}
-                    onClick={() => setReason(option.id)}
-                    className="row"
-                  >
-                    <span className="w-[30px] text-center text-[24px] leading-none">
-                      {option.emoji}
-                    </span>
-                    <span className="min-w-0 flex-1 text-[17px] leading-snug text-ink">
-                      {option.label}
-                    </span>
-                    {reasonCounts[option.id] ? (
-                      <span className="text-[17px] text-sub tabular-nums">
-                        {formatCompactNumber(reasonCounts[option.id] ?? 0)}
-                      </span>
-                    ) : null}
-                    {reason === option.id ? (
-                      <Check
-                        className="h-5 w-5 shrink-0 text-accent-text"
-                        strokeWidth={2.6}
-                      />
-                    ) : null}
-                  </button>
-                </li>
-              ))}
-              <li role="none">
-                {/* The field exists from the start, so the tap can focus it and
-                    iOS opens the keyboard straight away. */}
-                <div
-                  className="row"
-                  onClick={() => {
-                    setReason(OWN_REASON.id);
-                    noteRef.current?.focus();
-                  }}
-                >
-                  <span className="w-[30px] text-center text-[24px] leading-none">
-                    {OWN_REASON.emoji}
-                  </span>
-                  <input
-                    ref={noteRef}
-                    value={note}
-                    onFocus={() => setReason(OWN_REASON.id)}
-                    onChange={(event) => {
-                      setReason(OWN_REASON.id);
-                      setNote(event.target.value);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") event.currentTarget.blur();
-                    }}
-                    maxLength={NOTE_MAX_LENGTH}
-                    placeholder="Write your own"
-                    aria-label="Write your own reason"
-                    autoComplete="off"
-                    enterKeyHint="done"
-                    className="min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-sub"
-                  />
-                  {isOwn ? (
-                    <span className="text-[13px] text-sub tabular-nums">
-                      {NOTE_MAX_LENGTH - note.length}
-                    </span>
-                  ) : reasonCounts[OWN_REASON.id] ? (
-                    <span className="text-[17px] text-sub tabular-nums">
-                      {formatCompactNumber(reasonCounts[OWN_REASON.id] ?? 0)}
-                    </span>
-                  ) : null}
-                </div>
-              </li>
-            </ul>
-          </SheetBody>
-          <div className="flex shrink-0 gap-2.5 p-4">
-            <button
-              type="button"
-              onClick={shareCountry}
-              aria-label={`Post about ${country.name} on X`}
-              className="press flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-fill text-ink hover:bg-fill-strong"
-            >
-              <XLogo className="h-5 w-5" />
+              <dt className="text-[13px] text-sub">{label}</dt>
+              <dd className="text-[20px] leading-tight font-bold text-ink">
+                {formatCompactNumber(value)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {!home ? (
+          <>
+            <button type="button" onClick={() => onJoin(country)} className={PRIMARY}>
+              Fight for {country.name}
             </button>
+            <p className="px-4 text-center text-[13px] text-sub">
+              Attack other countries. The highest score wins every hour.
+            </p>
+          </>
+        ) : nextAttackAt ? (
+          <>
+            <p className="pt-2 text-center text-[15px] text-sub">
+              Reloading. Attack again in
+            </p>
+            <p className="pb-4 text-center text-[44px] leading-none font-bold tracking-tight text-accent-text tabular-nums">
+              <CooldownText endsAt={nextAttackAt} />
+            </p>
+            <button type="button" onClick={onCallBackup} className={SECONDARY}>
+              <XLogo className="h-[18px] w-[18px]" />
+              Call for backup
+            </button>
+          </>
+        ) : (
+          <>
             <button
               type="button"
-              disabled={!isReady || isSubmitting}
-              onClick={() =>
-                reason && onFile(country, reason, isOwn ? note.trim() : null)
-              }
-              className="press flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-accent px-5 text-[17px] font-semibold text-white hover:bg-accent-hover disabled:bg-fill disabled:text-sub"
+              disabled={isBusy}
+              onClick={() => (enemy ? onAttack(enemy) : onPickTarget())}
+              className={PRIMARY}
             >
-              {isSubmitting ? (
-                <Loader2 className="h-5 w-5 animate-spin" aria-label="Filing" />
-              ) : isReady ? (
-                "File complaint"
-              ) : isOwn ? (
-                "Write your reason"
+              {isBusy ? (
+                <Loader2 className="h-5 w-5 animate-spin" aria-label="Attacking" />
+              ) : enemy ? (
+                `Attack ${enemy.flag} ${enemy.name}`
               ) : (
-                "Pick a reason"
+                "Pick who to attack"
               )}
             </button>
-          </div>
-        </>
-      ) : (
-        <SheetBody className="pt-4 text-center">
-          <p className="text-[20px] leading-snug font-bold tracking-[-0.02em] text-ink">
-            You&apos;ve reached your complaint limit.
-          </p>
-          <p className="mt-1 text-[15px] text-sub">
-            Annoying, isn&apos;t it? You can be mad again in
-          </p>
-          <p className="mt-4 text-[44px] leading-none font-bold tracking-tight text-accent-text tabular-nums">
-            <CooldownText endsAt={nextVoteAt} />
-          </p>
-          {hasCertificate ? (
-            <button
-              type="button"
-              onClick={onShowCertificate}
-              className="press mt-7 min-h-[52px] w-full rounded-full bg-fill text-[17px] font-semibold text-ink hover:bg-fill-strong"
-            >
-              Show my certificate
-            </button>
-          ) : null}
+            <p className="px-4 text-center text-[13px] text-sub">
+              {isOrigin ? `You are in ${country.name}, so you can't attack it. ` : ""}
+              +{ATTACK_POINTS} for {home.name}, −1 for{" "}
+              {enemy ? enemy.name : "your target"}
+            </p>
+          </>
+        )}
+        {home && !isHome ? (
           <button
             type="button"
-            onClick={shareCountry}
-            className="press mt-2.5 flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-fill text-[17px] font-semibold text-ink hover:bg-fill-strong"
+            onClick={() => onJoin(country)}
+            className="press min-h-[44px] w-full rounded-full text-[15px] text-accent-text"
           >
-            <XLogo className="h-[18px] w-[18px]" />
-            Post {country.name} on X
+            Fight for {country.name} instead
           </button>
-          {ranked.length > 0 ? (
-            <section className="mt-6 text-left">
-              <h3 className="px-4 pb-1.5 text-[13px] text-sub">
-                What {country.name} complains about
-              </h3>
-              <ol className="group-list">
-                {ranked.map((option) => (
-                  <li key={option.id} className="row !cursor-default">
-                    <span className="w-[30px] text-center text-[24px] leading-none">
-                      {option.emoji}
-                    </span>
-                    <span className="min-w-0 flex-1 text-[17px] leading-snug text-ink">
-                      {option.label}
-                    </span>
-                    <span className="text-[17px] text-sub tabular-nums">
-                      {formatCompactNumber(reasonCounts[option.id] ?? 0)}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          ) : null}
-        </SheetBody>
-      )}
+        ) : null}
+      </SheetBody>
     </Sheet>
   );
 }

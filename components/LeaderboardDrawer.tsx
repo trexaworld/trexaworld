@@ -2,15 +2,36 @@
 
 import { memo, useMemo, useState } from "react";
 
+import { AttackList } from "@/components/AttackFeed";
+import { CooldownText } from "@/components/CooldownText";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import { XLogo } from "@/components/XLogo";
-import type { CountryDefinition } from "@/data/countries";
+import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import { X_HANDLE } from "@/lib/brand";
-import { COMPLAINT_REASONS } from "@/lib/complaints";
-import { getSeasonWindow } from "@/lib/season";
+import {
+  getWeek,
+  hoursWon,
+  LAST_CALL_MS,
+  ROUND_MS,
+  type RoundWinner,
+  type WeekStanding,
+} from "@/lib/rounds";
 import { postOnX } from "@/lib/share";
 import { cn, formatCompactNumber } from "@/lib/utils";
+import type { Attack } from "@/lib/war";
+
+const PERIODS = [
+  { id: "hour", label: "This hour" },
+  { id: "week", label: "This week" },
+] as const;
+
+/** In the visitor's own time zone. */
+const WINNER_TIME = new Intl.DateTimeFormat("en", {
+  weekday: "short",
+  hour: "numeric",
+  minute: "2-digit",
+});
 
 const LeaderboardRow = memo(function LeaderboardRow({
   country,
@@ -65,39 +86,54 @@ function LeaderboardDrawerComponent({
   instant,
   onClose,
   entries,
-  reasonTotals,
+  winners,
+  week,
+  lastWeek,
+  attacks,
+  roundEndsAt,
   onSelectCountry,
 }: {
   open: boolean;
   instant: boolean;
   onClose: () => void;
   entries: readonly RankedCountryItem[];
-  reasonTotals: Readonly<Record<string, number>>;
+  winners: readonly RoundWinner[];
+  /** Hours won since Monday, best first. */
+  week: readonly WeekStanding[];
+  lastWeek: WeekStanding | null;
+  attacks: readonly Attack[];
+  roundEndsAt: string | null;
   onSelectCountry: (country: CountryDefinition) => void;
 }) {
+  const [period, setPeriod] = useState<"hour" | "week">("hour");
+  const champion = lastWeek ? getCountryByCode(lastWeek.countryCode) : undefined;
   const [showCalm, setShowCalm] = useState(false);
-  const season = useMemo(() => getSeasonWindow(), []);
 
-  const angry = useMemo(
+  const scoring = useMemo(
     () => entries.filter((entry) => entry.votes > 0),
     [entries],
   );
-  const topReason = useMemo(
-    () =>
-      COMPLAINT_REASONS.filter((reason) => (reasonTotals[reason.id] ?? 0) > 0).sort(
-        (a, b) => (reasonTotals[b.id] ?? 0) - (reasonTotals[a.id] ?? 0),
-      )[0],
-    [reasonTotals],
-  );
-  const topScore = angry[0]?.votes ?? 0;
+  const topScore = scoring[0]?.votes ?? 0;
+
+  // Changes with the round, so it is never more than an hour old.
+  const weekEndsText = useMemo(() => {
+    if (!roundEndsAt) return "Most hours won takes the week";
+    const { endsAt } = getWeek(Date.parse(roundEndsAt) - 1);
+    return `Most hours won. Ends ${WINNER_TIME.format(new Date(endsAt))}`;
+  }, [roundEndsAt]);
+
+  const roundAttacks = useMemo(() => {
+    const startsAtMs = roundEndsAt ? Date.parse(roundEndsAt) - ROUND_MS : 0;
+    return attacks.filter(({ at }) => Date.parse(at) >= startsAtMs);
+  }, [attacks, roundEndsAt]);
 
   const shareRanking = () => {
-    const top = angry
+    const top = scoring
       .slice(0, 3)
       .map(({ country, rank }) => `${rank}. ${country.flag} ${country.name}`)
       .join("\n");
     postOnX(
-      `Angriest countries at Anthropic this week:\n\n${top}\n\nWhere is yours? @${X_HANDLE}`,
+      `Winning the war on @${X_HANDLE} right now:\n\n${top}\n\nIs your country just going to watch?`,
     );
   };
 
@@ -107,14 +143,23 @@ function LeaderboardDrawerComponent({
       instant={instant}
       isTab
       onClose={onClose}
-      label="Angriest countries this week"
+      label="War ranking"
       header={
         <div className="flex items-center justify-between gap-3">
           <SheetTitle
-            title="Angriest"
-            subtitle={`${season.rangeLabel}, resets Monday`}
+            title="The war"
+            subtitle={
+              period === "week" ? (
+                weekEndsText
+              ) : (
+                <>
+                  Ends in{" "}
+                  <CooldownText endsAt={roundEndsAt} urgentMs={LAST_CALL_MS} />
+                </>
+              )
+            }
           />
-          {angry.length > 0 ? (
+          {period === "hour" && scoring.length > 0 ? (
             <button
               type="button"
               onClick={shareRanking}
@@ -129,31 +174,45 @@ function LeaderboardDrawerComponent({
       }
     >
       <SheetBody isTab>
-        {topReason ? (
-          <div className="mb-4 flex items-center gap-3.5 rounded-[24px] bg-cell px-4 py-3.5">
-            <span className="text-[30px] leading-none">{topReason.emoji}</span>
-            <p className="min-w-0 text-[13px] text-sub">
-              Complaint of the week
-              <span className="block truncate text-[17px] font-semibold text-ink">
-                {topReason.label}
-              </span>
-            </p>
-          </div>
-        ) : null}
+        <div
+          role="tablist"
+          aria-label="Period"
+          className="relative mb-4 grid grid-cols-2 rounded-full bg-fill p-1"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-panel shadow-float transition-transform dark:bg-fill-strong duration-[240ms] ease-glide"
+            style={{ transform: `translate3d(${period === "week" ? 100 : 0}%, 0, 0)` }}
+          />
+          {PERIODS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={period === id}
+              onClick={() => setPeriod(id)}
+              className="relative min-h-[40px] cursor-pointer rounded-full text-[15px] font-semibold text-ink"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
-        {angry.length === 0 ? (
+        {period === "hour" ? (
+          <>
+        {scoring.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
               World peace, apparently
             </p>
             <p className="mt-1 text-[15px] text-sub">
-              The first complaint takes first place.
+              The first attack takes first place.
             </p>
           </div>
         ) : null}
 
         <ol className="group-list">
-          {(showCalm ? entries : angry).map((entry) => (
+          {(showCalm ? entries : scoring).map((entry) => (
             <LeaderboardRow
               key={entry.country.code}
               country={entry.country}
@@ -165,19 +224,126 @@ function LeaderboardDrawerComponent({
           ))}
         </ol>
 
-        {angry.length < entries.length ? (
+        <AttackList attacks={roundAttacks} />
+
+        {scoring.length < entries.length ? (
           <button
             type="button"
             onClick={() => setShowCalm((prev) => !prev)}
             className="press mt-3 min-h-[52px] w-full rounded-full text-[17px] text-accent-text hover:bg-fill"
           >
-            {showCalm ? "Hide calm countries" : "Show calm countries"}
+            {showCalm ? "Hide countries without points" : "Show every country"}
           </button>
         ) : null}
+          </>
+        ) : (
+          <>
+            {champion && lastWeek ? (
+              <button
+                type="button"
+                onClick={() => onSelectCountry(champion)}
+                className="press mb-4 flex w-full items-center gap-4 rounded-[22px] bg-accent p-4 text-left text-white"
+              >
+                <span className="text-[44px] leading-none">{champion.flag}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px]">Last week’s champion</span>
+                  <span className="block truncate text-[22px] leading-tight font-bold tracking-[-0.02em]">
+                    {champion.name}
+                  </span>
+                  <span className="block text-[13px]">{hoursWon(lastWeek.wins)}</span>
+                </span>
+              </button>
+            ) : null}
+            {week.length > 0 ? (
+              <ol className="group-list">
+                {week.map(({ countryCode, wins, score }, index) => {
+                  const country = getCountryByCode(countryCode);
+                  return country ? (
+                    <li key={countryCode} className="cv-row">
+                      <button
+                        type="button"
+                        onClick={() => onSelectCountry(country)}
+                        className="row"
+                      >
+                        <span
+                          className={cn(
+                            "w-5 shrink-0 text-center text-[17px] font-semibold tabular-nums",
+                            index < 3 ? "text-accent-text" : "text-sub",
+                          )}
+                        >
+                          {index + 1}
+                        </span>
+                        <span className="text-2xl leading-none">{country.flag}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[17px] leading-snug text-ink">
+                            {country.name}
+                          </span>
+                          <span className="block text-[13px] text-sub tabular-nums">
+                            {formatCompactNumber(score)} points
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-[15px] font-semibold text-ink tabular-nums">
+                          {hoursWon(wins)}
+                        </span>
+                      </button>
+                    </li>
+                  ) : null;
+                })}
+              </ol>
+            ) : (
+              <div className="px-6 py-12 text-center">
+                <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+                  No hour won yet
+                </p>
+                <p className="mt-1 text-[15px] text-sub">
+                  Win an hour and your country leads the week.
+                </p>
+              </div>
+            )}
+
+        {winners.length > 0 ? (
+          <section className="mt-5">
+            <h3 className="px-4 pb-1.5 text-[13px] text-sub">Last 24 winners</h3>
+            <ol className="group-list">
+              {winners.map((winner) => {
+                const country = getCountryByCode(winner.countryCode);
+                return country ? (
+                  <li key={winner.startsAt}>
+                    <button
+                      type="button"
+                      onClick={() => onSelectCountry(country)}
+                      className="row"
+                    >
+                      <span className="text-[28px] leading-none">{country.flag}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[17px] leading-snug text-ink">
+                          {country.name}
+                        </span>
+                        <span className="block text-[13px] text-sub">
+                          {WINNER_TIME.format(new Date(winner.startsAt))}
+                        </span>
+                      </span>
+                      <span className="text-[17px] text-sub tabular-nums">
+                        {formatCompactNumber(winner.score)}
+                      </span>
+                    </button>
+                  </li>
+                ) : null;
+              })}
+            </ol>
+          </section>
+        ) : null}
+
+          </>
+        )}
       </SheetBody>
     </Sheet>
   );
 }
 
-export const LeaderboardDrawer = memo(LeaderboardDrawerComponent);
+export const LeaderboardDrawer = memo(
+  LeaderboardDrawerComponent,
+  // A closed panel has nothing to redraw; it catches up as it opens.
+  (before, after) => !before.open && !after.open,
+);
 export default LeaderboardDrawer;

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 
-import { BRAND_DESCRIPTION, BRAND_NAME, BRAND_TAGLINE, X_HANDLE } from "@/lib/brand";
+import { BRAND_DESCRIPTION, BRAND_NAME, X_HANDLE } from "@/lib/brand";
 
 import "./globals.css";
 
@@ -37,7 +37,7 @@ function resolveMetadataBase(): URL {
 }
 
 const APP_TITLE = BRAND_NAME;
-const APP_OG_TITLE = `${BRAND_NAME}: ${BRAND_TAGLINE}`;
+const APP_OG_TITLE = `${BRAND_NAME}: Countries at War`;
 const APP_DESCRIPTION = BRAND_DESCRIPTION;
 
 export const metadata: Metadata = {
@@ -114,6 +114,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           offset={24}
           mobileOffset={{ top: "calc(env(safe-area-inset-top) + 12px)" }}
           toastOptions={{
+            classNames: {
+              description: "!text-sub",
+              actionButton:
+                "!h-9 !rounded-full !bg-accent !px-4 !text-[15px] !font-semibold !text-white",
+            },
             className:
               "!rounded-2xl !border-0 !bg-panel !text-ink !shadow-float !font-sans",
           }}

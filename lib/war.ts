@@ -1,0 +1,41 @@
+/**
+ * One hour of war for one country. The score only adds and subtracts totals, so
+ * it comes out the same whatever order a crowd's attacks arrive in. `war_totals`
+ * in supabase/schema.sql crowns winners with the same formula.
+ */
+export interface WarTally {
+  attacks: number;
+  /** Attacks aimed at this country. */
+  hits: number;
+}
+
+export interface Attack {
+  number: number;
+  countryCode: string;
+  targetCode: string;
+  name: string | null;
+  /** Where the attacker is connected from, when that is another country. */
+  originCode: string | null;
+  at: string;
+}
+
+/** What an attack earns; it also costs the target one point. */
+export const ATTACK_POINTS = 2;
+
+export function warScore({ attacks, hits }: WarTally): number {
+  return Math.max(0, attacks * ATTACK_POINTS - hits);
+}
+
+/** Adds one attack to the totals, without touching the original. */
+export function withAttack(
+  war: Readonly<Record<string, WarTally>>,
+  { countryCode, targetCode }: Pick<Attack, "countryCode" | "targetCode">,
+): Record<string, WarTally> {
+  const own = war[countryCode] ?? { attacks: 0, hits: 0 };
+  const target = war[targetCode] ?? { attacks: 0, hits: 0 };
+  return {
+    ...war,
+    [countryCode]: { ...own, attacks: own.attacks + 1 },
+    [targetCode]: { ...target, hits: target.hits + 1 },
+  };
+}

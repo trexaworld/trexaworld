@@ -6,7 +6,7 @@ import type { NextRequest } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { hashVisitorToken, readVisitorToken } from "@/lib/visitor";
 
-const MAX_NEW_PER_NETWORK_PER_DAY = 20;
+const MAX_NEW_PER_NETWORK_PER_DAY = 100;
 
 export type ClaimResult = "ok" | "taken" | "limit" | "unavailable";
 

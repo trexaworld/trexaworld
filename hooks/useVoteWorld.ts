@@ -1,24 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
 
-import type { CountryVoteVisual, VotePulseTarget } from "@/components/WorldGlobe";
-import { COUNTRIES, type CountryDefinition } from "@/data/countries";
+import type { CountryVoteVisual } from "@/components/WorldGlobe";
 import {
-  getComplaintReason,
-  type ComplaintReasonId,
-  type FiledComplaint,
-} from "@/lib/complaints";
-import { NICKNAME_NEEDED } from "@/lib/chatLimits";
+  COUNTRIES,
+  getCountryByCode,
+  type CountryDefinition,
+} from "@/data/countries";
 import type { ThemeMode } from "@/hooks/useTheme";
-import { subscribeToInserts } from "@/lib/supabaseClient";
+import { AttackStream } from "@/lib/attackStream";
+import { NICKNAME_NEEDED } from "@/lib/chatLimits";
+import type { ChatMessage } from "@/lib/chatStore";
+import type { ComplaintReasonId, FiledComplaint } from "@/lib/complaints";
 import { scoreToHeatColor } from "@/lib/utils";
-import type {
-  VoteEvent,
-  VoterCooldownStatus,
-  WorldVoteSnapshot,
-} from "@/lib/voteStore";
+import { cleanVisitorId } from "@/lib/visitorId";
+import { warScore, withAttack, type Attack } from "@/lib/war";
+import type { VoteEvent, WorldSnapshot } from "@/lib/voteStore";
 
 export interface RankedCountryItem {
   country: CountryDefinition;
@@ -26,358 +32,296 @@ export interface RankedCountryItem {
   rank: number;
 }
 
-const VISITOR_SID_STORAGE_KEY = "wt_visitor_sid_v1";
-const LIVE_REFRESH_MS = 4_000;
-const REALTIME_RECONCILE_MS = 20_000;
-const LIVE_FLUSH_MS = 400;
-const MAX_RECENT_EVENTS = 50;
+/** What everyone gets: the war, the complaints and the last few messages. */
+type SharedWorld = WorldSnapshot & { chat: ChatMessage[] };
+
+const VISITOR_ID_KEY = "ms_visitor_id_v1";
+const NEXT_COMPLAINT_KEY = "ms_next_vote_v1";
+const NEXT_ATTACK_KEY = "ms_next_attack_v1";
+const REFRESH_MS = 4_000;
+/** A page nobody has touched for a minute asks less often. */
+const IDLE_AFTER_MS = 60_000;
+const IDLE_REFRESH_MS = 16_000;
+const HEARTBEAT_MS = 40_000;
+/** A calm war sends one at a time; a crowd fills the sky. */
+const MAX_STRIKE_GAP_MS = 900;
+const MAX_STRIKES_PER_REFRESH = 16;
+/** However many fly, the feed stays slow enough to read. */
+const FEED_STEP_MS = 700;
 const COUNTRIES_BY_NAME = [...COUNTRIES].sort((a, b) =>
   a.name.localeCompare(b.name, "en"),
 );
+const NO_WAR: WorldSnapshot["war"] = {};
+const NO_SCORES: Readonly<Record<string, number>> = {};
+const NO_REASONS: WorldSnapshot["reasonsByCountry"] = {};
+const NO_VOTES: VoteEvent[] = [];
+const NO_ATTACKS: Attack[] = [];
+const NO_WEEK: WorldSnapshot["week"] = [];
+const NO_WINNERS: WorldSnapshot["winners"] = [];
 
-const DEFAULT_COOLDOWN: VoterCooldownStatus = {
-  canVote: true,
-  nextVoteAt: null,
-  lastVotedCountryCode: null,
-};
+let visitorId: string | null = null;
 
-function getOrCreateVisitorSessionId(): string {
-  if (typeof window === "undefined") return "ssr";
+/** One id per browser, shared by its tabs, so a person counts as one. */
+function getVisitorId(): string {
+  if (visitorId) return visitorId;
   try {
-    const existing = window.sessionStorage.getItem(VISITOR_SID_STORAGE_KEY);
-    if (existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing)) {
-      return existing;
-    }
-    const created =
-      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID().replace(/-/g, "")
-        : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
-    window.sessionStorage.setItem(VISITOR_SID_STORAGE_KEY, created);
-    return created;
+    visitorId = cleanVisitorId(window.localStorage.getItem(VISITOR_ID_KEY));
   } catch {
-    return `sess${Date.now().toString(36)}`;
+    // Storage blocked: the id lasts as long as the page.
+  }
+  if (!visitorId) {
+    visitorId = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    try {
+      window.localStorage.setItem(VISITOR_ID_KEY, visitorId);
+    } catch {
+      // Same as above.
+    }
+  }
+  return visitorId;
+}
+
+async function fetchWorld(): Promise<SharedWorld | null> {
+  try {
+    const response = await fetch("/api/votes");
+    return response.ok ? ((await response.json()) as SharedWorld) : null;
+  } catch {
+    return null; // Offline for a moment: keep the last real numbers.
   }
 }
 
-let initialWarmPromise: Promise<{
-  etag: string | null;
-  data: WorldVoteSnapshot;
-} | null> | null =
-  typeof window !== "undefined"
-    ? fetch("/api/votes", {
-        cache: "no-store",
-        headers: { "x-visitor-id": getOrCreateVisitorSessionId() },
-      })
-        .then(async (res) => {
-          if (!res.ok) return null;
-          return {
-            etag: res.headers.get("etag"),
-            data: (await res.json()) as WorldVoteSnapshot,
-          };
-        })
-        .catch(() => null)
-    : null;
+// Started with the script, before React has rendered anything.
+let warmWorld = typeof window === "undefined" ? null : fetchWorld();
 
-function areScoresEqual(
-  prev: Record<string, number>,
-  next: Record<string, number>,
-): boolean {
-  if (prev === next) return true;
-  const prevKeys = Object.keys(prev);
-  const nextKeys = Object.keys(next);
-  if (prevKeys.length !== nextKeys.length) return false;
-  for (const key of prevKeys) {
-    if (prev[key] !== next[key]) return false;
+/** Adds what this visitor just did until the shared answer contains it. */
+function withOwn(
+  world: SharedWorld,
+  attack: Attack | null,
+  complaint: VoteEvent | null,
+): SharedWorld {
+  const next = { ...world };
+  if (attack && !world.recentAttacks.some(({ number }) => number >= attack.number)) {
+    next.recentAttacks = [attack, ...world.recentAttacks];
+    if (attack.at >= world.roundStartsAt && attack.at < world.roundEndsAt) {
+      next.war = withAttack(world.war, attack);
+    }
   }
-  return true;
+  const number = complaint?.number ?? 0;
+  if (complaint && !world.recentVotes.some((vote) => (vote.number ?? 0) >= number)) {
+    const reasons = world.reasonsByCountry[complaint.countryCode] ?? {};
+    const reason = complaint.reason ?? "";
+    next.recentVotes = [complaint, ...world.recentVotes];
+    next.reasonsByCountry = {
+      ...world.reasonsByCountry,
+      [complaint.countryCode]: {
+        ...reasons,
+        [reason]: (reasons[reason] ?? 0) + 1,
+      },
+    };
+  }
+  return next;
 }
 
-/** Changes when a moderator removes somebody's words. */
-function countNotes(events: readonly VoteEvent[] | undefined): number {
-  return events?.filter((event) => event.note || event.name).length ?? 0;
-}
+/** When the visitor may go again. Survives a reload; the server decides. */
+function useWait(storageKey: string) {
+  const [until, setUntil] = useState<string | null>(null);
 
-function areVoteEventsEqual(
-  prev: VoteEvent[],
-  next: VoteEvent[],
-): boolean {
-  if (prev === next) return true;
-  if (prev.length !== next.length) return false;
-  if (prev.length === 0) return true;
-  if (countNotes(prev) !== countNotes(next)) return false;
-  return (
-    prev[0]?.id === next[0]?.id &&
-    prev[prev.length - 1]?.id === next[next.length - 1]?.id
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      try {
+        const saved = window.localStorage.getItem(storageKey);
+        if (saved && Date.parse(saved) > Date.now()) setUntil(saved);
+      } catch {
+        // Storage blocked.
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [storageKey]);
+  useEffect(() => {
+    if (!until) return;
+    const timer = window.setTimeout(
+      () => setUntil(null),
+      Math.max(0, Date.parse(until) - Date.now()) + 40,
+    );
+    return () => window.clearTimeout(timer);
+  }, [until]);
+
+  const waitUntil = useCallback(
+    (next: string) => {
+      setUntil(next);
+      try {
+        window.localStorage.setItem(storageKey, next);
+      } catch {
+        // Storage blocked.
+      }
+    },
+    [storageKey],
   );
+  return [until, waitUntil] as const;
 }
 
-function areCooldownsEqual(
-  prev: VoterCooldownStatus,
-  next: VoterCooldownStatus,
-): boolean {
-  return (
-    prev.canVote === next.canVote &&
-    prev.nextVoteAt === next.nextVoteAt &&
-    prev.lastVotedCountryCode === next.lastVotedCountryCode
-  );
+async function post<T>(
+  url: string,
+  body: object,
+): Promise<Partial<T> & { error?: string; code?: string; nextAt?: string }> {
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    // A phone whose clock is off would count down from the wrong moment.
+    const serverNow = Date.parse(response.headers.get("date") ?? "");
+    if (data.nextAt && Number.isFinite(serverNow)) {
+      const waitMs = Math.max(0, Date.parse(data.nextAt) - serverNow);
+      data.nextAt = new Date(Date.now() + waitMs).toISOString();
+    }
+    return data;
+  } catch {
+    return { error: "Network error. Even the war is down." } as Partial<T> & {
+      error: string;
+    };
+  }
 }
 
 export function useVoteWorld(theme: ThemeMode) {
-  const [scoresByCode, setScoresByCode] = useState<Record<string, number>>({});
-  const [totalVotes, setTotalVotes] = useState<number>(0);
-  const [activeUsers, setActiveUsers] = useState<number>(1);
-  const [reasonTotals, setReasonTotals] = useState<Record<string, number>>({});
-  const [reasonsByCountry, setReasonsByCountry] = useState<
-    Record<string, Record<string, number>>
-  >({});
-  const [recentVotes, setRecentVotes] = useState<VoteEvent[]>([]);
-  const [cooldown, setCooldown] = useState<VoterCooldownStatus>(DEFAULT_COOLDOWN);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isVoting, setIsVoting] = useState<boolean>(false);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
-  const [lastVotePulse, setLastVotePulse] = useState<VotePulseTarget | null>(
-    null,
+  const [shared, setShared] = useState<SharedWorld | null>(null);
+  const [ownVote, setOwnVote] = useState<VoteEvent | null>(null);
+  const [ownAttack, setOwnAttack] = useState<Attack | null>(null);
+  const [nextComplaintAt, waitToComplain] = useWait(NEXT_COMPLAINT_KEY);
+  const [nextAttackAt, waitToAttack] = useWait(NEXT_ATTACK_KEY);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isBusy, setIsBusy] = useState(false);
+  const [attackStream] = useState(() => new AttackStream());
+  const lastShownAtRef = useRef(0);
+  const lastNumberRef = useRef<number | null>(null);
+
+  const launch = useCallback(
+    (attack: Attack, isOwn: boolean, isLast: boolean) => {
+      const from = getCountryByCode(attack.countryCode);
+      const to = getCountryByCode(attack.targetCode);
+      if (from && to) attackStream.strike({ from, to, isOwn });
+      const now = performance.now();
+      if (!isLast && now - lastShownAtRef.current < FEED_STEP_MS) return;
+      lastShownAtRef.current = now;
+      attackStream.show(attack.number);
+    },
+    [attackStream],
   );
-  const votePulseSeqRef = useRef(0);
-  const visitorSidRef = useRef<string | null>(null);
-  const snapshotKeyRef = useRef<string>("");
-  const etagRef = useRef<string | null>(null);
-  const inFlightRefreshRef = useRef<Promise<void> | null>(null);
-  const knownVoteIdsRef = useRef<Set<string>>(new Set());
-  const hasRealtimeRef = useRef<boolean>(false);
-
-  const getVisitorHeaders = useCallback((): Record<string, string> => {
-    if (!visitorSidRef.current) {
-      visitorSidRef.current = getOrCreateVisitorSessionId();
-    }
-    return { "x-visitor-id": visitorSidRef.current };
-  }, []);
-
-  const applySnapshot = useCallback((snapshot: WorldVoteSnapshot, force = false) => {
-    const key = [
-      snapshot.totalVotes ?? 0,
-      snapshot.votedCountriesCount ?? 0,
-      snapshot.activeUsers ?? 0,
-      snapshot.recentVotes?.[0]?.id ?? "",
-      countNotes(snapshot.recentVotes),
-      snapshot.cooldown?.nextVoteAt ?? "",
-      snapshot.cooldown?.lastVotedCountryCode ?? "",
-      snapshot.cooldown?.canVote ? "1" : "0",
-    ].join("|");
-    if (!force && key === snapshotKeyRef.current) {
-      return;
-    }
-    snapshotKeyRef.current = key;
-
-    const nextScores = snapshot.scoresByCode ?? {};
-    setScoresByCode((prev) => (areScoresEqual(prev, nextScores) ? prev : nextScores));
-    const nextReasons = snapshot.reasonTotals ?? {};
-    setReasonTotals((prev) => (areScoresEqual(prev, nextReasons) ? prev : nextReasons));
-    setReasonsByCountry(snapshot.reasonsByCountry ?? {});
-    setTotalVotes(snapshot.totalVotes ?? 0);
-    if (
-      typeof snapshot.activeUsers === "number" &&
-      Number.isFinite(snapshot.activeUsers)
-    ) {
-      setActiveUsers(Math.max(1, snapshot.activeUsers));
-    }
-
-    const nextEvents = snapshot.recentVotes ?? [];
-    for (const ev of nextEvents) {
-      knownVoteIdsRef.current.add(ev.id);
-    }
-    if (knownVoteIdsRef.current.size > 400) {
-      const trimmed = new Set(nextEvents.map((ev) => ev.id));
-      knownVoteIdsRef.current = trimmed;
-    }
-    setRecentVotes((prev) => (areVoteEventsEqual(prev, nextEvents) ? prev : nextEvents));
-
-    if (snapshot.cooldown) {
-      const nextCooldown = snapshot.cooldown;
-      setCooldown((prev) => (areCooldownsEqual(prev, nextCooldown) ? prev : nextCooldown));
-    }
-    setNowMs(Date.now());
-  }, []);
-
-  const refreshVotes = useCallback(async () => {
-    if (inFlightRefreshRef.current) {
-      return inFlightRefreshRef.current;
-    }
-
-    const promise = (async () => {
-      try {
-        if (initialWarmPromise) {
-          const warmedPromise = initialWarmPromise;
-          initialWarmPromise = null;
-          const warmed = await warmedPromise;
-          if (warmed) {
-            if (warmed.etag) etagRef.current = warmed.etag;
-            applySnapshot(warmed.data);
-            return;
-          }
-        }
-
-        const headers: Record<string, string> = {
-          ...getVisitorHeaders(),
-        };
-        if (etagRef.current) {
-          headers["if-none-match"] = etagRef.current;
-        }
-
-        const response = await fetch("/api/votes", {
-          cache: "no-store",
-          headers,
-        });
-
-        if (response.status === 304) {
-          return;
-        }
-        if (!response.ok) return;
-
-        const nextEtag = response.headers.get("etag");
-        if (nextEtag) {
-          etagRef.current = nextEtag;
-        }
-
-        const data = (await response.json()) as WorldVoteSnapshot;
-        applySnapshot(data);
-      } catch {
-        // Keep existing local state on transient network errors.
-      } finally {
-        setIsLoading(false);
-        inFlightRefreshRef.current = null;
-      }
-    })();
-
-    inFlightRefreshRef.current = promise;
-    return promise;
-  }, [applySnapshot, getVisitorHeaders]);
 
   useEffect(() => {
     let cancelled = false;
-    void (async () => {
-      if (cancelled) return;
-      await refreshVotes();
-    })();
+    let isFetching = false;
+    let lastText = "";
+    let strikeTimers: number[] = [];
+    let lastTouch = Date.now();
+    let lastFetch = 0;
 
-    // Realtime rows are applied in batches, so a burst of complaints costs one
-    // render instead of one per row.
-    let pendingEvents: VoteEvent[] = [];
-    let flushTimer: number | null = null;
-    const flushEvents = () => {
-      flushTimer = null;
-      const batch = pendingEvents;
-      pendingEvents = [];
-      setScoresByCode((prev) => {
-        const next = { ...prev };
-        for (const { countryCode } of batch) {
-          next[countryCode] = (next[countryCode] ?? 0) + 1;
-        }
-        return next;
+    const refresh = async () => {
+      if (isFetching || document.visibilityState !== "visible") return;
+      isFetching = true;
+      lastFetch = Date.now();
+      const world = await (warmWorld ?? fetchWorld());
+      warmWorld = null;
+      isFetching = false;
+      if (cancelled) return;
+      if (!world) return; // Unreachable: say nothing rather than "no attacks".
+
+      const text = JSON.stringify(world);
+      if (text === lastText) return; // Nothing new, so nothing re-renders.
+      lastText = text;
+      // Never in the way of a tap or a frame of the globe.
+      startTransition(() => {
+        setIsLoading(false);
+        setShared((previous) =>
+          // CDN answers can arrive out of order; a round never comes back.
+          previous && previous.roundStartsAt > world.roundStartsAt
+            ? previous
+            : world,
+        );
       });
-      setReasonTotals((prev) => {
-        const next = { ...prev };
-        for (const { reason } of batch) {
-          if (reason) next[reason] = (next[reason] ?? 0) + 1;
-        }
-        return next;
-      });
-      setReasonsByCountry((prev) => {
-        const next = { ...prev };
-        for (const { countryCode, reason } of batch) {
-          if (!reason) continue;
-          const reasons = next[countryCode] ?? {};
-          next[countryCode] = { ...reasons, [reason]: (reasons[reason] ?? 0) + 1 };
-        }
-        return next;
-      });
-      setTotalVotes((prev) => prev + batch.length);
-      setRecentVotes((prev) =>
-        [...batch.reverse(), ...prev].slice(0, MAX_RECENT_EVENTS),
+
+      // Let other people's attacks fly one after another.
+      const seen = lastNumberRef.current;
+      lastNumberRef.current = Math.max(
+        seen ?? 0,
+        world.recentAttacks[0]?.number ?? 0,
+      );
+      if (seen === null) {
+        attackStream.show(lastNumberRef.current);
+        return;
+      }
+      strikeTimers.forEach((timer) => window.clearTimeout(timer));
+      const incoming = world.recentAttacks
+        .filter(({ number }) => number > seen)
+        .slice(0, MAX_STRIKES_PER_REFRESH)
+        .reverse();
+      const gapMs = Math.min(MAX_STRIKE_GAP_MS, (REFRESH_MS * 0.9) / incoming.length);
+      strikeTimers = incoming.map((attack, index) =>
+        window.setTimeout(
+          () => launch(attack, false, index === incoming.length - 1),
+          index * gapMs,
+        ),
       );
     };
 
-    const unsubscribe = subscribeToInserts({
-      channelName: "world-throne-live-votes",
-      table: "vote_history",
-      onRow: (raw) => {
-        const row = raw as {
-          id?: string;
-          country_code?: string;
-          reason?: string | null;
-          note?: string | null;
-          author_name?: string | null;
-          complaint_no?: number | null;
-          created_at?: string;
-        };
-        if (!row.id || !row.country_code) return;
-        if (knownVoteIdsRef.current.has(row.id)) return;
-        knownVoteIdsRef.current.add(row.id);
-        etagRef.current = null;
-        snapshotKeyRef.current = "";
-        pendingEvents.push({
-          id: row.id,
-          countryCode: row.country_code.trim().toUpperCase(),
-          reason: getComplaintReason(row.reason)?.id ?? null,
-          note: row.note ?? null,
-          name: row.author_name ?? null,
-          number: row.complaint_no ?? null,
-          votedAt: row.created_at ?? new Date().toISOString(),
-        });
-        flushTimer ??= window.setTimeout(flushEvents, LIVE_FLUSH_MS);
-      },
-      onStatus: (isLive) => {
-        hasRealtimeRef.current = isLive;
-        // Catch up on anything filed while the connection was opening.
-        if (isLive) void refreshVotes();
-      },
-    });
-
-    const pollInterval = window.setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      if (hasRealtimeRef.current) return;
-      void refreshVotes();
-    }, LIVE_REFRESH_MS);
-
-    const reconcileInterval = window.setInterval(() => {
-      if (hasRealtimeRef.current && document.visibilityState === "visible") {
-        void refreshVotes();
-      }
-    }, REALTIME_RECONCILE_MS);
-
-    const handleVisibility = () => {
-      if (document.visibilityState === "visible") {
-        void refreshVotes();
-      }
+    const tick = () => {
+      const now = Date.now();
+      const isIdle = now - lastTouch > IDLE_AFTER_MS;
+      if (!isIdle || now - lastFetch >= IDLE_REFRESH_MS - 500) void refresh();
     };
-    document.addEventListener("visibilitychange", handleVisibility);
+    const handleTouch = () => {
+      lastTouch = Date.now();
+    };
+    const heartbeat = () => {
+      if (document.visibilityState !== "visible") return;
+      void fetch("/api/presence", { method: "POST", body: getVisitorId() }).catch(
+        () => undefined,
+      );
+    };
+    const handleVisible = () => {
+      heartbeat();
+      void refresh();
+    };
+    const handleLeave = () => {
+      navigator.sendBeacon("/api/presence/leave", getVisitorId());
+    };
 
+    handleVisible();
+    const refreshTimer = window.setInterval(tick, REFRESH_MS);
+    const heartbeatTimer = window.setInterval(heartbeat, HEARTBEAT_MS);
+    document.addEventListener("visibilitychange", handleVisible);
+    window.addEventListener("pagehide", handleLeave);
+    window.addEventListener("pointerdown", handleTouch, { passive: true });
+    window.addEventListener("keydown", handleTouch, { passive: true });
     return () => {
       cancelled = true;
-      hasRealtimeRef.current = false;
-      window.clearInterval(pollInterval);
-      if (flushTimer !== null) window.clearTimeout(flushTimer);
-      window.clearInterval(reconcileInterval);
-      document.removeEventListener("visibilitychange", handleVisibility);
-      unsubscribe();
+      strikeTimers.forEach((timer) => window.clearTimeout(timer));
+      window.clearInterval(refreshTimer);
+      window.clearInterval(heartbeatTimer);
+      document.removeEventListener("visibilitychange", handleVisible);
+      window.removeEventListener("pagehide", handleLeave);
+      window.removeEventListener("pointerdown", handleTouch);
+      window.removeEventListener("keydown", handleTouch);
     };
-  }, [refreshVotes]);
+  }, [attackStream, launch]);
 
-  const nextVoteAtMs = cooldown.nextVoteAt ? Date.parse(cooldown.nextVoteAt) : 0;
-
-  // One timer when the 4-hour lock ends. The clock itself ticks inside CooldownText.
-  useEffect(() => {
-    if (!Number.isFinite(nextVoteAtMs) || nextVoteAtMs <= Date.now()) {
-      return;
-    }
-    const timer = window.setTimeout(
-      () => setNowMs(Date.now()),
-      Math.max(0, nextVoteAtMs - Date.now()) + 40,
-    );
-    return () => window.clearTimeout(timer);
-  }, [nextVoteAtMs]);
-
-  const canVote = !Number.isFinite(nextVoteAtMs) || nextVoteAtMs <= nowMs;
+  const world = useMemo(
+    () => (shared ? withOwn(shared, ownAttack, ownVote) : null),
+    [ownAttack, ownVote, shared],
+  );
+  const war = world?.war;
+  const scoresByCode = useMemo(
+    () =>
+      war
+        ? Object.fromEntries(
+            Object.entries(war).map(([code, tally]) => [code, warScore(tally)]),
+          )
+        : NO_SCORES,
+    [war],
+  );
 
   const { rankedCountries, rankByCode, maxScore } = useMemo(() => {
     // Already alphabetical, and the sort is stable, so ties stay in name order.
@@ -386,53 +330,38 @@ export function useVoteWorld(theme: ThemeMode) {
       votes: scoresByCode[country.code] ?? 0,
     })).sort((a, b) => b.votes - a.votes);
 
-    const topVotes = scored[0]?.votes ?? 0;
-    const rankMap: Record<string, number> = {};
+    const ranks: Record<string, number> = {};
     const list: RankedCountryItem[] = [];
-
-    let currentRank = 1;
-    for (let i = 0; i < scored.length; i += 1) {
-      const entry = scored[i];
-      if (!entry) continue;
-      if (entry.votes > 0) {
-        if (i > 0 && entry.votes < (scored[i - 1]?.votes ?? 0)) {
-          currentRank = i + 1;
-        }
-        rankMap[entry.country.code] = currentRank;
+    let rank = 1;
+    for (const [index, { country, votes }] of scored.entries()) {
+      if (votes > 0) {
+        if (votes < (scored[index - 1]?.votes ?? votes)) rank = index + 1;
+        ranks[country.code] = rank;
       }
-      list.push({
-        country: entry.country,
-        votes: entry.votes,
-        rank: entry.votes > 0 ? currentRank : 0,
-      });
+      list.push({ country, votes, rank: votes > 0 ? rank : 0 });
     }
-
     return {
       rankedCountries: list,
-      rankByCode: rankMap,
-      maxScore: topVotes,
+      rankByCode: ranks,
+      maxScore: scored[0]?.votes ?? 0,
     };
   }, [scoresByCode]);
 
-  const countryVisuals = useMemo<Record<string, CountryVoteVisual>>(() => {
-    const isDark = theme === "dark";
-    const map: Record<string, CountryVoteVisual> = {};
-
-    for (const country of COUNTRIES) {
-      const votes = scoresByCode[country.code] ?? 0;
-      const color = scoreToHeatColor(votes, maxScore, isDark);
-      const rank = rankByCode[country.code] ?? 0;
-      if (votes > 0 || rank > 0) {
-        map[country.code] = {
-          votes,
-          rank,
-          colorHex: color ?? undefined,
-        };
-      }
-    }
-
-    return map;
-  }, [scoresByCode, maxScore, rankByCode, theme]);
+  const countryVisuals = useMemo<Record<string, CountryVoteVisual>>(
+    () =>
+      Object.fromEntries(
+        Object.entries(scoresByCode).map(([code, votes]) => [
+          code,
+          {
+            votes,
+            rank: rankByCode[code] ?? 0,
+            colorHex:
+              scoreToHeatColor(votes, maxScore, theme === "dark") ?? undefined,
+          },
+        ]),
+      ),
+    [maxScore, rankByCode, scoresByCode, theme],
+  );
 
   const fileComplaint = useCallback(
     async (
@@ -440,73 +369,82 @@ export function useVoteWorld(theme: ThemeMode) {
       reason: ComplaintReasonId,
       note: string | null,
     ): Promise<FiledComplaint | typeof NICKNAME_NEEDED | null> => {
-      if (isVoting) return null;
-      setIsVoting(true);
+      if (isBusy) return null;
+      setIsBusy(true);
       toast.dismiss();
-      try {
-        const response = await fetch("/api/votes", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...getVisitorHeaders(),
-          },
-          body: JSON.stringify({ countryCode: country.code, reason, note }),
-        });
-        const payload = (await response.json()) as Partial<WorldVoteSnapshot> & {
-          error?: string;
-          code?: string;
-          complaint?: FiledComplaint;
-        };
-
-        if (payload.code === NICKNAME_NEEDED) return NICKNAME_NEEDED;
-        // Burst-limit and validation errors carry no snapshot.
-        if (payload.scoresByCode) {
-          applySnapshot(payload as WorldVoteSnapshot, true);
-        }
-        etagRef.current = null;
-
-        if (!response.ok || !payload.complaint) {
-          toast.error(payload.error ?? "Couldn't file your complaint. Ironic.");
-          return null;
-        }
-
-        const nextScore = payload.scoresByCode?.[country.code] ?? 1;
-        votePulseSeqRef.current += 1;
-        setLastVotePulse({
-          code: country.code,
-          coordinates: country.coordinates,
-          colorHex:
-            scoreToHeatColor(nextScore, nextScore, theme === "dark") ?? undefined,
-          seq: votePulseSeqRef.current,
-        });
-        return payload.complaint;
-      } catch {
-        toast.error("Network error. Even the complaint desk is down.");
+      const { complaint, error, code, nextAt } = await post<{
+        complaint: FiledComplaint;
+      }>("/api/votes", { countryCode: country.code, reason, note });
+      setIsBusy(false);
+      if (code === NICKNAME_NEEDED) return NICKNAME_NEEDED;
+      if (nextAt) waitToComplain(nextAt);
+      if (!complaint) {
+        toast.error(error ?? "Couldn't file your complaint. Ironic.");
         return null;
-      } finally {
-        setIsVoting(false);
       }
+      setOwnVote({
+        ...complaint,
+        id: `own-${complaint.number}`,
+        votedAt: new Date().toISOString(),
+      });
+      return complaint;
     },
-    [applySnapshot, getVisitorHeaders, isVoting, theme],
+    [isBusy, waitToComplain],
+  );
+
+  const attack = useCallback(
+    async (
+      country: CountryDefinition,
+      target: CountryDefinition,
+    ): Promise<Attack | typeof NICKNAME_NEEDED | null> => {
+      if (isBusy) return null;
+      setIsBusy(true);
+      toast.dismiss();
+      const { attack: made, error, code, nextAt } = await post<{
+        attack: Attack;
+      }>("/api/war", { countryCode: country.code, targetCode: target.code });
+      setIsBusy(false);
+      if (code === NICKNAME_NEEDED) return NICKNAME_NEEDED;
+      if (nextAt) waitToAttack(nextAt);
+      if (!made) {
+        toast.error(error ?? "The attack didn't launch. Try again.");
+        return null;
+      }
+      setOwnAttack(made);
+      lastNumberRef.current = Math.max(lastNumberRef.current ?? 0, made.number);
+      launch(made, true, true);
+      return made;
+    },
+    [isBusy, launch, waitToAttack],
+  );
+
+  const attackCount = useMemo(
+    () => Object.values(war ?? {}).reduce((sum, { attacks }) => sum + attacks, 0),
+    [war],
   );
 
   return {
+    attackCount,
+    war: war ?? NO_WAR,
     scoresByCode,
-    reasonTotals,
-    reasonsByCountry,
-    totalVotes,
-    votedCountriesCount: Object.keys(rankByCode).length,
-    activeUsers,
-    recentVotes,
+    reasonsByCountry: world?.reasonsByCountry ?? NO_REASONS,
+    activeUsers: Math.max(1, world?.activeUsers ?? 1),
+    recentVotes: world?.recentVotes ?? NO_VOTES,
+    recentAttacks: world?.recentAttacks ?? NO_ATTACKS,
+    attackStream,
+    latestChat: world?.chat ?? null,
+    winners: world?.winners ?? NO_WINNERS,
+    week: world?.week ?? NO_WEEK,
+    lastWeek: world?.lastWeek ?? null,
+    roundEndsAt: world?.roundEndsAt ?? null,
     rankedCountries,
     rankByCode,
     countryVisuals,
-    lastVotePulse,
-    canVote,
-    nextVoteAt: cooldown.nextVoteAt,
-    lastVotedCountryCode: cooldown.lastVotedCountryCode,
+    nextComplaintAt,
+    nextAttackAt,
     isLoading,
-    isVoting,
+    isBusy,
     fileComplaint,
+    attack,
   };
 }

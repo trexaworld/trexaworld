@@ -1852,6 +1852,29 @@ export const COUNTRIES: readonly CountryDefinition[] = [
 export const COUNTRIES_BY_CODE: Readonly<Record<string, CountryDefinition>> =
   Object.fromEntries(COUNTRIES.map((country) => [country.code, country]));
 
+/**
+ * By two-letter code, which the flag spells out. Two regions borrow the flag of
+ * another country, so they are left out here.
+ */
+const COUNTRIES_BY_ISO2 = new Map(
+  COUNTRIES.filter(({ code }) => code !== "CYN" && code !== "SOL").map((country) => [
+    Array.from(country.flag, (symbol) =>
+      String.fromCharCode((symbol.codePointAt(0) ?? 0) - 0x1f1e6 + 65),
+    ).join(""),
+    country,
+  ]),
+);
+
+export function getCountryByIso2(code: string): CountryDefinition | undefined {
+  return COUNTRIES_BY_ISO2.get(code.trim().toUpperCase());
+}
+
+/** Shown whenever somebody plays for a country they are not connected from. */
+export function originLabel(code: string | null | undefined): string | null {
+  const country = code ? getCountryByCode(code) : undefined;
+  return country ? `connected from ${country.flag} ${country.name}` : null;
+}
+
 export function getCountryByCode(code: string): CountryDefinition | undefined {
   return COUNTRIES_BY_CODE[code.trim().toUpperCase()];
 }

@@ -1,5 +1,3 @@
-import crypto from "node:crypto";
-
 import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
@@ -31,20 +29,13 @@ const POST_ERRORS = {
   unavailable: [503, "Chat is overwhelmed. Try again in a moment."],
 } as const;
 
-export async function GET(request: NextRequest) {
+/** The same list for everyone, so the CDN can answer while chat is busy. */
+export async function GET() {
   await connection();
-  const messages = await listChatMessages();
-  const etag = `W/"${crypto
-    .createHash("sha1")
-    .update(messages.map((message) => message.id).join())
-    .digest("base64url")
-    .slice(0, 16)}"`;
-  const headers = { ...NO_STORE, ETag: etag };
-
-  if (request.headers.get("if-none-match") === etag) {
-    return new NextResponse(null, { status: 304, headers });
-  }
-  return NextResponse.json({ messages }, { headers });
+  return NextResponse.json(
+    { messages: await listChatMessages() },
+    { headers: { "Cache-Control": "public, max-age=0, s-maxage=2" } },
+  );
 }
 
 export async function POST(request: NextRequest) {

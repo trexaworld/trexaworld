@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { toast } from "sonner";
 import {
   startTransition,
   useCallback,
@@ -9,16 +10,22 @@ import {
   useState,
 } from "react";
 
-import { ComplainBar } from "@/components/ComplainBar";
+import { ChatPeek } from "@/components/ChatPeek";
 import { FloatingDock, type DockTabId } from "@/components/FloatingDock";
 import { TopHud } from "@/components/TopHud";
+import { WarBar } from "@/components/WarBar";
+import { WelcomeFlag } from "@/components/WelcomeFlag";
 import { WorldGlobe } from "@/components/WorldGlobe";
-import type { CountryDefinition } from "@/data/countries";
+import { getCountryByCode, type CountryDefinition } from "@/data/countries";
+import { useChatPeek } from "@/hooks/useChatPeek";
 import { useCoinStats } from "@/hooks/useCoin";
 import { useNickname } from "@/hooks/useNickname";
 import { useTheme } from "@/hooks/useTheme";
-import { useVoteWorld } from "@/hooks/useVoteWorld";
+import { useWinnerNews } from "@/hooks/useWinnerNews";
+import { useWorldFocus } from "@/hooks/useWorldFocus";
+import { useVoteWorld, type RankedCountryItem } from "@/hooks/useVoteWorld";
 import { NICKNAME_NEEDED } from "@/lib/chatLimits";
+import { X_HANDLE } from "@/lib/brand";
 import {
   complaintSlug,
   parseComplaintSlug,
@@ -26,11 +33,14 @@ import {
   type FiledComplaint,
   type ResolvedComplaint,
 } from "@/lib/complaints";
+import { postOnX } from "@/lib/share";
 import { formatCompactNumber } from "@/lib/utils";
+import { ATTACK_POINTS } from "@/lib/war";
+import { warPath } from "@/lib/warLink";
 
 const loadCountryDrawer = () => import("@/components/CountryDrawer");
 const loadLeaderboard = () => import("@/components/LeaderboardDrawer");
-const loadActivity = () => import("@/components/ActivityDrawer");
+const loadComplaints = () => import("@/components/ComplaintsDrawer");
 const loadChat = () => import("@/components/ChatDrawer");
 const loadCoin = () => import("@/components/CoinDrawer");
 const loadInstall = () => import("@/components/InstallSheet");
@@ -40,7 +50,7 @@ const loadSearch = () => import("@/components/CountrySearchModal");
 
 const CountryDrawer = dynamic(loadCountryDrawer, { ssr: false });
 const LeaderboardDrawer = dynamic(loadLeaderboard, { ssr: false });
-const ActivityDrawer = dynamic(loadActivity, { ssr: false });
+const ComplaintsDrawer = dynamic(loadComplaints, { ssr: false });
 const ChatDrawer = dynamic(loadChat, { ssr: false });
 const CoinDrawer = dynamic(loadCoin, { ssr: false });
 const InstallSheet = dynamic(loadInstall, { ssr: false });
@@ -49,6 +59,9 @@ const CertificateModal = dynamic(loadCertificate, { ssr: false });
 const CountrySearchModal = dynamic(loadSearch, { ssr: false });
 
 const LAST_COMPLAINT_KEY = "ms_last_complaint_v2";
+const HOME_KEY = "ms_home_v1";
+
+const NO_CODES: readonly string[] = [];
 
 const PANELS = [
   "country",
@@ -62,52 +75,116 @@ const PANELS = [
 ] as const;
 type LazyPanel = (typeof PANELS)[number];
 
-const NO_REASONS: Readonly<Record<string, number>> = {};
-
-interface Draft {
-  country: CountryDefinition;
-  reason: ComplaintReasonId;
-  note: string | null;
-}
+/** What the visitor is choosing a country for. */
+type Search = "browse" | "home" | "target" | "complaint";
+const SEARCH_TITLES: Record<Search, string> = {
+  browse: "Find a country",
+  home: "Fight for",
+  target: "Attack who?",
+  complaint: "Complain from",
+};
 
 function toCertificate(filed: FiledComplaint): ResolvedComplaint | null {
   const complaint = parseComplaintSlug(complaintSlug(filed));
   return complaint
-    ? { ...complaint, note: filed.note ?? null, name: filed.name ?? null }
+    ? {
+        ...complaint,
+        note: filed.note ?? null,
+        name: filed.name ?? null,
+        originCode: filed.originCode ?? null,
+      }
     : null;
+}
+
+function countComplaints(reasons: Readonly<Record<string, number>> | undefined) {
+  return Object.values(reasons ?? {}).reduce((sum, count) => sum + count, 0);
+}
+
+/** One line about the race, e.g. "3 points behind Germany". */
+function describeStanding(
+  ranked: readonly RankedCountryItem[],
+  code: string,
+): string {
+  const score = ranked.find((entry) => entry.country.code === code)?.votes ?? 0;
+  if (score === 0) return "No points this hour";
+  const points = (count: number) =>
+    `${formatCompactNumber(count)} ${count === 1 ? "point" : "points"}`;
+  const rival = ranked.findLast((entry) => entry.votes > score);
+  if (rival) return `${points(rival.votes - score)} behind ${rival.country.name}`;
+  const runnerUp = ranked.find((entry) => entry.country.code !== code);
+  const lead = score - (runnerUp?.votes ?? 0);
+  return lead > 0
+    ? `Winning by ${points(lead)}`
+    : `Tied for first with ${runnerUp?.country.name}`;
 }
 
 export default function HomePage() {
   const { theme, isDark, toggleTheme } = useTheme();
   const {
+    war,
     scoresByCode,
-    reasonTotals,
     reasonsByCountry,
-    totalVotes,
+    attackCount,
     activeUsers,
     recentVotes,
+    recentAttacks,
+    winners,
+    week,
+    lastWeek,
+    latestChat,
+    roundEndsAt,
     rankedCountries,
     rankByCode,
     countryVisuals,
-    lastVotePulse,
-    canVote,
-    nextVoteAt,
-    lastVotedCountryCode,
+    attackStream,
+    nextComplaintAt,
+    nextAttackAt,
     isLoading,
-    isVoting,
+    isBusy,
     fileComplaint,
+    attack,
   } = useVoteWorld(theme);
 
-  const { nickname, claimNickname, forgetNickname } = useNickname();
-  // The complaint waiting for a nickname; the sheet is open while it is set.
-  const [draft, setDraft] = useState<Draft | null>(null);
+  useWinnerNews(winners, week, lastWeek, isLoading);
+  const { nickname, locatedCode, claimNickname, forgetNickname } = useNickname();
+  // What waits for a nickname; the sheet is open while it is set.
+  const [pending, setPending] = useState<{ run: () => void } | null>(null);
+  // Everyone starts for the country they are in. They may switch, but where
+  // they are connected from is then shown to everybody.
+  const [chosenHome, setChosenHome] = useState<CountryDefinition | null>(null);
+  const located = (locatedCode && getCountryByCode(locatedCode)) || null;
+  // Remembered only for visitors whose country cannot be told.
+  const [savedHome, setSavedHome] = useState<CountryDefinition | null>(null);
+  const home =
+    locatedCode === undefined ? null : (chosenHome ?? located ?? savedHome);
+  const originCode =
+    located && home && located.code !== home.code ? located.code : null;
+  const [welcomed, setWelcomed] = useState<string | null>(null);
+  const isWelcoming = home !== null && welcomed !== home.code;
+  const {
+    messages: peekMessages,
+    isOpening,
+    hasPeek,
+    hasNewChat,
+    endPeek,
+    markSeen: markChatSeen,
+  } = useChatPeek(latestChat);
+  const homeCode = home?.code ?? null;
+  const endWelcome = useCallback(() => setWelcomed(homeCode), [homeCode]);
+  const [complaintCountry, setComplaintCountry] =
+    useState<CountryDefinition | null>(null);
+  // Has nothing to do with the side they fight for: it starts where they are.
+  const complainer = complaintCountry ?? located ?? home;
   const [activeTab, setActiveTab] = useState<DockTabId>("map");
   const coinStats = useCoinStats(activeTab === "coin");
   const [selectedCountry, setSelectedCountry] =
     useState<CountryDefinition | null>(null);
   const [homeSignal, setHomeSignal] = useState(0);
   const [isTabSwap, setIsTabSwap] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [search, setSearch] = useState<{ open: boolean; mode: Search }>({
+    open: false,
+    mode: "browse",
+  });
   const [isInstallOpen, setIsInstallOpen] = useState(false);
   const [certificate, setCertificate] = useState<ResolvedComplaint | null>(
     null,
@@ -129,7 +206,7 @@ export default function HomePage() {
         loadCountryDrawer(),
         loadCertificate(),
         loadLeaderboard(),
-        loadActivity(),
+        loadComplaints(),
         loadChat(),
         loadSearch(),
         loadCoin(),
@@ -140,27 +217,54 @@ export default function HomePage() {
     return () => window.clearTimeout(timer);
   }, [isMapReady]);
 
+  const {
+    isOpened: isImmersive,
+    isWorldOnly,
+    reveal,
+    toggle: toggleControls,
+  } = useWorldFocus(
+    isMapReady,
+    activeTab !== "map" ||
+      selectedCountry !== null ||
+      search.open ||
+      isWelcoming ||
+      isOpening ||
+      isInstallOpen ||
+      isCertificateOpen ||
+      pending !== null,
+  );
+
   const openInstall = useCallback(() => {
     mountPanel("install");
     setIsInstallOpen(true);
   }, [mountPanel]);
   const closeInstall = useCallback(() => setIsInstallOpen(false), []);
 
-  const openSearch = useCallback(() => {
-    mountPanel("search");
-    setIsSearchOpen(true);
-  }, [mountPanel]);
+  const openSearch = useCallback(
+    (mode: Search) => {
+      mountPanel("search");
+      setSearch({ open: true, mode });
+    },
+    [mountPanel],
+  );
+  const browse = useCallback(() => openSearch("browse"), [openSearch]);
+  const pickHome = useCallback(() => openSearch("home"), [openSearch]);
+  const pickTarget = useCallback(() => openSearch("target"), [openSearch]);
+  const pickComplaintCountry = useCallback(
+    () => openSearch("complaint"),
+    [openSearch],
+  );
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        openSearch();
+        browse();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [openSearch]);
+  }, [browse]);
 
   const selectCountry = useCallback(
     (country: CountryDefinition) => {
@@ -175,15 +279,17 @@ export default function HomePage() {
   const handleTabChange = useCallback(
     (tab: DockTabId) => {
       if (tab !== "map") mountPanel(tab);
+      if (tab === "chat") endPeek();
       // Tapping the current tab goes back to its start, as on iOS.
       if (tab === "map" && activeTab === "map") setHomeSignal((n) => n + 1);
       setIsTabSwap(true);
       setSelectedCountry(null);
       setActiveTab(tab);
     },
-    [activeTab, mountPanel],
+    [activeTab, endPeek, mountPanel],
   );
 
+  const openChat = useCallback(() => handleTabChange("chat"), [handleTabChange]);
   const openCoin = useCallback(() => handleTabChange("coin"), [handleTabChange]);
 
   const backToMap = useCallback(() => {
@@ -191,65 +297,145 @@ export default function HomePage() {
     setActiveTab("map");
   }, []);
   const closeCountry = useCallback(() => setSelectedCountry(null), []);
-  const closeSearch = useCallback(() => setIsSearchOpen(false), []);
+  const closeSearch = useCallback(
+    () => setSearch((prev) => ({ ...prev, open: false })),
+    [],
+  );
   const closeCertificate = useCallback(() => setIsCertificateOpen(false), []);
   const handleMapReady = useCallback(() => setIsMapReady(true), []);
+  // A tap on the sea closes what is open, or shows and hides the controls.
   const clearSelection = useCallback(() => {
+    if (selectedCountry === null && activeTab === "map") toggleControls();
     setSelectedCountry(null);
     setActiveTab("map");
-  }, []);
+  }, [activeTab, selectedCountry, toggleControls]);
 
   const askNickname = useCallback(
-    (next: Draft) => {
+    (run: () => void) => {
+      forgetNickname();
       mountPanel("nickname");
-      setDraft(next);
+      setPending({ run });
     },
-    [mountPanel],
+    [forgetNickname, mountPanel],
   );
-  const submit = useCallback(
-    async (next: Draft) => {
-      const filed = await fileComplaint(next.country, next.reason, next.note);
-      if (filed === NICKNAME_NEEDED) {
-        forgetNickname();
-        askNickname(next);
-        return;
-      }
-      if (!filed) return;
+  const cancelPending = useCallback(() => setPending(null), []);
+  const runPending = useCallback(() => {
+    setPending(null);
+    pending?.run();
+  }, [pending]);
+
+  // -- war
+
+  const joinCountry = useCallback((country: CountryDefinition) => {
+    setChosenHome(country);
+    try {
+      window.localStorage.setItem(HOME_KEY, country.code);
+    } catch {
+      // Private mode: the side just won't survive a reload.
+    }
+  }, []);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
       try {
-        window.localStorage.setItem(LAST_COMPLAINT_KEY, JSON.stringify(filed));
+        const code = window.localStorage.getItem(HOME_KEY);
+        const saved = code ? getCountryByCode(code) : undefined;
+        if (saved) setSavedHome(saved);
       } catch {
-        // Private mode: the certificate just won't survive a reload.
+        // Storage blocked.
       }
-      setCertificate(toCertificate(filed));
-      setIsCertificateOpen(true);
-      setSelectedCountry(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const attackCountry = useCallback(
+    async (target: CountryDefinition) => {
+      if (!home || target.code === home.code) return;
+      const launch = async () => {
+        const made = await attack(home, target);
+        if (made === NICKNAME_NEEDED) {
+          askNickname(() => void launch());
+          return;
+        }
+        if (!made) return;
+        setSelectedCountry(null);
+        toast(`${target.flag} Direct hit on ${target.name}`, {
+          description: `+${ATTACK_POINTS} for ${home.name}, −1 for ${target.name}`,
+          duration: 3_000,
+        });
+      };
+      await launch();
     },
-    [askNickname, fileComplaint, forgetNickname],
+    [askNickname, attack, home],
   );
+  const enemy = useMemo(
+    () =>
+      (home &&
+        rankedCountries.find(
+          ({ country, votes }) => votes > 0 &&
+            country.code !== home.code &&
+            country.code !== originCode,
+        )?.country) ||
+      null,
+    [home, originCode, rankedCountries],
+  );
+  // Your own country, chosen or real, is never a target.
+  const ownCodes = useMemo(
+    () =>
+      search.mode === "target"
+        ? [homeCode, originCode].filter((code) => code !== null)
+        : NO_CODES,
+    [homeCode, originCode, search.mode],
+  );
+
+  // -- complaints, which have nothing to do with the war
+
   const handleFile = useCallback(
     (
       country: CountryDefinition,
       reason: ComplaintReasonId,
       note: string | null,
+      onFiled: () => void,
     ) => {
       // The server checks the words first, then asks for a nickname if needed.
-      void submit({ country, reason, note });
+      const send = async () => {
+        const filed = await fileComplaint(country, reason, note);
+        if (filed === NICKNAME_NEEDED) {
+          askNickname(() => void send());
+          return;
+        }
+        if (!filed) return;
+        try {
+          window.localStorage.setItem(LAST_COMPLAINT_KEY, JSON.stringify(filed));
+        } catch {
+          // Private mode: the certificate just won't survive a reload.
+        }
+        setCertificate(toCertificate(filed));
+        onFiled();
+        setIsCertificateOpen(true);
+      };
+      void send();
     },
-    [submit],
+    [askNickname, fileComplaint],
   );
-  const cancelDraft = useCallback(() => setDraft(null), []);
-  const fileDraft = useCallback(() => {
-    if (!draft) return;
-    setDraft(null);
-    void submit(draft);
-  }, [draft, submit]);
 
-  // After a reload, "Show my certificate" still works during the cooldown.
+  const handleSearched = useCallback(
+    (country: CountryDefinition) => {
+      if (search.mode === "complaint") {
+        setComplaintCountry(country);
+        return;
+      }
+      if (search.mode === "home") joinCountry(country);
+      else selectCountry(country);
+    },
+    [joinCountry, search.mode, selectCountry],
+  );
+
+  // After a reload, the certificate is still there.
   const showCertificate = useCallback(() => {
     if (certificate) setIsCertificateOpen(true);
   }, [certificate]);
   useEffect(() => {
-    if (canVote || certificate) return;
+    if (certificate) return;
     const frame = requestAnimationFrame(() => {
       try {
         const saved = window.localStorage.getItem(LAST_COMPLAINT_KEY);
@@ -259,38 +445,60 @@ export default function HomePage() {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [canVote, certificate]);
+  }, [certificate]);
 
   const selectedCode = selectedCountry?.code ?? null;
   const selectedVotes = selectedCode ? (scoresByCode[selectedCode] ?? 0) : 0;
   const selectedRank = selectedCode ? (rankByCode[selectedCode] ?? 0) : 0;
 
-  const standing = useMemo(() => {
-    if (!selectedCode) return "";
-    if (selectedVotes === 0) return "Suspiciously calm this week";
-    const rival = rankedCountries.findLast(
-      (entry) => entry.votes > selectedVotes,
+  const standing = useMemo(
+    () => (selectedCode ? describeStanding(rankedCountries, selectedCode) : ""),
+    [rankedCountries, selectedCode],
+  );
+
+  const callBackup = useCallback(() => {
+    if (!home) return;
+    postOnX(
+      `${home.flag} ${home.name} needs backup.\n${describeStanding(rankedCountries, home.code)}.\n\nOne tap to attack, a new winner every hour. @${X_HANDLE}`,
+      warPath(home),
     );
-    if (rival) {
-      const gap = rival.votes - selectedVotes + 1;
-      return `${formatCompactNumber(gap)} more to pass ${rival.country.name}`;
-    }
-    const runnerUp = rankedCountries.find(
-      (entry) => entry.country.code !== selectedCode,
+  }, [home, rankedCountries]);
+  const complaintRank = useMemo(() => {
+    if (!certificate) return 0;
+    const own = countComplaints(reasonsByCountry[certificate.country.code]);
+    return (
+      1 +
+      Object.values(reasonsByCountry).filter(
+        (reasons) => countComplaints(reasons) > own,
+      ).length
     );
-    const lead = selectedVotes - (runnerUp?.votes ?? 0);
-    return lead > 0
-      ? `Angriest on Earth, ahead by ${formatCompactNumber(lead)}`
-      : `Tied for first with ${runnerUp?.country.name}`;
-  }, [rankedCountries, selectedCode, selectedVotes]);
+  }, [certificate, reasonsByCountry]);
+  const openRanking = useCallback(
+    () => handleTabChange("leaderboard"),
+    [handleTabChange],
+  );
+
+  const peek =
+    isMapReady &&
+    locatedCode !== undefined &&
+    !isWelcoming &&
+    activeTab === "map" &&
+    hasPeek ? (
+      <ChatPeek messages={peekMessages} onOpen={openChat} onDone={endPeek} />
+    ) : null;
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-ground">
+    <main
+      data-world-only={isWorldOnly}
+      className="fixed inset-0 overflow-hidden bg-ground"
+    >
       <WorldGlobe
         selectedCountry={selectedCountry}
         countryVisuals={countryVisuals}
-        votePulse={lastVotePulse}
+        attackStream={attackStream}
         homeSignal={homeSignal}
+        homeLongitude={home?.coordinates[0] ?? null}
+        isImmersive={isImmersive}
         isCovered={activeTab !== "map"}
         theme={theme}
         onSelectCountry={selectCountry}
@@ -299,11 +507,11 @@ export default function HomePage() {
       />
 
       <TopHud
-        totalVotes={totalVotes}
-        activeUsers={activeUsers}
+        attackCount={attackCount}
+        isImmersive={isImmersive}
         isDark={isDark}
         onToggleTheme={toggleTheme}
-        onSearchClick={openSearch}
+        onSearchClick={browse}
         onInstallClick={openInstall}
         coinChange={coinStats?.change24h ?? null}
         onCoinClick={openCoin}
@@ -311,36 +519,73 @@ export default function HomePage() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-72 bg-linear-to-t from-ground from-55% to-transparent lg:from-40%"
+        className="chrome pointer-events-none fixed inset-x-0 bottom-0 z-10 h-72 bg-linear-to-t from-ground from-55% to-transparent lg:from-40%"
       />
-      <ComplainBar
-        events={recentVotes}
+      <WarBar
+        peek={isWorldOnly ? null : peek}
+        attacks={recentAttacks}
+        attackStream={attackStream}
         isLoading={isLoading}
-        canVote={canVote}
-        nextVoteAt={nextVoteAt}
-        hasCertificate={certificate !== null}
-        onSelectCountry={selectCountry}
-        onComplain={openSearch}
-        onShowCertificate={showCertificate}
+        nextAttackAt={nextAttackAt}
+        activeUsers={activeUsers}
+        home={home}
+        homeRank={homeCode ? (rankByCode[homeCode] ?? 0) : 0}
+        isLocating={locatedCode === undefined}
+        originCode={originCode}
+        target={enemy}
+        leader={rankedCountries[0]}
+        rival={rankedCountries[1]}
+        lastWinner={winners[0]}
+        roundEndsAt={roundEndsAt}
+        isBusy={isBusy}
+        isCovered={selectedCountry !== null}
+        onPickCountry={pickHome}
+        onPickTarget={pickTarget}
+        onAttack={attackCountry}
+        onCallBackup={callBackup}
+        onOpenRanking={openRanking}
       />
-      <FloatingDock activeTab={activeTab} onTabChange={handleTabChange} />
+      {isImmersive ? (
+        <button
+          type="button"
+          onClick={reveal}
+          aria-label="Show controls"
+          className="world-handle fixed bottom-[calc(env(safe-area-inset-bottom)*0.6)] left-1/2 z-10 flex h-14 w-52 -translate-x-1/2 cursor-pointer flex-col items-center justify-end gap-2.5 pb-3 text-[15px] font-semibold text-ink"
+        >
+          <span className="world-hint">Tap a country</span>
+          <span className="h-[5px] w-32 rounded-full bg-ink/30" />
+        </button>
+      ) : null}
+      {/* A new message still shows when only the planet is left. */}
+      {isWorldOnly && peek ? (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)*0.6+4rem)] z-10 flex justify-center px-5">
+          {peek}
+        </div>
+      ) : null}
+      <FloatingDock
+        activeTab={activeTab}
+        hasNewChat={hasNewChat}
+        onTabChange={handleTabChange}
+      />
 
       {mounted.has("country") ? (
         <CountryDrawer
           country={selectedCountry}
-          votes={selectedVotes}
+          home={home}
+          originCode={originCode}
+          target={enemy}
+          score={selectedVotes}
           rank={selectedRank}
-          reasonCounts={
-            (selectedCode && reasonsByCountry[selectedCode]) || NO_REASONS
-          }
+          attacks={(selectedCode && war[selectedCode]?.attacks) || 0}
+          hits={(selectedCode && war[selectedCode]?.hits) || 0}
           standing={standing}
-          canVote={canVote}
-          nextVoteAt={nextVoteAt}
-          isSubmitting={isVoting}
-          hasCertificate={certificate !== null}
+          nextAttackAt={nextAttackAt}
+          isBusy={isBusy}
           onClose={closeCountry}
-          onFile={handleFile}
-          onShowCertificate={showCertificate}
+          onJoin={joinCountry}
+          onAttack={attackCountry}
+          onPickTarget={pickTarget}
+          onCallBackup={callBackup}
         />
       ) : null}
 
@@ -350,18 +595,35 @@ export default function HomePage() {
           instant={isTabSwap}
           onClose={backToMap}
           entries={rankedCountries}
-          reasonTotals={reasonTotals}
+          winners={winners}
+          week={week}
+          lastWeek={lastWeek}
+          attacks={recentAttacks}
+          roundEndsAt={roundEndsAt}
           onSelectCountry={selectCountry}
         />
       ) : null}
 
       {mounted.has("activity") ? (
-        <ActivityDrawer
+        <ComplaintsDrawer
           open={activeTab === "activity"}
           instant={isTabSwap}
           onClose={backToMap}
+          country={complainer}
+          originCode={
+            located && complainer && located.code !== complainer.code
+              ? located.code
+              : null
+          }
           events={recentVotes}
-          onSelectCountry={selectCountry}
+          reasonsByCountry={reasonsByCountry}
+          nextComplaintAt={nextComplaintAt}
+          isBusy={isBusy}
+          hasCertificate={certificate !== null}
+          onChangeCountry={pickComplaintCountry}
+          onFile={handleFile}
+          onShowCertificate={showCertificate}
+          onInstallClick={openInstall}
         />
       ) : null}
 
@@ -370,9 +632,10 @@ export default function HomePage() {
           open={activeTab === "chat"}
           instant={isTabSwap}
           onClose={backToMap}
+          onSeen={markChatSeen}
           complaints={recentVotes}
           activeUsers={activeUsers}
-          defaultCountryCode={lastVotedCountryCode}
+          defaultCountryCode={home?.code ?? certificate?.country.code ?? null}
           nickname={nickname}
           onClaimNickname={claimNickname}
           onNicknameNeeded={forgetNickname}
@@ -394,19 +657,22 @@ export default function HomePage() {
 
       {mounted.has("nickname") ? (
         <NicknameSheet
-          open={draft !== null}
-          onClose={cancelDraft}
+          open={pending !== null}
+          onClose={cancelPending}
           onClaim={claimNickname}
-          onDone={fileDraft}
+          onDone={runPending}
         />
       ) : null}
 
       {mounted.has("search") ? (
         <CountrySearchModal
-          open={isSearchOpen}
+          open={search.open}
+          title={SEARCH_TITLES[search.mode]}
           onClose={closeSearch}
           scoresByCode={scoresByCode}
-          onSelectCountry={selectCountry}
+          withoutCodes={ownCodes}
+          hereCode={located?.code ?? null}
+          onSelectCountry={handleSearched}
         />
       ) : null}
 
@@ -414,9 +680,12 @@ export default function HomePage() {
         <CertificateModal
           open={isCertificateOpen}
           complaint={certificate}
-          rank={rankByCode[certificate.country.code] ?? 0}
+          rank={complaintRank}
           onClose={closeCertificate}
         />
+      ) : null}
+      {isWelcoming && home ? (
+        <WelcomeFlag key={home.code} country={home} onDone={endWelcome} />
       ) : null}
     </main>
   );

@@ -30,11 +30,11 @@ export function useChat(open: boolean, onNicknameNeeded: () => void) {
   const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [readyAt, setReadyAt] = useState(0);
-  const etagRef = useRef<string | null>(null);
+  const hasLoadedRef = useRef(false);
 
   useEffect(() => {
     // Load once up front, so the first visit to the chat is never empty.
-    if (!open && etagRef.current) return;
+    if (!open && hasLoadedRef.current) return;
     let cancelled = false;
     let isRealtime = false;
     let lastFetch = 0;
@@ -42,14 +42,11 @@ export function useChat(open: boolean, onNicknameNeeded: () => void) {
     const refresh = async () => {
       lastFetch = Date.now();
       try {
-        const response = await fetch("/api/chat", {
-          cache: "no-store",
-          headers: etagRef.current ? { "if-none-match": etagRef.current } : {},
-        });
-        if (cancelled || response.status === 304 || !response.ok) return;
+        const response = await fetch("/api/chat");
+        if (cancelled || !response.ok) return;
         const data = (await response.json()) as { messages: ChatMessage[] };
         if (cancelled) return;
-        etagRef.current = response.headers.get("etag");
+        hasLoadedRef.current = true;
         const lastSeq = data.messages.at(-1)?.seq ?? 0;
         // The server list wins (so removals apply), plus anything newer than it.
         setMessages((prev) =>

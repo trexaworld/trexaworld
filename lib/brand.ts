@@ -1,11 +1,12 @@
 export const BRAND_NAME = "Misanthropic";
 export const BRAND_TAGLINE = "The Global Complaint Department";
 export const BRAND_DESCRIPTION =
-  "Which country is the most fed up with Anthropic? File a complaint, get an officially ignored certificate, and push your country up the map. Parody.";
+  "Countries are at war. Pick yours, attack another, win the hour. Then complain about Anthropic and get officially ignored.";
 export const X_HANDLE = "misanthropicpf";
 export const X_URL = `https://x.com/${X_HANDLE}`;
 
 export const COIN_TICKER = "$MISANTHROPIC";
+export const COIN_TAGLINE = "Anthropic is Misanthropic";
 /** Solana mint address. */
 export const COIN_ADDRESS = "AWQSXRxiNUGLj9moJMFhq2axqwu6Dqerp16ftj4FjLyG";
 /** The coin's PumpSwap pool, where its price comes from. */

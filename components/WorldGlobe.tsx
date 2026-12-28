@@ -5,6 +5,7 @@ import { Globe as GlobeIcon, Minus, Plus } from "lucide-react";
 
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import type { ThemeMode } from "@/hooks/useTheme";
+import type { AttackStream } from "@/lib/attackStream";
 import { Globe } from "@/lib/globe";
 import { formatCompactNumber } from "@/lib/utils";
 
@@ -16,19 +17,17 @@ export interface CountryVoteVisual {
   colorHex?: string;
 }
 
-export interface VotePulseTarget {
-  code: string;
-  coordinates: readonly [number, number];
-  colorHex?: string;
-  seq: number;
-}
-
 export interface WorldGlobeProps {
   selectedCountry: CountryDefinition | null;
   countryVisuals: Readonly<Record<string, CountryVoteVisual>>;
-  votePulse: VotePulseTarget | null;
+  /** Attacks that fly across the globe. */
+  attackStream: AttackStream;
   /** Bump to send the camera back to the whole planet. */
   homeSignal: number;
+  /** The visitor's own country, which the globe turns to. */
+  homeLongitude: number | null;
+  /** True once the opening is over and the planet fills the screen. */
+  isImmersive: boolean;
   /** True while a panel hides the globe on phones. */
   isCovered: boolean;
   theme: ThemeMode;
@@ -40,20 +39,30 @@ export interface WorldGlobeProps {
 const CONTROL =
   "flex h-11 w-11 cursor-pointer items-center justify-center text-ink transition-colors hover:bg-fill active:bg-fill-strong";
 
-function paddingFor(hasSelection: boolean) {
+function paddingFor(hasSelection: boolean, isImmersive: boolean) {
   if (window.innerWidth >= 1024) {
-    return { top: 60, right: hasSelection ? 440 : 0, bottom: 205, left: 0 };
+    return {
+      top: isImmersive ? -24 : 60,
+      right: hasSelection ? 440 : 0,
+      bottom: isImmersive ? (hasSelection ? 0 : -24) : 250,
+      left: 0,
+    };
   }
   return hasSelection
     ? { top: 124, right: 0, bottom: window.innerHeight * 0.6, left: 0 }
-    : { top: 124, right: 0, bottom: 230, left: 0 };
+    : isImmersive
+      ? // Wider than the screen, so the planet runs off both sides.
+        { top: 0, right: -120, bottom: 0, left: -120 }
+      : { top: 124, right: 0, bottom: 290, left: 0 };
 }
 
 function WorldGlobeComponent({
   selectedCountry,
   countryVisuals,
-  votePulse,
+  attackStream,
   homeSignal,
+  homeLongitude,
+  isImmersive,
   isCovered,
   theme,
   onSelectCountry,
@@ -81,8 +90,8 @@ function WorldGlobeComponent({
       const votes = countryVisuals[country.code]?.votes ?? 0;
       const label =
         votes === 0
-          ? "Suspiciously calm"
-          : `${formatCompactNumber(votes)} ${votes === 1 ? "complaint" : "complaints"}`;
+          ? "No points yet"
+          : `${formatCompactNumber(votes)} ${votes === 1 ? "point" : "points"}`;
       const [name, detail] = tooltip.children;
       if (name && detail && tooltip.dataset.key !== `${country.code}${votes}`) {
         tooltip.dataset.key = `${country.code}${votes}`;
@@ -132,11 +141,11 @@ function WorldGlobeComponent({
 
   const hasSelection = selectedCountry !== null;
   useEffect(() => {
-    const apply = () => globeRef.current?.setPadding(paddingFor(hasSelection));
+    const apply = () => globeRef.current?.setPadding(paddingFor(hasSelection, isImmersive));
     apply();
     window.addEventListener("resize", apply);
     return () => window.removeEventListener("resize", apply);
-  }, [hasSelection]);
+  }, [hasSelection, isImmersive]);
 
   useEffect(() => {
     globeRef.current?.select(selectedCountry?.code ?? null);
@@ -149,26 +158,33 @@ function WorldGlobeComponent({
   }, [selectedCountry]);
 
   useEffect(() => {
-    if (homeSignal > 0) globeRef.current?.goHome();
-  }, [homeSignal]);
+    if (homeSignal > 0 || homeLongitude !== null) {
+      globeRef.current?.goHome(homeLongitude);
+    }
+  }, [homeSignal, homeLongitude]);
 
   useEffect(() => globeRef.current?.setPaused(isCovered), [isCovered]);
 
-  useEffect(() => {
-    if (!votePulse) return;
-    globeRef.current?.pulse(
-      votePulse.code,
-      votePulse.coordinates,
-      votePulse.colorHex ?? "#FF5A2A",
-    );
-  }, [votePulse]);
+  useEffect(
+    () =>
+      attackStream.onStrike(({ from, to, isOwn }) =>
+        globeRef.current?.strike(
+          from.coordinates,
+          to.coordinates,
+          to.code,
+          "#FF5A2A",
+          isOwn,
+        ),
+      ),
+    [attackStream],
+  );
 
   return (
     <>
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label="Globe of complaints by country"
+        aria-label="Globe of the war between countries"
         className="fixed inset-0 h-full w-full touch-none bg-ground select-none"
       />
       <div
@@ -183,7 +199,7 @@ function WorldGlobeComponent({
       <div
         role="group"
         aria-label="Globe controls"
-        className="surface fixed right-6 bottom-7 z-20 hidden flex-col overflow-hidden rounded-full lg:flex"
+        className="chrome surface fixed right-6 bottom-7 z-20 hidden flex-col overflow-hidden rounded-full lg:flex"
       >
         <button
           type="button"
@@ -204,7 +220,7 @@ function WorldGlobeComponent({
         <button
           type="button"
           aria-label="Show the whole globe"
-          onClick={() => globeRef.current?.goHome()}
+          onClick={() => globeRef.current?.goHome(homeLongitude)}
           className={CONTROL}
         >
           <GlobeIcon className="h-5 w-5" strokeWidth={1.9} />

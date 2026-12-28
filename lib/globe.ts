@@ -1,6 +1,6 @@
 /**
  * A small WebGL globe made for this site: countries, borders, dots for tiny
- * states and one pulse. It draws only when something moves, and the camera is
+ * states, attacks in flight and where they land. It draws only when something moves, and the camera is
  * driven by interruptible springs, so a finger can always grab it mid-flight.
  */
 
@@ -79,10 +79,15 @@ const MAX_STEP_DEG = 4;
 const MIN_ZOOM = 0.85;
 const MAX_ZOOM = 14;
 const HOME: { lon: number; lat: number } = { lon: 18, lat: 24 };
-const IDLE_SPIN_DEG_PER_S = 5;
+const IDLE_SPIN_DEG_PER_S = 2;
 const TAP_SLOP_PX = 8;
 const PULSE_MS = 1_100;
+const STRIKE_MS = 1_000;
+/** The trail burns out after the hit. */
+const STRIKE_FADE = 0.55;
+const MAX_STRIKES = 16;
 const COLOR_SLOTS = 256;
+const MAX_PIXEL_RATIO = 2.5;
 const MAX_CANVAS_PIXELS = 5_000_000;
 
 const clamp = (value: number, min: number, max: number) =>
@@ -406,6 +411,48 @@ void main() {
   o = vec4(u_color.rgb * a, a);
 }`,
   ],
+  arc: [
+    `${COMMON}
+uniform vec3 u_from, u_to;
+uniform float u_head, u_width;
+out float v_side;
+out float v_along;
+const float STEPS = 48.0;
+vec3 at(float t) {
+  float angle = max(acos(clamp(dot(u_from, u_to), -1.0, 1.0)), 0.001);
+  vec3 p = (sin((1.0 - t) * angle) * u_from + sin(t * angle) * u_to) / sin(angle);
+  return u_rot * (normalize(p) * (1.0 + sin(t * 3.14159) * min(0.32, angle * 0.24)));
+}
+void main() {
+  float along = float(gl_VertexID >> 1) / STEPS;
+  float tail = max(0.0, u_head - 0.55);
+  float t = mix(tail, min(u_head, 1.0), along);
+  vec3 p = at(t);
+  vec2 direction = toScreen(at(t + 0.01)) - toScreen(at(t - 0.01));
+  direction /= max(length(direction), 0.0001);
+  float side = float(gl_VertexID & 1) * 2.0 - 1.0;
+  float half_ = u_width * (0.25 + 0.75 * along) * 0.5 + 0.5;
+  v_side = side * half_;
+  // Hidden behind the planet, visible above its edge.
+  float seen = p.z > 0.0 ? 1.0 : smoothstep(1.0, 1.02, length(p.xy));
+  v_along = along * seen;
+  gl_Position = toClip(toScreen(p) + vec2(-direction.y, direction.x) * side * half_);
+}`,
+    `#version 300 es
+precision highp float;
+uniform vec4 u_color;
+uniform float u_width;
+in float v_side;
+in float v_along;
+out vec4 o;
+void main() {
+  float half_ = u_width * (0.25 + 0.75 * v_along) * 0.5;
+  float a = clamp(half_ + 0.5 - abs(v_side), 0.0, 1.0) * v_along * u_color.a;
+  // A white-hot core keeps it readable over a country of the same colour.
+  float core = clamp(half_ * 0.42 + 0.5 - abs(v_side), 0.0, 1.0);
+  o = vec4(mix(u_color.rgb, vec3(1.0), core * 0.9) * a, a);
+}`,
+  ],
   dot: [
     `${COMMON}
 uniform float u_radius;
@@ -477,6 +524,28 @@ function buildProgram(
   };
 }
 
+interface Strike {
+  code: string;
+  from: Vec3;
+  to: Vec3;
+  target: readonly [number, number];
+  color: string;
+  /** The visitor's own, drawn bolder than everybody else's. */
+  isFollowed: boolean;
+  start: number;
+  hasLanded: boolean;
+}
+
+type PulseSource = Pick<Strike, "code" | "target" | "color" | "isFollowed">;
+
+interface Pulse {
+  /** Position and country slot, as the dot shader reads them. */
+  point: Float32Array;
+  color: Rgb;
+  size: number;
+  start: number;
+}
+
 interface Gpu {
   programs: Record<ProgramName, Program>;
   empty: WebGLVertexArrayObject;
@@ -484,8 +553,6 @@ interface Gpu {
   lines: WebGLVertexArrayObject;
   lineBuffer: WebGLBuffer;
   dots: WebGLVertexArrayObject;
-  pulse: WebGLVertexArrayObject;
-  pulseBuffer: WebGLBuffer;
   colors: WebGLTexture;
 }
 
@@ -500,8 +567,10 @@ export class Globe {
   private width = 1;
   private height = 1;
   private pixelRatio = 1;
-  private maxPixelRatio = 2.5;
+  private maxPixelRatio = MAX_PIXEL_RATIO;
+  private sharpness: "full" | "reduced" | "settled" = "full";
   private slowFrames = 0;
+  private cappedFrames = 0;
   private padding: GlobePadding = { top: 0, right: 0, bottom: 0, left: 0 };
 
   private lon = new Spring(HOME.lon - 40);
@@ -529,8 +598,8 @@ export class Globe {
   private hasColors = false;
   private spaceNow: Rgb = hexToRgb(PALETTES.dark.space);
 
-  private pulseColor: Rgb = [1, 0.3, 0.1];
-  private pulseStart = 0;
+  private pulses: Pulse[] = [];
+  private strikes: Strike[] = [];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private grab: Vec3 | null = null;
@@ -653,8 +722,8 @@ export class Globe {
     this.flyTo(fallback[0], fallback[1], clamp(zoom, 1.35, 4.5), 0.5);
   }
 
-  goHome() {
-    this.flyTo(this.lon.value, HOME.lat, 1, 0.5);
+  goHome(longitude: number | null) {
+    this.flyTo(longitude ?? this.lon.value, HOME.lat, 1, 0.5);
     this.isSpinning = !this.reducedMotion;
   }
 
@@ -669,20 +738,60 @@ export class Globe {
     this.wake();
   }
 
-  pulse(code: string, coordinates: readonly [number, number], color: string) {
-    if (!this.gpu) return;
-    const { gl } = this;
-    this.pulseColor = hexToRgb(color);
-    this.pulseStart = performance.now();
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.gpu.pulseBuffer);
-    gl.bufferSubData(
-      gl.ARRAY_BUFFER,
-      0,
-      Float32Array.of(
-        ...toVec3(coordinates[0], coordinates[1]),
+  private pulse({ code, target, color, isFollowed }: PulseSource) {
+    this.pulses.push({
+      point: Float32Array.of(
+        ...toVec3(target[0], target[1]),
         this.slotByCode.get(code) ?? 0,
       ),
-    );
+      color: hexToRgb(color),
+      size: isFollowed ? 90 : 24,
+      start: performance.now(),
+    });
+    this.wake();
+  }
+
+  /** Sends an attack from one country to another; it lands with a pulse. */
+  strike(
+    from: readonly [number, number],
+    to: readonly [number, number],
+    code: string,
+    color: string,
+    isFollowed: boolean,
+  ) {
+    if (this.reducedMotion) {
+      this.pulse({ code, target: to, color, isFollowed });
+      return;
+    }
+    const start = toVec3(from[0], from[1]);
+    const end = toVec3(to[0], to[1]);
+    this.strikes = [
+      ...this.strikes.slice(
+        1 - (this.maxPixelRatio < MAX_PIXEL_RATIO ? MAX_STRIKES / 2 : MAX_STRIKES),
+      ),
+      {
+        code,
+        from: start,
+        to: end,
+        target: to,
+        color,
+        isFollowed,
+        start: performance.now(),
+        hasLanded: false,
+      },
+    ];
+    if (isFollowed) {
+      // Closer for neighbours, further out for the other side of the world.
+      const dot = start[0] * end[0] + start[1] * end[1] + start[2] * end[2];
+      const angle = Math.acos(clamp(dot, -1, 1));
+      const gap = ((to[0] - from[0] + 540) % 360) - 180;
+      this.flyTo(
+        from[0] + gap * 0.6,
+        from[1] + (to[1] - from[1]) * 0.6,
+        clamp(1.2 / Math.max(angle, 0.1), 1, 2.2),
+        0.45,
+      );
+    }
     this.wake();
   }
 
@@ -1159,11 +1268,6 @@ export class Globe {
     buffer(gl.ARRAY_BUFFER, mesh.dots, gl.STATIC_DRAW);
     attribute(0, 4, 16, 0, 1);
 
-    const pulse = gl.createVertexArray();
-    gl.bindVertexArray(pulse);
-    const pulseBuffer = buffer(gl.ARRAY_BUFFER, new Float32Array(4), gl.DYNAMIC_DRAW);
-    attribute(0, 4, 16, 0, 1);
-
     const colors = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, colors);
     gl.texImage2D(
@@ -1177,6 +1281,7 @@ export class Globe {
         ball: buildProgram(gl, SHADERS.ball),
         land: buildProgram(gl, SHADERS.land),
         line: buildProgram(gl, SHADERS.line),
+        arc: buildProgram(gl, SHADERS.arc),
         dot: buildProgram(gl, SHADERS.dot),
       },
       empty: gl.createVertexArray(),
@@ -1184,8 +1289,6 @@ export class Globe {
       lines,
       lineBuffer,
       dots,
-      pulse,
-      pulseBuffer,
       colors,
     };
   }
@@ -1276,7 +1379,7 @@ export class Globe {
         moving = true;
       }
     }
-    if (this.pulseStart > 0) moving = true;
+    if (this.pulses.length > 0 || this.strikes.length > 0) moving = true;
 
     this.draw(now);
     if (moving && this.frame === 0) {
@@ -1284,15 +1387,35 @@ export class Globe {
     }
   };
 
-  /** On a phone that can't keep up, trade a little sharpness for smoothness. */
+  /**
+   * On a phone that can't keep up, trade a little sharpness and half of the
+   * attacks in flight for smoothness.
+   * Low Power Mode also caps pages at 30 frames a second; fewer pixels don't
+   * change that, so then the full sharpness comes back for good.
+   */
   private watchFrameRate(elapsed: number) {
-    if (elapsed > 21 && elapsed < 100) this.slowFrames += 1;
-    else this.slowFrames = Math.max(0, this.slowFrames - 0.5);
-    if (this.slowFrames > 24 && this.maxPixelRatio > 1.25) {
-      this.slowFrames = 0;
-      this.maxPixelRatio = Math.max(1.25, Math.min(this.maxPixelRatio, this.pixelRatio) - 0.5);
-      this.resize();
+    if (this.sharpness === "settled") return;
+    if (elapsed > 21 && elapsed < 100) {
+      this.slowFrames += 1;
+      if (elapsed > 31 && elapsed < 36) this.cappedFrames += 1;
+    } else {
+      this.slowFrames = Math.max(0, this.slowFrames - 0.5);
+      if (this.slowFrames === 0) this.cappedFrames = 0;
     }
+    if (this.slowFrames <= 24) return;
+
+    const isCapped = this.cappedFrames > this.slowFrames * 0.8;
+    this.slowFrames = 0;
+    this.cappedFrames = 0;
+    if (this.sharpness === "full") {
+      this.sharpness = "reduced";
+      this.maxPixelRatio = 1.25;
+    } else {
+      this.sharpness = "settled";
+      if (!isCapped) return;
+      this.maxPixelRatio = MAX_PIXEL_RATIO;
+    }
+    this.resize();
   }
 
   private draw(now: number) {
@@ -1383,15 +1506,42 @@ export class Globe {
       gl.uniform4f(dot.uniform("u_color"), ...hexToRgb(palette.border), 1);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, mesh.dots.length / 4);
     }
-    if (this.pulseStart > 0) {
-      const progress = (now - this.pulseStart) / PULSE_MS;
-      if (progress >= 1) {
-        this.pulseStart = 0;
-      } else if (progress >= 0) {
-        gl.bindVertexArray(gpu.pulse);
-        gl.uniform1f(dot.uniform("u_radius"), 8 + (1 - Math.pow(1 - progress, 3)) * 90);
-        gl.uniform1f(dot.uniform("u_ring"), 1);
-        gl.uniform4f(dot.uniform("u_color"), ...this.pulseColor, 1 - progress);
+    if (this.strikes.length > 0) {
+      const arc = bind("arc");
+      gl.bindVertexArray(gpu.empty);
+      for (const strike of this.strikes) {
+        gl.uniform1f(arc.uniform("u_width"), strike.isFollowed ? 9 : 6);
+        const progress = Math.max(0, (now - strike.start) / STRIKE_MS);
+        const eased = progress < 1 ? progress * progress * (3 - 2 * progress) : progress;
+        gl.uniform3f(arc.uniform("u_from"), ...strike.from);
+        gl.uniform3f(arc.uniform("u_to"), ...strike.to);
+        gl.uniform1f(arc.uniform("u_head"), eased);
+        gl.uniform4f(
+          arc.uniform("u_color"),
+          ...hexToRgb(strike.color),
+          clamp(1 - (progress - 1) / STRIKE_FADE, 0, 1),
+        );
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 98);
+        if (progress >= 1 && !strike.hasLanded) {
+          strike.hasLanded = true;
+          this.pulse(strike);
+        }
+      }
+      this.strikes = this.strikes.filter(
+        ({ start }) => now - start < STRIKE_MS * (1 + STRIKE_FADE),
+      );
+      gl.useProgram(dot.handle);
+    }
+    if (this.pulses.length > 0) {
+      this.pulses = this.pulses.filter(({ start }) => now - start < PULSE_MS);
+      gl.bindVertexArray(gpu.empty);
+      gl.uniform1f(dot.uniform("u_ring"), 1);
+      for (const { point, color, size, start } of this.pulses) {
+        const progress = Math.max(0, (now - start) / PULSE_MS);
+        // A constant, not a buffer: phones stall on uploads between draws.
+        gl.vertexAttrib4fv(0, point);
+        gl.uniform1f(dot.uniform("u_radius"), 8 + (1 - Math.pow(1 - progress, 3)) * size);
+        gl.uniform4f(dot.uniform("u_color"), ...color, 1 - progress);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
       }
     }

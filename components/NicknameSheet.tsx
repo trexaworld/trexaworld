@@ -24,8 +24,8 @@ function NicknameSheetComponent({
       side="right"
       header={
         <SheetTitle
-          title="Who is complaining?"
-          subtitle="Pick a nickname. It goes on your certificate."
+          title="What do we call you?"
+          subtitle="Pick a nickname. Everyone will see it."
         />
       }
     >
@@ -33,7 +33,7 @@ function NicknameSheetComponent({
         <NicknameForm
           id="complaint-nickname"
           current={null}
-          action="File it"
+          action="Go"
           onClaim={onClaim}
           onDone={onDone}
         />

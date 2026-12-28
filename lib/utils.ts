@@ -28,30 +28,36 @@ export function formatCompactNumber(num: number): string {
   return `${sign}${Math.round(abs).toLocaleString("en-US")}`;
 }
 
-/**
- * Formats a millisecond cooldown duration into HH:MM:SS.
- */
-export function formatCooldownHMS(remainingMs: number): string {
-  const clamped = Math.max(0, Math.floor(remainingMs / 1_000));
-  const hours = Math.floor(clamped / 3_600);
-  const minutes = Math.floor((clamped % 3_600) / 60);
-  const seconds = clamped % 60;
-
-  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+/** Formats a wait as MM:SS. */
+export function formatCooldown(remainingMs: number): string {
+  const seconds = Math.max(0, Math.ceil(remainingMs / 1_000));
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
 }
 
-/** Complaint heat, from mildly annoyed to furious, relative to the leader. */
+/** Below this many complaints even the leader is not at full heat yet. */
+const FULL_HEAT_AT_LEAST = 12;
+const HEAT_LIGHT = [[255, 211, 194], [244, 104, 63], [190, 38, 8]] as const;
+const HEAT_DARK = [[112, 72, 64], [200, 74, 42], [255, 74, 28]] as const;
+
+/** Every complaint deepens the colour, and the leader is always the deepest. */
 export function scoreToHeatColor(
   score: number,
   maxScore: number,
   isDark: boolean,
 ): string | null {
-  if (!(score > 0) || maxScore <= 0) return null;
-  const ratio = Math.min(1, score / maxScore);
-  if (ratio >= 0.8) return isDark ? "#FF4A1C" : "#E33A12";
-  if (ratio >= 0.5) return isDark ? "#DB4A25" : "#F4683F";
-  if (ratio >= 0.22) return isDark ? "#B0503A" : "#FB956F";
-  return isDark ? "#875044" : "#FFC2AA";
+  if (!(score > 0)) return null;
+  const [cool, warm, hot] = isDark ? HEAT_DARK : HEAT_LIGHT;
+  const heat =
+    2 * Math.min(1, score / Math.max(maxScore, FULL_HEAT_AT_LEAST)) ** 0.6;
+  const [from, to] = heat < 1 ? [cool, warm] : [warm, hot];
+  const mix = heat < 1 ? heat : heat - 1;
+  const hex = from.map((channel, index) =>
+    Math.round(channel + ((to[index] ?? 0) - channel) * mix)
+      .toString(16)
+      .padStart(2, "0"),
+  );
+  return `#${hex.join("")}`;
 }
 
 export function formatRelativeTime(iso: string): string {

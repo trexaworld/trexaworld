@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { cleanChatName } from "@/lib/chatFilter";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
+import { locateVisitor } from "@/lib/player";
 import { claimNickname, getNickname, nicknameKey } from "@/lib/nicknameStore";
 import {
   createVisitorToken,
@@ -20,14 +21,16 @@ const CLAIM_ERRORS = {
   unavailable: [503, "Couldn't save that. Try again in a moment."],
 } as const;
 
+/** Who and where the visitor is. */
 export async function GET(request: NextRequest) {
   await connection();
+  const countryCode = locateVisitor(request)?.code ?? null;
   try {
     const name = await getNickname(request);
-    return NextResponse.json({ name }, { headers: NO_STORE });
+    return NextResponse.json({ name, countryCode }, { headers: NO_STORE });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ name: null }, { status: 503, headers: NO_STORE });
+    return NextResponse.json({ name: null, countryCode }, { headers: NO_STORE });
   }
 }
 

@@ -2,34 +2,33 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { getCountryByCode } from "@/data/countries";
 import {
-  COOLDOWN_HOURS,
+  COOLDOWN_SECONDS,
   getComplaintReason,
   type ComplaintReasonId,
   type FiledComplaint,
   type ResolvedComplaint,
 } from "@/lib/complaints";
-import type { NetworkVoterIdentity } from "@/lib/networkIdentity";
-import { getRedisClient, safeCache } from "@/lib/redis";
-import { getSeasonWindow } from "@/lib/season";
+import { countLocalVisitors, ONLINE_SECONDS } from "@/lib/presenceStore";
+import {
+  getRound,
+  getWeek,
+  rankWeek,
+  WEEK_MS,
+  type RoundWinner,
+  type WeekStanding,
+} from "@/lib/rounds";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { warScore, withAttack, type Attack, type WarTally } from "@/lib/war";
 
-export const VOTE_COOLDOWN_SECONDS = COOLDOWN_HOURS * 60 * 60;
-export const VOTE_COOLDOWN_MS = VOTE_COOLDOWN_SECONDS * 1_000;
 const MAX_RECENT_VOTES = 50;
-const GLOBAL_CACHE_SECONDS = 4;
+const MAX_WINNERS = 24;
+const MAX_RECENT_ATTACKS = 20;
+const MAX_LOCAL_VOTES = 5_000;
+/** An hour of four people playing non-stop from one connection. */
+const MAX_PER_NETWORK_PER_ROUND = 240;
+const CACHE_MS = 3_000;
 const DISK_FLUSH_DEBOUNCE_MS = 120;
-const LIMIT_ERROR =
-  "You've reached your complaint limit. Please be mad again later.";
-
-function getGlobalCacheKey(weekId: string): string {
-  return `world-throne:global-snapshot:v4:${weekId}`;
-}
-
-function getCooldownKey(voterKey: string): string {
-  return `world-throne:dns-cooldown-meta:${voterKey}`;
-}
 
 export interface VoteEvent {
   id: string;
@@ -38,71 +37,52 @@ export interface VoteEvent {
   reason: ComplaintReasonId | null;
   note: string | null;
   name: string | null;
+  /** Where the visitor was connected from, when that is another country. */
+  originCode: string | null;
   number: number | null;
   votedAt: string;
 }
 
-export interface VoterCooldownStatus {
-  canVote: boolean;
-  nextVoteAt: string | null;
-  lastVotedCountryCode: string | null;
-}
-
-interface GlobalWorldState {
-  scoresByCode: Record<string, number>;
-  reasonTotals: Record<string, number>;
+/** The same for every visitor, so one answer serves all of them. */
+export interface WorldSnapshot {
+  roundStartsAt: string;
+  roundEndsAt: string;
+  /** This round's war, per country. */
+  war: Record<string, WarTally>;
+  /** Newest first. */
+  recentAttacks: Attack[];
+  /** Finished rounds, newest first. */
+  winners: RoundWinner[];
+  /** Hours won since Monday, best first. */
+  week: WeekStanding[];
+  /** Who won last week, if anybody did. */
+  lastWeek: WeekStanding | null;
+  /** All complaints ever filed; they have nothing to do with the war. */
   reasonsByCountry: Record<string, Record<string, number>>;
   recentVotes: VoteEvent[];
-}
-
-export interface WorldVoteSnapshot extends GlobalWorldState {
-  totalVotes: number;
-  votedCountriesCount: number;
   activeUsers: number;
-  cooldown: VoterCooldownStatus;
 }
 
-export interface FileComplaintResult {
-  status: number;
-  error?: string;
-  complaint?: FiledComplaint;
-  snapshot: WorldVoteSnapshot;
-}
+type Refusal =
+  | { error: "waiting" | "network"; nextAt: string }
+  | { error: "unavailable" };
+export type AttackResult = { attack: Attack; nextAt: string } | Refusal;
+export type FileComplaintResult =
+  | { complaint: FiledComplaint; nextAt: string }
+  | Refusal;
 
 interface CooldownEntry {
   expiresAtMs: number;
-  lastCountryCode: string | null;
 }
 
-interface DiskStoreState extends GlobalWorldState {
-  weekId: string;
+interface LocalState {
   lastNumber: number;
+  /** Newest first. */
+  votes: VoteEvent[];
+  /** Newest first. */
+  attacks: Attack[];
+  lastAttack: number;
   cooldownsByKey: Record<string, CooldownEntry>;
-}
-
-export function computeSnapshotEtag(snapshot: WorldVoteSnapshot): string {
-  const scoresDigest = Object.keys(snapshot.scoresByCode)
-    .sort()
-    .map((code) => `${code}:${snapshot.scoresByCode[code]}`)
-    .join(",");
-
-  const seed = [
-    snapshot.activeUsers,
-    snapshot.recentVotes[0]?.id ?? "",
-    // A moderator can remove a note without any count changing.
-    snapshot.recentVotes.filter((event) => event.note || event.name).length,
-    snapshot.cooldown.canVote ? "1" : "0",
-    snapshot.cooldown.nextVoteAt ?? "",
-    snapshot.cooldown.lastVotedCountryCode ?? "",
-    scoresDigest,
-  ].join("|");
-
-  const hash = crypto
-    .createHash("sha1")
-    .update(seed)
-    .digest("base64url")
-    .slice(0, 16);
-  return `W/"${hash}"`;
 }
 
 // ---------------------------------------------------------------------------
@@ -111,7 +91,7 @@ export function computeSnapshotEtag(snapshot: WorldVoteSnapshot): string {
 
 // Shared between route bundles, so pages and APIs see the same complaints.
 const shared = globalThis as typeof globalThis & {
-  __voteState?: Promise<DiskStoreState>;
+  __voteState?: Promise<LocalState>;
 };
 let diskFlushTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -125,27 +105,25 @@ async function resolveStoreFilePath(): Promise<string> {
   }
 }
 
-async function readDiskState(): Promise<DiskStoreState> {
-  let parsed: Partial<DiskStoreState> = {};
+async function readDiskState(): Promise<LocalState> {
+  let parsed: Partial<LocalState> & { recentVotes?: VoteEvent[] } = {};
   try {
-    const raw = await fs.readFile(await resolveStoreFilePath(), "utf8");
-    parsed = JSON.parse(raw) as Partial<DiskStoreState>;
+    parsed = JSON.parse(await fs.readFile(await resolveStoreFilePath(), "utf8"));
   } catch {
     // First run: start empty.
   }
   return {
-    weekId: parsed.weekId ?? "",
     lastNumber: parsed.lastNumber ?? 0,
-    scoresByCode: { ...parsed.scoresByCode },
-    reasonTotals: { ...parsed.reasonTotals },
-    reasonsByCountry: { ...parsed.reasonsByCountry },
     cooldownsByKey: { ...parsed.cooldownsByKey },
-    recentVotes: (parsed.recentVotes ?? []).map((event) => ({
+    attacks: parsed.attacks ?? [],
+    lastAttack: parsed.lastAttack ?? 0,
+    votes: (parsed.votes ?? parsed.recentVotes ?? []).map((event) => ({
       id: event.id,
       countryCode: event.countryCode,
       reason: getComplaintReason(event.reason)?.id ?? null,
       note: event.note ?? null,
       name: event.name ?? null,
+      originCode: event.originCode ?? null,
       number: event.number ?? null,
       votedAt: event.votedAt,
     })),
@@ -170,163 +148,76 @@ function scheduleDiskFlush() {
   }, DISK_FLUSH_DEBOUNCE_MS);
 }
 
-async function getLocalState(nowMs: number): Promise<DiskStoreState> {
-  const state = await (shared.__voteState ??= readDiskState());
-
-  for (const [key, entry] of Object.entries(state.cooldownsByKey)) {
-    if (entry.expiresAtMs <= nowMs) delete state.cooldownsByKey[key];
-  }
-
-  const { weekId } = getSeasonWindow(nowMs);
-  if (state.weekId !== weekId) {
-    state.weekId = weekId;
-    state.scoresByCode = {};
-    state.reasonTotals = {};
-    state.reasonsByCountry = {};
-    state.recentVotes = [];
-    scheduleDiskFlush();
-  }
-  return state;
+function getLocalState(): Promise<LocalState> {
+  return (shared.__voteState ??= readDiskState());
 }
 
-function buildSnapshot(
-  global: GlobalWorldState,
-  cooldown: CooldownEntry | null,
-  activeUsers: number,
-  nowMs: number,
-): WorldVoteSnapshot {
-  const scores = Object.values(global.scoresByCode);
-  const locked = cooldown !== null && cooldown.expiresAtMs > nowMs;
+function findLocalWinners(attacks: readonly Attack[], before: string) {
+  const rounds = new Map<string, Record<string, WarTally>>();
+  for (const attack of attacks) {
+    const { startsAt } = getRound(Date.parse(attack.at));
+    if (startsAt < before) {
+      rounds.set(startsAt, withAttack(rounds.get(startsAt) ?? {}, attack));
+    }
+  }
+  const winners: RoundWinner[] = [];
+  for (const [startsAt, war] of rounds) {
+    const [best] = Object.entries(war)
+      .map(([countryCode, tally]) => ({
+        startsAt,
+        countryCode,
+        score: warScore(tally),
+      }))
+      .sort((a, b) => b.score - a.score);
+    if (best && best.score > 0) winners.push(best);
+  }
+  return winners;
+}
 
+async function getLocalSnapshot(): Promise<WorldSnapshot> {
+  const { votes, attacks } = await getLocalState();
+  const round = getRound();
+  const winners = findLocalWinners(attacks, round.startsAt);
+  const rankWeekOf = (atMs: number) => {
+    const { startsAt, endsAt } = getWeek(atMs);
+    return rankWeek(
+      winners.filter((won) => won.startsAt >= startsAt && won.startsAt < endsAt),
+    );
+  };
+  let war: Record<string, WarTally> = {};
+  for (const attack of attacks) {
+    if (attack.at >= round.startsAt) war = withAttack(war, attack);
+  }
+  const reasonsByCountry: Record<string, Record<string, number>> = {};
+  for (const { countryCode, reason } of votes) {
+    const reasons = (reasonsByCountry[countryCode] ??= {});
+    reasons[reason ?? ""] = (reasons[reason ?? ""] ?? 0) + 1;
+  }
   return {
-    scoresByCode: { ...global.scoresByCode },
-    reasonTotals: { ...global.reasonTotals },
-    reasonsByCountry: global.reasonsByCountry,
-    recentVotes: global.recentVotes.slice(0, MAX_RECENT_VOTES),
-    totalVotes: scores.reduce((sum, score) => sum + score, 0),
-    votedCountriesCount: scores.filter((score) => score > 0).length,
-    activeUsers,
-    cooldown: {
-      canVote: !locked,
-      nextVoteAt: locked ? new Date(cooldown.expiresAtMs).toISOString() : null,
-      lastVotedCountryCode: locked ? cooldown.lastCountryCode : null,
-    },
+    roundStartsAt: round.startsAt,
+    roundEndsAt: round.endsAt,
+    war,
+    recentAttacks: attacks.slice(0, MAX_RECENT_ATTACKS),
+    winners: winners.slice(0, MAX_WINNERS),
+    week: rankWeekOf(Date.now()),
+    lastWeek: rankWeekOf(Date.now() - WEEK_MS)[0] ?? null,
+    reasonsByCountry,
+    recentVotes: votes.slice(0, MAX_RECENT_VOTES),
+    activeUsers: countLocalVisitors(),
   };
 }
 
-// ---------------------------------------------------------------------------
-// Supabase
-// ---------------------------------------------------------------------------
-
-let cachedGlobal: {
-  weekId: string;
-  data: GlobalWorldState;
-  expiresAt: number;
-} | null = null;
-let inflightGlobal: Promise<GlobalWorldState | null> | null = null;
-
-async function fetchSupabaseGlobal(
-  skipSharedCache: boolean,
-): Promise<GlobalWorldState | null> {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return null;
-
-  const season = getSeasonWindow();
-  const cacheKey = getGlobalCacheKey(season.weekId);
-  let data = skipSharedCache
-    ? null
-    : await safeCache.get<GlobalWorldState>(cacheKey);
-
-  if (!data) {
-    // Totals are aggregated in Postgres: selecting rows would be cut off at the
-    // API's row limit and undercount as soon as the site gets busy.
-    const [summaryRes, historyRes] = await Promise.all([
-      supabase.rpc("complaint_summary", { p_since: season.weekStartsAt }),
-      supabase
-        .from("vote_history")
-        .select("id, country_code, reason, note, author_name, complaint_no, created_at")
-        .gte("created_at", season.weekStartsAt)
-        .order("created_at", { ascending: false })
-        .limit(MAX_RECENT_VOTES),
-    ]);
-
-    const failure = summaryRes.error ?? historyRes.error;
-    if (failure) {
-      console.error("[complaints] Supabase read failed:", failure.message);
-      return null;
-    }
-
-    const summary = (summaryRes.data ?? {}) as Partial<{
-      scores: Record<string, number>;
-      reasons: Record<string, number>;
-      country_reasons: Record<string, Record<string, number>>;
-    }>;
-    data = {
-      scoresByCode: summary.scores ?? {},
-      reasonTotals: summary.reasons ?? {},
-      reasonsByCountry: summary.country_reasons ?? {},
-      recentVotes: (historyRes.data ?? []).map((row) => ({
-        id: String(row.id),
-        countryCode: String(row.country_code).trim().toUpperCase(),
-        reason: getComplaintReason(row.reason)?.id ?? null,
-        note: (row.note as string | null) ?? null,
-        name: (row.author_name as string | null) ?? null,
-        number: Number(row.complaint_no) || null,
-        votedAt: String(row.created_at),
-      })),
-    };
-    void safeCache.set(cacheKey, data, GLOBAL_CACHE_SECONDS);
-  }
-
-  cachedGlobal = {
-    weekId: season.weekId,
-    data,
-    expiresAt: Date.now() + GLOBAL_CACHE_SECONDS * 1_000,
-  };
-  return data;
-}
-
-async function getSupabaseGlobal(): Promise<GlobalWorldState | null> {
-  if (
-    cachedGlobal &&
-    cachedGlobal.expiresAt > Date.now() &&
-    cachedGlobal.weekId === getSeasonWindow().weekId
-  ) {
-    return cachedGlobal.data;
-  }
-  inflightGlobal ??= fetchSupabaseGlobal(false).finally(() => {
-    inflightGlobal = null;
-  });
-  return inflightGlobal;
-}
-
-async function getSupabaseCooldown(
-  voterKey: string,
-  nowMs: number,
-): Promise<CooldownEntry | null> {
-  const redis = getRedisClient();
-  if (redis) {
-    try {
-      const entry = await redis.get<CooldownEntry>(getCooldownKey(voterKey));
-      if (entry && entry.expiresAtMs > nowMs) return entry;
-    } catch {
-      // Fall through to the database.
-    }
-  }
-
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return null;
-  const { data } = await supabase
-    .from("network_cooldowns")
-    .select("last_country_code, expires_at")
-    .eq("voter_key", voterKey)
-    .maybeSingle();
-
-  const expiresAtMs = Date.parse(String(data?.expires_at ?? ""));
-  if (!(expiresAtMs > nowMs)) return null;
+/** Returns when the next turn is, and whether this one was taken. */
+function takeLocalTurn(state: LocalState, voterKey: string) {
+  const nowMs = Date.now();
+  const waitsUntil = state.cooldownsByKey[voterKey]?.expiresAtMs ?? 0;
+  const isTaken = waitsUntil <= nowMs;
+  const expiresAtMs = isTaken ? nowMs + COOLDOWN_SECONDS * 1_000 : waitsUntil;
+  if (isTaken) state.cooldownsByKey[voterKey] = { expiresAtMs };
   return {
-    expiresAtMs,
-    lastCountryCode: (data?.last_country_code as string | null) ?? null,
+    isTaken,
+    at: new Date(nowMs).toISOString(),
+    nextAt: new Date(expiresAtMs).toISOString(),
   };
 }
 
@@ -334,155 +225,216 @@ async function getSupabaseCooldown(
 // Public API
 // ---------------------------------------------------------------------------
 
-export async function getWorldVoteSnapshot(
-  identity: NetworkVoterIdentity,
-  activeUsers = 1,
-): Promise<WorldVoteSnapshot> {
-  const nowMs = Date.now();
-  const global = await getSupabaseGlobal();
-  if (global) {
-    const cooldown = await getSupabaseCooldown(identity.voterKey, nowMs);
-    return buildSnapshot(global, cooldown, activeUsers, nowMs);
-  }
+let cached: { data: WorldSnapshot; expiresAt: number } | null = null;
+let inflight: Promise<WorldSnapshot | null> | null = null;
 
-  const state = await getLocalState(nowMs);
-  return buildSnapshot(
-    state,
-    state.cooldownsByKey[identity.voterKey] ?? null,
-    activeUsers,
-    nowMs,
-  );
+interface RawStanding {
+  country_code: string;
+  wins: number;
+  score: number;
+}
+const toStanding = ({ country_code, wins, score }: RawStanding): WeekStanding => ({
+  countryCode: country_code,
+  wins,
+  score,
+});
+
+async function fetchSnapshot(): Promise<WorldSnapshot | null> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return getLocalSnapshot();
+
+  const round = getRound();
+  const { data, error } = await supabase.rpc("world_snapshot", {
+    p_round_start: round.startsAt,
+    p_online_seconds: ONLINE_SECONDS,
+  });
+  if (error) {
+    console.error("[complaints] Supabase read failed:", error.message);
+    return null;
+  }
+  const raw = data as {
+    country_reasons: Record<string, Record<string, number>>;
+    recent: Array<{
+      id: string;
+      country_code: string;
+      reason: string | null;
+      note: string | null;
+      author_name: string | null;
+      origin_code: string | null;
+      complaint_no: number | null;
+      created_at: string;
+    }>;
+    war: Record<string, WarTally>;
+    attacks: Array<{
+      id: number;
+      country_code: string;
+      target_code: string;
+      author_name: string | null;
+      origin_code: string | null;
+      created_at: string;
+    }>;
+    winners: Array<{ round_start: string; country_code: string; score: number }>;
+    week: RawStanding[];
+    last_week: RawStanding | null;
+    online: number;
+  };
+  return {
+    roundStartsAt: round.startsAt,
+    roundEndsAt: round.endsAt,
+    war: raw.war,
+    recentAttacks: raw.attacks.map((row) => ({
+      number: row.id,
+      countryCode: row.country_code,
+      targetCode: row.target_code,
+      name: row.author_name,
+      originCode: row.origin_code,
+      at: row.created_at,
+    })),
+    reasonsByCountry: raw.country_reasons,
+    recentVotes: raw.recent.map((row) => ({
+      id: row.id,
+      countryCode: row.country_code,
+      reason: getComplaintReason(row.reason)?.id ?? null,
+      note: row.note,
+      name: row.author_name,
+      originCode: row.origin_code,
+      number: row.complaint_no,
+      votedAt: row.created_at,
+    })),
+    winners: raw.winners.map((row) => ({
+      startsAt: new Date(row.round_start).toISOString(),
+      countryCode: row.country_code,
+      score: row.score,
+    })),
+    week: raw.week.map(toStanding),
+    lastWeek: raw.last_week ? toStanding(raw.last_week) : null,
+    activeUsers: raw.online,
+  };
+}
+
+/** Null when the database cannot answer and nothing recent is known. */
+export async function getWorldSnapshot(): Promise<WorldSnapshot | null> {
+  if (cached && cached.expiresAt > Date.now()) return cached.data;
+  inflight ??= fetchSnapshot()
+    .then((data) => {
+      if (data) cached = { data, expiresAt: Date.now() + CACHE_MS };
+      return data;
+    })
+    .finally(() => {
+      inflight = null;
+    });
+  return inflight;
+}
+
+interface Player {
+  countryCode: string;
+  originCode: string | null;
+  name: string;
+  voterKey: string;
+  networkKey: string;
+}
+
+/**
+ * The SQL functions take the turn and record what was done in one transaction, so
+ * parallel requests cannot double up and a failure never burns the turn.
+ */
+async function callTurn(
+  fn: "file_round_complaint" | "attack_country",
+  player: Player,
+  args: Record<string, string | null>,
+): Promise<{ number: number; nextAt: string } | Refusal> {
+  const { data, error } = await getSupabaseAdmin()!.rpc(fn, {
+    p_voter_key: player.voterKey,
+    p_network_key: player.networkKey,
+    p_country_code: player.countryCode,
+    p_author_name: player.name,
+    p_origin_code: player.originCode,
+    p_cooldown_seconds: COOLDOWN_SECONDS,
+    p_network_limit: MAX_PER_NETWORK_PER_ROUND,
+    ...args,
+  });
+  if (error) {
+    console.error(`[world] ${fn} failed:`, error.message);
+    return { error: "unavailable" };
+  }
+  const turn = data as {
+    error?: "waiting" | "network";
+    number?: number;
+    next_at: string;
+  };
+  if (turn.error || !turn.number) {
+    return { error: turn.error ?? "waiting", nextAt: turn.next_at };
+  }
+  return { number: turn.number, nextAt: turn.next_at };
 }
 
 export async function fileComplaint(
-  rawCountryCode: string,
-  reason: ComplaintReasonId,
-  note: string | null,
-  name: string,
-  identity: NetworkVoterIdentity,
-  activeUsers = 1,
+  input: Player & { reason: ComplaintReasonId; note: string | null },
 ): Promise<FileComplaintResult> {
-  const { voterKey } = identity;
-  const country = getCountryByCode(rawCountryCode);
-  if (!country) {
-    return {
-      status: 404,
-      error: "Selected country was not found.",
-      snapshot: await getWorldVoteSnapshot(identity, activeUsers),
-    };
-  }
-
-  const nowMs = Date.now();
-  const supabase = getSupabaseAdmin();
-
-  if (supabase) {
-    // One atomic statement claims the 4-hour slot and records the complaint, so
-    // parallel requests cannot double-file and a failure never burns the slot.
-    const { data, error } = await supabase.rpc("file_complaint", {
-      p_voter_key: voterKey,
-      p_country_code: country.code,
+  const { countryCode, originCode, reason, note, name } = input;
+  if (getSupabaseAdmin()) {
+    const turn = await callTurn("file_round_complaint", input, {
       p_reason: reason,
-      p_cooldown_seconds: VOTE_COOLDOWN_SECONDS,
       p_note: note,
-      p_author_name: name,
     });
-    if (error) {
-      console.error("[complaints] Supabase write failed:", error.message);
-      return {
-        status: 503,
-        error: "The complaint desk is overwhelmed. Try again in a moment.",
-        snapshot: await getWorldVoteSnapshot(identity, activeUsers),
-      };
-    }
-
-    const filed = data as { ok: boolean; complaint_no?: number };
-    if (!filed.ok || !filed.complaint_no) {
-      return {
-        status: 429,
-        error: LIMIT_ERROR,
-        snapshot: await getWorldVoteSnapshot(identity, activeUsers),
-      };
-    }
-
-    const cooldown: CooldownEntry = {
-      expiresAtMs: nowMs + VOTE_COOLDOWN_MS,
-      lastCountryCode: country.code,
-    };
-    void getRedisClient()
-      ?.set(getCooldownKey(voterKey), cooldown, { ex: VOTE_COOLDOWN_SECONDS })
-      .catch(() => undefined);
-
-    const global = (await fetchSupabaseGlobal(true)) ??
-      cachedGlobal?.data ?? {
-        scoresByCode: { [country.code]: 1 },
-        reasonTotals: { [reason]: 1 },
-        reasonsByCountry: { [country.code]: { [reason]: 1 } },
-        recentVotes: [],
-      };
+    if ("error" in turn) return turn;
     return {
-      status: 200,
-      complaint: {
-        number: Number(filed.complaint_no),
-        countryCode: country.code,
-        reason,
-        note,
-        name,
-      },
-      snapshot: buildSnapshot(global, cooldown, activeUsers, nowMs),
+      complaint: { number: turn.number, countryCode, originCode, reason, note, name },
+      nextAt: turn.nextAt,
     };
   }
 
-  const state = await getLocalState(nowMs);
-  const existing = state.cooldownsByKey[voterKey];
-  if (existing) {
-    return {
-      status: 429,
-      error: LIMIT_ERROR,
-      snapshot: buildSnapshot(state, existing, activeUsers, nowMs),
-    };
-  }
-
-  const cooldown: CooldownEntry = {
-    expiresAtMs: nowMs + VOTE_COOLDOWN_MS,
-    lastCountryCode: country.code,
-  };
+  const state = await getLocalState();
+  const { isTaken, at, nextAt } = takeLocalTurn(state, input.voterKey);
+  if (!isTaken) return { error: "waiting", nextAt };
   state.lastNumber += 1;
-  state.scoresByCode[country.code] = (state.scoresByCode[country.code] ?? 0) + 1;
-  state.reasonTotals[reason] = (state.reasonTotals[reason] ?? 0) + 1;
-  const countryReasons = state.reasonsByCountry[country.code] ?? {};
-  state.reasonsByCountry = {
-    ...state.reasonsByCountry,
-    [country.code]: {
-      ...countryReasons,
-      [reason]: (countryReasons[reason] ?? 0) + 1,
-    },
+  const complaint = {
+    number: state.lastNumber,
+    countryCode,
+    originCode,
+    reason,
+    note,
+    name,
   };
-  state.cooldownsByKey[voterKey] = cooldown;
-  state.recentVotes = [
-    {
-      id: crypto.randomUUID(),
-      countryCode: country.code,
-      reason,
-      note,
-      name,
-      number: state.lastNumber,
-      votedAt: new Date(nowMs).toISOString(),
-    },
-    ...state.recentVotes,
-  ].slice(0, MAX_RECENT_VOTES);
+  state.votes = [
+    { ...complaint, id: crypto.randomUUID(), votedAt: at },
+    ...state.votes,
+  ].slice(0, MAX_LOCAL_VOTES);
   scheduleDiskFlush();
+  return { complaint, nextAt };
+}
 
-  return {
-    status: 200,
-    complaint: {
-      number: state.lastNumber,
-      countryCode: country.code,
-      reason,
-      note,
-      name,
-    },
-    snapshot: buildSnapshot(state, cooldown, activeUsers, nowMs),
-  };
+export async function attackCountry(
+  input: Player & { targetCode: string },
+): Promise<AttackResult> {
+  const { countryCode, originCode, targetCode, name } = input;
+  const describe = (number: number, at: string): Attack => ({
+    number,
+    countryCode,
+    targetCode,
+    originCode,
+    name,
+    at,
+  });
+  if (getSupabaseAdmin()) {
+    const turn = await callTurn("attack_country", input, {
+      p_target_code: targetCode,
+    });
+    if ("error" in turn) return turn;
+    return {
+      attack: describe(turn.number, new Date().toISOString()),
+      nextAt: turn.nextAt,
+    };
+  }
+
+  const state = await getLocalState();
+  const { isTaken, at, nextAt } = takeLocalTurn(state, input.voterKey);
+  if (!isTaken) return { error: "waiting", nextAt };
+  state.lastAttack += 1;
+  const attack = describe(state.lastAttack, at);
+  state.attacks = [attack, ...state.attacks].slice(0, MAX_LOCAL_VOTES);
+  scheduleDiskFlush();
+  return { attack, nextAt };
 }
 
 // ---------------------------------------------------------------------------
@@ -497,7 +449,7 @@ export interface WrittenComplaint {
   votedAt: string;
 }
 
-type Written = Pick<WrittenComplaint, "note" | "name">;
+type Written = Pick<VoteEvent, "note" | "name" | "originCode">;
 
 /** The words behind a certificate link. Empty when it matches no complaint. */
 export async function getComplaintWords(
@@ -507,7 +459,7 @@ export async function getComplaintWords(
   if (supabase) {
     const { data } = await supabase
       .from("vote_history")
-      .select("note, author_name")
+      .select("note, author_name, origin_code")
       .eq("complaint_no", complaint.number)
       .eq("country_code", complaint.country.code)
       .eq("reason", complaint.reason.id)
@@ -515,16 +467,21 @@ export async function getComplaintWords(
     return {
       note: (data?.note as string | null | undefined) ?? null,
       name: (data?.author_name as string | null | undefined) ?? null,
+      originCode: (data?.origin_code as string | null | undefined) ?? null,
     };
   }
-  const state = await getLocalState(Date.now());
-  const event = state.recentVotes.find(
+  const state = await getLocalState();
+  const event = state.votes.find(
     (entry) =>
       entry.number === complaint.number &&
       entry.countryCode === complaint.country.code &&
       entry.reason === complaint.reason.id,
   );
-  return { note: event?.note ?? null, name: event?.name ?? null };
+  return {
+    note: event?.note ?? null,
+    name: event?.name ?? null,
+    originCode: event?.originCode ?? null,
+  };
 }
 
 export async function listWrittenComplaints(): Promise<WrittenComplaint[]> {
@@ -545,8 +502,8 @@ export async function listWrittenComplaints(): Promise<WrittenComplaint[]> {
       votedAt: String(row.created_at),
     }));
   }
-  const state = await getLocalState(Date.now());
-  return state.recentVotes
+  const state = await getLocalState();
+  return state.votes
     .filter((event) => event.note || event.name)
     .map(({ id, countryCode, note, name, votedAt }) => ({
       id,
@@ -557,7 +514,7 @@ export async function listWrittenComplaints(): Promise<WrittenComplaint[]> {
     }));
 }
 
-/** Removes nickname and words; the complaint itself still counts. */
+/** Reattacks nickname and words; the complaint itself still counts. */
 export async function removeComplaintWords(id: string): Promise<boolean> {
   const supabase = getSupabaseAdmin();
   if (supabase) {
@@ -569,11 +526,11 @@ export async function removeComplaintWords(id: string): Promise<boolean> {
       console.error("[complaints] Words removal failed:", error.message);
       return false;
     }
-    await fetchSupabaseGlobal(true);
+    cached = null;
     return true;
   }
-  const state = await getLocalState(Date.now());
-  state.recentVotes = state.recentVotes.map((event) =>
+  const state = await getLocalState();
+  state.votes = state.votes.map((event) =>
     event.id === id ? { ...event, note: null, name: null } : event,
   );
   scheduleDiskFlush();

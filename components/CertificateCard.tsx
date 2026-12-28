@@ -1,4 +1,5 @@
 import { BrandLogo } from "@/components/BrandLogo";
+import { originLabel } from "@/data/countries";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import {
   complaintAuthorPrefix,
@@ -16,6 +17,7 @@ export function CertificateCard({
   animate?: boolean;
 }) {
   const { country, reason, number, note, name } = complaint;
+  const origin = originLabel(complaint.originCode);
 
   return (
     <div className="relative overflow-hidden rounded-[22px] bg-[#FFF9F1] p-5 text-[#211813] sm:p-6">
@@ -38,6 +40,9 @@ export function CertificateCard({
         {country.flag} {complaintAuthorPrefix(name)} {country.name}:{" "}
         {note ? `“${note}”` : reason.certificate}
       </p>
+      {origin ? (
+        <p className="mt-1.5 text-[13px] text-[#7A6A5F]">Really {origin}</p>
+      ) : null}
 
       <div className="mt-6 flex min-h-16 items-end justify-between gap-3">
         <p className="text-[12px] leading-snug text-[#7A6A5F]">

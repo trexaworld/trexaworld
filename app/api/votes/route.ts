@@ -1,174 +1,75 @@
 import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
+import { getCountryByCode } from "@/data/countries";
 import { checkComplaintNote } from "@/lib/chatFilter";
+import { listChatMessages } from "@/lib/chatStore";
 import { COMPLAINT_REASON_IDS, OWN_REASON } from "@/lib/complaints";
-import { getNickname } from "@/lib/nicknameStore";
-import { detectNetworkIdentity } from "@/lib/networkIdentity";
-import { NICKNAME_NEEDED } from "@/lib/chatLimits";
-import { touchAndCountActiveUsers } from "@/lib/presenceStore";
 import {
-  computeSnapshotEtag,
-  fileComplaint,
-  getWorldVoteSnapshot,
-} from "@/lib/voteStore";
+  DESK_IS_DOWN,
+  identifyPlayer,
+  NO_STORE,
+  refuse,
+  refuseTurn,
+} from "@/lib/player";
+import { fileComplaint, getWorldSnapshot } from "@/lib/voteStore";
 
-const voteBodySchema = z.object({
+const bodySchema = z.object({
   countryCode: z.string().trim().min(2).max(3),
   reason: z.enum(COMPLAINT_REASON_IDS),
   note: z.string().max(1_000).nullish(),
 });
 
-const BURST_WINDOW_MS = 10_000;
-const MAX_POST_BURST_PER_IP = 12;
-const burstTracker = new Map<string, { count: number; resetAt: number }>();
-
-function checkPostBurstLimit(voterKey: string): boolean {
-  const now = Date.now();
-  if (burstTracker.size > 10_000) {
-    for (const [k, v] of burstTracker.entries()) {
-      if (v.resetAt <= now) burstTracker.delete(k);
-    }
-  }
-  const existing = burstTracker.get(voterKey);
-  if (!existing || existing.resetAt <= now) {
-    burstTracker.set(voterKey, { count: 1, resetAt: now + BURST_WINDOW_MS });
-    return true;
-  }
-  if (existing.count >= MAX_POST_BURST_PER_IP) {
-    return false;
-  }
-  existing.count += 1;
-  return true;
-}
-
-function resolveVisitorSessionId(
-  request: NextRequest,
-  fallbackKey: string,
-): string {
-  const headerSid = request.headers.get("x-visitor-id")?.trim();
-  if (headerSid && /^[a-zA-Z0-9_-]{8,64}$/.test(headerSid)) {
-    return headerSid;
-  }
-  const querySid = request.nextUrl.searchParams.get("sid")?.trim();
-  if (querySid && /^[a-zA-Z0-9_-]{8,64}$/.test(querySid)) {
-    return querySid;
-  }
-  return fallbackKey;
-}
-
-export async function GET(request: NextRequest) {
+/**
+ * Nothing here depends on who asks, so the CDN answers nearly every visitor and
+ * the database sees the same small load however many people are watching.
+ */
+export async function GET() {
   await connection();
-
-  const identity = await detectNetworkIdentity(request);
-  const visitorSid = resolveVisitorSessionId(request, identity.voterKey);
-  const [activeUsers, snapshot] = await Promise.all([
-    touchAndCountActiveUsers(visitorSid),
-    getWorldVoteSnapshot(identity, 1),
+  // The last messages travel along, so showing them costs no extra request.
+  const [snapshot, messages] = await Promise.all([
+    getWorldSnapshot(),
+    listChatMessages().catch(() => []),
   ]);
-  const fullSnapshot = { ...snapshot, activeUsers };
-  const etag = computeSnapshotEtag(fullSnapshot);
-
-  if (request.headers.get("if-none-match") === etag) {
-    return new NextResponse(null, {
-      status: 304,
-      headers: {
-        ETag: etag,
-        "Cache-Control": "no-store",
-      },
-    });
+  if (!snapshot) {
+    return NextResponse.json(
+      { error: DESK_IS_DOWN },
+      { status: 503, headers: NO_STORE },
+    );
   }
-
-  return NextResponse.json(fullSnapshot, {
+  return NextResponse.json({ ...snapshot, chat: messages.slice(-3) }, {
     headers: {
-      ETag: etag,
-      "Cache-Control": "no-store",
+      "Cache-Control": "public, max-age=0, s-maxage=3, stale-while-revalidate=6",
     },
   });
 }
 
 export async function POST(request: NextRequest) {
   await connection();
-
-  const identity = await detectNetworkIdentity(request);
-  if (!checkPostBurstLimit(identity.voterKey)) {
-    return NextResponse.json(
-      { ok: false, error: "Too many requests. Please slow down." },
-      { status: 429, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  let rawBody: unknown;
-  try {
-    rawBody = await request.json();
-  } catch {
-    return NextResponse.json(
-      { ok: false, error: "Invalid JSON request body." },
-      { status: 400 },
-    );
-  }
-
-  const parsed = voteBodySchema.safeParse(rawBody);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { ok: false, error: "Pick a country and a reason." },
-      { status: 400 },
-    );
+  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  const country = parsed.success
+    ? getCountryByCode(parsed.data.countryCode)
+    : undefined;
+  if (!parsed.success || !country) {
+    return refuse(400, "Pick a country and a reason.");
   }
 
   let note: string | null = null;
   if (parsed.data.reason === OWN_REASON.id) {
     const checked = checkComplaintNote(parsed.data.note ?? "");
-    if ("error" in checked) {
-      return NextResponse.json(
-        { ok: false, error: checked.error },
-        { status: 422, headers: { "Cache-Control": "no-store" } },
-      );
-    }
+    if ("error" in checked) return refuse(422, checked.error);
     note = checked.note;
   }
 
-  const name = await getNickname(request).catch(() => undefined);
-  if (!name) {
-    const isDown = name === undefined;
-    return NextResponse.json(
-      {
-        ok: false,
-        code: isDown ? undefined : NICKNAME_NEEDED,
-        error: isDown
-          ? "The complaint desk is overwhelmed. Try again in a moment."
-          : "Pick a nickname first.",
-      },
-      {
-        status: isDown ? 503 : 401,
-        headers: { "Cache-Control": "no-store" },
-      },
-    );
-  }
-
-  const visitorSid = resolveVisitorSessionId(request, identity.voterKey);
-  const activeUsers = await touchAndCountActiveUsers(visitorSid);
-  const result = await fileComplaint(
-    parsed.data.countryCode,
-    parsed.data.reason,
+  const player = await identifyPlayer(request, "complaint", country.code);
+  if (player instanceof Response) return player;
+  const result = await fileComplaint({
+    ...player,
+    reason: parsed.data.reason,
     note,
-    name,
-    identity,
-    activeUsers,
-  );
-
-  return NextResponse.json(
-    {
-      ok: result.status === 200,
-      error: result.error,
-      complaint: result.complaint,
-      ...result.snapshot,
-    },
-    {
-      status: result.status,
-      headers: {
-        "Cache-Control": "no-store",
-      },
-    },
-  );
+  });
+  if ("error" in result) {
+    return refuseTurn(result, "One complaint a minute. Breathe.");
+  }
+  return NextResponse.json(result, { headers: NO_STORE });
 }

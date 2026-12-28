@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 import { BRAND_NAME, X_HANDLE } from "@/lib/brand";
 import { mascotDataUri } from "@/lib/mascot";
 
-export const alt = "Which country is the most fed up with Anthropic?";
+export const alt = "Countries are at war. Which one are you?";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

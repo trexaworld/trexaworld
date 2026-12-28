@@ -15,12 +15,20 @@ const INDEX = COUNTRIES.map((country) => ({
 function CountrySearchModalComponent({
   open,
   onClose,
+  title,
   scoresByCode,
+  withoutCodes,
+  hereCode,
   onSelectCountry,
 }: {
   open: boolean;
   onClose: () => void;
+  title: string;
   scoresByCode: Readonly<Record<string, number>>;
+  /** Countries that cannot be chosen right now. */
+  withoutCodes: readonly string[];
+  /** Where the visitor is connected from; first in the list, one tap away. */
+  hereCode: string | null;
   onSelectCountry: (country: CountryDefinition) => void;
 }) {
   const [query, setQuery] = useState("");
@@ -35,13 +43,17 @@ function CountrySearchModalComponent({
 
   const results = useMemo(() => {
     const clean = foldText(query.trim());
-    return INDEX.filter((entry) => entry.text.includes(clean))
+    return INDEX.filter(
+      ({ country, text }) =>
+        text.includes(clean) && !withoutCodes.includes(country.code),
+    )
       .sort(
         (a, b) =>
-          Number(b.text.startsWith(clean)) - Number(a.text.startsWith(clean)),
+          Number(b.text.startsWith(clean)) - Number(a.text.startsWith(clean)) ||
+          Number(b.country.code === hereCode) - Number(a.country.code === hereCode),
       )
       .map((entry) => entry.country);
-  }, [query]);
+  }, [hereCode, query, withoutCodes]);
 
   const choose = (country: CountryDefinition) => {
     inputRef.current?.blur();
@@ -59,7 +71,7 @@ function CountrySearchModalComponent({
       header={
         <>
           <h2 className="text-[28px] leading-tight font-bold tracking-[-0.022em] text-ink">
-            Where are you?
+            {title}
           </h2>
           <label className="mt-3 flex h-11 items-center gap-2 rounded-full bg-fill px-3.5">
             <Search className="h-[18px] w-[18px] shrink-0 text-sub" strokeWidth={2.2} />
@@ -95,8 +107,15 @@ function CountrySearchModalComponent({
                   className="row"
                 >
                   <span className="text-[28px] leading-none">{country.flag}</span>
-                  <span className="min-w-0 flex-1 truncate text-[17px] text-ink">
-                    {country.name}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[17px] text-ink">
+                      {country.name}
+                    </span>
+                    {country.code === hereCode ? (
+                      <span className="block text-[13px] leading-snug text-accent-text">
+                        You are here
+                      </span>
+                    ) : null}
                   </span>
                   {scoresByCode[country.code] ? (
                     <span className="text-[17px] text-sub tabular-nums">

@@ -56,7 +56,7 @@ export const OWN_REASON = {
 
 export const NOTE_MIN_LENGTH = 8;
 export const NOTE_MAX_LENGTH = 80;
-export const COOLDOWN_HOURS = 4;
+export const COOLDOWN_SECONDS = 60;
 
 export type ComplaintReason =
   | (typeof COMPLAINT_REASONS)[number]
@@ -94,6 +94,8 @@ export interface FiledComplaint {
   reason: ComplaintReasonId;
   note: string | null;
   name: string | null;
+  /** Where the visitor is connected from, when that is another country. */
+  originCode: string | null;
 }
 
 export interface ResolvedComplaint {
@@ -103,11 +105,12 @@ export interface ResolvedComplaint {
   /** Never part of the link, or anyone could forge a certificate's text. */
   note: string | null;
   name: string | null;
+  originCode: string | null;
 }
 
 /** The nickname and any own words are looked up; the rest is in the link. */
 export function complaintSlug(
-  complaint: Omit<FiledComplaint, "note" | "name">,
+  complaint: Omit<FiledComplaint, "note" | "name" | "originCode">,
 ): string {
   return `${complaint.countryCode}-${complaint.reason}-${complaint.number}`;
 }
@@ -118,7 +121,14 @@ export function parseComplaintSlug(slug: string): ResolvedComplaint | null {
   const country = getCountryByCode(match[1] ?? "");
   const reason = getComplaintReason(match[2]);
   if (!country || !reason) return null;
-  return { number: Number(match[3]), country, reason, note: null, name: null };
+  return {
+    number: Number(match[3]),
+    country,
+    reason,
+    note: null,
+    name: null,
+    originCode: null,
+  };
 }
 
 export function formatComplaintNumber(value: number): string {
