@@ -7,11 +7,14 @@ import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 
 function NicknameSheetComponent({
   open,
+  current,
   onClose,
   onClaim,
   onDone,
 }: {
   open: boolean;
+  /** The one they have, when they came to change it. */
+  current: string | null;
   onClose: () => void;
   onClaim: (name: string) => Promise<string | null>;
   onDone: () => void;
@@ -24,16 +27,21 @@ function NicknameSheetComponent({
       side="right"
       header={
         <SheetTitle
-          title="What do we call you?"
-          subtitle="Pick a nickname. Everyone will see it."
+          title={current ? "Change your nickname" : "What do we call you?"}
+          subtitle={
+            current
+              ? `You are ${current} now.`
+              : "Pick a nickname. Everyone will see it."
+          }
         />
       }
     >
       <SheetBody className="pt-1 pb-6">
         <NicknameForm
+          key={current}
           id="complaint-nickname"
-          current={null}
-          action="Go"
+          current={current}
+          action={current ? "Save" : "Go"}
           onClaim={onClaim}
           onDone={onDone}
         />

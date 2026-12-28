@@ -354,6 +354,10 @@ export default function HomePage() {
     },
     [forgetNickname, mountPanel],
   );
+  const changeNickname = useCallback(() => {
+    mountPanel("nickname");
+    setPending({ run: () => toast("Nickname saved") });
+  }, [mountPanel]);
   const cancelPending = useCallback(() => setPending(null), []);
   const runPending = useCallback(() => {
     setPending(null);
@@ -585,7 +589,9 @@ export default function HomePage() {
         originCode={originCode}
         target={enemy}
         top={topCountries}
-        lastWinner={winners[0]}
+        nickname={nickname}
+        onNicknameClick={changeNickname}
+        winners={winners}
         roundEndsAt={roundEndsAt}
         isBusy={isBusy}
         isCovered={selectedCountry !== null}
@@ -651,6 +657,8 @@ export default function HomePage() {
           war={war}
           roundEndsAt={roundEndsAt}
           onSelectCountry={selectCountry}
+          nickname={nickname}
+          onNicknameClick={changeNickname}
           onInstallClick={openInstall}
         />
       ) : null}
@@ -708,6 +716,7 @@ export default function HomePage() {
       {mounted.has("nickname") ? (
         <NicknameSheet
           open={pending !== null}
+          current={nickname}
           onClose={cancelPending}
           onClaim={claimNickname}
           onDone={runPending}

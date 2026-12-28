@@ -58,7 +58,7 @@ function paddingFor(hasSelection: boolean, isImmersive: boolean) {
       : {
           top: 124,
           right: 0,
-          bottom: Math.min(380, window.innerHeight * 0.45),
+          bottom: Math.min(410, window.innerHeight * 0.48),
           left: 0,
         };
 }

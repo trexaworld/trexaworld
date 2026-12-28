@@ -4,21 +4,33 @@ import { memo } from "react";
 import { ChevronRight } from "lucide-react";
 
 import { CooldownText } from "@/components/CooldownText";
+import { getCountryByCode } from "@/data/countries";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
-import { LAST_CALL_MS } from "@/lib/rounds";
+import { LAST_CALL_MS, type RoundWinner } from "@/lib/rounds";
 import { cn, formatCompactNumber } from "@/lib/utils";
+
+const WINNERS_SHOWN = 5;
 
 /** The podium as it stands, and how long is left to change it. */
 function TopCountriesComponent({
   entries,
+  winners,
   endsAt,
   onOpen,
 }: {
   /** Best first, only countries with points. */
   entries: readonly RankedCountryItem[];
+  /** Newest first. */
+  winners: readonly RoundWinner[];
   endsAt: string | null;
   onOpen: () => void;
 }) {
+  const past = winners
+    .slice(0, WINNERS_SHOWN)
+    .flatMap(({ startsAt, countryCode }) => {
+      const country = getCountryByCode(countryCode);
+      return country ? [{ startsAt, country }] : [];
+    });
   const topScore = entries[0]?.votes ?? 1;
 
   return (
@@ -70,6 +82,23 @@ function TopCountriesComponent({
           </span>
         </span>
       ))}
+      {past.length > 0 ? (
+        <span className="mt-1 flex h-[30px] items-center gap-2 border-t border-line px-2.5 pt-1 text-[13px] leading-none text-sub">
+          <span className="flex-1">
+            {past.length === 1 ? "Last winner" : `Last ${past.length} winners`}
+          </span>
+          {past.map(({ startsAt, country }) => (
+            <span key={startsAt} className="text-[20px]">
+              {country.flag}
+            </span>
+          ))}
+          {past.length === 1 ? (
+            <span className="text-[15px] font-semibold text-ink">
+              {past[0]?.country.name}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
     </button>
   );
 }

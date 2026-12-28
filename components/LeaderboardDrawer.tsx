@@ -32,6 +32,10 @@ const PERIODS = [
 ] as const;
 
 /** In the visitor's own time zone. */
+const HOUR = new Intl.DateTimeFormat("en", {
+  hour: "numeric",
+  minute: "2-digit",
+});
 const WINNER_TIME = new Intl.DateTimeFormat("en", {
   weekday: "short",
   hour: "numeric",
@@ -102,6 +106,55 @@ const LeaderboardRow = memo(function LeaderboardRow({
   );
 });
 
+/** Who won each hour, newest first. */
+function WinnerList({
+  title,
+  winners,
+  onSelectCountry,
+}: {
+  title: string;
+  winners: readonly RoundWinner[];
+  onSelectCountry: (country: CountryDefinition) => void;
+}) {
+  if (winners.length === 0) return null;
+  return (
+    <section className="mt-5">
+      <h3 className="px-4 pb-1.5 text-[13px] text-sub">{title}</h3>
+      <ol className="group-list">
+        {winners.map(({ startsAt, countryCode, score }) => {
+          const country = getCountryByCode(countryCode);
+          const start = Date.parse(startsAt);
+          return country ? (
+            <li key={startsAt}>
+              <button
+                type="button"
+                onClick={() => onSelectCountry(country)}
+                className="row"
+              >
+                <span className="text-[28px] leading-none">{country.flag}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[17px] leading-snug text-ink">
+                    {country.name}
+                  </span>
+                  <span className="block text-[13px] text-sub tabular-nums">
+                    {WINNER_TIME.format(start)} to {HOUR.format(start + ROUND_MS)}
+                  </span>
+                </span>
+                <span className="text-[15px] text-sub tabular-nums">
+                  <span className="text-[17px] font-semibold text-ink">
+                    {formatCompactNumber(score)}
+                  </span>{" "}
+                  {score === 1 ? "point" : "points"}
+                </span>
+              </button>
+            </li>
+          ) : null;
+        })}
+      </ol>
+    </section>
+  );
+}
+
 function LeaderboardDrawerComponent({
   open,
   instant,
@@ -114,6 +167,8 @@ function LeaderboardDrawerComponent({
   war,
   roundEndsAt,
   onSelectCountry,
+  nickname,
+  onNicknameClick,
   onInstallClick,
 }: {
   open: boolean;
@@ -129,6 +184,8 @@ function LeaderboardDrawerComponent({
   war: WarTallies;
   roundEndsAt: string | null;
   onSelectCountry: (country: CountryDefinition) => void;
+  nickname: string | null;
+  onNicknameClick: () => void;
   onInstallClick: () => void;
 }) {
   const [period, setPeriod] = useState<"hour" | "week">("hour");
@@ -256,6 +313,12 @@ function LeaderboardDrawerComponent({
           ))}
         </ol>
 
+        <WinnerList
+          title="Last 5 winners"
+          winners={winners.slice(0, 5)}
+          onSelectCountry={onSelectCountry}
+        />
+
         <AttackList attacks={roundAttacks} />
 
         {scoring.length < entries.length ? (
@@ -333,41 +396,20 @@ function LeaderboardDrawerComponent({
               </div>
             )}
 
-        {winners.length > 0 ? (
-          <section className="mt-5">
-            <h3 className="px-4 pb-1.5 text-[13px] text-sub">Last 24 winners</h3>
-            <ol className="group-list">
-              {winners.map((winner) => {
-                const country = getCountryByCode(winner.countryCode);
-                return country ? (
-                  <li key={winner.startsAt}>
-                    <button
-                      type="button"
-                      onClick={() => onSelectCountry(country)}
-                      className="row"
-                    >
-                      <span className="text-[28px] leading-none">{country.flag}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[17px] leading-snug text-ink">
-                          {country.name}
-                        </span>
-                        <span className="block text-[13px] text-sub">
-                          {WINNER_TIME.format(new Date(winner.startsAt))}
-                        </span>
-                      </span>
-                      <span className="text-[17px] text-sub tabular-nums">
-                        {formatCompactNumber(winner.score)}
-                      </span>
-                    </button>
-                  </li>
-                ) : null;
-              })}
-            </ol>
-          </section>
-        ) : null}
+        <WinnerList title="Last 24 winners" winners={winners} onSelectCountry={onSelectCountry} />
 
           </>
         )}
+        <button
+          type="button"
+          onClick={onNicknameClick}
+          className="press mt-5 flex min-h-[52px] w-full items-center justify-between gap-3 rounded-full bg-cell px-5 text-[17px] text-ink"
+        >
+          <span className="truncate">{nickname ?? "No nickname yet"}</span>
+          <span className="shrink-0 text-accent-text">
+            {nickname ? "Change nickname" : "Pick one"}
+          </span>
+        </button>
         <button
           type="button"
           onClick={onInstallClick}

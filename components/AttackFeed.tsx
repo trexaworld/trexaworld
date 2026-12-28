@@ -1,7 +1,8 @@
-import { memo, useEffect, useState, useSyncExternalStore } from "react";
+import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";
 
 import { getCountryByCode, originLabel } from "@/data/countries";
 import type { AttackStream } from "@/lib/attackStream";
+import { getRound, type RoundWinner } from "@/lib/rounds";
 import { formatRelativeTime } from "@/lib/utils";
 import type { Attack } from "@/lib/war";
 
@@ -20,12 +21,34 @@ function useFreshTimes() {
   }, []);
 }
 
+function RoundDivider({
+  round,
+  winners,
+}: {
+  round: string;
+  winners: readonly RoundWinner[];
+}) {
+  const won = winners.find(({ startsAt }) => startsAt === round);
+  const country = won && getCountryByCode(won.countryCode);
+  return (
+    <li className="flex items-center gap-2.5 py-1 text-[13px] leading-snug font-semibold text-accent-text">
+      <span aria-hidden="true" className="h-px flex-1 bg-accent/30" />
+      {country ? `${country.flag} ${country.name} won this round` : "Earlier round"}
+      <span aria-hidden="true" className="h-px flex-1 bg-accent/30" />
+    </li>
+  );
+}
+
 /** The last hits as they take off, newest on top; scroll for the earlier ones. */
 export const AttackTicker = memo(function AttackTicker({
   attacks,
+  winners,
+  roundEndsAt,
   stream,
 }: {
   attacks: readonly Attack[];
+  winners: readonly RoundWinner[];
+  roundEndsAt: string | null;
   stream: AttackStream;
 }) {
   useFreshTimes();
@@ -35,20 +58,30 @@ export const AttackTicker = memo(function AttackTicker({
     zero,
   );
   const shown = attacks.filter(({ number }) => number <= shownNumber);
+  const roundOf = (at: string) => getRound(Date.parse(at)).startsAt;
+  const currentRound = roundEndsAt
+    ? getRound(Date.parse(roundEndsAt) - 1).startsAt
+    : null;
   return (
     <ul
       aria-label="Latest attacks"
       tabIndex={0}
       className="attack-ticker pointer-events-auto h-full w-full space-y-0.5 overflow-y-auto overscroll-contain"
     >
-      {shown.map((attack) => {
+      {shown.map((attack, index) => {
         const from = getCountryByCode(attack.countryCode);
         const to = getCountryByCode(attack.targetCode);
         const origin = attack.originCode && getCountryByCode(attack.originCode);
         if (!from || !to) return null;
+        // Points start over every hour, so older attacks sit under their winner.
+        const round = roundOf(attack.at);
+        const previous = shown[index - 1];
+        const isNewRound =
+          round !== (previous ? roundOf(previous.at) : (currentRound ?? round));
         return (
+          <Fragment key={attack.number}>
+          {isNewRound ? <RoundDivider round={round} winners={winners} /> : null}
           <li
-            key={attack.number}
             className="rise-in flex justify-center gap-2 text-[15px] leading-snug text-sub"
           >
             <span className="min-w-0 truncate">
@@ -60,6 +93,7 @@ export const AttackTicker = memo(function AttackTicker({
               {formatRelativeTime(attack.at)}
             </span>
           </li>
+          </Fragment>
         );
       })}
     </ul>

@@ -617,6 +617,7 @@ export class Globe {
   private pinchDistance = 0;
   private downAt = { x: 0, y: 0, time: 0 };
   private isTap = false;
+  private tapCode: string | null = null;
   private lastTap = { x: 0, y: 0, time: 0 };
   private trail: Array<{ time: number; lon: number; lat: number }> = [];
 
@@ -957,6 +958,11 @@ export class Globe {
         if (this.pointers.size === 1) {
           this.downAt = { ...point, time: event.timeStamp };
           this.isTap = !wasMoving;
+          // Chosen now, as seen: the globe may still be on its way somewhere.
+          this.tapCode =
+            event.pointerType === "mouse"
+              ? this.pick(point.x, point.y, 6)
+              : this.pickNear(point.x, point.y);
           this.regrab();
         } else {
           this.isTap = false;
@@ -1129,9 +1135,7 @@ export class Globe {
       this.zoomBy(2);
       return;
     }
-    this.handlers.onTap(
-      event.pointerType === "mouse" ? this.pick(x, y, 6) : this.pickNear(x, y),
-    );
+    this.handlers.onTap(this.tapCode);
   }
 
   private setHover(code: string | null, x: number, y: number) {
@@ -1145,8 +1149,11 @@ export class Globe {
 
   /** What a finger meant: the country under it, or else the closest one. */
   private pickNear(x: number, y: number): string | null {
-    const direct = this.pick(x, y, 18);
+    // Little slop: a neighbour's dot must not win over the country touched.
+    const direct = this.pick(x, y, 4);
     if (direct) return direct;
+    const dot = this.pick(x, y, 18);
+    if (dot) return dot;
     for (const reach of TOUCH_REACH_PX) {
       for (let i = 0; i < 12; i += 1) {
         const angle = (i / 12) * 2 * Math.PI;

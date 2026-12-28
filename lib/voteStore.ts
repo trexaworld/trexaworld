@@ -20,6 +20,7 @@ import {
 } from "@/lib/rounds";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { warScore, withAttack, type Attack, type WarTally } from "@/lib/war";
+import { maskName } from "@/lib/maskName";
 
 const MAX_RECENT_VOTES = 50;
 const MAX_WINNERS = 24;
@@ -312,11 +313,23 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
   };
 }
 
+/** Names are masked on the way out, so older ones are covered too. */
+function withMaskedNames(snapshot: WorldSnapshot): WorldSnapshot {
+  const mask = <T extends { name: string | null }>(entry: T): T =>
+    entry.name ? { ...entry, name: maskName(entry.name) } : entry;
+  return {
+    ...snapshot,
+    recentAttacks: snapshot.recentAttacks.map(mask),
+    recentVotes: snapshot.recentVotes.map(mask),
+  };
+}
+
 /** Null when the database cannot answer and nothing recent is known. */
 export async function getWorldSnapshot(): Promise<WorldSnapshot | null> {
   if (cached && cached.expiresAt > Date.now()) return cached.data;
   inflight ??= fetchSnapshot()
-    .then((data) => {
+    .then((read) => {
+      const data = read && withMaskedNames(read);
       if (data) cached = { data, expiresAt: Date.now() + CACHE_MS };
       return data;
     })
@@ -371,7 +384,8 @@ async function callTurn(
 export async function fileComplaint(
   input: Player & { reason: ComplaintReasonId; note: string | null },
 ): Promise<FileComplaintResult> {
-  const { countryCode, originCode, reason, note, name } = input;
+  const { countryCode, originCode, reason, note } = input;
+  const name = maskName(input.name);
   if (getSupabaseAdmin()) {
     const turn = await callTurn("file_round_complaint", input, {
       p_reason: reason,
@@ -407,7 +421,8 @@ export async function fileComplaint(
 export async function attackCountry(
   input: Player & { targetCode: string },
 ): Promise<AttackResult> {
-  const { countryCode, originCode, targetCode, name } = input;
+  const { countryCode, originCode, targetCode } = input;
+  const name = maskName(input.name);
   const describe = (number: number, at: string): Attack => ({
     number,
     countryCode,
@@ -466,7 +481,7 @@ export async function getComplaintWords(
       .maybeSingle();
     return {
       note: (data?.note as string | null | undefined) ?? null,
-      name: (data?.author_name as string | null | undefined) ?? null,
+      name: data?.author_name ? maskName(String(data.author_name)) : null,
       originCode: (data?.origin_code as string | null | undefined) ?? null,
     };
   }
@@ -479,7 +494,7 @@ export async function getComplaintWords(
   );
   return {
     note: event?.note ?? null,
-    name: event?.name ?? null,
+    name: event?.name ? maskName(event.name) : null,
     originCode: event?.originCode ?? null,
   };
 }

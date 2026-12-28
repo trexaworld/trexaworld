@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, type ReactNode } from "react";
+import { Pencil } from "lucide-react";
 
 import { CooldownText } from "@/components/CooldownText";
 import { AttackTicker } from "@/components/AttackFeed";
@@ -29,7 +30,9 @@ function WarBarComponent({
   originCode,
   target,
   top,
-  lastWinner,
+  winners,
+  nickname,
+  onNicknameClick,
   roundEndsAt,
   isBusy,
   isCovered,
@@ -56,7 +59,10 @@ function WarBarComponent({
   target: CountryDefinition | null;
   /** The best three with points; empty while a round is fresh. */
   top: readonly RankedCountryItem[];
-  lastWinner: RoundWinner | undefined;
+  nickname: string | null;
+  onNicknameClick: () => void;
+  /** Newest first. */
+  winners: readonly RoundWinner[];
   roundEndsAt: string | null;
   isBusy: boolean;
   /** A country panel is open; on phones it takes this place. */
@@ -68,6 +74,7 @@ function WarBarComponent({
   onOpenRanking: () => void;
 }) {
   const isFreshRound = top.length === 0;
+  const lastWinner = winners[0];
   const winner =
     isFreshRound && lastWinner
       ? getCountryByCode(lastWinner.countryCode)
@@ -81,13 +88,19 @@ function WarBarComponent({
     >
       <div
         className={cn(
-          "flex flex-col items-center transition-opacity duration-200",
-          isCovered && "max-lg:opacity-0",
+          "flex flex-col items-center transition-[opacity,visibility] duration-200",
+          // Not just see-through: unseen buttons would still take the taps.
+          isCovered && "max-lg:invisible max-lg:opacity-0",
         )}
       >
       {chat}
-      {isFreshRound ? null : (
-        <TopCountries entries={top} endsAt={roundEndsAt} onOpen={onOpenRanking} />
+      {isFreshRound && winners.length === 0 ? null : (
+        <TopCountries
+          entries={top}
+          winners={winners}
+          endsAt={roundEndsAt}
+          onOpen={onOpenRanking}
+        />
       )}
       <div className="my-1.5 flex h-[66px] w-full max-w-[24rem] items-center justify-center text-center [@media(max-height:700px)]:h-[52px]">
         {isFreshRound ? (
@@ -102,7 +115,12 @@ function WarBarComponent({
             </p>
           )
         ) : (
-          <AttackTicker attacks={attacks} stream={attackStream} />
+          <AttackTicker
+            attacks={attacks}
+            winners={winners}
+            roundEndsAt={roundEndsAt}
+            stream={attackStream}
+          />
         )}
       </div>
       {home && nextAttackAt ? (
@@ -136,7 +154,18 @@ function WarBarComponent({
               : "Pick your country"}
         </button>
       )}
-      <p className="mt-2 flex items-center gap-1.5 text-[13px] text-sub tabular-nums">
+      <p className="mt-2 flex w-full max-w-[24rem] items-center justify-center gap-1.5 text-[13px] text-sub tabular-nums">
+        {home && nickname && !nextAttackAt ? (
+          <button
+            type="button"
+            onClick={onNicknameClick}
+            aria-label={`Change your nickname, ${nickname}`}
+            className="press pointer-events-auto -my-3 flex max-w-[9rem] min-w-0 items-center gap-1 py-3"
+          >
+            <span className="truncate font-semibold text-ink">{nickname}</span>
+            <Pencil className="h-3 w-3 shrink-0 text-accent-text" strokeWidth={2.6} />
+          </button>
+        ) : null}
         <span>
           {home && nextAttackAt && homeRank > 0
             ? `${home.flag} ${home.name} is #${homeRank}, `

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CHAT_GAP_SECONDS, NICKNAME_NEEDED } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
 import { subscribeToInserts } from "@/lib/supabaseClient";
+import { maskName } from "@/lib/maskName";
 
 const POLL_MS = 2_500;
 /** With realtime on, polling only reconciles messages a moderator removed. */
@@ -85,7 +86,7 @@ export function useChat(open: boolean, onNicknameNeeded: () => void) {
             {
               id: String(row.id),
               seq: Number(row.seq),
-              name: String(row.author_name),
+              name: maskName(String(row.author_name)),
               countryCode: row.country_code as string | null,
               body: String(row.body),
               createdAt: String(row.created_at),

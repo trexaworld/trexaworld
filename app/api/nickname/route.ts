@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
-import { cleanChatName } from "@/lib/chatFilter";
+import { checkChatName } from "@/lib/chatFilter";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { locateVisitor } from "@/lib/player";
 import { claimNickname, getNickname, nicknameKey } from "@/lib/nicknameStore";
@@ -40,8 +40,10 @@ export async function POST(request: NextRequest) {
     NextResponse.json({ error }, { status, headers: NO_STORE });
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
-  const name = parsed.success ? cleanChatName(parsed.data.name) : null;
-  if (!name || nicknameKey(name).length < 2) {
+  const checked = checkChatName(parsed.success ? parsed.data.name : "");
+  if ("error" in checked) return fail(422, checked.error);
+  const { name } = checked;
+  if (nicknameKey(name).length < 2) {
     return fail(422, "That nickname won't work. Try another.");
   }
 

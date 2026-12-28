@@ -4,6 +4,7 @@ import path from "node:path";
 
 import { CHAT_GAP_SECONDS } from "@/lib/chatLimits";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { maskName } from "@/lib/maskName";
 
 const VISIBLE_MESSAGES = 60;
 const MODERATION_MESSAGES = 200;
@@ -45,7 +46,7 @@ export function chatRowToMessage(row: ChatRow): ChatMessage {
   return {
     id: row.id,
     seq: Number(row.seq),
-    name: row.author_name,
+    name: maskName(row.author_name),
     countryCode: row.country_code,
     body: row.body,
     createdAt: row.created_at,
@@ -98,7 +99,7 @@ function saveLocalChat(state: LocalChatState) {
 
 function toPublic(message: LocalMessage): ChatMessage {
   const { id, seq, name, countryCode, body, createdAt } = message;
-  return { id, seq, name, countryCode, body, createdAt };
+  return { id, seq, name: maskName(name), countryCode, body, createdAt };
 }
 
 // ---------------------------------------------------------------------------

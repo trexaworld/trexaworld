@@ -1,5 +1,6 @@
 import { CHAT_NAME_MAX_LENGTH, CHAT_NAME_MIN_LENGTH } from "@/lib/chatLimits";
 import { NOTE_MAX_LENGTH, NOTE_MIN_LENGTH } from "@/lib/complaints";
+import { isRudeName } from "@/lib/maskName";
 
 export type ChatRejection = "empty" | "link" | "language" | "spam";
 
@@ -111,12 +112,24 @@ export function checkChatText(text: string): ChatRejection | null {
 const RESERVED_NAMES =
   /admin|moderator|\bmod\b|official|support|anthropic|claude|misanthropic/;
 
-/** Returns a safe nickname, or null when the visitor has to pick another. */
-export function cleanChatName(raw: string | undefined): string | null {
-  const name = cleanChatText(raw ?? "", CHAT_NAME_MAX_LENGTH);
-  if (Array.from(name).length < CHAT_NAME_MIN_LENGTH) return null;
-  if (!/[\p{L}\p{N}]/u.test(name) || checkChatText(name)) return null;
-  return RESERVED_NAMES.test(normalize(name)) ? null : name;
+/** The clean nickname, or why the visitor has to pick another. */
+export function checkChatName(
+  raw: string,
+): { name: string } | { error: string } {
+  const name = cleanChatText(raw, CHAT_NAME_MAX_LENGTH);
+  const rejection = checkChatText(name);
+  if (rejection === "language" || isRudeName(name)) {
+    return { error: "That nickname is too rude. Change it and try again." };
+  }
+  if (
+    rejection ||
+    Array.from(name).length < CHAT_NAME_MIN_LENGTH ||
+    !/[\p{L}\p{N}]/u.test(name) ||
+    RESERVED_NAMES.test(normalize(name))
+  ) {
+    return { error: "That nickname won't work. Try another." };
+  }
+  return { name };
 }
 
 // Complaints have no reason to contain an address, so any word.word counts,

@@ -25,16 +25,19 @@ function ChatPeekComponent({
   }, []);
 
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label="Open the world chat"
-      className="chat-peek press pointer-events-auto mb-3 flex w-full max-w-[24rem] flex-col items-start gap-1.5 text-left"
+    // It lies over the globe, so only the label opens the chat.
+    <div
+      className="chat-peek pointer-events-none mb-3 flex w-full max-w-[24rem] flex-col items-start gap-1.5 text-left"
     >
-      <span className="chat-bubble flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[13px] leading-none font-semibold text-white">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label="Open the world chat"
+        className="chat-bubble pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[13px] leading-none font-semibold text-white"
+      >
         <MessageCircle className="h-3.5 w-3.5" strokeWidth={2.6} />
         World chat
-      </span>
+      </button>
       {messages.map((message, index) => (
           <span
             key={message.id}
@@ -50,7 +53,7 @@ function ChatPeekComponent({
             </span>
           </span>
         ))}
-    </button>
+    </div>
   );
 }
 

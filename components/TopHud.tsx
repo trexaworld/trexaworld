@@ -109,22 +109,20 @@ function TopHudComponent({
             </span>
           </button>
         </div>
-        {/* What the colours on the globe mean, once there are any. */}
-        {attackCount > 0 ? (
-          <ul className="surface space-y-1.5 rounded-[18px] px-3.5 py-2.5 text-[13px] leading-none font-medium text-ink">
-            <li className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent" />
-              Attackers
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 rounded-full bg-[#7d7674] dark:bg-black dark:ring-1 dark:ring-white/40"
-              />
-              Victims
-            </li>
-          </ul>
-        ) : null}
+        {/* What the colours on the globe mean, also before the first attack. */}
+        <ul className="surface space-y-1.5 rounded-[18px] px-3.5 py-2.5 text-[13px] leading-none font-medium text-ink">
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent" />
+            Attackers
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 rounded-full bg-[#7d7674] dark:bg-black dark:ring-1 dark:ring-white/40"
+            />
+            Victims
+          </li>
+        </ul>
       </div>
     </header>
   );
