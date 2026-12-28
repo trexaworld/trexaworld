@@ -40,7 +40,39 @@ const FULL_HEAT_AT_LEAST = 12;
 const HEAT_LIGHT = [[255, 211, 194], [244, 104, 63], [190, 38, 8]] as const;
 const HEAT_DARK = [[112, 72, 64], [200, 74, 42], [255, 74, 28]] as const;
 
-/** Every complaint deepens the colour, and the leader is always the deepest. */
+const DAMAGE_LIGHT = [[214, 209, 207], [104, 97, 96]] as const;
+const DAMAGE_DARK = [[62, 66, 73], [22, 23, 27]] as const;
+const FULL_DAMAGE_AT_LEAST = 10;
+
+/** A country without points chars a little more with every hit it takes. */
+export function hitsToDamageColor(
+  hits: number,
+  maxHits: number,
+  isDark: boolean,
+): string | null {
+  if (!(hits > 0)) return null;
+  const [light, charred] = isDark ? DAMAGE_DARK : DAMAGE_LIGHT;
+  return mixToHex(
+    light,
+    charred,
+    Math.min(1, (hits - 1) / Math.max(maxHits, FULL_DAMAGE_AT_LEAST)) ** 0.6,
+  );
+}
+
+function mixToHex(
+  from: readonly number[],
+  to: readonly number[],
+  mix: number,
+): string {
+  const hex = from.map((channel, index) =>
+    Math.round(channel + ((to[index] ?? 0) - channel) * mix)
+      .toString(16)
+      .padStart(2, "0"),
+  );
+  return `#${hex.join("")}`;
+}
+
+/** Every point deepens the colour, and the leader is always the deepest. */
 export function scoreToHeatColor(
   score: number,
   maxScore: number,
@@ -51,13 +83,7 @@ export function scoreToHeatColor(
   const heat =
     2 * Math.min(1, score / Math.max(maxScore, FULL_HEAT_AT_LEAST)) ** 0.6;
   const [from, to] = heat < 1 ? [cool, warm] : [warm, hot];
-  const mix = heat < 1 ? heat : heat - 1;
-  const hex = from.map((channel, index) =>
-    Math.round(channel + ((to[index] ?? 0) - channel) * mix)
-      .toString(16)
-      .padStart(2, "0"),
-  );
-  return `#${hex.join("")}`;
+  return mixToHex(from, to, heat < 1 ? heat : heat - 1);
 }
 
 export function formatRelativeTime(iso: string): string {

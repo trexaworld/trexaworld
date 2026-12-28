@@ -13,21 +13,21 @@ const ICON_BUTTON =
 
 function TopHudComponent({
   attackCount,
+  activeUsers,
   isImmersive,
   isDark,
   onToggleTheme,
   onSearchClick,
-  onInstallClick,
   coinChange,
   onCoinClick,
 }: {
   attackCount: number;
+  activeUsers: number;
   /** True once the opening is over and the planet fills the screen. */
   isImmersive: boolean;
   isDark: boolean;
   onToggleTheme: () => void;
   onSearchClick: () => void;
-  onInstallClick: () => void;
   coinChange: number | null;
   onCoinClick: () => void;
 }) {
@@ -44,10 +44,17 @@ function TopHudComponent({
             <h1 className="truncate text-[24px] leading-[1.15] font-bold tracking-[-0.025em] text-ink lg:text-[28px]">
               {BRAND_NAME}
             </h1>
-            <p className="truncate text-[13px] text-sub tabular-nums lg:text-[15px]">
+            <p className="truncate text-[15px] text-sub tabular-nums">
+              <span
+                aria-hidden="true"
+                className="live-dot mr-1.5 inline-block h-2 w-2 rounded-full bg-live align-[0.1em]"
+              />
+              <span className="font-semibold text-ink">
+                {formatCompactNumber(activeUsers)} online
+              </span>
+              {", "}
               {formatCompactNumber(attackCount)}{" "}
               {attackCount === 1 ? "attack" : "attacks"}
-              {" this hour"}
             </p>
           </div>
         </div>
@@ -100,15 +107,6 @@ function TopHudComponent({
             </span>
           </span>
         </button>
-        <div className="hud-leaves">
-          <button
-            type="button"
-            onClick={onInstallClick}
-            className="press surface install-only pointer-events-auto h-12 items-center rounded-full px-4 text-[15px] font-semibold text-accent-text"
-          >
-            Get the app
-          </button>
-        </div>
       </div>
     </header>
   );

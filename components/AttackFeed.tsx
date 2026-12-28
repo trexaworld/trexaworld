@@ -5,7 +5,7 @@ import type { AttackStream } from "@/lib/attackStream";
 import { cn, formatRelativeTime } from "@/lib/utils";
 import type { Attack } from "@/lib/war";
 
-const FADES = ["", "opacity-60", "opacity-30"] as const;
+const FADES = ["", "opacity-50"] as const;
 
 const zero = () => 0;
 const TIMES_REFRESH_MS = 15_000;

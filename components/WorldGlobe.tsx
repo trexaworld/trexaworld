@@ -13,6 +13,8 @@ export const GLOBE_DATA_URL = "/globe.bin";
 
 export interface CountryVoteVisual {
   votes: number;
+  /** Attacks taken this hour. */
+  hits: number;
   rank: number;
   colorHex?: string;
 }
@@ -53,7 +55,12 @@ function paddingFor(hasSelection: boolean, isImmersive: boolean) {
     : isImmersive
       ? // Wider than the screen, so the planet runs off both sides.
         { top: 0, right: -120, bottom: 0, left: -120 }
-      : { top: 124, right: 0, bottom: 290, left: 0 };
+      : {
+          top: 124,
+          right: 0,
+          bottom: Math.min(350, window.innerHeight * 0.41),
+          left: 0,
+        };
 }
 
 function WorldGlobeComponent({
@@ -87,14 +94,18 @@ function WorldGlobeComponent({
       const country = code ? getCountryByCode(code) : undefined;
       tooltip.style.opacity = country ? "1" : "0";
       if (!country) return;
-      const votes = countryVisuals[country.code]?.votes ?? 0;
-      const label =
+      const { votes = 0, hits = 0 } = countryVisuals[country.code] ?? {};
+      const points =
         votes === 0
-          ? "No points yet"
+          ? "No points"
           : `${formatCompactNumber(votes)} ${votes === 1 ? "point" : "points"}`;
+      const label =
+        hits === 0
+          ? points
+          : `${points}, hit ${hits === 1 ? "once" : `${formatCompactNumber(hits)} times`}`;
       const [name, detail] = tooltip.children;
-      if (name && detail && tooltip.dataset.key !== `${country.code}${votes}`) {
-        tooltip.dataset.key = `${country.code}${votes}`;
+      if (name && detail && tooltip.dataset.key !== `${country.code}${label}`) {
+        tooltip.dataset.key = `${country.code}${label}`;
         name.textContent = `${country.flag} ${country.name}`;
         detail.textContent = label;
       }

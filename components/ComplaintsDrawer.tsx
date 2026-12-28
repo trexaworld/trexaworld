@@ -65,7 +65,6 @@ function ComplaintsDrawerComponent({
   onChangeCountry,
   onFile,
   onShowCertificate,
-  onInstallClick,
 }: {
   open: boolean;
   instant: boolean;
@@ -87,7 +86,6 @@ function ComplaintsDrawerComponent({
     onFiled: () => void,
   ) => void;
   onShowCertificate: () => void;
-  onInstallClick: () => void;
 }) {
   const [reason, setReason] = useState<ComplaintReasonId | null>(null);
   const [note, setNote] = useState("");
@@ -253,13 +251,6 @@ function ComplaintsDrawerComponent({
             </ul>
           </section>
         ) : null}
-        <button
-          type="button"
-          onClick={onInstallClick}
-          className="press install-only mt-3 min-h-[52px] w-full items-center justify-center rounded-full text-[17px] text-accent-text"
-        >
-          Get the app
-        </button>
       </SheetBody>
     </Sheet>
   );

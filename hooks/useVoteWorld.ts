@@ -21,7 +21,7 @@ import { AttackStream } from "@/lib/attackStream";
 import { NICKNAME_NEEDED } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
 import type { ComplaintReasonId, FiledComplaint } from "@/lib/complaints";
-import { scoreToHeatColor } from "@/lib/utils";
+import { hitsToDamageColor, scoreToHeatColor } from "@/lib/utils";
 import { cleanVisitorId } from "@/lib/visitorId";
 import { warScore, withAttack, type Attack } from "@/lib/war";
 import type { VoteEvent, WorldSnapshot } from "@/lib/voteStore";
@@ -348,19 +348,29 @@ export function useVoteWorld(theme: ThemeMode) {
   }, [scoresByCode]);
 
   const countryVisuals = useMemo<Record<string, CountryVoteVisual>>(
-    () =>
-      Object.fromEntries(
-        Object.entries(scoresByCode).map(([code, votes]) => [
-          code,
-          {
-            votes,
-            rank: rankByCode[code] ?? 0,
-            colorHex:
-              scoreToHeatColor(votes, maxScore, theme === "dark") ?? undefined,
-          },
-        ]),
-      ),
-    [maxScore, rankByCode, scoresByCode, theme],
+    () => {
+      const isDark = theme === "dark";
+      const tallies = Object.entries(war ?? NO_WAR);
+      const maxHits = Math.max(0, ...tallies.map(([, { hits }]) => hits));
+      return Object.fromEntries(
+        tallies.map(([code, { hits }]) => {
+          const votes = scoresByCode[code] ?? 0;
+          return [
+            code,
+            {
+              votes,
+              hits,
+              rank: rankByCode[code] ?? 0,
+              colorHex:
+                scoreToHeatColor(votes, maxScore, isDark) ??
+                hitsToDamageColor(hits, maxHits, isDark) ??
+                undefined,
+            },
+          ];
+        }),
+      );
+    },
+    [maxScore, rankByCode, scoresByCode, theme, war],
   );
 
   const fileComplaint = useCallback(

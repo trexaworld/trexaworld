@@ -82,6 +82,10 @@ const HOME: { lon: number; lat: number } = { lon: 18, lat: 24 };
 const IDLE_SPIN_DEG_PER_S = 2;
 const TAP_SLOP_PX = 8;
 const PULSE_MS = 1_100;
+/** A country that takes a hit lights up and cools down again. */
+const FLASH_MS = 1_000;
+const FLASH_ON_LAND: Rgb = [1, 0.23, 0.1];
+const FLASH_ON_HEAT: Rgb = [1, 0.95, 0.88];
 const STRIKE_MS = 1_000;
 /** The trail burns out after the hit. */
 const STRIKE_FADE = 0.55;
@@ -595,6 +599,8 @@ export class Globe {
   private colorTarget = new Float32Array(COLOR_SLOTS * 3);
   private colorBytes = new Uint8Array(COLOR_SLOTS * 4).fill(255);
   private isColoring = false;
+  /** Country slot and when it was hit. */
+  private flashes = new Map<number, number>();
   private hasColors = false;
   private spaceNow: Rgb = hexToRgb(PALETTES.dark.space);
 
@@ -739,13 +745,18 @@ export class Globe {
   }
 
   private pulse({ code, target, color, isFollowed }: PulseSource) {
+    const slot = this.slotByCode.get(code);
+    if (slot !== undefined) {
+      this.flashes.set(slot, performance.now());
+      this.isColoring = true;
+    }
     this.pulses.push({
       point: Float32Array.of(
         ...toVec3(target[0], target[1]),
-        this.slotByCode.get(code) ?? 0,
+        slot ?? 0,
       ),
       color: hexToRgb(color),
-      size: isFollowed ? 90 : 24,
+      size: isFollowed ? 90 : 34,
       start: performance.now(),
     });
     this.wake();
@@ -1216,7 +1227,7 @@ export class Globe {
     const moving = largest > 0.003;
     if (!moving) this.colorNow.set(this.colorTarget);
     this.uploadColors();
-    return moving;
+    return moving || this.flashes.size > 0;
   }
 
   private uploadColors() {
@@ -1225,6 +1236,22 @@ export class Globe {
     for (let slot = 0; slot < COLOR_SLOTS; slot += 1) {
       for (let c = 0; c < 3; c += 1) {
         colorBytes[slot * 4 + c] = Math.round((colorNow[slot * 3 + c] ?? 0) * 255);
+      }
+    }
+    const now = performance.now();
+    for (const [slot, start] of this.flashes) {
+      const left = 1 - (now - start) / FLASH_MS;
+      if (left <= 0) {
+        this.flashes.delete(slot);
+        continue;
+      }
+      const code = this.mesh?.countries[slot]?.code;
+      const flash = code && this.heat[code] ? FLASH_ON_HEAT : FLASH_ON_LAND;
+      for (let c = 0; c < 3; c += 1) {
+        const base = colorNow[slot * 3 + c] ?? 0;
+        colorBytes[slot * 4 + c] = Math.round(
+          (base + ((flash[c] ?? 0) - base) * left * 0.85) * 255,
+        );
       }
     }
     gl.bindTexture(gl.TEXTURE_2D, this.gpu.colors);

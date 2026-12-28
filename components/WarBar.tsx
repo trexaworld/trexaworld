@@ -13,17 +13,16 @@ import {
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import type { AttackStream } from "@/lib/attackStream";
 import type { RoundWinner } from "@/lib/rounds";
-import { cn, formatCompactNumber } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { Attack } from "@/lib/war";
 
 /** Who is winning, the last hit, and the one button that matters. */
 function WarBarComponent({
-  peek,
+  chat,
   attacks,
   attackStream,
   isLoading,
   nextAttackAt,
-  activeUsers,
   home,
   homeRank,
   isLocating,
@@ -41,13 +40,12 @@ function WarBarComponent({
   onCallBackup,
   onOpenRanking,
 }: {
-  /** Shown above everything else for a moment. */
-  peek: ReactNode;
+  /** The way into the chat, or its latest messages for a moment. */
+  chat: ReactNode;
   attacks: readonly Attack[];
   attackStream: AttackStream;
   isLoading: boolean;
   nextAttackAt: string | null;
-  activeUsers: number;
   /** The country this visitor fights for. */
   home: CountryDefinition | null;
   /** 0 while it has no points. */
@@ -89,7 +87,22 @@ function WarBarComponent({
           isCovered && "max-lg:opacity-0",
         )}
       >
-      {peek}
+      {chat}
+      {isFreshRound ? null : (
+        <p className="surface rise-in mb-2 flex [@media(max-height:700px)]:hidden items-center gap-3.5 rounded-full px-3.5 py-1.5 text-[13px] leading-none font-medium text-ink">
+          <span className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent" />
+            Attackers
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 rounded-full bg-[#7d7674] dark:bg-black dark:ring-1 dark:ring-white/40"
+            />
+            Victims
+          </span>
+        </p>
+      )}
       {hasRace && leader && rival ? (
         <CountryRace
           leader={leader}
@@ -98,7 +111,7 @@ function WarBarComponent({
           onOpen={onOpenRanking}
         />
       ) : null}
-      <div className="flex h-[84px] w-full max-w-[24rem] items-center justify-center text-center">
+      <div className="flex h-[60px] w-full max-w-[24rem] items-center justify-center text-center">
         {isFreshRound ? (
           isLoading ? null : (
             <p className="rise-in text-[15px] leading-snug text-sub">
@@ -146,16 +159,10 @@ function WarBarComponent({
         </button>
       )}
       <p className="mt-2 flex items-center gap-1.5 text-[13px] text-sub tabular-nums">
-        <span aria-hidden="true" className="live-dot h-2 w-2 rounded-full bg-live" />
         <span>
-          {/* Someone fighting for another country needs the whole line for it. */}
-          {home && nextAttackAt
-            ? homeRank > 0
-              ? `${home.flag} ${home.name} is #${homeRank}, `
-              : null
-            : origin
-              ? null
-              : `${formatCompactNumber(activeUsers)} online, `}
+          {home && nextAttackAt && homeRank > 0
+            ? `${home.flag} ${home.name} is #${homeRank}, `
+            : null}
           {home && nextAttackAt ? (
             <>
               attack again in <CooldownText endsAt={nextAttackAt} />

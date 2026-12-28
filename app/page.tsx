@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 
+import { ChatBar } from "@/components/ChatBar";
 import { ChatPeek } from "@/components/ChatPeek";
 import { FloatingDock, type DockTabId } from "@/components/FloatingDock";
 import { TopHud } from "@/components/TopHud";
@@ -60,6 +61,17 @@ const CountrySearchModal = dynamic(loadSearch, { ssr: false });
 
 const LAST_COMPLAINT_KEY = "ms_last_complaint_v2";
 const HOME_KEY = "ms_home_v1";
+const WELCOMED_KEY = "ms_welcomed_v1";
+
+function readWelcomed(): string | null {
+  try {
+    return typeof window === "undefined"
+      ? null
+      : window.localStorage.getItem(WELCOMED_KEY);
+  } catch {
+    return null;
+  }
+}
 
 const NO_CODES: readonly string[] = [];
 
@@ -159,7 +171,9 @@ export default function HomePage() {
     locatedCode === undefined ? null : (chosenHome ?? located ?? savedHome);
   const originCode =
     located && home && located.code !== home.code ? located.code : null;
-  const [welcomed, setWelcomed] = useState<string | null>(null);
+  // Once per country, not on every visit. No side is known until the page has
+  // hydrated, so reading storage here can't change what the server rendered.
+  const [welcomed, setWelcomed] = useState(readWelcomed);
   const isWelcoming = home !== null && welcomed !== home.code;
   const {
     messages: peekMessages,
@@ -170,7 +184,14 @@ export default function HomePage() {
     markSeen: markChatSeen,
   } = useChatPeek(latestChat);
   const homeCode = home?.code ?? null;
-  const endWelcome = useCallback(() => setWelcomed(homeCode), [homeCode]);
+  const endWelcome = useCallback(() => {
+    setWelcomed(homeCode);
+    try {
+      if (homeCode) window.localStorage.setItem(WELCOMED_KEY, homeCode);
+    } catch {
+      // Private mode: the flag just comes back next time.
+    }
+  }, [homeCode]);
   const [complaintCountry, setComplaintCountry] =
     useState<CountryDefinition | null>(null);
   // Has nothing to do with the side they fight for: it starts where they are.
@@ -483,7 +504,8 @@ export default function HomePage() {
     locatedCode !== undefined &&
     !isWelcoming &&
     activeTab === "map" &&
-    hasPeek ? (
+    hasPeek &&
+    peekMessages.length > 0 ? (
       <ChatPeek messages={peekMessages} onOpen={openChat} onDone={endPeek} />
     ) : null;
 
@@ -508,11 +530,11 @@ export default function HomePage() {
 
       <TopHud
         attackCount={attackCount}
+        activeUsers={activeUsers}
         isImmersive={isImmersive}
         isDark={isDark}
         onToggleTheme={toggleTheme}
         onSearchClick={browse}
-        onInstallClick={openInstall}
         coinChange={coinStats?.change24h ?? null}
         onCoinClick={openCoin}
       />
@@ -522,12 +544,22 @@ export default function HomePage() {
         className="chrome pointer-events-none fixed inset-x-0 bottom-0 z-10 h-72 bg-linear-to-t from-ground from-55% to-transparent lg:from-40%"
       />
       <WarBar
-        peek={isWorldOnly ? null : peek}
+        chat={
+          isWorldOnly
+            ? null
+            : (peek ?? (
+                <ChatBar
+                  latest={latestChat?.at(-1)}
+                  activeUsers={activeUsers}
+                  hasNew={hasNewChat}
+                  onOpen={openChat}
+                />
+              ))
+        }
         attacks={recentAttacks}
         attackStream={attackStream}
         isLoading={isLoading}
         nextAttackAt={nextAttackAt}
-        activeUsers={activeUsers}
         home={home}
         homeRank={homeCode ? (rankByCode[homeCode] ?? 0) : 0}
         isLocating={locatedCode === undefined}
@@ -564,7 +596,6 @@ export default function HomePage() {
       ) : null}
       <FloatingDock
         activeTab={activeTab}
-        hasNewChat={hasNewChat}
         onTabChange={handleTabChange}
       />
 
@@ -601,6 +632,7 @@ export default function HomePage() {
           attacks={recentAttacks}
           roundEndsAt={roundEndsAt}
           onSelectCountry={selectCountry}
+          onInstallClick={openInstall}
         />
       ) : null}
 
@@ -623,7 +655,6 @@ export default function HomePage() {
           onChangeCountry={pickComplaintCountry}
           onFile={handleFile}
           onShowCertificate={showCertificate}
-          onInstallClick={openInstall}
         />
       ) : null}
 

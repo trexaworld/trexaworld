@@ -35,13 +35,7 @@ function ChatPeekComponent({
         <MessageCircle className="h-3.5 w-3.5" strokeWidth={2.6} />
         World chat
       </span>
-      {messages.length === 0 ? (
-        <span className="chat-bubble surface rounded-[20px] rounded-bl-[6px] px-4 py-2.5 text-[15px] text-ink">
-          Nobody has said anything yet.{" "}
-          <span className="font-semibold text-accent-text">Be first</span>
-        </span>
-      ) : (
-        messages.map((message, index) => (
+      {messages.map((message, index) => (
           <span
             key={message.id}
             style={{ animationDelay: `${index * 450}ms` }}
@@ -55,8 +49,7 @@ function ChatPeekComponent({
               {message.body}
             </span>
           </span>
-        ))
-      )}
+        ))}
     </button>
   );
 }

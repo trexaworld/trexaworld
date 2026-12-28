@@ -92,6 +92,7 @@ function LeaderboardDrawerComponent({
   attacks,
   roundEndsAt,
   onSelectCountry,
+  onInstallClick,
 }: {
   open: boolean;
   instant: boolean;
@@ -104,6 +105,7 @@ function LeaderboardDrawerComponent({
   attacks: readonly Attack[];
   roundEndsAt: string | null;
   onSelectCountry: (country: CountryDefinition) => void;
+  onInstallClick: () => void;
 }) {
   const [period, setPeriod] = useState<"hour" | "week">("hour");
   const champion = lastWeek ? getCountryByCode(lastWeek.countryCode) : undefined;
@@ -336,6 +338,13 @@ function LeaderboardDrawerComponent({
 
           </>
         )}
+        <button
+          type="button"
+          onClick={onInstallClick}
+          className="press install-only mt-3 min-h-11 w-full items-center justify-center rounded-full text-[15px] text-sub"
+        >
+          Get the app
+        </button>
       </SheetBody>
     </Sheet>
   );
