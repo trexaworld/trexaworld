@@ -1,4 +1,4 @@
-import { memo, useSyncExternalStore } from "react";
+import { memo, useEffect, useState, useSyncExternalStore } from "react";
 
 import { getCountryByCode, originLabel } from "@/data/countries";
 import type { AttackStream } from "@/lib/attackStream";
@@ -8,6 +8,19 @@ import type { Attack } from "@/lib/war";
 const FADES = ["", "opacity-60", "opacity-30"] as const;
 
 const zero = () => 0;
+const TIMES_REFRESH_MS = 15_000;
+
+/** Keeps "now" and "2m" true while nobody attacks. */
+function useFreshTimes() {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setTick((tick) => tick + 1),
+      TIMES_REFRESH_MS,
+    );
+    return () => window.clearInterval(timer);
+  }, []);
+}
 
 /** The last hits as they take off, newest on top. */
 export const AttackTicker = memo(function AttackTicker({
@@ -17,6 +30,7 @@ export const AttackTicker = memo(function AttackTicker({
   attacks: readonly Attack[];
   stream: AttackStream;
 }) {
+  useFreshTimes();
   const shownNumber = useSyncExternalStore(
     stream.onShow,
     stream.getShownNumber,
@@ -34,14 +48,19 @@ export const AttackTicker = memo(function AttackTicker({
           <li
             key={attack.number}
             className={cn(
-              "truncate text-[15px] leading-snug text-sub transition-opacity duration-300",
+              "flex justify-center gap-2 text-[15px] leading-snug text-sub transition-opacity duration-300",
               index === 0 && "rise-in",
               FADES[index],
             )}
           >
-            {from.flag} {attack.name ?? from.name}
-            {origin ? ` (from ${origin.flag})` : ""} hit {to.flag}{" "}
-            <span className="font-semibold text-ink">{to.name}</span>
+            <span className="min-w-0 truncate">
+              {from.flag} {attack.name ?? from.name}
+              {origin ? ` (from ${origin.flag})` : ""} hit {to.flag}{" "}
+              <span className="font-semibold text-ink">{to.name}</span>
+            </span>
+            <span className="shrink-0 tabular-nums">
+              {formatRelativeTime(attack.at)}
+            </span>
           </li>
         );
       })}
@@ -55,6 +74,7 @@ export const AttackList = memo(function AttackList({
 }: {
   attacks: readonly Attack[];
 }) {
+  useFreshTimes();
   if (attacks.length === 0) return null;
   return (
     <section className="mt-5">
