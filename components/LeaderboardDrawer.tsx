@@ -30,7 +30,9 @@ import {
 const PERIODS = [
   { id: "hour", label: "This hour" },
   { id: "week", label: "This week" },
+  { id: "winners", label: "Winners" },
 ] as const;
+export type RankingPeriod = (typeof PERIODS)[number]["id"];
 
 /** In the visitor's own time zone. */
 const HOUR = new Intl.DateTimeFormat("en", {
@@ -109,18 +111,17 @@ const LeaderboardRow = memo(function LeaderboardRow({
 
 /** Who won each hour, newest first. */
 function WinnerList({
-  title,
   winners,
   onSelectCountry,
 }: {
-  title: string;
   winners: readonly RoundWinner[];
   onSelectCountry: (country: CountryDefinition) => void;
 }) {
-  if (winners.length === 0) return null;
   return (
-    <section className="mt-5">
-      <h3 className="px-4 pb-1.5 text-[13px] text-sub">{title}</h3>
+    <section>
+      <p className="px-4 pb-2.5 text-[15px] text-sub">
+        Who won each hour, newest first.
+      </p>
       <ol className="group-list">
         {winners.map(({ startsAt, countryCode, score }) => {
           const country = getCountryByCode(countryCode);
@@ -158,6 +159,8 @@ function WinnerList({
 
 function LeaderboardDrawerComponent({
   open,
+  period,
+  onPeriodChange,
   instant,
   onClose,
   entries,
@@ -173,6 +176,8 @@ function LeaderboardDrawerComponent({
   onInstallClick,
 }: {
   open: boolean;
+  period: RankingPeriod;
+  onPeriodChange: (period: RankingPeriod) => void;
   instant: boolean;
   onClose: () => void;
   entries: readonly RankedCountryItem[];
@@ -189,7 +194,6 @@ function LeaderboardDrawerComponent({
   onNicknameClick: () => void;
   onInstallClick: () => void;
 }) {
-  const [period, setPeriod] = useState<"hour" | "week">("hour");
   const champion = lastWeek ? getCountryByCode(lastWeek.countryCode) : undefined;
   const [showCalm, setShowCalm] = useState(false);
 
@@ -231,7 +235,7 @@ function LeaderboardDrawerComponent({
       header={
         <div className="flex items-center justify-between gap-3">
           <SheetTitle
-            title="The war"
+            title="Ranking"
             subtitle={
               period === "week" ? (
                 weekEndsText
@@ -261,12 +265,12 @@ function LeaderboardDrawerComponent({
         <div
           role="tablist"
           aria-label="Period"
-          className="relative mb-4 grid grid-cols-2 rounded-full bg-fill p-1"
+          className="relative mb-4 grid grid-cols-3 rounded-full bg-fill p-1"
         >
           <span
             aria-hidden="true"
-            className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-panel shadow-float transition-transform dark:bg-fill-strong duration-[240ms] ease-glide"
-            style={{ transform: `translate3d(${period === "week" ? 100 : 0}%, 0, 0)` }}
+            className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-panel shadow-float transition-transform dark:bg-fill-strong duration-[240ms] ease-glide"
+            style={{ transform: `translate3d(${PERIODS.findIndex(({ id }) => id === period) * 100}%, 0, 0)` }}
           />
           {PERIODS.map(({ id, label }) => (
             <button
@@ -274,7 +278,7 @@ function LeaderboardDrawerComponent({
               type="button"
               role="tab"
               aria-selected={period === id}
-              onClick={() => setPeriod(id)}
+              onClick={() => onPeriodChange(id)}
               className="relative min-h-[40px] cursor-pointer rounded-full text-[15px] font-semibold text-ink"
             >
               {label}
@@ -314,12 +318,6 @@ function LeaderboardDrawerComponent({
           ))}
         </ol>
 
-        <WinnerList
-          title="Last 5 winners"
-          winners={winners.slice(0, 5)}
-          onSelectCountry={onSelectCountry}
-        />
-
         <AttackList attacks={roundAttacks} />
 
         {scoring.length < entries.length ? (
@@ -332,6 +330,19 @@ function LeaderboardDrawerComponent({
           </button>
         ) : null}
           </>
+        ) : period === "winners" ? (
+          winners.length > 0 ? (
+            <WinnerList winners={winners} onSelectCountry={onSelectCountry} />
+          ) : (
+            <div className="px-6 py-12 text-center">
+              <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+                Nobody has won yet
+              </p>
+              <p className="mt-1 text-[15px] text-sub">
+                The first winner is crowned when this hour ends.
+              </p>
+            </div>
+          )
         ) : (
           <>
             {champion && lastWeek ? (
@@ -396,8 +407,6 @@ function LeaderboardDrawerComponent({
                 </p>
               </div>
             )}
-
-        <WinnerList title="Last 24 winners" winners={winners} onSelectCountry={onSelectCountry} />
 
           </>
         )}

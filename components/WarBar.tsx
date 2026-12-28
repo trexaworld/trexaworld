@@ -5,7 +5,7 @@ import { ArrowLeftRight, ChevronUp, MessageCircle, Pencil } from "lucide-react";
 
 import { Flag } from "@/components/Flag";
 import { CooldownText } from "@/components/CooldownText";
-import { AttackTicker } from "@/components/AttackFeed";
+import { AttackTicker, LatestAttack } from "@/components/AttackFeed";
 import { TopCountries } from "@/components/TopCountries";
 import { XLogo } from "@/components/XLogo";
 import {
@@ -16,7 +16,7 @@ import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import type { AttackStream } from "@/lib/attackStream";
 import type { RoundWinner } from "@/lib/rounds";
 import { cn, formatCompactNumber } from "@/lib/utils";
-import type { Attack } from "@/lib/war";
+import { ATTACK_POINTS, type Attack } from "@/lib/war";
 
 /** Who you are, plainly a button: what it holds, and a sign that it changes. */
 function ProfileButton({
@@ -64,7 +64,6 @@ function WarBarComponent({
   home,
   homeRank,
   isLocating,
-  originCode,
   target,
   top,
   winners,
@@ -84,6 +83,7 @@ function WarBarComponent({
   onAttack,
   onCallBackup,
   onOpenRanking,
+  onOpenWinners,
 }: {
   /** The way into the chat, or its latest messages for a moment. */
   chat: ReactNode;
@@ -96,8 +96,6 @@ function WarBarComponent({
   /** 0 while it has no points. */
   homeRank: number;
   isLocating: boolean;
-  /** Where they are connected from, when that is another country. */
-  originCode: string | null;
   /** The strongest enemy, one tap away. */
   target: CountryDefinition | null;
   /** The best three with points; empty while a round is fresh. */
@@ -123,6 +121,7 @@ function WarBarComponent({
   onAttack: (target: CountryDefinition) => void;
   onCallBackup: () => void;
   onOpenRanking: () => void;
+  onOpenWinners: () => void;
 }) {
   const isFreshRound = top.length === 0;
   const lastWinner = winners[0];
@@ -130,7 +129,6 @@ function WarBarComponent({
     isFreshRound && lastWinner
       ? getCountryByCode(lastWinner.countryCode)
       : undefined;
-  const origin = originCode ? getCountryByCode(originCode) : undefined;
 
   return (
     <section
@@ -146,7 +144,9 @@ function WarBarComponent({
       >
       {chat}
       {isCompact ? (
-        <div className="rise-in flex w-full max-w-[24rem] gap-2">
+        <div className="rise-in flex w-full max-w-[24rem] flex-col gap-2">
+        <LatestAttack attacks={attacks} stream={attackStream} onOpen={onExpand} />
+        <div className="flex gap-2">
           <button
             type="button"
             onClick={onOpenChat}
@@ -194,6 +194,7 @@ function WarBarComponent({
             <ChevronUp className="h-4 w-4 shrink-0 text-sub" strokeWidth={2.6} />
           </button>
         </div>
+        </div>
       ) : (
       <>
       {isFreshRound && winners.length === 0 ? null : (
@@ -202,6 +203,7 @@ function WarBarComponent({
           winners={winners}
           endsAt={roundEndsAt}
           onOpen={onOpenRanking}
+          onOpenWinners={onOpenWinners}
           onCollapse={onCollapse}
         />
       )}
@@ -233,19 +235,23 @@ function WarBarComponent({
       </>
       )}
       {home && nextAttackAt ? (
-        <button
-          type="button"
-          onClick={onCallBackup}
-          className="press surface pointer-events-auto mt-2 flex h-[52px] w-full max-w-[24rem] items-center justify-center gap-2.5 rounded-full text-[17px] font-semibold text-ink"
-        >
-          <XLogo className="h-[18px] w-[18px] shrink-0" />
-          <span className="flex flex-col items-start leading-tight">
-            Call for backup
-            <span className="text-[12px] font-medium text-sub tabular-nums">
-              attack again in <CooldownText endsAt={nextAttackAt} />
+        <div className="surface pointer-events-auto mt-2 flex h-[52px] w-full max-w-[24rem] items-center gap-2 rounded-full pr-1.5 pl-5">
+          <span className="min-w-0 flex-1 truncate text-[15px] text-sub tabular-nums">
+            Attack in{" "}
+            <span className="font-bold text-ink">
+              <CooldownText endsAt={nextAttackAt} />
             </span>
           </span>
-        </button>
+          <button
+            type="button"
+            onClick={onCallBackup}
+            aria-label="Call for backup on X"
+            className="press flex h-10 shrink-0 items-center gap-2 rounded-full bg-ink px-4 text-[15px] font-semibold text-panel"
+          >
+            <XLogo className="h-4 w-4" />
+            Call for backup
+          </button>
+        </div>
       ) : (
         <button
           type="button"
@@ -261,7 +267,12 @@ function WarBarComponent({
         >
           {home && target ? (
             <>
-              Attack <Flag country={target} /> {target.name}
+              <span className="block truncate leading-tight">
+                Attack <Flag country={target} /> {target.name}
+              </span>
+              <span className="block truncate text-[12px] leading-tight font-medium">
+                +{ATTACK_POINTS} points for {home.name}
+              </span>
             </>
           ) : home ? (
             "Pick who to attack"
@@ -283,13 +294,7 @@ function WarBarComponent({
             {nickname ?? "Pick one"}
           </ProfileButton>
           <ProfileButton
-            label={
-              origin
-                ? `From ${origin.name}, for`
-                : homeRank > 0
-                  ? `Fighting for #${homeRank}`
-                  : "Fighting for"
-            }
+            label={homeRank > 0 ? `Country, #${homeRank}` : "Country"}
             action={`Change your country, ${home.name}`}
             icon={<ArrowLeftRight className="h-4 w-4" strokeWidth={2.4} />}
             onClick={onPickCountry}

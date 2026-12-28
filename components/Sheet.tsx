@@ -7,6 +7,10 @@ import { cn } from "@/lib/utils";
 
 const DISMISS_VELOCITY = 0.45; // px per ms
 const DRAG_SLOP_PX = 6;
+const PRESS_SLOP_PX = 8;
+/** These act on their own when pressed, or belong to something on top. */
+const OWN_PRESS =
+  ".sheet, .scrim, button, a, input, select, textarea, [role=dialog], [data-sonner-toast]";
 
 export interface SheetProps {
   open: boolean;
@@ -20,6 +24,8 @@ export interface SheetProps {
   /** Swap content without sliding, when moving from one tab to another. */
   instant?: boolean;
   header: ReactNode;
+  /** A full row under the header, for a search field. */
+  toolbar?: ReactNode;
   children: ReactNode;
   className?: string;
 }
@@ -38,6 +44,7 @@ export function Sheet({
   isClear = false,
   instant = false,
   header,
+  toolbar,
   children,
   className,
 }: SheetProps) {
@@ -52,6 +59,34 @@ export function Sheet({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, onClose]);
+
+  // Desktop has no scrim, so a press anywhere else on the page closes it too.
+  // Turning the globe does not count, and a place card leaves the globe alone:
+  // there a press picks the next country, or closes the card by itself.
+  useEffect(() => {
+    if (!open) return;
+    let from: { x: number; y: number } | null = null;
+    const handleDown = (event: PointerEvent) => {
+      const target = event.target as Element;
+      const isOutside =
+        event.button === 0 &&
+        !target.closest(OWN_PRESS) &&
+        !(isClear && target.closest("canvas"));
+      from = isOutside ? { x: event.clientX, y: event.clientY } : null;
+    };
+    const handleUp = (event: PointerEvent) => {
+      if (!from) return;
+      const moved = Math.hypot(event.clientX - from.x, event.clientY - from.y);
+      from = null;
+      if (moved < PRESS_SLOP_PX) onClose();
+    };
+    document.addEventListener("pointerdown", handleDown);
+    document.addEventListener("pointerup", handleUp);
+    return () => {
+      document.removeEventListener("pointerdown", handleDown);
+      document.removeEventListener("pointerup", handleUp);
+    };
+  }, [open, onClose, isClear]);
 
   useEffect(() => {
     const sheet = sheetRef.current;
@@ -192,7 +227,7 @@ export function Sheet({
           "sheet fixed flex flex-col overflow-hidden bg-page",
           "inset-x-0 bottom-0 mx-auto max-w-xl rounded-t-[34px] pb-[env(safe-area-inset-bottom)]",
           "max-h-[calc(100dvh-env(safe-area-inset-top)-1rem)]",
-          "lg:inset-x-auto lg:top-36 lg:bottom-auto lg:mx-0 lg:max-h-[calc(100dvh-15.5rem)] lg:w-[400px] lg:rounded-[30px] lg:border lg:border-line lg:pb-0 lg:shadow-float",
+          "lg:inset-x-auto lg:top-40 lg:bottom-auto lg:mx-0 lg:max-h-[calc(100dvh-16.5rem)] lg:w-[400px] lg:rounded-[30px] lg:border lg:border-line lg:pb-0 lg:shadow-float",
           side === "left" ? "lg:left-6" : "lg:right-6",
           isTab
             ? "z-30 h-[calc(100dvh-env(safe-area-inset-top)-1rem)] lg:h-auto"
@@ -213,6 +248,7 @@ export function Sheet({
               <X className="h-5 w-5" strokeWidth={2.6} />
             </button>
           </div>
+          {toolbar}
         </div>
         {children}
         {isTab ? (

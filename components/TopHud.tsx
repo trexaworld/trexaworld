@@ -123,7 +123,7 @@ function TopHudComponent({
           <li className="flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="h-2.5 w-2.5 rounded-full bg-[#7d7674] dark:bg-black dark:ring-1 dark:ring-white/40"
+              className="h-2.5 w-2.5 rounded-full bg-victim ring-1 ring-sub/40"
             />
             Victims
           </li>
@@ -136,7 +136,7 @@ function TopHudComponent({
         aria-label="Keep everything on screen"
         aria-pressed={isPinned}
         className={cn(
-          "surface pointer-events-auto absolute top-[calc(env(safe-area-inset-top)+8.5rem)] right-5 flex h-[54px] w-[54px] cursor-pointer flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full transition-transform duration-200 ease-glide active:scale-90 lg:top-24 lg:right-6",
+          "surface pointer-events-auto absolute top-[calc(env(safe-area-inset-top)+8.125rem)] right-5 flex h-[52px] w-[52px] cursor-pointer flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full transition-transform duration-200 ease-glide active:scale-90 lg:top-[88px] lg:right-6",
           isPinned ? "text-panel" : "text-ink",
         )}
       >

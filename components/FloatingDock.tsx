@@ -3,6 +3,7 @@
 import { memo, type ComponentType } from "react";
 import {
   Globe,
+  Info,
   Megaphone,
   Trophy,
 } from "lucide-react";
@@ -10,7 +11,7 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { cn } from "@/lib/utils";
 
-export type DockTabId = "map" | "leaderboard" | "activity" | "chat" | "coin";
+export type DockTabId = "map" | "leaderboard" | "activity" | "chat" | "coin" | "about";
 
 /** The one icon in colour, so the coin gets noticed without shouting. */
 function CoinIcon({ className }: { className?: string }) {
@@ -28,6 +29,7 @@ const DOCK_ITEMS: ReadonlyArray<{
   { id: "leaderboard", label: "Ranking", icon: Trophy },
   { id: "activity", label: "Complaints", icon: Megaphone },
   { id: "coin", label: "Coin", icon: CoinIcon },
+  { id: "about", label: "About", icon: Info },
 ];
 
 /** The tab bar floats above tab pages, so switching never needs a detour. */
@@ -46,10 +48,10 @@ function FloatingDockComponent({
       className="dock chrome pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)*0.6+0.75rem)] z-40 flex justify-center px-5"
     >
       <div className="surface pointer-events-auto w-full max-w-[24rem] rounded-full p-1">
-        <div className="relative grid grid-cols-4">
+        <div className="relative grid grid-cols-5">
           <span
             aria-hidden="true"
-            className="absolute inset-y-0 left-0 w-1/4 rounded-full bg-fill transition-[transform,opacity] duration-[240ms] ease-glide"
+            className="absolute inset-y-0 left-0 w-1/5 rounded-full bg-fill transition-[transform,opacity] duration-[240ms] ease-glide"
             // The chat opens from the map and has no tab of its own.
             style={{
               transform: `translate3d(${Math.max(0, activeIndex) * 100}%, 0, 0)`,

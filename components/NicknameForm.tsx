@@ -68,7 +68,10 @@ export function NicknameForm({
         role={error ? "alert" : undefined}
         className={`px-5 pt-2 text-[13px] ${error ? "text-accent-text" : "text-sub"}`}
       >
-        {error ?? "First come, first served. Nobody else can use it."}
+        {error ??
+          (current
+            ? "First come, first served. Anyone can take your old one."
+            : "First come, first served. You can change it later.")}
       </p>
     </form>
   );

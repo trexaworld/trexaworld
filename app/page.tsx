@@ -15,6 +15,7 @@ import { ChevronUp } from "lucide-react";
 import { Flag } from "@/components/Flag";
 import { ChatBar } from "@/components/ChatBar";
 import { ChatPeek } from "@/components/ChatPeek";
+import type { RankingPeriod } from "@/components/LeaderboardDrawer";
 import { FloatingDock, type DockTabId } from "@/components/FloatingDock";
 import { TopHud } from "@/components/TopHud";
 import { WarBar } from "@/components/WarBar";
@@ -47,6 +48,7 @@ const loadLeaderboard = () => import("@/components/LeaderboardDrawer");
 const loadComplaints = () => import("@/components/ComplaintsDrawer");
 const loadChat = () => import("@/components/ChatDrawer");
 const loadCoin = () => import("@/components/CoinDrawer");
+const loadAbout = () => import("@/components/AboutDrawer");
 const loadInstall = () => import("@/components/InstallSheet");
 const loadNickname = () => import("@/components/NicknameSheet");
 const loadCertificate = () => import("@/components/CertificateModal");
@@ -57,6 +59,7 @@ const LeaderboardDrawer = dynamic(loadLeaderboard, { ssr: false });
 const ComplaintsDrawer = dynamic(loadComplaints, { ssr: false });
 const ChatDrawer = dynamic(loadChat, { ssr: false });
 const CoinDrawer = dynamic(loadCoin, { ssr: false });
+const AboutDrawer = dynamic(loadAbout, { ssr: false });
 const InstallSheet = dynamic(loadInstall, { ssr: false });
 const NicknameSheet = dynamic(loadNickname, { ssr: false });
 const CertificateModal = dynamic(loadCertificate, { ssr: false });
@@ -66,6 +69,7 @@ const LAST_COMPLAINT_KEY = "ms_last_complaint_v2";
 const HOME_KEY = "ms_home_v1";
 const WELCOMED_KEY = "ms_welcomed_v1";
 const PINNED_KEY = "ms_pinned_v1";
+const SHORT_PHONE = "(max-width: 1023px) and (max-height: 760px)";
 
 function readWelcomed(): string | null {
   try {
@@ -85,6 +89,7 @@ const PANELS = [
   "activity",
   "chat",
   "coin",
+  "about",
   "install",
   "nickname",
   "search",
@@ -96,6 +101,7 @@ const PANEL_LOADERS: Record<LazyPanel, () => Promise<unknown>> = {
   activity: loadComplaints,
   chat: loadChat,
   coin: loadCoin,
+  about: loadAbout,
   install: loadInstall,
   nickname: loadNickname,
   search: loadSearch,
@@ -225,6 +231,7 @@ export default function HomePage() {
     open: false,
     mode: "browse",
   });
+  const [rankingPeriod, setRankingPeriod] = useState<RankingPeriod>("hour");
   const [isInstallOpen, setIsInstallOpen] = useState(false);
   const [certificate, setCertificate] = useState<ResolvedComplaint | null>(
     null,
@@ -232,10 +239,17 @@ export default function HomePage() {
   const [isCertificateOpen, setIsCertificateOpen] = useState(false);
   const [isMapReady, setIsMapReady] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
+  // Everything shows at first; after that the board waits as one line.
+  const [isBoardOpen, setIsBoardOpen] = useState(true);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
-        if (window.localStorage.getItem(PINNED_KEY)) setIsPinned(true);
+        // A short screen has no room for the board and the globe at once.
+        if (window.matchMedia(SHORT_PHONE).matches) setIsBoardOpen(false);
+        if (window.localStorage.getItem(PINNED_KEY)) {
+          setIsPinned(true);
+          setIsBoardOpen(false);
+        }
       } catch {
         // Storage blocked: it just starts unpinned.
       }
@@ -291,13 +305,12 @@ export default function HomePage() {
     isPinned,
   );
 
-  // Everything shows at first; after that the board waits as one line.
-  const [isBoardOpen, setIsBoardOpen] = useState(true);
   const expandBoard = useCallback(() => setIsBoardOpen(true), []);
   const togglePin = useCallback(() => {
     const next = !isPinned;
     setIsPinned(next);
-    if (next) setIsBoardOpen(true);
+    // Pinned or not, the calm line is enough; it opens when pressed.
+    if (next) setIsBoardOpen(false);
     reveal();
     try {
       if (next) window.localStorage.setItem(PINNED_KEY, "1");
@@ -360,6 +373,8 @@ export default function HomePage() {
       mountPanel("country");
       setSelectedCountry(country);
       setAim(country);
+      // Out of the way of the country they are looking at.
+      setIsBoardOpen(false);
       setIsTabSwap(false);
       setActiveTab("map");
     },
@@ -576,10 +591,14 @@ export default function HomePage() {
       ).length
     );
   }, [certificate, reasonsByCountry]);
-  const openRanking = useCallback(
-    () => handleTabChange("leaderboard"),
-    [handleTabChange],
-  );
+  const openRanking = useCallback(() => {
+    setRankingPeriod("hour");
+    handleTabChange("leaderboard");
+  }, [handleTabChange]);
+  const openWinners = useCallback(() => {
+    setRankingPeriod("winners");
+    handleTabChange("leaderboard");
+  }, [handleTabChange]);
 
   const peek =
     isMapReady &&
@@ -648,7 +667,6 @@ export default function HomePage() {
         home={home}
         homeRank={homeCode ? (rankByCode[homeCode] ?? 0) : 0}
         isLocating={locatedCode === undefined}
-        originCode={originCode}
         target={
           aim && aim.code !== home?.code && aim.code !== originCode ? aim : enemy
         }
@@ -664,12 +682,13 @@ export default function HomePage() {
         hasNewChat={hasNewChat}
         onOpenChat={openChat}
         onExpand={expandBoard}
-        onCollapse={isImmersive && !isPinned ? foldBoard : null}
+        onCollapse={isImmersive || isPinned ? foldBoard : null}
         onPickCountry={pickHome}
         onPickTarget={pickTarget}
         onAttack={attackCountry}
         onCallBackup={callBackup}
         onOpenRanking={openRanking}
+        onOpenWinners={openWinners}
       />
       {isImmersive ? (
         <button
@@ -720,6 +739,8 @@ export default function HomePage() {
       {mounted.has("leaderboard") ? (
         <LeaderboardDrawer
           open={activeTab === "leaderboard"}
+          period={rankingPeriod}
+          onPeriodChange={setRankingPeriod}
           instant={isTabSwap}
           onClose={backToMap}
           entries={rankedCountries}
@@ -777,6 +798,14 @@ export default function HomePage() {
         <CoinDrawer
           open={activeTab === "coin"}
           stats={coinStats}
+          instant={isTabSwap}
+          onClose={backToMap}
+        />
+      ) : null}
+
+      {mounted.has("about") ? (
+        <AboutDrawer
+          open={activeTab === "about"}
           instant={isTabSwap}
           onClose={backToMap}
         />

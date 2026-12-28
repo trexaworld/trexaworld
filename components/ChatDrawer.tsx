@@ -260,6 +260,8 @@ function Composer({
           <button
             type="submit"
             disabled={!canSend}
+            // Keeps the keyboard up, so the next message can follow at once.
+            onMouseDown={(event) => event.preventDefault()}
             aria-label={seconds > 0 ? `Wait ${seconds} seconds` : "Send"}
             className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-semibold text-white tabular-nums disabled:bg-fill-strong disabled:text-sub"
           >
@@ -318,6 +320,10 @@ function ChatDrawerComponent({
   }, [lastSeq, onSeen, open]);
   const listRef = useRef<HTMLDivElement | null>(null);
   const isNearBottomRef = useRef(true);
+  const lastTopRef = useRef(0);
+  const newestRef = useRef<string | null>(null);
+  /** The row being read, and how far it is from the top of the list. */
+  const anchorRef = useRef<{ row: HTMLElement; top: number } | null>(null);
   const [hasUnseen, setHasUnseen] = useState(false);
   const [reported, setReported] = useState<ReadonlySet<string>>(
     () => new Set(readStorage(REPORTED_KEY).split(",").filter(Boolean)),
@@ -348,11 +354,28 @@ function ChatDrawerComponent({
 
   // Follow new messages only when the reader is already at the bottom.
   useLayoutEffect(() => {
-    if (!open || feed.length === 0) return;
+    const list = listRef.current;
+    const newest = feed.at(-1);
+    if (!open || !list || !newest) return;
+    const newestId =
+      newest.kind === "message" ? newest.message.id : newest.event.id;
+    const isFirst = newestRef.current === null;
+    const isNew = newestRef.current !== newestId;
+    newestRef.current = newestId;
+    // Rows leave at the top as new ones arrive. Keep the one being read still.
+    const anchor = anchorRef.current;
+    if (anchor?.row.isConnected) {
+      const shift = anchor.row.offsetTop - list.scrollTop - anchor.top;
+      if (Math.abs(shift) > 1) list.scrollTop += shift;
+    }
     if (isNearBottomRef.current) {
-      scrollToBottom("instant");
+      // One message glides in; after a pause or a flood, just be there.
+      const gap = list.scrollHeight - list.scrollTop - list.clientHeight;
+      const isGlide = isNew && !isFirst && gap < list.clientHeight * 0.6;
+      scrollToBottom(isGlide ? "smooth" : "instant");
       return;
     }
+    if (!isNew) return;
     const frame = requestAnimationFrame(() => setHasUnseen(true));
     return () => cancelAnimationFrame(frame);
   }, [feed, open, scrollToBottom]);
@@ -361,7 +384,17 @@ function ChatDrawerComponent({
     const list = listRef.current;
     if (!list) return;
     const distance = list.scrollHeight - list.scrollTop - list.clientHeight;
-    isNearBottomRef.current = distance < NEAR_BOTTOM_PX;
+    // Only going up means reading back; a glide down passes through here too.
+    if (distance < NEAR_BOTTOM_PX) isNearBottomRef.current = true;
+    else if (list.scrollTop < lastTopRef.current - 1) {
+      isNearBottomRef.current = false;
+    }
+    lastTopRef.current = list.scrollTop;
+    const rows = list.querySelectorAll<HTMLElement>("[role=log] > li");
+    const row = [...rows].find(
+      (item) => item.offsetTop + item.offsetHeight > list.scrollTop,
+    );
+    anchorRef.current = row ? { row, top: row.offsetTop - list.scrollTop } : null;
     if (isNearBottomRef.current && hasUnseen) setHasUnseen(false);
   };
 
@@ -405,7 +438,7 @@ function ChatDrawerComponent({
       isTab
       onClose={onClose}
       label="World chat"
-      className="lg:h-[calc(100dvh-15.5rem)]"
+      className="lg:h-[calc(100dvh-16.5rem)]"
       header={
         <SheetTitle
           title="Chat"
@@ -418,7 +451,7 @@ function ChatDrawerComponent({
           ref={listRef}
           data-scroll
           onScroll={handleScroll}
-          className="flex h-full flex-col overflow-y-auto overscroll-contain py-2"
+          className="relative flex h-full flex-col overflow-y-auto overscroll-contain py-2 [overflow-anchor:none]"
         >
           {feed.length === 0 && chat.isLoaded ? (
             <div className="m-auto px-8 text-center">

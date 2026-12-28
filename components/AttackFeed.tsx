@@ -46,6 +46,64 @@ function RoundDivider({
   );
 }
 
+/** Who hit whom, on one line. */
+function AttackLine({ attack }: { attack: Attack }) {
+  const from = getCountryByCode(attack.countryCode);
+  const to = getCountryByCode(attack.targetCode);
+  const origin = attack.originCode && getCountryByCode(attack.originCode);
+  if (!from || !to) return null;
+  return (
+    <>
+      <span className="min-w-0 truncate">
+        <Flag country={from} /> {attack.name ?? from.name}
+        {origin ? (
+          <>
+            {" "}
+            (from <Flag country={origin} />)
+          </>
+        ) : null}{" "}
+        hit <Flag country={to} />{" "}
+        <span className="font-semibold text-ink">{to.name}</span>
+      </span>
+      <span className="shrink-0 tabular-nums">
+        {formatRelativeTime(attack.at)}
+      </span>
+    </>
+  );
+}
+
+/** The newest hit, for when the board is folded; pressed, it shows them all. */
+export const LatestAttack = memo(function LatestAttack({
+  attacks,
+  stream,
+  onOpen,
+}: {
+  attacks: readonly Attack[];
+  stream: AttackStream;
+  onOpen: () => void;
+}) {
+  useFreshTimes();
+  const shownNumber = useSyncExternalStore(
+    stream.onShow,
+    stream.getShownNumber,
+    zero,
+  );
+  const latest = attacks.find(({ number }) => number <= shownNumber);
+  if (!latest) return null;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label="Show the latest attacks"
+      className="press surface pointer-events-auto flex h-9 w-full items-center justify-center rounded-full px-4 text-[14px] text-sub"
+    >
+      <span key={latest.number} className="rise-in flex min-w-0 gap-2">
+        <AttackLine attack={latest} />
+      </span>
+    </button>
+  );
+});
+
 /** The last hits as they take off, newest on top; scroll for the earlier ones. */
 export const AttackTicker = memo(function AttackTicker({
   attacks,
@@ -76,10 +134,6 @@ export const AttackTicker = memo(function AttackTicker({
       className="attack-ticker pointer-events-auto h-full w-full space-y-0.5 overflow-y-auto overscroll-contain"
     >
       {shown.map((attack, index) => {
-        const from = getCountryByCode(attack.countryCode);
-        const to = getCountryByCode(attack.targetCode);
-        const origin = attack.originCode && getCountryByCode(attack.originCode);
-        if (!from || !to) return null;
         // Points start over every hour, so older attacks sit under their winner.
         const round = roundOf(attack.at);
         const previous = shown[index - 1];
@@ -91,20 +145,7 @@ export const AttackTicker = memo(function AttackTicker({
           <li
             className="rise-in flex justify-center gap-2 text-[15px] leading-snug text-sub"
           >
-            <span className="min-w-0 truncate">
-              <Flag country={from} /> {attack.name ?? from.name}
-              {origin ? (
-                <>
-                  {" "}
-                  (from <Flag country={origin} />)
-                </>
-              ) : null}{" "}
-              hit <Flag country={to} />{" "}
-              <span className="font-semibold text-ink">{to.name}</span>
-            </span>
-            <span className="shrink-0 tabular-nums">
-              {formatRelativeTime(attack.at)}
-            </span>
+            <AttackLine attack={attack} />
           </li>
           </Fragment>
         );

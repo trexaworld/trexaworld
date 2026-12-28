@@ -11,6 +11,7 @@ const THEME_EVENT_NAME = "wt-theme-change";
 /** Every visit opens in the dark; `lightUp` hands over to the chosen theme. */
 let isNight = true;
 const LIGHTING_MS = 900;
+let lightingTimer = 0;
 
 function subscribeTheme(listener: () => void): () => void {
   window.addEventListener("storage", listener);
@@ -53,6 +54,22 @@ export function applyThemeToDocument(theme: ThemeMode): void {
   const root = document.documentElement;
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    meta.setAttribute("content", theme === "dark" ? "#000000" : "#F2F2F7");
+  });
+}
+
+/** Colours ease over instead of snapping, only for this moment. */
+function blendTheme(theme: ThemeMode, isSunrise = false): void {
+  const root = document.documentElement;
+  window.clearTimeout(lightingTimer);
+  root.classList.add("lighting");
+  root.classList.toggle("sunrise", isSunrise);
+  lightingTimer = window.setTimeout(
+    () => root.classList.remove("lighting", "sunrise"),
+    LIGHTING_MS,
+  );
+  applyThemeToDocument(theme);
 }
 
 export function useTheme() {
@@ -70,10 +87,10 @@ export function useTheme() {
   const setTheme = useCallback((nextTheme: ThemeMode) => {
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-      applyThemeToDocument(nextTheme);
+      blendTheme(nextTheme);
       window.dispatchEvent(new Event(THEME_EVENT_NAME));
     } catch {
-      applyThemeToDocument(nextTheme);
+      blendTheme(nextTheme);
     }
   }, []);
 
@@ -87,11 +104,7 @@ export function useTheme() {
     if (!isNight) return;
     isNight = false;
     if (getChosenTheme() === "dark") return;
-    // Colours ease over instead of snapping, only for this moment.
-    const root = document.documentElement;
-    root.classList.add("lighting");
-    window.setTimeout(() => root.classList.remove("lighting"), LIGHTING_MS);
-    applyThemeToDocument("light");
+    blendTheme("light", true);
     window.dispatchEvent(new Event(THEME_EVENT_NAME));
   }, []);
 

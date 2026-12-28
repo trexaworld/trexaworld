@@ -1,6 +1,26 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Declared as colours so they can blend: everything that uses one, gradients
+   too, then turns from night to day in step. */
+@property --ground { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --page { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --panel { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --cell { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --fill { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --fill-strong { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --sub { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --accent-hover { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --accent-text { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --accent-soft { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --live { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --up { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --victim { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --down { syntax: "<color>"; inherits: true; initial-value: #000; }
+
 :root {
   --ground: #f2f2f7; /* behind the globe */
   --page: #f2f2f7; /* sheets */
@@ -16,6 +36,7 @@
   --accent-text: #cc3510;
   --accent-soft: rgb(229 67 27 / 0.1);
   --live: #34c759;
+  --victim: #7d7674;
   --up: #248a3d;
   --down: #d70015;
   --float: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 6px 24px rgb(0 0 0 / 0.1);
@@ -39,6 +60,7 @@ html.dark {
   --accent-text: #ff7a55;
   --accent-soft: rgb(255 100 60 / 0.16);
   --live: #30d158;
+  --victim: #000000;
   --up: #30d158;
   --down: #ff453a;
   --float: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 8px 28px rgb(0 0 0 / 0.5);
@@ -59,6 +81,7 @@ html.dark {
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
   --color-live: var(--live);
+  --color-victim: var(--victim);
   --color-up: var(--up);
   --color-down: var(--down);
   --shadow-float: var(--float);
@@ -528,12 +551,39 @@ a {
   box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.22);
 }
 
-/* Sunrise: what is on screen eases from dark to light, open sheets excepted. */
-html.lighting :is(body, .surface, .surface *, .hud h1, .hud p, .hud span, .dock span, .dock svg, .war-text) {
+/* Night to day: the palette itself blends, and the globe reads --ground on every
+   frame to keep in step. Slow for the sunrise, quick for the button. Anything easing its colours by
+   itself would trail behind, so for this moment only movement may ease. */
+html.lighting {
+  --blend: 320ms;
   transition:
-    background-color 800ms ease,
-    color 800ms ease,
-    box-shadow 800ms ease;
+    --ground var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --page var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --panel var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --cell var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --fill var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --fill-strong var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --line var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --ink var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --sub var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --accent var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --accent-hover var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --accent-text var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --accent-soft var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --victim var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --live var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --up var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
+    --down var(--blend) cubic-bezier(0.333, 0, 0.667, 1);
+}
+html.sunrise {
+  --blend: 800ms;
+}
+html.lighting body,
+html.lighting body * {
+  transition-property: transform, translate, scale, rotate, opacity, visibility !important;
+}
+html.lighting .surface {
+  transition: box-shadow var(--blend) cubic-bezier(0.333, 0, 0.667, 1) !important;
 }
 
 /* A note never blocks what is under it; only its own button can be pressed. */

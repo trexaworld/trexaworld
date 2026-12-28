@@ -70,10 +70,11 @@ function CountrySearchModalComponent({
       label="Choose a country"
       className="h-[calc(100dvh-env(safe-area-inset-top)-1rem)] lg:h-auto"
       header={
-        <>
-          <h2 className="text-[28px] leading-tight font-bold tracking-[-0.022em] text-ink">
+          <h2 className="pt-1.5 text-[28px] leading-tight font-bold tracking-[-0.022em] text-ink">
             {title}
           </h2>
+      }
+      toolbar={
           <label className="mt-3 flex h-11 items-center gap-2 rounded-full bg-fill px-3.5">
             <Search className="h-[18px] w-[18px] shrink-0 text-sub" strokeWidth={2.2} />
             <input
@@ -90,7 +91,6 @@ function CountrySearchModalComponent({
               className="min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-sub"
             />
           </label>
-        </>
       }
     >
       <SheetBody>

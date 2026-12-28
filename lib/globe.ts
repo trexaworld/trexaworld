@@ -569,6 +569,7 @@ interface Gpu {
 
 // --------------------------------------------------------------------- globe --
 
+const THEME_LIMIT_MS = 1_500;
 const TONE_KEYS = ["space", "ocean", "oceanEdge", "glow", "border", "levels"] as const;
 interface Tones extends Record<"space" | "ocean" | "oceanEdge" | "glow" | "border", Rgb> {
   /** Glow strength and shade. */
@@ -628,6 +629,8 @@ export class Globe {
   private hasColors = false;
   /** The palette as drawn, on its way to the chosen one. */
   private tones: Tones = tonesOf(PALETTES.dark);
+  private themeShift: { start: number; tones: Tones; colors: Float32Array } | null =
+    null;
 
   private pulses: Pulse[] = [];
   private strikes: Strike[] = [];
@@ -706,9 +709,19 @@ export class Globe {
   // -- public controls
 
   setTheme(theme: GlobeTheme) {
-    this.palette = PALETTES[theme];
+    const next = PALETTES[theme];
+    if (next === this.palette) return;
+    this.palette = next;
+    if (this.hasColors) {
+      this.themeShift = {
+        start: performance.now(),
+        tones: structuredClone(this.tones),
+        colors: this.colorNow.slice(),
+      };
+    } else {
+      this.tones = tonesOf(next);
+    }
     this.refreshColors(!this.hasColors);
-    if (!this.hasColors) this.tones = tonesOf(this.palette);
     this.wake();
   }
 
@@ -1463,11 +1476,12 @@ export class Globe {
       this.baseRadiusNow = base;
     }
 
-    if (this.isColoring) {
+    if (this.stepTheme(now)) {
+      moving = true;
+    } else if (this.isColoring) {
       this.isColoring = this.stepColors(seconds);
       moving = true;
     }
-    moving = this.stepTones(seconds) || moving;
     if (this.pulses.length > 0 || this.strikes.length > 0) moving = true;
 
     this.draw(now);
@@ -1476,23 +1490,39 @@ export class Globe {
     }
   };
 
-  /** Night turns to day over about a second. */
-  private stepTones(seconds: number): boolean {
-    const target = tonesOf(this.palette);
-    const blend = 1 - Math.exp(-seconds / 0.2);
-    let moving = false;
+  /**
+   * Night and day follow the page: its background is blending in CSS right now
+   * (html.lighting in globals.css), so the globe and what floats on it are
+   * always at the same point.
+   */
+  private stepTheme(now: number): boolean {
+    const shift = this.themeShift;
+    if (!shift) return false;
+    const from = shift.tones.space[1];
+    const to = hexToRgb(this.palette.space)[1];
+    const ground = getComputedStyle(document.documentElement)
+      .getPropertyValue("--ground")
+      .match(/^rgb\(\s*[\d.]+[,\s]+([\d.]+)/)?.[1];
+    // Browsers that cannot blend it have already changed.
+    const isLate = now - shift.start > THEME_LIMIT_MS;
+    const blend =
+      ground === undefined || isLate || Math.abs(to - from) < 0.01
+        ? 1
+        : Math.min(1, Math.max(0, (Number(ground) / 255 - from) / (to - from)));
+    const goal = tonesOf(this.palette);
     for (const key of TONE_KEYS) {
-      const now = this.tones[key];
-      target[key].forEach((goal, i) => {
-        const delta = goal - (now[i] ?? 0);
-        if (Math.abs(delta) < 0.003) now[i] = goal;
-        else {
-          now[i] = (now[i] ?? 0) + delta * blend;
-          moving = true;
-        }
+      goal[key].forEach((end, i) => {
+        const start = shift.tones[key][i] ?? end;
+        this.tones[key][i] = start + (end - start) * blend;
       });
     }
-    return moving;
+    for (let i = 0; i < this.colorNow.length; i += 1) {
+      const start = shift.colors[i] ?? 0;
+      this.colorNow[i] = start + ((this.colorTarget[i] ?? 0) - start) * blend;
+    }
+    this.uploadColors();
+    if (blend > 0.998) this.themeShift = null;
+    return true;
   }
 
   /**

@@ -20,6 +20,7 @@ function TopCountriesComponent({
   winners,
   endsAt,
   onOpen,
+  onOpenWinners,
   onCollapse,
 }: {
   /** Best first, only countries with points. */
@@ -28,6 +29,7 @@ function TopCountriesComponent({
   winners: readonly RoundWinner[];
   endsAt: string | null;
   onOpen: () => void;
+  onOpenWinners: () => void;
   onCollapse: (() => void) | null;
 }) {
   const past = winners
@@ -40,11 +42,12 @@ function TopCountriesComponent({
 
   return (
     <div className="rise-in pointer-events-auto relative w-full max-w-[24rem]">
+    <div className="surface rounded-[26px] p-2">
     <button
       type="button"
       onClick={onOpen}
       aria-label="Open the ranking"
-      className="press surface block w-full rounded-[26px] p-2 text-left"
+      className="press block w-full text-left"
     >
       <span className="flex items-center justify-between h-7 px-2.5 pb-1 text-[13px] leading-none">
         <span className="flex items-center font-semibold text-ink">
@@ -88,10 +91,17 @@ function TopCountriesComponent({
           </span>
         </span>
       ))}
+    </button>
       {past.length > 0 ? (
-        <span className="mt-1 flex h-[30px] items-center gap-2 border-t border-line px-2.5 pt-1 text-[13px] leading-none text-sub">
-          <span className="flex-1">
-            {past.length === 1 ? "Last winner" : `Last ${past.length} winners`}
+        <button
+          type="button"
+          onClick={onOpenWinners}
+          aria-label="See who won the past hours"
+          className="press mt-1 flex h-9 w-full items-center gap-2 border-t border-line px-2.5 pt-1 text-[13px] leading-none text-sub"
+        >
+          <span className="flex flex-1 items-center font-semibold text-ink">
+            {past.length === 1 ? "Last winner" : "Past winners"}
+            <ChevronRight className="h-3.5 w-3.5 text-sub" strokeWidth={2.6} />
           </span>
           {past.map(({ startsAt, country }) => (
             <span key={startsAt} className="text-[20px]">
@@ -103,9 +113,9 @@ function TopCountriesComponent({
               {past[0]?.country.name}
             </span>
           ) : null}
-        </span>
+        </button>
       ) : null}
-    </button>
+    </div>
       {/* Small to look at, 44 points to touch. */}
       <span className="absolute -top-1 right-0 flex">
         {onCollapse ? (
