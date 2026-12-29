@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getCountryByIso2 } from "@/data/countries";
-import { NICKNAME_NEEDED } from "@/lib/chatLimits";
+import { HUMAN_NEEDED, NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { isBehindCloudflare } from "@/lib/cloudflare";
 import { checkConnection } from "@/lib/connection";
+import { hasHumanPass } from "@/lib/humanPass";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { getPlayer } from "@/lib/nicknameStore";
 
@@ -61,6 +62,9 @@ export async function identifyPlayer(
   if (player === undefined) return refuse(503, DESK_IS_DOWN);
   if (player === null) {
     return refuse(401, "Pick a nickname first.", { code: NICKNAME_NEEDED });
+  }
+  if (!hasHumanPass(request, identity.voterKey)) {
+    return refuse(403, "Couldn't tell you from a bot. Try again.", { code: HUMAN_NEEDED });
   }
   const standing = await checkConnection(player, identity).catch((error) => {
     console.error("[connection]", error);

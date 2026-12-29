@@ -19,7 +19,8 @@ import {
 } from "@/data/countries";
 import type { ThemeMode } from "@/hooks/useTheme";
 import { AttackStream } from "@/lib/attackStream";
-import { NICKNAME_NEEDED } from "@/lib/chatLimits";
+import { HUMAN_NEEDED, NICKNAME_NEEDED } from "@/lib/chatLimits";
+import { proveHuman } from "@/lib/humanCheck";
 import type { ComplaintReasonId, FiledComplaint } from "@/lib/complaints";
 import {
   connectLive,
@@ -199,6 +200,7 @@ function useWait(storageKey: string) {
 async function post<T>(
   url: string,
   body: object,
+  isRetry = false,
 ): Promise<Partial<T> & { error?: string; code?: string; nextAt?: string; nextAttackAt?: string }> {
   try {
     const response = await fetch(url, {
@@ -209,6 +211,9 @@ async function post<T>(
       signal: AbortSignal.timeout(POST_TIMEOUT_MS),
     });
     const data = await response.json();
+    if (data.code === HUMAN_NEEDED && !isRetry && (await proveHuman())) {
+      return await post<T>(url, body, true);
+    }
     // A phone whose clock is off would count down from the wrong moment.
     const serverNow = Date.parse(response.headers.get("date") ?? "");
     for (const key of ["nextAt", "nextAttackAt"]) {

@@ -561,3 +561,17 @@ html.switching body * {
 [data-sonner-toast] [data-button] {
   pointer-events: auto;
 }
+
+/* The bot check. Out of the way unless it has something to ask, see lib/humanCheck.ts. */
+.human-check {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.human-check[data-asking] {
+  pointer-events: auto;
+  background: rgb(0 0 0 / 0.6);
+}

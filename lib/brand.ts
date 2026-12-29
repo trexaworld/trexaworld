@@ -13,3 +13,7 @@ export const COIN_ADDRESS = "AWQSXRxiNUGLj9moJMFhq2axqwu6Dqerp16ftj4FjLyG";
 export const COIN_POOL = "BSjw4Nhx3KYr5m3NL12RcPFmtyBnBa5ncMw2PazSTeVv";
 export const COIN_BUY_URL = `https://pump.fun/coin/${COIN_ADDRESS}`;
 export const COIN_CHART_URL = `https://dexscreener.com/solana/${COIN_POOL}`;
+
+/** Public: names our bot check at Cloudflare. The other half stays on the server. */
+export const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "0x4AAAAAAHIf19-aiIcKjF7t";

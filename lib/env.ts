@@ -24,6 +24,7 @@ const serverEnvSchema = z.object({
   UPSTASH_REDIS_REST_TOKEN: z.string().trim().default(""),
   DNS_HASH_SECRET: z.string().trim().default(""),
   MODERATOR_TOKEN: z.string().trim().default(""),
+  TURNSTILE_SECRET_KEY: z.string().trim().default(""),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -45,6 +46,7 @@ function getRawServerEnvInput() {
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN ?? "",
     DNS_HASH_SECRET: process.env.DNS_HASH_SECRET ?? "",
     MODERATOR_TOKEN: process.env.MODERATOR_TOKEN ?? "",
+    TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY ?? "",
   };
 }
 
@@ -75,6 +77,7 @@ export function getServerEnv(): ServerEnv {
     UPSTASH_REDIS_REST_TOKEN: "",
     DNS_HASH_SECRET: "",
     MODERATOR_TOKEN: "",
+    TURNSTILE_SECRET_KEY: "",
   };
 }
 
