@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useState } from "react";
-import { Check, ChevronRight, Copy, LineChart } from "lucide-react";
+import { Check, ChevronRight, Copy, LineChart, Zap } from "lucide-react";
 import { toast } from "sonner";
 
 import { BrandLogo } from "@/components/BrandLogo";
@@ -19,6 +19,7 @@ import {
   X_URL,
 } from "@/lib/brand";
 import type { CoinStats } from "@/lib/coin";
+import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import { postOnX } from "@/lib/share";
 import { formatCompactNumber } from "@/lib/utils";
 
@@ -46,11 +47,15 @@ function CoinDrawerComponent({
   open,
   instant,
   stats,
+  isHolder,
+  onHolderClick,
   onClose,
 }: {
   open: boolean;
   instant: boolean;
   stats: CoinStats | null;
+  isHolder: boolean;
+  onHolderClick: () => void;
   onClose: () => void;
 }) {
   const charts = useCoinCharts(open);
@@ -105,6 +110,25 @@ function CoinDrawerComponent({
         >
           Buy on pump.fun
         </a>
+
+        <button
+          type="button"
+          onClick={onHolderClick}
+          className="press mt-2.5 flex w-full items-center gap-3.5 rounded-[24px] bg-cell px-4 py-3.5 text-left"
+        >
+          <Zap className="h-6 w-6 shrink-0 text-accent-text" strokeWidth={2.2} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[17px] leading-snug font-semibold text-ink">
+              Attack every {HOLDER_COOLDOWN_SECONDS} seconds
+            </span>
+            <span className="block text-[15px] leading-snug text-sub">
+              {isHolder
+                ? "On. You hold enough."
+                : `Hold $${HOLDER_MIN_USD} and prove it, free`}
+            </span>
+          </span>
+          <Arrow />
+        </button>
 
         <button
           type="button"
@@ -179,7 +203,7 @@ function CoinDrawerComponent({
         </ul>
         <p className="px-4 pt-2.5 text-[13px] text-sub">
           Live data from DexScreener and GeckoTerminal. You never need a wallet to
-          complain here.
+          play here.
         </p>
       </SheetBody>
     </Sheet>

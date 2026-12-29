@@ -2,6 +2,9 @@ import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
 import { getCountryByCode } from "@/data/countries";
+import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
+import { isHolder } from "@/lib/holderStore";
+import { announce } from "@/lib/liveServer";
 import { identifyPlayer, NO_STORE, refuse, refuseTurn } from "@/lib/player";
 import { attackCountry } from "@/lib/voteStore";
 
@@ -27,17 +30,22 @@ export async function POST(request: NextRequest) {
   if (player.originCode === target.code) {
     return refuse(400, `You are in ${target.name}. You can't attack it.`);
   }
+  const isHolding = await isHolder(player.ownerKey);
   const result = await attackCountry({
     ...player,
     targetCode: target.code,
+    isHolder: isHolding,
   });
   if ("error" in result) {
     return refuseTurn(
       result,
       player.isShared
         ? "Someone on your internet connection just attacked. You share one turn."
-        : "One attack a minute. Even wars have rules.",
+        : isHolding
+          ? `One attack every ${HOLDER_COOLDOWN_SECONDS} seconds. Even for you.`
+          : "One attack a minute. Even wars have rules.",
     );
   }
+  announce({ attacks: [result.attack] });
   return NextResponse.json(result, { headers: NO_STORE });
 }

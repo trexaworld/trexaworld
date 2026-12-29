@@ -71,6 +71,9 @@ create table if not exists public.war_attacks (
   origin_code text,
   created_at timestamptz not null default now()
 );
+-- Made by somebody who attacks more often for holding the coin.
+alter table public.war_attacks
+  add column if not exists is_holder boolean not null default false;
 create index if not exists idx_war_attacks_round
   on public.war_attacks (created_at) include (country_code, target_code);
 alter table public.war_attacks enable row level security;
@@ -296,6 +299,9 @@ begin
 end;
 $$;
 
+-- Before holders it took one argument less; two versions would be ambiguous.
+drop function if exists public.attack_country(
+  text, text, text, text, text, text, integer, integer);
 create or replace function public.attack_country(
   p_voter_key text,
   p_network_key text,
@@ -304,7 +310,8 @@ create or replace function public.attack_country(
   p_author_name text,
   p_origin_code text,
   p_cooldown_seconds integer,
-  p_network_limit integer
+  p_network_limit integer,
+  p_is_holder boolean default false
 )
 returns jsonb
 language plpgsql
@@ -316,8 +323,10 @@ declare
   v_number bigint;
 begin
   if v_turn ? 'error' then return v_turn; end if;
-  insert into war_attacks (country_code, target_code, author_name, origin_code)
-  values (p_country_code, p_target_code, p_author_name, p_origin_code)
+  insert into war_attacks
+    (country_code, target_code, author_name, origin_code, is_holder)
+  values
+    (p_country_code, p_target_code, p_author_name, p_origin_code, p_is_holder)
   returning id into v_number;
 
   -- Attacks are only needed until their hour is crowned; `rounds` keeps the
@@ -353,6 +362,15 @@ create table if not exists public.nicknames (
 create index if not exists idx_nicknames_network
   on public.nicknames (network_key, created_at desc);
 alter table public.nicknames enable row level security;
+
+-- The wallet each player signed with, one player per wallet. Never publicly readable.
+create table if not exists public.holders (
+  owner_key text primary key,
+  wallet text not null unique,
+  tokens numeric not null,
+  checked_at timestamptz not null default now()
+);
+alter table public.holders enable row level security;
 
 create or replace function public.claim_nickname(
   p_name_key text,
@@ -567,14 +585,14 @@ revoke all on
   public.vote_history, public.network_cooldowns, public.chat_messages,
   public.chat_message_authors, public.chat_authors, public.chat_reports,
   public.nicknames, public.rounds, public.network_rounds, public.online_visitors,
-  public.war_attacks, public.complaint_totals
+  public.war_attacks, public.complaint_totals, public.holders
   from anon, authenticated;
 grant select on public.vote_history, public.chat_messages to anon, authenticated;
 grant select, insert, update, delete on
   public.vote_history, public.network_cooldowns, public.chat_messages,
   public.chat_message_authors, public.chat_authors, public.chat_reports,
   public.nicknames, public.rounds, public.network_rounds, public.online_visitors,
-  public.war_attacks, public.complaint_totals
+  public.war_attacks, public.complaint_totals, public.holders
   to service_role;
 
 -- Only the server (service_role) may call these.
@@ -588,7 +606,7 @@ begin
     'war_totals(timestamptz, timestamptz)',
     'week_standings(timestamptz)',
     'take_turn(text, text, text, integer, integer)',
-    'attack_country(text, text, text, text, text, text, integer, integer)',
+    'attack_country(text, text, text, text, text, text, integer, integer, boolean)',
     'file_round_complaint(text, text, text, text, text, text, text, integer, integer)',
     'claim_nickname(text, text, text, text, integer)',
     'post_chat_message(text, text, text, text, integer)',

@@ -95,6 +95,16 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      // Only Cloudflare reads this one: the same page for everyone, for a minute.
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Cloudflare-CDN-Cache-Control",
+            value: "public, max-age=60, stale-while-revalidate=60",
+          },
+        ],
+      },
       // Long-lived browser and CDN cache for the globe data and the flags
       {
         source: "/:file(globe.bin|flags.webp|flags/.*)",

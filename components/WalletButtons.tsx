@@ -1,0 +1,90 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+
+import { type Holding, type Ticket } from "@/lib/holder";
+import { getNoWallets, getWallets, onWallets, signWith, type Wallet } from "@/lib/wallets";
+
+export const PRIMARY =
+  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-accent px-5 text-[17px] font-semibold text-white hover:bg-accent-hover disabled:bg-fill-strong disabled:text-sub";
+export const SECONDARY =
+  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-fill px-5 text-[17px] font-semibold text-ink hover:bg-fill-strong";
+
+type Answer<T> = (T & { error?: undefined }) | { error: string };
+
+export async function callHolder<T>(
+  method: "GET" | "POST" | "PUT" | "DELETE",
+  body?: object,
+): Promise<Answer<T>> {
+  try {
+    const response = await fetch("/api/holder", {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: body && JSON.stringify(body),
+    });
+    return await response.json();
+  } catch {
+    return { error: "Couldn't check. Look at your connection." };
+  }
+}
+
+export function useWallets(): readonly Wallet[] {
+  return useSyncExternalStore(onWallets, getWallets, getNoWallets);
+}
+
+/** One button for every wallet in this browser. Signing is free. */
+export function WalletButtons({
+  wallets,
+  ticket,
+  onLinked,
+}: {
+  wallets: readonly Wallet[];
+  ticket: Ticket | null;
+  onLinked: (holding: Holding) => void;
+}) {
+  const [busyWith, setBusyWith] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleClick = async (wallet: Wallet) => {
+    if (!ticket || busyWith) return;
+    setBusyWith(wallet.name);
+    setError(null);
+    const proof = await signWith(wallet, ticket.message).catch(() => null);
+    if (proof) {
+      const answer = await callHolder<{ holding: Holding }>("PUT", {
+        ticket: ticket.ticket,
+        ...proof,
+      });
+      if (answer.error === undefined) onLinked(answer.holding);
+      else setError(answer.error);
+    } else {
+      setError(`${wallet.name} didn't sign. Nothing changed.`);
+    }
+    setBusyWith(null);
+  };
+
+  return (
+    <>
+      {error ? (
+        <p role="alert" className="px-5 text-[13px] text-accent-text">
+          {error}
+        </p>
+      ) : null}
+      {wallets.map((wallet, index) => (
+        <button
+          key={wallet.name}
+          type="button"
+          disabled={!ticket || busyWith !== null}
+          onClick={() => handleClick(wallet)}
+          className={index === 0 ? PRIMARY : SECONDARY}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- a data: image from the wallet */}
+          <img src={wallet.icon} alt="" className="h-6 w-6 rounded-md" />
+          {busyWith === wallet.name
+            ? `Look at ${wallet.name}`
+            : `Verify with ${wallet.name}`}
+        </button>
+      ))}
+    </>
+  );
+}

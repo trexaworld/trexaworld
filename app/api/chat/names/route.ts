@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
+import { sharedFor } from "@/lib/cacheHeaders";
 import { getMessageAuthorName } from "@/lib/chatStore";
 import { getOtherNames } from "@/lib/nicknameStore";
 
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
     const name = id.success ? await getMessageAuthorName(id.data) : asked.data;
     return NextResponse.json(
       name ? await getOtherNames(name) : { current: null, old: [] },
-      { headers: { "Cache-Control": "public, max-age=0, s-maxage=60" } },
+      { headers: sharedFor(60, 60) },
     );
   } catch (error) {
     console.error(error);

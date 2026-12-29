@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
 import { getCountryByCode } from "@/data/countries";
+import { sharedFor } from "@/lib/cacheHeaders";
 import {
   CHAT_REJECTION_TEXT,
   checkChatText,
@@ -13,6 +14,7 @@ import {
   NICKNAME_NEEDED,
 } from "@/lib/chatLimits";
 import { listChatMessages, postChatMessage } from "@/lib/chatStore";
+import { announce } from "@/lib/liveServer";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { getPlayer } from "@/lib/nicknameStore";
 
@@ -34,7 +36,7 @@ export async function GET() {
   await connection();
   return NextResponse.json(
     { messages: await listChatMessages() },
-    { headers: { "Cache-Control": "public, max-age=0, s-maxage=2" } },
+    { headers: sharedFor(2, 4) },
   );
 }
 
@@ -72,5 +74,6 @@ export async function POST(request: NextRequest) {
     const [status, error] = POST_ERRORS[result.reason];
     return fail(status, error);
   }
+  announce({ chat: [result.message] });
   return NextResponse.json({ message: result.message }, { headers: NO_STORE });
 }

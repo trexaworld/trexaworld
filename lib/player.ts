@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { getCountryByIso2 } from "@/data/countries";
 import { NICKNAME_NEEDED } from "@/lib/chatLimits";
+import { isBehindCloudflare } from "@/lib/cloudflare";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { getPlayer } from "@/lib/nicknameStore";
 
@@ -13,16 +14,18 @@ export function refuse(status: number, error: string, extra = {}) {
 }
 
 /**
- * Where the visitor connects from. Vercel overwrites this header, so it cannot
- * be faked from the page. Undefined during development and in the few places
+ * Where the visitor connects from. Vercel (or Cloudflare in front of it)
+ * overwrites these headers, so they cannot be faked from the page. Undefined during development and in the few places
  * that are not on the map.
  */
 export function locateVisitor(request: NextRequest) {
   // Only a local preview may pretend; on Vercel the connection decides.
   const pretend = process.env.VERCEL ? undefined : process.env.LOCAL_COUNTRY;
-  return getCountryByIso2(
-    request.headers.get("x-vercel-ip-country") ?? pretend ?? "",
-  );
+  const { headers } = request;
+  const located = isBehindCloudflare(headers)
+    ? headers.get("cf-ipcountry")
+    : headers.get("x-vercel-ip-country");
+  return getCountryByIso2(located ?? pretend ?? "");
 }
 
 /**
@@ -46,6 +49,7 @@ export async function identifyPlayer(
   }
   return {
     name: player.name,
+    ownerKey: player.ownerKey,
     isShared: player.isShared === true,
     countryCode,
     // Anyone may play for another country, but never in secret.

@@ -19,8 +19,16 @@ import {
 import type { ThemeMode } from "@/hooks/useTheme";
 import { AttackStream } from "@/lib/attackStream";
 import { NICKNAME_NEEDED } from "@/lib/chatLimits";
-import type { ChatMessage } from "@/lib/chatStore";
 import type { ComplaintReasonId, FiledComplaint } from "@/lib/complaints";
+import {
+  connectLive,
+  HAS_LIVE,
+  isLive,
+  onLive,
+  type LiveMessage,
+  type SharedWorld,
+} from "@/lib/live";
+import type { LiveNews } from "@/lib/liveServer";
 import { hitsToDamageColor, scoreToHeatColor } from "@/lib/utils";
 import { cleanVisitorId } from "@/lib/visitorId";
 import { warScore, withAttack, type Attack } from "@/lib/war";
@@ -31,9 +39,6 @@ export interface RankedCountryItem {
   votes: number;
   rank: number;
 }
-
-/** What everyone gets: the war, the complaints and the last few messages. */
-type SharedWorld = WorldSnapshot & { chat: ChatMessage[] };
 
 const VISITOR_ID_KEY = "ms_visitor_id_v1";
 const NEXT_COMPLAINT_KEY = "ms_next_vote_v1";
@@ -47,6 +52,14 @@ const HEARTBEAT_MS = 40_000;
 /** A calm war sends one at a time; a crowd fills the sky. */
 const MAX_STRIKE_GAP_MS = 900;
 const MAX_STRIKES_PER_REFRESH = 16;
+/** Live news comes in small bundles; the next one is never far away. */
+const LIVE_STRIKE_WINDOW_MS = 600;
+/** As many as the server sends, so the two always agree. */
+const RECENT_ATTACKS = 20;
+const RECENT_COMPLAINTS = 50;
+const RECENT_CHAT = 3;
+/** Older news is in the totals by now, or a moderator took it away. */
+const NEWS_KEPT_MS = 20_000;
 /** However many fly, the feed stays slow enough to read. */
 const FEED_STEP_MS = 700;
 const COUNTRIES_BY_NAME = [...COUNTRIES].sort((a, b) =>
@@ -95,32 +108,51 @@ async function fetchWorld(): Promise<SharedWorld | null> {
 // Started with the script, before React has rendered anything.
 let warmWorld = typeof window === "undefined" ? null : fetchWorld();
 
-/** Adds what this visitor just did until the shared answer contains it. */
-function withOwn(
+/** Whether a full list of the newest entries is still missing this one. */
+function isMissing(numbers: number[], number: number, limit: number): boolean {
+  if (numbers.includes(number)) return false;
+  // Older than a full list means it was counted long ago.
+  return numbers.length < limit || number > Math.min(...numbers);
+}
+
+/** Adds what just happened, unless the totals already contain it. */
+function withNews(
   world: SharedWorld,
-  attack: Attack | null,
-  complaint: VoteEvent | null,
+  { attacks = [], complaints = [], chat = [] }: LiveNews,
 ): SharedWorld {
   const next = { ...world };
-  if (attack && !world.recentAttacks.some(({ number }) => number >= attack.number)) {
-    next.recentAttacks = [attack, ...world.recentAttacks];
-    next.attacksToday = world.attacksToday + 1;
+  for (const attack of attacks) {
+    const numbers = next.recentAttacks.map(({ number }) => number);
+    if (!isMissing(numbers, attack.number, RECENT_ATTACKS)) continue;
+    next.recentAttacks = [attack, ...next.recentAttacks]
+      .sort((a, b) => b.number - a.number)
+      .slice(0, RECENT_ATTACKS);
+    next.attacksToday += 1;
     if (attack.at >= world.roundStartsAt && attack.at < world.roundEndsAt) {
-      next.war = withAttack(world.war, attack);
+      next.war = withAttack(next.war, attack);
     }
   }
-  const number = complaint?.number ?? 0;
-  if (complaint && !world.recentVotes.some((vote) => (vote.number ?? 0) >= number)) {
-    const reasons = world.reasonsByCountry[complaint.countryCode] ?? {};
+  for (const complaint of complaints) {
+    const numbers = next.recentVotes.map(({ number }) => number ?? 0);
+    if (!isMissing(numbers, complaint.number ?? 0, RECENT_COMPLAINTS)) continue;
+    const reasons = next.reasonsByCountry[complaint.countryCode] ?? {};
     const reason = complaint.reason ?? "";
-    next.recentVotes = [complaint, ...world.recentVotes];
+    next.recentVotes = [complaint, ...next.recentVotes].slice(0, RECENT_COMPLAINTS);
     next.reasonsByCountry = {
-      ...world.reasonsByCountry,
+      ...next.reasonsByCountry,
       [complaint.countryCode]: {
         ...reasons,
         [reason]: (reasons[reason] ?? 0) + 1,
       },
     };
+  }
+  const fresh = chat.filter(({ seq }) =>
+    isMissing(next.chat.map((message) => message.seq), seq, RECENT_CHAT),
+  );
+  if (fresh.length > 0) {
+    next.chat = [...next.chat, ...fresh]
+      .sort((a, b) => a.seq - b.seq)
+      .slice(-RECENT_CHAT);
   }
   return next;
 }
@@ -193,8 +225,7 @@ async function post<T>(
 
 export function useVoteWorld(theme: ThemeMode) {
   const [shared, setShared] = useState<SharedWorld | null>(null);
-  const [ownVote, setOwnVote] = useState<VoteEvent | null>(null);
-  const [ownAttack, setOwnAttack] = useState<Attack | null>(null);
+  const [online, setOnline] = useState<number | null>(null);
   const [nextComplaintAt, waitToComplain] = useWait(NEXT_COMPLAINT_KEY);
   const [nextAttackAt, waitToAttack] = useWait(NEXT_ATTACK_KEY);
   const [isLoading, setIsLoading] = useState(true);
@@ -202,6 +233,19 @@ export function useVoteWorld(theme: ThemeMode) {
   const [attackStream] = useState(() => new AttackStream());
   const lastShownAtRef = useRef(0);
   const lastNumberRef = useRef<number | null>(null);
+  /** Kept a while, because totals read a moment earlier may lack it. */
+  const newsRef = useRef<Array<{ news: LiveNews; until: number }>>([]);
+
+  const addNews = useCallback((news: LiveNews) => {
+    const now = Date.now();
+    newsRef.current = [
+      ...newsRef.current.filter(({ until }) => until > now),
+      { news, until: now + NEWS_KEPT_MS },
+    ];
+    startTransition(() =>
+      setShared((world) => (world ? withNews(world, news) : world)),
+    );
+  }, []);
 
   const launch = useCallback(
     (attack: Attack, isOwn: boolean, isLast: boolean) => {
@@ -224,46 +268,22 @@ export function useVoteWorld(theme: ThemeMode) {
     let lastTouch = Date.now();
     let lastFetch = 0;
 
-    const refresh = async () => {
-      if (isFetching || document.visibilityState !== "visible") return;
-      isFetching = true;
-      lastFetch = Date.now();
-      const world = await (warmWorld ?? fetchWorld());
-      warmWorld = null;
-      isFetching = false;
-      if (cancelled) return;
-      if (!world) return; // Unreachable: say nothing rather than "no attacks".
-
-      const text = JSON.stringify(world);
-      if (text === lastText) return; // Nothing new, so nothing re-renders.
-      lastText = text;
-      // Never in the way of a tap or a frame of the globe.
-      startTransition(() => {
-        setIsLoading(false);
-        setShared((previous) =>
-          // CDN answers can arrive out of order; a round never comes back.
-          previous && previous.roundStartsAt > world.roundStartsAt
-            ? previous
-            : world,
-        );
-      });
-
-      // Let other people's attacks fly one after another.
+    /** Lets other people's attacks fly one after another. */
+    const strike = (attacks: readonly Attack[], windowMs: number) => {
       const seen = lastNumberRef.current;
-      lastNumberRef.current = Math.max(
-        seen ?? 0,
-        world.recentAttacks[0]?.number ?? 0,
-      );
-      if (seen === null) {
+      const newest = Math.max(0, ...attacks.map(({ number }) => number));
+      lastNumberRef.current = Math.max(seen ?? 0, newest);
+      if (seen === null || document.visibilityState !== "visible") {
         attackStream.show(lastNumberRef.current);
         return;
       }
-      strikeTimers.forEach((timer) => window.clearTimeout(timer));
-      const incoming = world.recentAttacks
+      const incoming = attacks
         .filter(({ number }) => number > seen)
-        .slice(0, MAX_STRIKES_PER_REFRESH)
-        .reverse();
-      const gapMs = Math.min(MAX_STRIKE_GAP_MS, (REFRESH_MS * 0.9) / incoming.length);
+        .sort((a, b) => a.number - b.number)
+        .slice(-MAX_STRIKES_PER_REFRESH);
+      if (incoming.length === 0) return;
+      strikeTimers.forEach((timer) => window.clearTimeout(timer));
+      const gapMs = Math.min(MAX_STRIKE_GAP_MS, windowMs / incoming.length);
       strikeTimers = incoming.map((attack, index) =>
         window.setTimeout(
           () => launch(attack, false, index === incoming.length - 1),
@@ -272,7 +292,47 @@ export function useVoteWorld(theme: ThemeMode) {
       );
     };
 
+    const receiveWorld = (world: SharedWorld) => {
+      const text = JSON.stringify(world);
+      if (text !== lastText) {
+        // Nothing new means nothing re-renders.
+        lastText = text;
+        const now = Date.now();
+        const fresh = newsRef.current.filter(({ until }) => until > now);
+        // Never in the way of a tap or a frame of the globe.
+        startTransition(() => {
+          setIsLoading(false);
+          setShared((previous) =>
+            // CDN answers can arrive out of order; a round never comes back.
+            previous && previous.roundStartsAt > world.roundStartsAt
+              ? previous
+              : fresh.reduce((sum, { news }) => withNews(sum, news), world),
+          );
+        });
+      }
+      strike(world.recentAttacks, REFRESH_MS * 0.9);
+    };
+
+    const refresh = async () => {
+      if (isFetching || document.visibilityState !== "visible") return;
+      isFetching = true;
+      lastFetch = Date.now();
+      const world = await (warmWorld ?? fetchWorld());
+      warmWorld = null;
+      isFetching = false;
+      // Unreachable: say nothing rather than "no attacks".
+      if (world && !cancelled) receiveWorld(world);
+    };
+
+    const receiveLive = ({ online: count, world, ...news }: LiveMessage) => {
+      if (count !== undefined) setOnline(count);
+      if (news.attacks || news.complaints || news.chat) addNews(news);
+      if (news.attacks) strike(news.attacks, LIVE_STRIKE_WINDOW_MS);
+      if (world) receiveWorld(world);
+    };
+
     const tick = () => {
+      if (isLive()) return; // News comes by itself.
       const now = Date.now();
       const isIdle = now - lastTouch > IDLE_AFTER_MS;
       if (!isIdle || now - lastFetch >= IDLE_REFRESH_MS - 500) void refresh();
@@ -281,20 +341,29 @@ export function useVoteWorld(theme: ThemeMode) {
       lastTouch = Date.now();
     };
     const heartbeat = () => {
-      if (document.visibilityState !== "visible") return;
+      if (isLive() || document.visibilityState !== "visible") return;
+      setOnline(null);
       void fetch("/api/presence", { method: "POST", body: getVisitorId() }).catch(
         () => undefined,
       );
     };
     const handleVisible = () => {
-      heartbeat();
+      if (isLive()) return;
+      // The live line counts visitors; reporting is for when it stays away.
+      if (!HAS_LIVE) heartbeat();
       void refresh();
     };
     const handleLeave = () => {
+      if (HAS_LIVE) return;
       navigator.sendBeacon("/api/presence/leave", getVisitorId());
     };
 
     handleVisible();
+    const stopListening = onLive(receiveLive);
+    const hangUp = connectLive(getVisitorId(), () => {
+      // Catch up on what happened while the line was down.
+      if (Date.now() - lastFetch > REFRESH_MS) void refresh();
+    });
     const refreshTimer = window.setInterval(tick, REFRESH_MS);
     const heartbeatTimer = window.setInterval(heartbeat, HEARTBEAT_MS);
     document.addEventListener("visibilitychange", handleVisible);
@@ -303,6 +372,8 @@ export function useVoteWorld(theme: ThemeMode) {
     window.addEventListener("keydown", handleTouch, { passive: true });
     return () => {
       cancelled = true;
+      stopListening();
+      hangUp();
       strikeTimers.forEach((timer) => window.clearTimeout(timer));
       window.clearInterval(refreshTimer);
       window.clearInterval(heartbeatTimer);
@@ -311,12 +382,9 @@ export function useVoteWorld(theme: ThemeMode) {
       window.removeEventListener("pointerdown", handleTouch);
       window.removeEventListener("keydown", handleTouch);
     };
-  }, [attackStream, launch]);
+  }, [addNews, attackStream, launch]);
 
-  const world = useMemo(
-    () => (shared ? withOwn(shared, ownAttack, ownVote) : null),
-    [ownAttack, ownVote, shared],
-  );
+  const world = shared;
   const war = world?.war;
   const scoresByCode = useMemo(
     () =>
@@ -398,14 +466,12 @@ export function useVoteWorld(theme: ThemeMode) {
         toast.error(error ?? "Couldn't file your complaint. Ironic.");
         return null;
       }
-      setOwnVote({
-        ...complaint,
-        id: `own-${complaint.number}`,
-        votedAt: new Date().toISOString(),
-      });
+      const id = `own-${complaint.number}`;
+      const votedAt = new Date().toISOString();
+      addNews({ complaints: [{ ...complaint, id, votedAt }] });
       return complaint;
     },
-    [isBusy, waitToAttack, waitToComplain],
+    [addNews, isBusy, waitToAttack, waitToComplain],
   );
 
   const attack = useCallback(
@@ -426,12 +492,12 @@ export function useVoteWorld(theme: ThemeMode) {
         toast.error(error ?? "The attack didn't launch. Try again.");
         return null;
       }
-      setOwnAttack(made);
+      addNews({ attacks: [made] });
       lastNumberRef.current = Math.max(lastNumberRef.current ?? 0, made.number);
       launch(made, true, true);
       return made;
     },
-    [isBusy, launch, waitToAttack],
+    [addNews, isBusy, launch, waitToAttack],
   );
 
   return {
@@ -439,7 +505,7 @@ export function useVoteWorld(theme: ThemeMode) {
     war: war ?? NO_WAR,
     scoresByCode,
     reasonsByCountry: world?.reasonsByCountry ?? NO_REASONS,
-    activeUsers: Math.max(1, world?.activeUsers ?? 1),
+    activeUsers: Math.max(1, online ?? world?.activeUsers ?? 1),
     recentVotes: world?.recentVotes ?? NO_VOTES,
     recentAttacks: world?.recentAttacks ?? NO_ATTACKS,
     attackStream,

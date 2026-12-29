@@ -12,6 +12,7 @@ import {
 } from "react";
 import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 
+import { onlineLabel } from "@/components/OnlineCount";
 import { Flag } from "@/components/Flag";
 import { NicknameForm } from "@/components/NicknameForm";
 import type { ShownPlayer } from "@/components/PlayerSheet";
@@ -21,7 +22,7 @@ import { useChat } from "@/hooks/useChat";
 import { CHAT_MAX_LENGTH } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
 import { complaintFeedText, formatComplaintNumber } from "@/lib/complaints";
-import { cn, formatCompactNumber, formatRelativeTime } from "@/lib/utils";
+import { cn, formatRelativeTime } from "@/lib/utils";
 import type { VoteEvent } from "@/lib/voteStore";
 
 const COUNTRY_KEY = "ms_chat_country_v1";
@@ -399,7 +400,7 @@ function ChatDrawerComponent({
           title="Chat"
           subtitle={
             activeUsers > 0
-              ? `${formatCompactNumber(activeUsers)} online`
+              ? onlineLabel(activeUsers)
               : "The whole world in one room"
           }
         />

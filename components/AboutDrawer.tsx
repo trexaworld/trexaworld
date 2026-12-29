@@ -3,6 +3,7 @@
 import { memo } from "react";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import { COMPLAINT_SAVES_SECONDS } from "@/lib/complaints";
+import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
 
 /** In the words of the buttons themselves, so each one is easy to find. */
@@ -29,6 +30,10 @@ const STEPS = [
 const NOTES = [
   { what: "Colors", how: "Red countries attack. Gray ones only get hit." },
   { what: "Complaints", how: `No points, but a ranking of their own and ${COMPLAINT_SAVES_SECONDS} seconds off your wait.` },
+  {
+    what: "Holders",
+    how: `Hold $${HOLDER_MIN_USD} of the coin and attack every ${HOLDER_COOLDOWN_SECONDS} seconds. Set it up under Coin.`,
+  },
   { what: "Chat", how: "Talk to everyone. Swearing gets starred out." },
   { what: "Nickname", how: "One per internet connection. Change it under the Attack button." },
 ] as const;

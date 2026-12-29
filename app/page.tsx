@@ -54,6 +54,7 @@ const loadCoin = () => import("@/components/CoinDrawer");
 const loadAbout = () => import("@/components/AboutDrawer");
 const loadInstall = () => import("@/components/InstallSheet");
 const loadJoin = () => import("@/components/JoinSheet");
+const loadHolder = () => import("@/components/HolderSheet");
 const loadNickname = () => import("@/components/NicknameSheet");
 const loadCertificate = () => import("@/components/CertificateModal");
 const loadProfile = () => import("@/components/ProfileSheet");
@@ -68,6 +69,7 @@ const CoinDrawer = dynamic(loadCoin, { ssr: false });
 const AboutDrawer = dynamic(loadAbout, { ssr: false });
 const InstallSheet = dynamic(loadInstall, { ssr: false });
 const JoinSheet = dynamic(loadJoin, { ssr: false });
+const HolderSheet = dynamic(loadHolder, { ssr: false });
 const NicknameSheet = dynamic(loadNickname, { ssr: false });
 const ProfileSheet = dynamic(loadProfile, { ssr: false });
 const PlayerSheet = dynamic(loadPlayer, { ssr: false });
@@ -101,6 +103,7 @@ const PANELS = [
   "nickname",
   "join",
   "profile",
+  "holder",
   "player",
   "search",
 ] as const;
@@ -116,6 +119,7 @@ const PANEL_LOADERS: Record<LazyPanel, () => Promise<unknown>> = {
   nickname: loadNickname,
   join: loadJoin,
   profile: loadProfile,
+  holder: loadHolder,
   player: loadPlayer,
   search: loadSearch,
 };
@@ -195,7 +199,14 @@ export default function HomePage() {
 
   useReadyAlert(nextAttackAt);
   useWinnerNews(winners, week, lastWeek, isLoading);
-  const { nickname, locatedCode, claimNickname, forgetNickname } = useNickname();
+  const {
+    nickname,
+    isHolder,
+    setIsHolder,
+    locatedCode,
+    claimNickname,
+    forgetNickname,
+  } = useNickname();
   // What waits for a nickname; the sheet is open while it is set.
   const [pending, setPending] = useState<{ run: () => void } | null>(null);
   // Everyone starts for the country they are in. They may switch, but where
@@ -392,6 +403,17 @@ export default function HomePage() {
     setIsProfileOpen(true);
   }, [mountPanel]);
   const closeProfile = useCallback(() => setIsProfileOpen(false), []);
+  const [isHolderOpen, setIsHolderOpen] = useState(false);
+  const closeHolder = useCallback(() => setIsHolderOpen(false), []);
+  const openHolder = useCallback(() => {
+    const show = () => {
+      mountPanel("holder");
+      setIsHolderOpen(true);
+    };
+    // The wallet goes with a nickname, so that comes first.
+    if (nickname) show();
+    else askNickname(show);
+  }, [askNickname, mountPanel, nickname]);
   const [player, setPlayer] = useState<ShownPlayer | null>(null);
   const showPlayer = useCallback(
     (next: ShownPlayer | null) => {
@@ -736,6 +758,7 @@ export default function HomePage() {
         top={topCountries}
         winners={winners}
         roundEndsAt={roundEndsAt}
+        isHolder={isHolder}
         isBusy={isBusy}
         isCovered={selectedCountry !== null || activeTab !== "map"}
         onShowProfile={openProfile}
@@ -771,7 +794,7 @@ export default function HomePage() {
           onJoin={joinCountry}
           onAttack={attackCountry}
           onPickTarget={pickTarget}
-          canComplain={nextComplaintAt === null}
+          canComplain={nextComplaintAt === null && !isHolder}
           onComplain={complain}
           onCallBackup={callBackup}
         />
@@ -840,6 +863,8 @@ export default function HomePage() {
         <CoinDrawer
           open={activeTab === "coin"}
           stats={coinStats}
+          isHolder={isHolder}
+          onHolderClick={openHolder}
           instant={isTabSwap}
           onClose={backToMap}
         />
@@ -889,6 +914,14 @@ export default function HomePage() {
           onPickCountry={pickHome}
           onGoBack={goBack}
           onToggleTheme={toggleTheme}
+        />
+      ) : null}
+
+      {mounted.has("holder") ? (
+        <HolderSheet
+          open={isHolderOpen}
+          onClose={closeHolder}
+          onChange={setIsHolder}
         />
       ) : null}
 

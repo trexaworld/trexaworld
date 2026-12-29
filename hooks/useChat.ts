@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CHAT_GAP_SECONDS, NICKNAME_NEEDED } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
+import { HAS_LIVE, isLive, onLive } from "@/lib/live";
 import { subscribeToInserts } from "@/lib/supabaseClient";
 import { maskName, maskText } from "@/lib/maskName";
 
@@ -64,7 +65,7 @@ export function useChat(open: boolean, onNicknameNeeded: () => void) {
 
     const tick = () => {
       if (document.visibilityState !== "visible") return;
-      if (isRealtime && Date.now() - lastFetch < RECONCILE_MS) return;
+      if ((isRealtime || isLive()) && Date.now() - lastFetch < RECONCILE_MS) return;
       void refresh();
     };
 
@@ -76,6 +77,18 @@ export function useChat(open: boolean, onNicknameNeeded: () => void) {
     }
     const timer = window.setInterval(tick, POLL_MS);
     document.addEventListener("visibilitychange", tick);
+
+    if (HAS_LIVE) {
+      const stopListening = onLive(({ chat }) => {
+        if (chat) setMessages((prev) => mergeMessages(prev, chat));
+      });
+      return () => {
+        cancelled = true;
+        window.clearInterval(timer);
+        document.removeEventListener("visibilitychange", tick);
+        stopListening();
+      };
+    }
 
     const unsubscribe = subscribeToInserts({
       channelName: "misanthropic-chat",

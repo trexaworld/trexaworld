@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { checkChatName } from "@/lib/chatFilter";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
+import { isHolder } from "@/lib/holderStore";
 import { locateVisitor } from "@/lib/player";
 import { claimNickname, getOtherNames, getPlayer, nicknameKey } from "@/lib/nicknameStore";
 import {
@@ -45,8 +46,12 @@ export async function GET(request: NextRequest) {
   }
   const countryCode = locateVisitor(request)?.code ?? null;
   try {
-    const name = (await getPlayer(request))?.name ?? null;
-    return NextResponse.json({ name, countryCode }, { headers: NO_STORE });
+    const player = await getPlayer(request);
+    return NextResponse.json({
+      name: player?.name ?? null,
+      countryCode,
+      isHolder: player ? await isHolder(player.ownerKey) : false,
+    }, { headers: NO_STORE });
   } catch (error) {
     console.error(error);
     return NextResponse.json({ name: null, countryCode }, { headers: NO_STORE });

@@ -12,9 +12,7 @@ const THEME_EVENT_NAME = "wt-theme-change";
 let isDay = true;
 /** For the button in the profile. */
 const FADE_MS = 260;
-/** The opening: the menu steps back, the sky darkens, the menu returns. */
-const MENU_AWAY_MS = 180;
-const MENU_BACK_MS = 450;
+/** The opening: the sky and the menu darken together, in place. */
 const NIGHTFALL_MS = 900;
 let isFalling = false;
 
@@ -65,20 +63,29 @@ export function applyThemeToDocument(theme: ThemeMode): void {
  * new one. That costs a phone two pictures, where easing every colour made it
  * restyle and repaint the whole page on every frame.
  */
-function switchTheme(durationMs: number, choose: () => void): void {
+function switchTheme(
+  durationMs: number,
+  choose: () => void,
+  isNightfall = false,
+): void {
   const root = document.documentElement;
   const change = () => {
+    // They pressed the switch in the meantime.
+    if (isNightfall && !isDay) return;
     choose();
     applyThemeToDocument(getThemeClientSnapshot());
     // Drawn before the browser takes its second picture, the globe included.
+    isFalling = isNightfall;
     flushSync(() => window.dispatchEvent(new Event(THEME_EVENT_NAME)));
+    isFalling = false;
   };
   lastSwitch += 1;
   const id = lastSwitch;
   const settle = () => {
-    if (id === lastSwitch) root.classList.remove("switching");
+    if (id === lastSwitch) root.classList.remove("switching", "nightfall");
   };
   root.classList.add("switching");
+  root.classList.toggle("nightfall", isNightfall);
   if (
     typeof document.startViewTransition !== "function" ||
     document.visibilityState !== "visible" ||
@@ -125,36 +132,15 @@ export function useTheme() {
       isDay = false;
       return;
     }
-    const root = document.documentElement;
-    const change = () => {
-      if (!isDay) return; // They pressed the switch in the meantime.
-      isDay = false;
-      root.classList.add("switching");
-      applyThemeToDocument(getThemeClientSnapshot());
-      flushSync(() => window.dispatchEvent(new Event(THEME_EVENT_NAME)));
-    };
-    if (
-      document.visibilityState !== "visible" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      change();
-      window.setTimeout(() => root.classList.remove("switching"), 50);
-      return;
-    }
-    // Everything changes in the one moment the menu is out of sight, before the
-    // sky starts to darken, so the work it takes never shows. A picture of the
-    // old page fading over a turning globe looked like stutter.
-    root.classList.add("dusk");
-    window.setTimeout(() => {
-      isFalling = true;
-      change();
-      isFalling = false;
-      window.setTimeout(() => {
-        root.classList.add("dawn");
-        root.classList.remove("dusk", "switching");
-        window.setTimeout(() => root.classList.remove("dawn"), MENU_BACK_MS + 50);
-      }, NIGHTFALL_MS * 0.35);
-    }, MENU_AWAY_MS);
+    // The globe keeps turning and darkens by itself, so only the menu and the
+    // ground behind it are pictured. Nothing ever leaves the screen.
+    switchTheme(
+      NIGHTFALL_MS,
+      () => {
+        isDay = false;
+      },
+      true,
+    );
   }, []);
 
   return { theme, isDark: theme === "dark", toggleTheme, nightFall };

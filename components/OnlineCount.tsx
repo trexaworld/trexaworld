@@ -1,5 +1,12 @@
 import { cn, formatCompactNumber } from "@/lib/utils";
 
+/** Fewer than this is no crowd to show off, so the number waits. */
+const MIN_SHOWN = 3;
+
+/** The true number, or just that the war is on. */
+export const onlineLabel = (count: number) =>
+  count < MIN_SHOWN ? "Live now" : `${formatCompactNumber(count)} online`;
+
 /** How many people are here now, with a light that breathes. */
 export function OnlineCount({
   count,
@@ -16,7 +23,7 @@ export function OnlineCount({
       )}
     >
       <span aria-hidden="true" className="live-dot h-2 w-2 rounded-full bg-live" />
-      {formatCompactNumber(count)} online
+      {onlineLabel(count)}
     </span>
   );
 }

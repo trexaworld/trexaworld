@@ -1,5 +1,6 @@
 import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import { Flag } from "@/components/Flag";
 import type { ShownPlayer } from "@/components/PlayerSheet";
 import { getCountryByCode, originLabel } from "@/data/countries";
@@ -51,6 +52,16 @@ function playerOf({ name, countryCode, originCode }: Attack): ShownPlayer | null
   return name ? { name, countryCode, originCode } : null;
 }
 
+/** Next to whoever attacks more often for holding the coin. */
+function HolderMark() {
+  return (
+    <span role="img" aria-label="Holds the coin" title="Holds the coin, attacks every 30 seconds">
+      {" "}
+      <BrandLogo size={14} className="inline-block align-[-2px]" />
+    </span>
+  );
+}
+
 /** Who hit whom, on one line. */
 export function AttackLine({ attack }: { attack: Attack }) {
   const from = getCountryByCode(attack.countryCode);
@@ -61,6 +72,7 @@ export function AttackLine({ attack }: { attack: Attack }) {
     <>
       <span className="min-w-0 truncate">
         <Flag country={from} /> {attack.name ?? from.name}
+        {attack.isHolder ? <HolderMark /> : null}
         {origin ? (
           <>
             {" "}
@@ -174,6 +186,7 @@ export const AttackList = memo(function AttackList({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] text-ink">
                   <span className="font-semibold">{attack.name ?? from.name}</span>
+                  {attack.isHolder ? <HolderMark /> : null}
                   {" "}
                   hit {to.name}
                 </span>

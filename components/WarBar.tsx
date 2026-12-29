@@ -83,6 +83,7 @@ function WarBarComponent({
   top,
   winners,
   roundEndsAt,
+  isHolder,
   isBusy,
   isCovered,
   onShowProfile,
@@ -115,6 +116,7 @@ function WarBarComponent({
   /** Newest first. */
   winners: readonly RoundWinner[];
   roundEndsAt: string | null;
+  isHolder: boolean;
   isBusy: boolean;
   /** A page or a country card takes this place. */
   isCovered: boolean;
@@ -171,7 +173,7 @@ function WarBarComponent({
                 <CooldownText endsAt={nextAttackAt} />
               </span>
             </span>
-            {nextComplaintAt ? (
+            {nextComplaintAt || isHolder ? (
               <button
                 type="button"
                 onClick={onCallBackup}

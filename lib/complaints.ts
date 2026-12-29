@@ -59,7 +59,7 @@ export const NOTE_MIN_LENGTH = 8;
 export const NOTE_MAX_LENGTH = 80;
 export const COOLDOWN_SECONDS = 60;
 /** What a complaint takes off the wait for the next attack. */
-export const COMPLAINT_SAVES_SECONDS = 30;
+export const COMPLAINT_SAVES_SECONDS = 15;
 
 export type ComplaintReason =
   | (typeof COMPLAINT_REASONS)[number]

@@ -1,5 +1,6 @@
 import { NextResponse, connection } from "next/server";
 
+import { sharedFor } from "@/lib/cacheHeaders";
 import { getCoinStats } from "@/lib/coinStore";
 
 export async function GET() {
@@ -9,11 +10,7 @@ export async function GET() {
     { stats },
     {
       status: stats ? 200 : 503,
-      headers: {
-        "Cache-Control": stats
-          ? "public, max-age=0, s-maxage=10, stale-while-revalidate=30"
-          : "no-store",
-      },
+      headers: stats ? sharedFor(10, 30) : { "Cache-Control": "no-store" },
     },
   );
 }

@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import dns from "node:dns";
 import type { NextRequest } from "next/server";
 
+import { isBehindCloudflare } from "@/lib/cloudflare";
 import { getServerEnv } from "@/lib/env";
 
 const REVERSE_DNS_TIMEOUT_MS = 180;
@@ -71,6 +72,11 @@ function parseRfcForwardedFor(headerValue: string | null): string | null {
 
 function extractClientIp(request: NextRequest): string {
   const candidates = [
+    // Through Cloudflare, Vercel only sees Cloudflare's address: without this
+    // strangers would share one turn.
+    isBehindCloudflare(request.headers)
+      ? request.headers.get("cf-connecting-ip")
+      : null,
     // Vercel sets these two itself; visitors could send the others.
     request.headers.get("x-vercel-forwarded-for")?.split(",")[0],
     request.headers.get("x-real-ip"),

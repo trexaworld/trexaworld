@@ -6,6 +6,9 @@ import { useCallback, useEffect, useState } from "react";
 export function useNickname() {
   const [nickname, setNickname] = useState<string | null>(null);
 
+  /** Whether holding the coin makes their wait shorter. */
+  const [isHolder, setIsHolder] = useState(false);
+
   /** Null when the server cannot tell, undefined until it has answered. */
   const [locatedCode, setLocatedCode] = useState<string | null>();
 
@@ -13,8 +16,15 @@ export function useNickname() {
     const abort = new AbortController();
     fetch("/api/nickname", { cache: "no-store", signal: abort.signal })
       .then((response) => (response.ok ? response.json() : null))
-      .then((data: { name: string | null; countryCode: string | null } | null) => {
+      .then((
+        data: {
+          name: string | null;
+          countryCode: string | null;
+          isHolder?: boolean;
+        } | null,
+      ) => {
         setLocatedCode(data?.countryCode ?? null);
+        setIsHolder(data?.isHolder === true);
         // Never undo a nickname that was claimed while this was loading.
         if (data?.name) setNickname((current) => current ?? data.name);
       })
@@ -45,5 +55,12 @@ export function useNickname() {
 
   const forgetNickname = useCallback(() => setNickname(null), []);
 
-  return { nickname, locatedCode, claimNickname, forgetNickname };
+  return {
+    nickname,
+    isHolder,
+    setIsHolder,
+    locatedCode,
+    claimNickname,
+    forgetNickname,
+  };
 }

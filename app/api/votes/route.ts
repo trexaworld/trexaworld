@@ -2,9 +2,12 @@ import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
 import { getCountryByCode } from "@/data/countries";
+import { sharedFor } from "@/lib/cacheHeaders";
 import { checkComplaintNote } from "@/lib/chatFilter";
 import { listChatMessages } from "@/lib/chatStore";
 import { COMPLAINT_REASON_IDS, OWN_REASON } from "@/lib/complaints";
+import { isHolder } from "@/lib/holderStore";
+import { announce } from "@/lib/liveServer";
 import {
   DESK_IS_DOWN,
   identifyPlayer,
@@ -38,9 +41,7 @@ export async function GET() {
     );
   }
   return NextResponse.json({ ...snapshot, chat: messages.slice(-3) }, {
-    headers: {
-      "Cache-Control": "public, max-age=0, s-maxage=3, stale-while-revalidate=6",
-    },
+    headers: sharedFor(3, 6),
   });
 }
 
@@ -71,6 +72,19 @@ export async function POST(request: NextRequest) {
   if ("error" in result) {
     return refuseTurn(result, "One complaint a minute. Breathe.");
   }
-  const nextAttackAt = await shortenAttackWait(player.attackKey).catch(() => null);
+  const { complaint } = result;
+  announce({
+    complaints: [
+      {
+        ...complaint,
+        id: `live-${complaint.number}`,
+        votedAt: new Date().toISOString(),
+      },
+    ],
+  });
+  // A holder's wait is as short as it gets.
+  const nextAttackAt = (await isHolder(player.ownerKey))
+    ? null
+    : await shortenAttackWait(player.attackKey).catch(() => null);
   return NextResponse.json({ ...result, nextAttackAt }, { headers: NO_STORE });
 }

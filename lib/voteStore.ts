@@ -10,6 +10,7 @@ import {
   type FiledComplaint,
   type ResolvedComplaint,
 } from "@/lib/complaints";
+import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
 import { countLocalVisitors, ONLINE_SECONDS } from "@/lib/presenceStore";
 import {
   getRound,
@@ -19,6 +20,7 @@ import {
   type RoundWinner,
   type WeekStanding,
 } from "@/lib/rounds";
+import { countLiveVisitors } from "@/lib/liveServer";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { warScore, withAttack, type Attack, type WarTally } from "@/lib/war";
 import { maskName, maskText } from "@/lib/maskName";
@@ -215,11 +217,15 @@ async function getLocalSnapshot(): Promise<WorldSnapshot> {
 }
 
 /** Returns when the next turn is, and whether this one was taken. */
-function takeLocalTurn(state: LocalState, voterKey: string) {
+function takeLocalTurn(
+  state: LocalState,
+  voterKey: string,
+  cooldownSeconds = COOLDOWN_SECONDS,
+) {
   const nowMs = Date.now();
   const waitsUntil = state.cooldownsByKey[voterKey]?.expiresAtMs ?? 0;
   const isTaken = waitsUntil <= nowMs;
-  const expiresAtMs = isTaken ? nowMs + COOLDOWN_SECONDS * 1_000 : waitsUntil;
+  const expiresAtMs = isTaken ? nowMs + cooldownSeconds * 1_000 : waitsUntil;
   if (isTaken) state.cooldownsByKey[voterKey] = { expiresAtMs };
   return {
     isTaken,
@@ -298,6 +304,7 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
       target_code: string;
       author_name: string | null;
       origin_code: string | null;
+      is_holder?: boolean;
       created_at: string;
     }>;
     winners: Array<{ round_start: string; country_code: string; score: number }>;
@@ -315,6 +322,7 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
       targetCode: row.target_code,
       name: row.author_name,
       originCode: row.origin_code,
+      isHolder: row.is_holder === true,
       at: row.created_at,
     })),
     reasonsByCountry: raw.country_reasons,
@@ -358,8 +366,9 @@ function withMaskedWords(snapshot: WorldSnapshot): WorldSnapshot {
 export async function getWorldSnapshot(): Promise<WorldSnapshot | null> {
   if (cached && cached.expiresAt > Date.now()) return cached.data;
   inflight ??= fetchSnapshot()
-    .then((read) => {
+    .then(async (read) => {
       const data = read && withMaskedWords(read);
+      if (data) data.activeUsers = (await countLiveVisitors()) ?? data.activeUsers;
       if (data) cached = { data, expiresAt: Date.now() + CACHE_MS };
       return data;
     })
@@ -384,7 +393,7 @@ interface Player {
 async function callTurn(
   fn: "file_round_complaint" | "attack_country",
   player: Player,
-  args: Record<string, string | null>,
+  args: Record<string, string | number | boolean | null>,
 ): Promise<{ number: number; nextAt: string } | Refusal> {
   const { data, error } = await getSupabaseAdmin()!.rpc(fn, {
     p_voter_key: player.voterKey,
@@ -449,21 +458,26 @@ export async function fileComplaint(
 }
 
 export async function attackCountry(
-  input: Player & { targetCode: string },
+  input: Player & { targetCode: string; isHolder: boolean },
 ): Promise<AttackResult> {
-  const { countryCode, originCode, targetCode } = input;
+  const { countryCode, originCode, targetCode, isHolder } = input;
   const name = maskName(input.name);
   const describe = (number: number, at: string): Attack => ({
     number,
     countryCode,
     targetCode,
     originCode,
+    isHolder,
     name,
     at,
   });
   if (getSupabaseAdmin()) {
     const turn = await callTurn("attack_country", input, {
       p_target_code: targetCode,
+      ...(isHolder && {
+        p_is_holder: true,
+        p_cooldown_seconds: HOLDER_COOLDOWN_SECONDS,
+      }),
     });
     if ("error" in turn) return turn;
     return {
@@ -473,7 +487,11 @@ export async function attackCountry(
   }
 
   const state = await getLocalState();
-  const { isTaken, at, nextAt } = takeLocalTurn(state, input.voterKey);
+  const { isTaken, at, nextAt } = takeLocalTurn(
+    state,
+    input.voterKey,
+    isHolder ? HOLDER_COOLDOWN_SECONDS : COOLDOWN_SECONDS,
+  );
   if (!isTaken) return { error: "waiting", nextAt };
   state.lastAttack += 1;
   const attack = describe(state.lastAttack, at);

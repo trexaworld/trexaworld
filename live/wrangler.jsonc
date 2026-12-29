@@ -1,0 +1,13 @@
+{
+  // The live line between everyone on the site. Fits Cloudflare's free plan.
+  "name": "misanthropic-live",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-01",
+  "vars": {
+    "SITE_URL": "https://getmisanthropic.xyz",
+    "ALLOWED_ORIGINS": "https://getmisanthropic.xyz,https://www.getmisanthropic.xyz"
+  },
+  // LIVE_SECRET is set with `wrangler secret put LIVE_SECRET`.
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }]
+}

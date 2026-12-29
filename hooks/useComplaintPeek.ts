@@ -11,10 +11,13 @@ export function useComplaintPeek(
 ) {
   const newest = complaints[0] ?? null;
   /** The last one that was already here or has been shown. Undefined: not loaded. */
-  const [doneId, setDoneId] = useState<string | null | undefined>(undefined);
-  if (doneId === undefined && !isLoading) setDoneId(newest?.id ?? null);
+  const [doneId, setDoneId] = useState<string | number | null | undefined>(
+    undefined,
+  );
+  // The id changes once the database has it; the number never does.
+  const newestId = newest ? (newest.number ?? newest.id) : null;
+  if (doneId === undefined && !isLoading) setDoneId(newestId);
 
-  const newestId = newest?.id ?? null;
   const endComplaint = useCallback(() => setDoneId(newestId), [newestId]);
   const isNew = doneId !== undefined && newestId !== null && newestId !== doneId;
   return { complaint: isNew ? newest : null, endComplaint };
