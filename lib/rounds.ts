@@ -39,7 +39,7 @@ export function getWeek(nowMs = Date.now()) {
  */
 const RECOUNTED: Record<string, string> = {
   "2026-12-29T22:00:00.000Z": "2026-12-29T23:00:00.000Z",
-  "2026-12-29T23:00:00.000Z": "2026-12-29T23:12:00.000Z",
+  "2026-12-29T23:00:00.000Z": "2026-12-29T23:06:00.000Z",
 };
 
 /** When the attacks of an hour start to count. */
