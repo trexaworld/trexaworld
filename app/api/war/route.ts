@@ -2,7 +2,6 @@ import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
 import { getCountryByCode } from "@/data/countries";
-import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
 import { isHolder } from "@/lib/holderStore";
 import { announce } from "@/lib/liveServer";
 import { identifyPlayer, NO_STORE, refuse, refuseTurn } from "@/lib/player";
@@ -28,7 +27,7 @@ export async function POST(request: NextRequest) {
   if (player instanceof Response) return player;
   // Switching sides is fine; using it against the country you are in is not.
   if (player.originCode === target.code) {
-    return refuse(400, `You are in ${target.name}. You can't attack it.`);
+    return refuse(400, "You can't attack the country you are in.");
   }
   const isHolding = await isHolder(player.ownerKey);
   const result = await attackCountry({
@@ -42,7 +41,7 @@ export async function POST(request: NextRequest) {
       player.isShared
         ? "Someone on your internet connection just attacked. You share one turn."
         : isHolding
-          ? `One attack every ${HOLDER_COOLDOWN_SECONDS} seconds. Even for you.`
+          ? "Too soon. Even holders have to wait."
           : "One attack a minute. Even wars have rules.",
     );
   }

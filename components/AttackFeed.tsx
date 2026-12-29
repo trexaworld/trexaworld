@@ -1,9 +1,10 @@
 import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";
 
+import { useT } from "@/components/LanguageProvider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Flag } from "@/components/Flag";
 import type { ShownPlayer } from "@/components/PlayerSheet";
-import { getCountryByCode, originLabel } from "@/data/countries";
+import { getCountryByCode } from "@/data/countries";
 import type { AttackStream } from "@/lib/attackStream";
 import { getRound, type RoundWinner } from "@/lib/rounds";
 import { formatRelativeTime } from "@/lib/utils";
@@ -31,6 +32,7 @@ function RoundDivider({
   round: string;
   winners: readonly RoundWinner[];
 }) {
+  const t = useT();
   const won = winners.find(({ startsAt }) => startsAt === round);
   const country = won && getCountryByCode(won.countryCode);
   return (
@@ -38,10 +40,13 @@ function RoundDivider({
       <span aria-hidden="true" className="h-px flex-1 bg-accent/30" />
       {country ? (
         <span>
-          <Flag country={country} /> {country.name} won this round
+          {t.rich("{flag} {country} won this round", {
+            flag: <Flag country={country} />,
+            country: country.name,
+          })}
         </span>
       ) : (
-        "Earlier round"
+        t("Earlier round")
       )}
       <span aria-hidden="true" className="h-px flex-1 bg-accent/30" />
     </li>
@@ -54,8 +59,10 @@ function playerOf({ name, countryCode, originCode }: Attack): ShownPlayer | null
 
 /** Next to whoever attacks more often for holding the coin. */
 function HolderMark() {
+  const t = useT();
   return (
-    <span role="img" aria-label="Holds the coin" title="Holds the coin, attacks every 30 seconds">
+    <span role="img" aria-label={t("Holds the coin")}
+      title={t("Holds the coin, attacks every 30 seconds")}>
       {" "}
       <BrandLogo size={14} className="inline-block align-[-2px]" />
     </span>
@@ -64,6 +71,7 @@ function HolderMark() {
 
 /** Who hit whom, on one line. */
 export function AttackLine({ attack }: { attack: Attack }) {
+  const t = useT();
   const from = getCountryByCode(attack.countryCode);
   const to = getCountryByCode(attack.targetCode);
   const origin = attack.originCode && getCountryByCode(attack.originCode);
@@ -76,14 +84,16 @@ export function AttackLine({ attack }: { attack: Attack }) {
         {origin ? (
           <>
             {" "}
-            (from <Flag country={origin} />)
+            ({t.rich("from {flag}", { flag: <Flag country={origin} /> })})
           </>
         ) : null}{" "}
-        hit <Flag country={to} />{" "}
-        <span className="font-semibold text-ink">{to.name}</span>
+        {t.rich("hit {flag} {country}", {
+          flag: <Flag country={to} />,
+          country: <span className="font-semibold text-ink">{to.name}</span>,
+        })}
       </span>
       <span className="shrink-0 tabular-nums">
-        {formatRelativeTime(attack.at)}
+        {formatRelativeTime(t, attack.at)}
       </span>
     </>
   );
@@ -103,6 +113,7 @@ export const AttackTicker = memo(function AttackTicker({
   stream: AttackStream;
   onShowPlayer: (player: ShownPlayer | null) => void;
 }) {
+  const t = useT();
   useFreshTimes();
   const shownNumber = useSyncExternalStore(
     stream.onShow,
@@ -116,7 +127,7 @@ export const AttackTicker = memo(function AttackTicker({
     : null;
   return (
     <ul
-      aria-label="Latest attacks"
+      aria-label={t("Latest attacks")}
       tabIndex={0}
       className="attack-ticker pointer-events-auto h-full w-full space-y-1 overflow-y-auto overscroll-contain"
     >
@@ -156,19 +167,20 @@ export const AttackList = memo(function AttackList({
   attacks: readonly Attack[];
   onShowPlayer: (player: ShownPlayer | null) => void;
 }) {
+  const t = useT();
   useFreshTimes();
   if (attacks.length === 0) return null;
   return (
     <section className="mt-5">
       <h3 className="flex items-center gap-1.5 px-4 pb-1.5 text-[13px] text-sub">
         <span aria-hidden="true" className="live-dot h-2 w-2 rounded-full bg-live" />
-        Live attacks
+        {t("Live attacks")}
       </h3>
       <ol className="group-list">
         {attacks.map((attack) => {
           const from = getCountryByCode(attack.countryCode);
           const to = getCountryByCode(attack.targetCode);
-          const origin = originLabel(attack.originCode);
+          const origin = attack.originCode && getCountryByCode(attack.originCode);
           if (!from || !to) return null;
           return (
             <li key={attack.number} className="cv-row">
@@ -188,16 +200,19 @@ export const AttackList = memo(function AttackList({
                   <span className="font-semibold">{attack.name ?? from.name}</span>
                   {attack.isHolder ? <HolderMark /> : null}
                   {" "}
-                  hit {to.name}
+                  {t("hit {country}", { country: to.name })}
                 </span>
                 {origin ? (
                   <span className="block text-[13px] leading-snug text-pretty text-sub">
-                    For {from.name}, {origin}
+                    {t("For {country}, connected from {origin}", {
+                      country: from.name,
+                      origin: `${origin.flag} ${origin.name}`,
+                    })}
                   </span>
                 ) : null}
               </span>
               <span className="shrink-0 text-[13px] text-sub tabular-nums">
-                {formatRelativeTime(attack.at)}
+                {formatRelativeTime(t, attack.at)}
               </span>
               </button>
             </li>

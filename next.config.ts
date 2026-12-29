@@ -52,6 +52,9 @@ const securityHeaders = [
   },
 ];
 
+// Every translated language in lib/languages/list.ts.
+const LANGUAGE = ":language(de|es|pt|fr|ru|tr|zh|ja|ko)";
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -89,6 +92,14 @@ const nextConfig: NextConfig = {
       "*.wgsl": { type: "text" },
     },
   },
+  // The page lives in app/in/[lang]. A folder right at the top would answer every
+  // unknown address too, with a page instead of a 404.
+  async rewrites() {
+    return [
+      { source: `/${LANGUAGE}`, destination: "/in/:language" },
+      { source: `/${LANGUAGE}/verify`, destination: "/in/:language/verify" },
+    ];
+  },
   async headers() {
     return [
       {
@@ -97,7 +108,7 @@ const nextConfig: NextConfig = {
       },
       // Only Cloudflare reads this one: the same page for everyone, for a minute.
       {
-        source: "/",
+        source: `/${LANGUAGE}?`,
         headers: [
           {
             key: "Cloudflare-CDN-Cache-Control",

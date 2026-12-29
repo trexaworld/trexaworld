@@ -12,6 +12,7 @@ import {
   signWith,
   type Wallet,
 } from "@/lib/wallets";
+import { useT } from "@/components/LanguageProvider";
 
 export const PRIMARY =
   "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-accent px-5 text-[17px] font-semibold text-white hover:bg-accent-hover disabled:bg-fill-strong disabled:text-sub";
@@ -50,6 +51,7 @@ export function WalletButtons({
   ticket: Ticket | null;
   onLinked: (holding: Holding) => void;
 }) {
+  const t = useT();
   const [busyWith, setBusyWith] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,7 +69,7 @@ export function WalletButtons({
       if (answer.error === undefined) onLinked(answer.holding);
       else setError(answer.error);
     } else {
-      setError(`${wallet.name} didn't sign. Nothing changed.`);
+      setError(t("{wallet} didn't sign. Nothing changed.", { wallet: wallet.name }));
     }
     setBusyWith(null);
   };
@@ -76,7 +78,7 @@ export function WalletButtons({
     <>
       {error ? (
         <p role="alert" className="px-5 text-[13px] text-accent-text">
-          {error}
+          {t(error)}
         </p>
       ) : null}
       {lastUsedFirst(wallets).map((wallet) => (
@@ -90,8 +92,8 @@ export function WalletButtons({
           {/* eslint-disable-next-line @next/next/no-img-element -- a data: image from the wallet */}
           <img src={wallet.icon} alt="" className="h-6 w-6 rounded-md" />
           {busyWith === wallet.name
-            ? `Look at ${wallet.name}`
-            : `Verify with ${wallet.name}`}
+            ? t("Look at {wallet}", { wallet: wallet.name })
+            : t("Verify with {wallet}", { wallet: wallet.name })}
         </button>
       ))}
     </>

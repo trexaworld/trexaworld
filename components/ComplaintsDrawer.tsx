@@ -3,6 +3,7 @@
 import { memo, useState } from "react";
 import { ChevronDown, Loader2 } from "lucide-react";
 
+import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { CooldownText } from "@/components/CooldownText";
 import { ComplaintRanking } from "@/components/ComplaintRanking";
@@ -10,7 +11,6 @@ import { Segments } from "@/components/Segments";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import {
   getCountryByCode,
-  originLabel,
   type CountryDefinition,
 } from "@/data/countries";
 import {
@@ -36,24 +36,27 @@ const LatestComplaint = memo(function LatestComplaint({
 }: {
   event: VoteEvent;
 }) {
+  const t = useT();
   const country = getCountryByCode(event.countryCode);
   if (!country) return null;
   const reason = getComplaintReason(event.reason);
-  const origin = originLabel(event.originCode);
+  const origin = event.originCode && getCountryByCode(event.originCode);
   return (
     <li className="cv-row flex items-start gap-3.5 px-4 py-3.5">
       <span className="text-[26px] leading-none"><Flag country={country} /></span>
       <div className="min-w-0 flex-1">
         <p className="text-[17px] leading-snug text-pretty break-words text-ink">
-          {event.note ? `“${event.note}”` : (reason?.label ?? "Filed a complaint")}
+          {event.note ? `“${event.note}”` : t(reason?.label ?? "Filed a complaint")}
         </p>
         <p className="mt-0.5 text-[13px] text-sub">
           {event.name ? `${event.name}, ${country.name}` : country.name}
-          {origin ? `, ${origin}` : ""}
+          {origin
+            ? `, ${t("connected from {country}", { country: `${origin.flag} ${origin.name}` })}`
+            : ""}
         </p>
       </div>
       <span className="shrink-0 pt-0.5 text-[13px] text-sub tabular-nums">
-        {formatRelativeTime(event.votedAt)}
+        {formatRelativeTime(t, event.votedAt)}
       </span>
     </li>
   );
@@ -98,6 +101,8 @@ function ComplaintsDrawerComponent({
   onShowCertificate: () => void;
   onSelectCountry: (country: CountryDefinition) => void;
 }) {
+  const t = useT();
+  const located = originCode && getCountryByCode(originCode);
   const [view, setView] = useState<ComplainView>("complain");
   const [reason, setReason] = useState<ComplaintReasonId | null>(null);
   const [note, setNote] = useState("");
@@ -132,22 +137,26 @@ function ComplaintsDrawerComponent({
       instant={instant}
       isTab
       onClose={onClose}
-      label="Complaints"
+      label={t("Complaints")}
       header={
         <div className="flex items-start justify-between gap-3">
           <SheetTitle
-            title="Complain"
+            title={t("Complain")}
             subtitle={
               total > 0
-                ? `${formatCompactNumber(total)} from ${country?.name}, all ignored`
-                : "What did Anthropic do?"
+                ? t("{n} from {country}, all ignored", {
+                    n: total,
+                    country: country?.name ?? "",
+                  })
+                : t("What did Anthropic do?")
             }
           />
           <button
             type="button"
             onClick={onChangeCountry}
             aria-label={
-              country ? `${country.name}. Change country` : "Choose your country"
+              country ? t("{country}. Change country", { country: country.name })
+                : t("Choose your country")
             }
             className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-fill pr-3 pl-3.5 text-[15px] font-semibold text-ink hover:bg-fill-strong"
           >
@@ -158,7 +167,7 @@ function ComplaintsDrawerComponent({
       }
     >
       <SheetBody isTab>
-        <Segments label="Complaints" options={VIEWS} value={view} onChange={setView} />
+        <Segments label={t("Complaints")} options={VIEWS} value={view} onChange={setView} />
         {view === "ranking" ? (
           <ComplaintRanking
             reasonsByCountry={reasonsByCountry}
@@ -168,7 +177,7 @@ function ComplaintsDrawerComponent({
           <>
         <div
           role="radiogroup"
-          aria-label="What went wrong"
+          aria-label={t("What went wrong")}
           className="grid grid-cols-2 gap-2.5"
         >
           {order.reasons.map((option) => (
@@ -187,7 +196,7 @@ function ComplaintsDrawerComponent({
             >
               <span className="text-[26px] leading-none">{option.emoji}</span>
               <span className="text-[15px] leading-tight font-semibold">
-                {option.label}
+                {t(option.label)}
               </span>
               {counts[option.id] ? (
                 <span className="absolute top-4 right-4 text-[15px] font-semibold tabular-nums opacity-60">
@@ -214,8 +223,8 @@ function ComplaintsDrawerComponent({
               if (event.key === "Enter") event.currentTarget.blur();
             }}
             maxLength={NOTE_MAX_LENGTH}
-            placeholder="Or say it yourself"
-            aria-label="Write your own complaint"
+            placeholder={t("Or say it yourself")}
+            aria-label={t("Write your own complaint")}
             autoComplete="off"
             enterKeyHint="done"
             className="min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-sub"
@@ -233,20 +242,24 @@ function ComplaintsDrawerComponent({
           className="press mt-2.5 flex min-h-[54px] w-full items-center justify-center rounded-full bg-accent px-5 text-[17px] font-semibold text-white tabular-nums hover:bg-accent-hover disabled:bg-fill disabled:text-sub"
         >
           {isBusy ? (
-            <Loader2 className="h-5 w-5 animate-spin" aria-label="Sending" />
+            <Loader2 className="h-5 w-5 animate-spin" aria-label={t("Sending")} />
           ) : nextComplaintAt ? (
             <span>
-              Complain again in <CooldownText endsAt={nextComplaintAt} />
+              {t.rich("Complain again in {time}", {
+                time: <CooldownText endsAt={nextComplaintAt} />,
+              })}
             </span>
           ) : country ? (
-            `Send from ${country.name}`
+            t("Send from {country}", { country: country.name })
           ) : (
-            "Choose your country"
+            t("Choose your country")
           )}
         </button>
-        {originLabel(originCode) ? (
+        {located ? (
           <p className="mt-2.5 text-center text-[13px] text-sub">
-            Everyone will see you are {originLabel(originCode)}
+            {t("Everyone will see you are connected from {country}", {
+              country: `${located.flag} ${located.name}`,
+            })}
           </p>
         ) : null}
         {hasCertificate ? (
@@ -255,14 +268,14 @@ function ComplaintsDrawerComponent({
             onClick={onShowCertificate}
             className="press mt-1 min-h-[44px] w-full rounded-full text-[15px] text-accent-text"
           >
-            Show my certificate
+            {t("Show my certificate")}
           </button>
         ) : null}
 
         {events.length > 0 ? (
           <section className="mt-6">
             <h3 className="px-1 pb-2.5 text-[20px] font-bold tracking-[-0.02em] text-ink">
-              Just ignored
+              {t("Just ignored")}
             </h3>
             <ul className="divide-y divide-line overflow-hidden rounded-[22px] bg-cell">
               {events.map((event) => (

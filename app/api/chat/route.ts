@@ -9,7 +9,6 @@ import {
   cleanChatText,
 } from "@/lib/chatFilter";
 import {
-  CHAT_GAP_SECONDS,
   CHAT_MAX_LENGTH,
   NICKNAME_NEEDED,
 } from "@/lib/chatLimits";
@@ -27,7 +26,7 @@ const bodySchema = z.object({
 
 const POST_ERRORS = {
   banned: [403, "You can't post in this chat."],
-  slow: [429, `One message every ${CHAT_GAP_SECONDS} seconds. Breathe.`],
+  slow: [429, "One message every few seconds. Breathe."],
   unavailable: [503, "Chat is overwhelmed. Try again in a moment."],
 } as const;
 

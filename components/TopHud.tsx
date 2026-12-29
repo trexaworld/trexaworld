@@ -3,11 +3,12 @@
 import { memo } from "react";
 import { Moon, Pin, Search, Sun } from "lucide-react";
 
+import { useT } from "@/components/LanguageProvider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { OnlineCount } from "@/components/OnlineCount";
 import { BRAND_NAME, COIN_TICKER } from "@/lib/brand";
 import { formatChange } from "@/lib/coin";
-import { cn, formatCompactNumber } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 const ICON_BUTTON =
   "press flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-fill";
@@ -34,6 +35,7 @@ function TopHudComponent({
   coinChange: number | null;
   onCoinClick: () => void;
 }) {
+  const t = useT();
   return (
     <header className="chrome pointer-events-none fixed inset-x-0 top-0 z-20 px-4 pt-[calc(var(--safe-top)+0.75rem)] pb-10 lg:px-6 lg:pt-6">
       <div aria-hidden="true" className="hud-fade absolute inset-0 -z-10 lg:hidden" />
@@ -48,9 +50,8 @@ function TopHudComponent({
             {attacksToday > 0 ? (
               <span className="max-[350px]:hidden">
                 {" · "}
-                {formatCompactNumber(attacksToday)}{" "}
-                {attacksToday === 1 ? "attack" : "attacks"}
-                <span className="max-lg:hidden"> in 24h</span>
+                {t("{n} attack|{n} attacks", { n: attacksToday })}
+                <span className="max-lg:hidden"> {t("in 24h")}</span>
               </span>
             ) : null}
           </p>
@@ -63,7 +64,7 @@ function TopHudComponent({
             aria-label={
               coinChange === null
                 ? COIN_TICKER
-                : `${COIN_TICKER}, ${formatChange(coinChange)} today`
+                : `${COIN_TICKER}, ${t("{change} today", { change: formatChange(coinChange) })}`
             }
             className="press surface pointer-events-auto flex h-12 items-center gap-2.5 rounded-full pr-4 pl-1.5 text-left"
           >
@@ -72,10 +73,10 @@ function TopHudComponent({
               {COIN_TICKER}
               <span className="block text-[13px] font-semibold tracking-normal tabular-nums">
                 {coinChange === null ? (
-                  <span className="text-sub">See the coin</span>
+                  <span className="text-sub">{t("See the coin")}</span>
                 ) : (
                   <span className={coinChange >= 0 ? "text-up" : "text-down"}>
-                    {formatChange(coinChange)} today
+                    {t("{change} today", { change: formatChange(coinChange) })}
                   </span>
                 )}
               </span>
@@ -84,7 +85,7 @@ function TopHudComponent({
           <button
             type="button"
             onClick={onTogglePin}
-            aria-label={isPinned ? "Unpin the menu" : "Pin the menu"}
+            aria-label={isPinned ? t("Unpin the menu") : t("Pin the menu")}
             aria-pressed={isPinned}
             className={cn(
               "press surface pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full lg:hidden",
@@ -101,7 +102,7 @@ function TopHudComponent({
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label={isDark ? "Switch to light" : "Switch to dark"}
+            aria-label={isDark ? t("Switch to light") : t("Switch to dark")}
             className={ICON_BUTTON}
           >
             {isDark ? (
@@ -113,7 +114,7 @@ function TopHudComponent({
           <button
             type="button"
             onClick={onSearchClick}
-            aria-label="Search countries"
+            aria-label={t("Search countries")}
             className={ICON_BUTTON}
           >
             <Search className="h-5 w-5" strokeWidth={2.2} />

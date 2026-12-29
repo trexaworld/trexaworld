@@ -2,6 +2,7 @@
 
 import { memo, useMemo, useState } from "react";
 
+import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { AttackList } from "@/components/AttackFeed";
 import type { ShownPlayer } from "@/components/PlayerSheet";
@@ -35,15 +36,14 @@ const PERIODS = [
 export type RankingPeriod = (typeof PERIODS)[number]["id"];
 
 /** In the visitor's own time zone. */
-const HOUR = new Intl.DateTimeFormat("en", {
-  hour: "numeric",
-  minute: "2-digit",
-});
-const WINNER_TIME = new Intl.DateTimeFormat("en", {
-  weekday: "short",
-  hour: "numeric",
-  minute: "2-digit",
-});
+const hourIn = (language: string) =>
+  new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit" });
+const winnerTimeIn = (language: string) =>
+  new Intl.DateTimeFormat(language, {
+    weekday: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 
 const LeaderboardRow = memo(function LeaderboardRow({
   country,
@@ -63,6 +63,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
   share: number;
   onSelectCountry: (country: CountryDefinition) => void;
 }) {
+  const t = useT();
   return (
     <li className="cv-row">
       <button
@@ -84,12 +85,10 @@ const LeaderboardRow = memo(function LeaderboardRow({
             {country.name}
           </span>
           <span className="block truncate text-[13px] leading-snug text-sub tabular-nums">
-            {formatCompactNumber(attacks)} {attacks === 1 ? "attack" : "attacks"},{" "}
+            {t("{n} attack|{n} attacks", { n: attacks })},{" "}
             {hits === 0
-              ? "not hit this hour"
-              : hits === 1
-                ? "hit once"
-                : `hit ${formatCompactNumber(hits)} times`}
+              ? t("not hit this hour")
+              : t("hit once|hit {n} times", { n: hits })}
           </span>
           <span className="mt-1 mb-0.5 block h-1 overflow-hidden rounded-full bg-fill">
             <span
@@ -117,10 +116,11 @@ function WinnerList({
   winners: readonly RoundWinner[];
   onSelectCountry: (country: CountryDefinition) => void;
 }) {
+  const t = useT();
   return (
     <section>
       <p className="px-4 pb-2.5 text-[15px] text-sub">
-        Who won each hour, newest first.
+        {t("Who won each hour, newest first.")}
       </p>
       <ol className="group-list">
         {winners.map(({ startsAt, countryCode, score }) => {
@@ -139,7 +139,8 @@ function WinnerList({
                     {country.name}
                   </span>
                   <span className="block text-[13px] text-sub tabular-nums">
-                    {WINNER_TIME.format(start)} to {HOUR.format(start + ROUND_MS)}
+                    {winnerTimeIn(t.language).format(start)} –{" "}
+                    {hourIn(t.language).format(start + ROUND_MS)}
                   </span>
                 </span>
                 <span className="text-[15px] text-sub tabular-nums">
@@ -192,6 +193,7 @@ function LeaderboardDrawerComponent({
   onInstallClick: () => void;
   onShowPlayer: (player: ShownPlayer | null) => void;
 }) {
+  const t = useT();
   const champion = lastWeek ? getCountryByCode(lastWeek.countryCode) : undefined;
   const [showCalm, setShowCalm] = useState(false);
 
@@ -204,10 +206,12 @@ function LeaderboardDrawerComponent({
 
   // Changes with the round, so it is never more than an hour old.
   const weekEndsText = useMemo(() => {
-    if (!roundEndsAt) return "Most hours won takes the week";
+    if (!roundEndsAt) return t("Most hours won takes the week");
     const { endsAt } = getWeek(Date.parse(roundEndsAt) - 1);
-    return `Most hours won. Ends ${WINNER_TIME.format(new Date(endsAt))}`;
-  }, [roundEndsAt]);
+    return t("Most hours won. Ends {time}", {
+      time: winnerTimeIn(t.language).format(new Date(endsAt)),
+    });
+  }, [roundEndsAt, t]);
 
   const roundAttacks = useMemo(() => {
     const startsAtMs = roundEndsAt ? Date.parse(roundEndsAt) - ROUND_MS : 0;
@@ -220,7 +224,7 @@ function LeaderboardDrawerComponent({
       .map(({ country, rank }) => `${rank}. ${country.flag} ${country.name}`)
       .join("\n");
     postOnX(
-      `Winning the war on @${X_HANDLE} right now:\n\n${top}\n\nIs your country just going to watch?`,
+      `${t("Winning the war on {handle} right now:", { handle: `@${X_HANDLE}` })}\n\n${top}\n\n${t("Is your country just going to watch?")}`,
     );
   };
 
@@ -230,17 +234,17 @@ function LeaderboardDrawerComponent({
       instant={instant}
       isTab
       onClose={onClose}
-      label="War ranking"
+      label={t("War ranking")}
       header={
         <div className="flex items-center justify-between gap-3">
           <SheetTitle
-            title="Ranking"
+            title={t("Ranking")}
             subtitle={
               period === "week" ? (
                 weekEndsText
               ) : (
                 <>
-                  Ends in{" "}
+                  {t("Ends in")}{" "}
                   <CooldownText endsAt={roundEndsAt} urgentMs={LAST_CALL_MS} />
                 </>
               )
@@ -250,11 +254,11 @@ function LeaderboardDrawerComponent({
             <button
               type="button"
               onClick={shareRanking}
-              aria-label="Post the ranking on X"
+              aria-label={t("Post the ranking on X")}
               className="press flex h-10 shrink-0 items-center gap-2 rounded-full bg-fill px-4 text-[15px] font-semibold text-ink hover:bg-fill-strong"
             >
               <XLogo className="h-4 w-4" />
-              Post
+              {t("Post")}
             </button>
           ) : null}
         </div>
@@ -262,7 +266,7 @@ function LeaderboardDrawerComponent({
     >
       <SheetBody isTab>
         <Segments
-          label="Period"
+          label={t("Period")}
           options={PERIODS}
           value={period}
           onChange={onPeriodChange}
@@ -273,10 +277,10 @@ function LeaderboardDrawerComponent({
         {scoring.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
-              World peace, apparently
+              {t("World peace, apparently")}
             </p>
             <p className="mt-1 text-[15px] text-sub">
-              The first attack takes first place.
+              {t("The first attack takes first place.")}
             </p>
           </div>
         ) : null}
@@ -294,9 +298,9 @@ function LeaderboardDrawerComponent({
               {leader.country.name}
             </span>
             <span className="text-[17px] text-sub tabular-nums">
-              {scoring[1]?.votes === leader.votes ? "Tied for first" : "Winning"} with{" "}
-              {formatCompactNumber(leader.votes)}{" "}
-              {leader.votes === 1 ? "point" : "points"}
+              {scoring[1]?.votes === leader.votes
+                ? t("Tied for first with {n} point|Tied for first with {n} points", { n: leader.votes })
+                : t("Winning with {n} point|Winning with {n} points", { n: leader.votes })}
             </span>
           </button>
         ) : null}
@@ -324,7 +328,7 @@ function LeaderboardDrawerComponent({
             onClick={() => setShowCalm((prev) => !prev)}
             className="press mt-3 min-h-[52px] w-full rounded-full text-[17px] text-accent-text hover:bg-fill"
           >
-            {showCalm ? "Hide countries without points" : "Show every country"}
+            {showCalm ? t("Hide countries without points") : t("Show every country")}
           </button>
         ) : null}
           </>
@@ -334,10 +338,10 @@ function LeaderboardDrawerComponent({
           ) : (
             <div className="px-6 py-12 text-center">
               <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
-                Nobody has won yet
+                {t("Nobody has won yet")}
               </p>
               <p className="mt-1 text-[15px] text-sub">
-                The first winner is crowned when this hour ends.
+                {t("The first winner is crowned when this hour ends.")}
               </p>
             </div>
           )
@@ -351,11 +355,11 @@ function LeaderboardDrawerComponent({
               >
                 <span className="text-[44px] leading-none"><Flag country={champion} isLarge /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px]">Last week’s champion</span>
+                  <span className="block text-[13px]">{t("Last week’s champion")}</span>
                   <span className="block truncate text-[22px] leading-tight font-bold tracking-[-0.02em]">
                     {champion.name}
                   </span>
-                  <span className="block text-[13px]">{hoursWon(lastWeek.wins)}</span>
+                  <span className="block text-[13px]">{hoursWon(t, lastWeek.wins)}</span>
                 </span>
               </button>
             ) : null}
@@ -384,11 +388,11 @@ function LeaderboardDrawerComponent({
                             {country.name}
                           </span>
                           <span className="block text-[13px] text-sub tabular-nums">
-                            {formatCompactNumber(score)} points
+                            {t("{n} point|{n} points", { n: score })}
                           </span>
                         </span>
                         <span className="shrink-0 text-[15px] font-semibold text-ink tabular-nums">
-                          {hoursWon(wins)}
+                          {hoursWon(t, wins)}
                         </span>
                       </button>
                     </li>
@@ -398,10 +402,10 @@ function LeaderboardDrawerComponent({
             ) : (
               <div className="px-6 py-12 text-center">
                 <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
-                  No hour won yet
+                  {t("No hour won yet")}
                 </p>
                 <p className="mt-1 text-[15px] text-sub">
-                  Win an hour and your country leads the week.
+                  {t("Win an hour and your country leads the week.")}
                 </p>
               </div>
             )}
@@ -413,7 +417,7 @@ function LeaderboardDrawerComponent({
           onClick={onInstallClick}
           className="press install-only mt-3 min-h-11 w-full items-center justify-center rounded-full text-[15px] text-sub"
         >
-          Get the app
+          {t("Get the app")}
         </button>
       </SheetBody>
     </Sheet>

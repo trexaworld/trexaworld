@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 
+import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import type { RankingPeriod } from "@/components/LeaderboardDrawer";
 import { FloatingDock, type DockTabId } from "@/components/FloatingDock";
@@ -41,8 +42,8 @@ import {
   type FiledComplaint,
   type ResolvedComplaint,
 } from "@/lib/complaints";
+import type { Translate } from "@/lib/languages/translate";
 import { postOnX } from "@/lib/share";
-import { formatCompactNumber } from "@/lib/utils";
 import { ATTACK_POINTS } from "@/lib/war";
 import { warPath } from "@/lib/warLink";
 
@@ -90,7 +91,7 @@ function readWelcomed(): string | null {
   }
 }
 
-const confirmNickname = () => void toast("Nickname saved");
+
 
 const PANELS = [
   "country",
@@ -152,23 +153,29 @@ function countComplaints(reasons: Readonly<Record<string, number>> | undefined) 
 
 /** One line about the race, e.g. "3 points behind Germany". */
 function describeStanding(
+  t: Translate,
   ranked: readonly RankedCountryItem[],
   code: string,
 ): string {
   const score = ranked.find((entry) => entry.country.code === code)?.votes ?? 0;
-  if (score === 0) return "No points this hour";
-  const points = (count: number) =>
-    `${formatCompactNumber(count)} ${count === 1 ? "point" : "points"}`;
+  if (score === 0) return t("No points this hour");
   const rival = ranked.findLast((entry) => entry.votes > score);
-  if (rival) return `${points(rival.votes - score)} behind ${rival.country.name}`;
+  if (rival) {
+    return t("{n} point behind {country}|{n} points behind {country}", {
+      n: rival.votes - score,
+      country: rival.country.name,
+    });
+  }
   const runnerUp = ranked.find((entry) => entry.country.code !== code);
   const lead = score - (runnerUp?.votes ?? 0);
   return lead > 0
-    ? `Winning by ${points(lead)}`
-    : `Tied for first with ${runnerUp?.country.name}`;
+    ? t("Winning by {n} point|Winning by {n} points", { n: lead })
+    : t("Tied for first with {country}", { country: runnerUp?.country.name ?? "" });
 }
 
 export default function HomePage() {
+  const t = useT();
+  const confirmNickname = useCallback(() => void toast(t("Nickname saved")), [t]);
   const { theme, isDark, toggleTheme } = useTheme();
   const {
     war,
@@ -223,8 +230,10 @@ export default function HomePage() {
   const isWelcoming = home !== null && welcomed === null;
   const { isPinned, startMoving, togglePin } = useMenuPin();
   const handleTogglePin = useCallback(() => {
-    toast(togglePin() ? "Menu always stays" : "Menu hides while you move the map");
-  }, [togglePin]);
+    toast(
+      togglePin() ? t("Menu always stays") : t("Menu hides while you move the map"),
+    );
+  }, [t, togglePin]);
   const {
     messages: peekMessages,
     hasPeek,
@@ -430,20 +439,20 @@ export default function HomePage() {
     } catch {
       // Private mode: the side just won't survive a reload.
     }
-    toast(`You fight for ${country.name}`, {
+    toast(t("You fight for {country}", { country: country.name }), {
       icon: <Flag country={country} />,
       description:
         located && located.code !== country.code
-          ? `Everyone sees that you are in ${located.name}`
+          ? t("Everyone sees that you are in {country}", { country: located.name })
           : undefined,
       duration: 3_000,
     });
-  }, [located]);
+  }, [located, t]);
   /** Asks first when it is not the country they are in. */
   const joinCountry = useCallback(
     (country: CountryDefinition) => {
       if (country.code === homeCode) {
-        toast(`You already fight for ${country.name}`, {
+        toast(t("You already fight for {country}", { country: country.name }), {
           icon: <Flag country={country} />,
         });
       } else if (located && located.code !== country.code) {
@@ -453,7 +462,7 @@ export default function HomePage() {
         confirmJoin(country);
       }
     },
-    [confirmJoin, homeCode, located, mountPanel],
+    [confirmJoin, homeCode, located, mountPanel, t],
   );
   const goBack = useCallback(() => {
     if (located) joinCountry(located);
@@ -475,17 +484,17 @@ export default function HomePage() {
   const refuseOwn = useCallback(
     (country: CountryDefinition) => {
       if (country.code !== homeCode && country.code !== originCode) return false;
-      toast(`You can't attack ${country.name}`, {
+      toast(t("You can't attack {country}", { country: country.name }), {
         icon: <Flag country={country} />,
         description:
           country.code === homeCode
-            ? "That's your own country."
-            : "That's where you are, whoever you fight for.",
+            ? t("That's your own country.")
+            : t("That's where you are, whoever you fight for."),
         duration: 3_500,
       });
       return true;
     },
-    [homeCode, originCode],
+    [homeCode, originCode, t],
   );
   const attackCountry = useCallback(
     async (target: CountryDefinition) => {
@@ -500,15 +509,19 @@ export default function HomePage() {
         // Still the target when the minute is over.
         setAim(target);
         setSelectedCountry(null);
-        toast(`Direct hit on ${target.name}`, {
+        toast(t("Direct hit on {country}", { country: target.name }), {
           icon: <Flag country={target} />,
-          description: `+${ATTACK_POINTS} for ${home.name}, −1 for ${target.name}`,
+          description: t("+{points} for {country}, −1 for {target}", {
+            points: ATTACK_POINTS,
+            country: home.name,
+            target: target.name,
+          }),
           duration: 3_000,
         });
       };
       await launch();
     },
-    [askNickname, attack, home, refuseOwn],
+    [askNickname, attack, home, refuseOwn, t],
   );
   // There is always somebody to hit, so a first visit takes one press: whoever
   // leads, else the last winner, else a country that attacked lately.
@@ -618,17 +631,17 @@ export default function HomePage() {
   );
 
   const standing = useMemo(
-    () => (selectedCode ? describeStanding(rankedCountries, selectedCode) : ""),
-    [rankedCountries, selectedCode],
+    () => (selectedCode ? describeStanding(t, rankedCountries, selectedCode) : ""),
+    [rankedCountries, selectedCode, t],
   );
 
   const callBackup = useCallback(() => {
     if (!home) return;
     postOnX(
-      `${home.flag} ${home.name} needs backup.\n${describeStanding(rankedCountries, home.code)}.\n\nOne tap to attack, a new winner every hour. @${X_HANDLE}`,
+      `${home.flag} ${t("{country} needs backup.", { country: home.name })}\n${describeStanding(t, rankedCountries, home.code)}.\n\n${t("One tap to attack, a new winner every hour.")} @${X_HANDLE}`,
       warPath(home),
     );
-  }, [home, rankedCountries]);
+  }, [home, rankedCountries, t]);
   const complaintRank = useMemo(() => {
     if (!certificate) return 0;
     const own = countComplaints(reasonsByCountry[certificate.country.code]);
@@ -658,16 +671,15 @@ export default function HomePage() {
         ? [
             {
               id: newComplaint.id,
-              name: newComplaint.name ?? "Someone",
+              name: newComplaint.name ?? t("Someone"),
               countryCode: newComplaint.countryCode,
               body:
                 newComplaint.note ??
-                getComplaintReason(newComplaint.reason)?.label ??
-                "Had enough",
+                t(getComplaintReason(newComplaint.reason)?.label ?? "Had enough"),
             },
           ]
         : [],
-    [newComplaint],
+    [newComplaint, t],
   );
   // What people say pops up over the globe: the last few at first, then each
   // new one. New complaints do the same, after the chat had its turn.
@@ -927,7 +939,7 @@ export default function HomePage() {
       {mounted.has("search") ? (
         <CountrySearchModal
           open={search.open}
-          title={SEARCH_TITLES[search.mode]}
+          title={t(SEARCH_TITLES[search.mode])}
           onClose={closeSearch}
           scoresByCode={scoresByCode}
           hereCode={search.mode === "target" ? null : (located?.code ?? null)}

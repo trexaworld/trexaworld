@@ -12,12 +12,13 @@ import {
 } from "react";
 import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 
+import { useT } from "@/components/LanguageProvider";
 import { onlineLabel } from "@/components/OnlineCount";
 import { Flag } from "@/components/Flag";
 import { NicknameForm } from "@/components/NicknameForm";
 import type { ShownPlayer } from "@/components/PlayerSheet";
 import { Sheet, SheetTitle } from "@/components/Sheet";
-import { COUNTRIES, getCountryByCode, originLabel } from "@/data/countries";
+import { COUNTRIES, getCountryByCode } from "@/data/countries";
 import { useChat } from "@/hooks/useChat";
 import { CHAT_MAX_LENGTH } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
@@ -52,6 +53,7 @@ const MessageRow = memo(function MessageRow({
   message: ChatMessage;
   onShowPlayer: (player: ShownPlayer | null) => void;
 }) {
+  const t = useT();
   const showPlayer = () =>
     onShowPlayer({
       name: message.name,
@@ -74,14 +76,14 @@ const MessageRow = memo(function MessageRow({
           <button
             type="button"
             onClick={showPlayer}
-            aria-label={`About ${message.name}`}
+            aria-label={t("About {name}", { name: message.name })}
             className="press -my-2 flex min-w-0 items-center py-2 font-semibold"
           >
             <span className="truncate">{message.name}</span>
             <ChevronRight className="h-3 w-3 shrink-0" strokeWidth={2.8} />
           </button>
           <span className="shrink-0">
-            {formatRelativeTime(message.createdAt)}
+            {formatRelativeTime(t, message.createdAt)}
           </span>
         </p>
         <p className="mt-0.5 w-fit max-w-full rounded-[20px] bg-cell px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-ink">
@@ -97,16 +99,21 @@ const ComplaintRow = memo(function ComplaintRow({
 }: {
   event: VoteEvent;
 }) {
+  const t = useT();
   const country = getCountryByCode(event.countryCode);
   if (!country) return null;
+  const origin = event.originCode && getCountryByCode(event.originCode);
   return (
     <li className="rise-in truncate px-4 py-1.5 text-center text-[12px] text-sub">
       <Flag country={country} />{" "}
       {event.number ? `${formatComplaintNumber(event.number)}: ` : ""}
-      {event.name ? `${event.name} from ` : ""}
-      {country.name}
-      {originLabel(event.originCode) ? ` (${originLabel(event.originCode)})` : ""}{" "}
-      {complaintFeedText(event)}
+      {event.name
+        ? t("{name} from {country}", { name: event.name, country: country.name })
+        : country.name}
+      {origin
+        ? ` (${t("connected from {country}", { country: `${origin.flag} ${origin.name}` })})`
+        : ""}{" "}
+      {complaintFeedText(t, event)}
     </li>
   );
 });
@@ -144,6 +151,7 @@ function Composer({
   onClearError: () => void;
   onSend: ReturnType<typeof useChat>["send"];
 }) {
+  const t = useT();
   const [body, setBody] = useState("");
   const [isRenaming, setIsRenaming] = useState(false);
   const [pickedCountry, setPickedCountry] = useState(() =>
@@ -170,12 +178,12 @@ function Composer({
           htmlFor="chat-nickname"
           className="block px-2 pb-2 text-[15px] font-semibold text-ink"
         >
-          {nickname ? "Change your nickname" : "Pick a nickname to join in"}
+          {nickname ? t("Change your nickname") : t("Pick a nickname to join in")}
         </label>
         <NicknameForm
           id="chat-nickname"
           current={nickname}
-          action={nickname ? "Save" : "Join"}
+          action={nickname ? t("Save") : t("Join")}
           onClaim={onClaimNickname}
           onDone={() => {
             setIsRenaming(false);
@@ -193,14 +201,14 @@ function Composer({
     >
       {error ? (
         <p role="alert" className="px-2 pb-2 text-[13px] text-accent-text">
-          {error}
+          {t(error)}
         </p>
       ) : null}
       <div className="flex items-center gap-2">
         <label className="press relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cell text-[24px] leading-none hover:bg-fill-strong">
           <Flag country={country} />
           <select
-            aria-label="Your country"
+            aria-label={t("Your country")}
             value={country?.code ?? ""}
             onChange={(event) => {
               setPickedCountry(event.target.value);
@@ -208,7 +216,7 @@ function Composer({
             }}
             className="absolute inset-0 cursor-pointer text-[16px] opacity-0"
           >
-            <option value="">No country</option>
+            <option value="">{t("No country")}</option>
             {COUNTRIES.map((option) => (
               <option key={option.code} value={option.code}>
                 {option.flag} {option.name}
@@ -224,8 +232,8 @@ function Composer({
               if (error) onClearError();
             }}
             maxLength={CHAT_MAX_LENGTH}
-            placeholder="Vent here"
-            aria-label="Message"
+            placeholder={t("Vent here")}
+            aria-label={t("Message")}
             autoComplete="off"
             enterKeyHint="send"
             className="min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-sub"
@@ -235,7 +243,7 @@ function Composer({
             disabled={!canSend}
             // Keeps the keyboard up, so the next message can follow at once.
             onMouseDown={(event) => event.preventDefault()}
-            aria-label={seconds > 0 ? `Wait ${seconds} seconds` : "Send"}
+            aria-label={seconds > 0 ? t("Wait {seconds} seconds", { seconds }) : t("Send")}
             className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-semibold text-white tabular-nums disabled:bg-fill-strong disabled:text-sub"
           >
             {seconds > 0 ? (
@@ -251,7 +259,7 @@ function Composer({
         onClick={() => setIsRenaming(true)}
         className="press mt-1 flex h-8 items-center px-2 text-[13px] text-sub"
       >
-        Chatting as&nbsp;<span className="font-semibold text-ink">{nickname}</span>
+        {t("Chatting as")}&nbsp;<span className="font-semibold text-ink">{nickname}</span>
       </button>
     </form>
   );
@@ -287,6 +295,7 @@ function ChatDrawerComponent({
   onNicknameNeeded: () => void;
   onShowPlayer: (player: ShownPlayer | null) => void;
 }) {
+  const t = useT();
   const chat = useChat(open, onNicknameNeeded);
   const lastSeq = chat.messages.at(-1)?.seq ?? 0;
   useEffect(() => {
@@ -384,6 +393,7 @@ function ChatDrawerComponent({
       isNearBottomRef.current = true;
       return chat.send(input);
     },
+     
     // eslint-disable-next-line react-hooks/exhaustive-deps -- send is stable
     [chat.send],
   );
@@ -394,14 +404,14 @@ function ChatDrawerComponent({
       instant={instant}
       isTab
       onClose={onClose}
-      label="World chat"
+      label={t("World chat")}
       header={
         <SheetTitle
-          title="Chat"
+          title={t("Chat")}
           subtitle={
             activeUsers > 0
-              ? onlineLabel(activeUsers)
-              : "The whole world in one room"
+              ? onlineLabel(t, activeUsers)
+              : t("The whole world in one room")
           }
         />
       }
@@ -416,14 +426,14 @@ function ChatDrawerComponent({
           {feed.length === 0 && chat.isLoaded ? (
             <div className="m-auto px-8 text-center">
               <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
-                Nobody is venting yet
+                {t("Nobody is venting yet")}
               </p>
               <p className="mt-1 text-[15px] text-sub">
-                Go first. Roast the AI, not the people.
+                {t("Go first. Roast the AI, not the people.")}
               </p>
             </div>
           ) : (
-            <ul role="log" aria-label="Messages" className="mt-auto">
+            <ul role="log" aria-label={t("Messages")} className="mt-auto">
               {feed.map((item) =>
                 item.kind === "message" ? (
                   <MessageRow
@@ -448,7 +458,7 @@ function ChatDrawerComponent({
           )}
         >
           <ArrowDown className="h-3.5 w-3.5" strokeWidth={2.5} />
-          New messages
+          {t("New messages")}
         </button>
       </div>
       <Composer

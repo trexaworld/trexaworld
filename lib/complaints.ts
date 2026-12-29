@@ -1,3 +1,4 @@
+import type { Translate } from "@/lib/languages/translate";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import { ROUND_MS } from "@/lib/rounds";
 
@@ -83,12 +84,14 @@ export function complaintAuthorPrefix(name: string | null): string {
 }
 
 /** Finishes "Emir from Türkiye …", quoting the visitor when they wrote it. */
-export function complaintFeedText(event: {
+export function complaintFeedText(
+  t: Translate,
+  event: {
   reason: string | null;
   note: string | null;
 }): string {
-  if (event.note) return `says “${event.note}”`;
-  return getComplaintReason(event.reason)?.feed ?? "filed a complaint";
+  if (event.note) return t("says “{note}”", { note: event.note });
+  return t(getComplaintReason(event.reason)?.feed ?? "filed a complaint");
 }
 
 export interface FiledComplaint {

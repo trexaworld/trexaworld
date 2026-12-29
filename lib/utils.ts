@@ -1,6 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+import type { Translate } from "@/lib/languages/translate";
+
 /**
  * Merges Tailwind CSS utility classes deterministically with tailwind-merge.
  */
@@ -86,13 +88,15 @@ export function scoreToHeatColor(
   return mixToHex(from, to, heat < 1 ? heat : heat - 1);
 }
 
-export function formatRelativeTime(iso: string): string {
+export function formatRelativeTime(t: Translate, iso: string): string {
   const delta = Date.now() - Date.parse(iso);
   if (!Number.isFinite(delta)) return "";
-  if (delta < 45_000) return "now";
-  if (delta < 3_600_000) return `${Math.max(1, Math.floor(delta / 60_000))}m`;
-  if (delta < 86_400_000) return `${Math.floor(delta / 3_600_000)}h`;
-  return `${Math.floor(delta / 86_400_000)}d`;
+  if (delta < 45_000) return t("now");
+  if (delta < 3_600_000) {
+    return t("{minutes}m", { minutes: Math.max(1, Math.floor(delta / 60_000)) });
+  }
+  if (delta < 86_400_000) return t("{hours}h", { hours: Math.floor(delta / 3_600_000) });
+  return t("{days}d", { days: Math.floor(delta / 86_400_000) });
 }
 
 /** Lowercase without accents, so "turkiye" finds "Türkiye". */

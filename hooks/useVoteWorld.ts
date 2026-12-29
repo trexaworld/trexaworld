@@ -10,6 +10,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 
+import { useT } from "@/components/LanguageProvider";
 import type { CountryVoteVisual } from "@/components/WorldGlobe";
 import {
   COUNTRIES,
@@ -224,6 +225,7 @@ async function post<T>(
 }
 
 export function useVoteWorld(theme: ThemeMode) {
+  const t = useT();
   const [shared, setShared] = useState<SharedWorld | null>(null);
   const [online, setOnline] = useState<number | null>(null);
   const [nextComplaintAt, waitToComplain] = useWait(NEXT_COMPLAINT_KEY);
@@ -463,7 +465,7 @@ export function useVoteWorld(theme: ThemeMode) {
       if (nextAt) waitToComplain(nextAt);
       if (soonerAt) waitToAttack(soonerAt);
       if (!complaint) {
-        toast.error(error ?? "Couldn't file your complaint. Ironic.");
+        toast.error(t(error ?? "Couldn't file your complaint. Ironic."));
         return null;
       }
       const id = `own-${complaint.number}`;
@@ -471,7 +473,7 @@ export function useVoteWorld(theme: ThemeMode) {
       addNews({ complaints: [{ ...complaint, id, votedAt }] });
       return complaint;
     },
-    [addNews, isBusy, waitToAttack, waitToComplain],
+    [addNews, isBusy, waitToAttack, waitToComplain, t],
   );
 
   const attack = useCallback(
@@ -489,7 +491,7 @@ export function useVoteWorld(theme: ThemeMode) {
       if (code === NICKNAME_NEEDED) return NICKNAME_NEEDED;
       if (nextAt) waitToAttack(nextAt);
       if (!made) {
-        toast.error(error ?? "The attack didn't launch. Try again.");
+        toast.error(t(error ?? "The attack didn't launch. Try again."));
         return null;
       }
       addNews({ attacks: [made] });
@@ -497,7 +499,7 @@ export function useVoteWorld(theme: ThemeMode) {
       launch(made, true, true);
       return made;
     },
-    [addNews, isBusy, launch, waitToAttack],
+    [addNews, isBusy, launch, waitToAttack, t],
   );
 
   return {

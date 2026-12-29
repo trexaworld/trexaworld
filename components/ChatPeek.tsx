@@ -3,6 +3,7 @@
 import { memo, useEffect, useEffectEvent } from "react";
 import { Megaphone, MessageCircle } from "lucide-react";
 
+import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { getCountryByCode } from "@/data/countries";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,7 @@ function ChatPeekComponent({
   onOpen: () => void;
   onDone: () => void;
 }) {
+  const t = useT();
   const { title, action, Icon } = KINDS[kind];
   const finish = useEffectEvent(onDone);
   useEffect(() => {
@@ -48,11 +50,11 @@ function ChatPeekComponent({
       <button
         type="button"
         onClick={onOpen}
-        aria-label={action}
+        aria-label={t(action)}
         className="chat-bubble pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[13px] leading-none font-semibold text-white"
       >
         <Icon className="h-3.5 w-3.5" strokeWidth={2.6} />
-        {title}
+        {t(title)}
       </button>
       {messages.map((message, index) => (
           <span

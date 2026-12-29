@@ -3,12 +3,13 @@
 import { memo, useEffect, useEffectEvent, useRef } from "react";
 import { Globe as GlobeIcon, Minus, Plus } from "lucide-react";
 
+import { useT } from "@/components/LanguageProvider";
 import { flagPosition } from "@/components/Flag";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import type { ThemeMode } from "@/hooks/useTheme";
 import type { AttackStream } from "@/lib/attackStream";
 import { Globe } from "@/lib/globe";
-import { formatCompactNumber } from "@/lib/utils";
+
 
 export const GLOBE_DATA_URL = "/globe.bin";
 
@@ -95,6 +96,7 @@ function WorldGlobeComponent({
   onReady,
   onExplore,
 }: WorldGlobeProps) {
+  const t = useT();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const globeRef = useRef<Globe | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
@@ -117,12 +119,12 @@ function WorldGlobeComponent({
       const { votes = 0, hits = 0 } = countryVisuals[country.code] ?? {};
       const points =
         votes === 0
-          ? "No points"
-          : `${formatCompactNumber(votes)} ${votes === 1 ? "point" : "points"}`;
+          ? t("No points")
+          : t("{n} point|{n} points", { n: votes });
       const label =
         hits === 0
           ? points
-          : `${points}, hit ${hits === 1 ? "once" : `${formatCompactNumber(hits)} times`}`;
+          : `${points}, ${t("hit once|hit {n} times", { n: hits })}`;
       const [title, detail] = tooltip.children;
       const [flag, name] = title?.children ?? [];
       if (flag instanceof HTMLElement && name && detail && tooltip.dataset.key !== `${country.code}${label}`) {
@@ -265,7 +267,7 @@ function WorldGlobeComponent({
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label="Globe of the war between countries"
+        aria-label={t("Globe of the war between countries")}
         className="fixed inset-0 h-full w-full touch-none bg-ground select-none"
       />
       <div
@@ -282,12 +284,12 @@ function WorldGlobeComponent({
       {/* Phones pinch; a mouse needs buttons. */}
       <div
         role="group"
-        aria-label="Globe controls"
+        aria-label={t("Globe controls")}
         className="surface fixed right-6 bottom-7 z-20 hidden flex-col overflow-hidden rounded-full lg:flex"
       >
         <button
           type="button"
-          aria-label="Zoom in"
+          aria-label={t("Zoom in")}
           onClick={() => globeRef.current?.zoomBy(1.7)}
           className={CONTROL}
         >
@@ -295,7 +297,7 @@ function WorldGlobeComponent({
         </button>
         <button
           type="button"
-          aria-label="Zoom out"
+          aria-label={t("Zoom out")}
           onClick={() => globeRef.current?.zoomBy(1 / 1.7)}
           className={CONTROL}
         >
@@ -303,7 +305,7 @@ function WorldGlobeComponent({
         </button>
         <button
           type="button"
-          aria-label="Show the whole globe"
+          aria-label={t("Show the whole globe")}
           onClick={() => globeRef.current?.goHome(homeLongitude)}
           className={CONTROL}
         >

@@ -2,6 +2,7 @@
 
 import { memo, useState } from "react";
 
+import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { OldNames } from "@/components/OldNames";
 import { Sheet, SheetBody } from "@/components/Sheet";
@@ -24,6 +25,7 @@ function PlayerSheetComponent({
   player: ShownPlayer | null;
   onClose: () => void;
 }) {
+  const t = useT();
   // Keep showing them while the sheet slides away.
   const [shown, setShown] = useState(player);
   if (player && player !== shown) setShown(player);
@@ -49,7 +51,7 @@ function PlayerSheetComponent({
               {shown.name}
             </h2>
             <p className="truncate text-[15px] text-sub">
-              {country ? `Fights for ${country.name}` : "No side yet"}
+              {country ? t("Fights for {country}", { country: country.name }) : t("No side yet")}
             </p>
           </div>
         </div>
@@ -58,7 +60,7 @@ function PlayerSheetComponent({
       <SheetBody className="space-y-2.5 pt-1 pb-6">
         {origin ? (
           <p className="rounded-[24px] bg-cell px-4 py-3.5 text-[15px] text-ink">
-            <Flag country={origin} /> Really in {origin.name}
+            <Flag country={origin} /> {t("Really in {country}", { country: origin.name })}
           </p>
         ) : null}
         <OldNames key={query} url={`/api/chat/names?${query}`} />

@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/LanguageProvider";
 
 const DISMISS_VELOCITY = 0.45; // px per ms
 const DRAG_SLOP_PX = 6;
@@ -46,6 +47,7 @@ export function Sheet({
   children,
   className,
 }: SheetProps) {
+  const t = useT();
   const sheetRef = useRef<HTMLElement | null>(null);
   const scrimRef = useRef<HTMLDivElement | null>(null);
 
@@ -240,7 +242,7 @@ export function Sheet({
             <button
               type="button"
               onClick={onClose}
-              aria-label={`Close ${label}`}
+              aria-label={t("Close {what}", { what: label })}
               className="press -mt-1 flex h-12 w-12 shrink-0 cursor-pointer lg:mt-0 items-center justify-center rounded-full bg-fill-strong text-ink"
             >
               <X className="h-6 w-6" strokeWidth={2.6} />

@@ -8,6 +8,7 @@ import {
   Trophy,
 } from "lucide-react";
 
+import { useT } from "@/components/LanguageProvider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { cn } from "@/lib/utils";
 
@@ -40,6 +41,7 @@ function FloatingDockComponent({
   activeTab: DockTabId;
   onTabChange: (tab: DockTabId) => void;
 }) {
+  const t = useT();
   const activeIndex = DOCK_ITEMS.findIndex((item) => item.id === activeTab);
 
   return (
@@ -70,7 +72,7 @@ function FloatingDockComponent({
               )}
             >
               <Icon className="h-[22px] w-[22px]" strokeWidth={2} />
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>

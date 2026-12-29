@@ -3,6 +3,7 @@
 import { memo, useState } from "react";
 import { Loader2 } from "lucide-react";
 
+import { useT } from "@/components/LanguageProvider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Flag } from "@/components/Flag";
 import { CooldownText } from "@/components/CooldownText";
@@ -71,6 +72,7 @@ function CountryDrawerComponent({
   onHolderClick: () => void;
   onComplain: () => void;
 }) {
+  const t = useT();
   const current = { country: selected, score, rank, attacks, hits, standing, complaint };
   // Keep showing the last country while the sheet slides away.
   const [shown, setShown] = useState(current);
@@ -119,7 +121,7 @@ function CountryDrawerComponent({
               {formatCompactNumber(shown.score)}
             </p>
             <p className="mt-1.5 text-[13px] text-sub">
-              {shown.rank > 0 ? `Rank #${shown.rank}` : "Unranked"}
+              {shown.rank > 0 ? t("Rank #{rank}", { rank: String(shown.rank) }) : t("Unranked")}
             </p>
           </div>
         </div>
@@ -129,11 +131,14 @@ function CountryDrawerComponent({
         <dl className="mb-1 divide-y divide-line rounded-[20px] bg-fill px-4 text-[15px] leading-snug tabular-nums">
           {[
             {
-              label: "This hour",
-              value: `${formatCompactNumber(shown.attacks)} ${shown.attacks === 1 ? "attack" : "attacks"}, hit ${formatCompactNumber(shown.hits)}×`,
+              label: t("This hour"),
+              value: t("{n} attack, hit {hits}×|{n} attacks, hit {hits}×", {
+                n: shown.attacks,
+                hits: shown.hits,
+              }),
             },
             ...(shown.complaint
-              ? [{ label: "Complains about", value: shown.complaint }]
+              ? [{ label: t("Complains about"), value: shown.complaint }]
               : []),
           ].map(({ label, value }) => (
             <div key={label} className="flex justify-between gap-4 py-2.5">
@@ -146,30 +151,33 @@ function CountryDrawerComponent({
         </dl>
         {isOwn ? (
           <p className="px-4 pb-1 text-center text-[15px] text-pretty text-ink">
-            {isHome ? "This is your country" : `You are in ${country.name}`}, so you
-            can&apos;t attack it.
+            {isHome
+              ? t("This is your country, so you can't attack it.")
+              : t("You are in {country}, so you can't attack it.", {
+                  country: country.name,
+                })}
           </p>
         ) : null}
         {!home ? (
           <>
             <button type="button" onClick={() => onJoin(country)} className={PRIMARY}>
-              Fight for {country.name}
+              {t("Fight for {country}", { country: country.name })}
             </button>
             <p className="px-4 text-center text-[13px] text-sub">
-              Attack other countries. The highest score wins every hour.
+              {t("Attack other countries. The highest score wins every hour.")}
             </p>
           </>
         ) : nextAttackAt ? (
           <>
             <p className="pt-2 text-center text-[15px] text-sub">
-              Reloading. Attack again in
+              {t("Reloading. Attack again in")}
             </p>
             <p className="pb-4 text-center text-[44px] leading-none font-bold tracking-tight text-accent-text tabular-nums">
               <CooldownText endsAt={nextAttackAt} />
             </p>
             {canComplain ? (
               <button type="button" onClick={onComplain} className={PRIMARY}>
-                Complain, skip {COMPLAINT_SAVES_SECONDS} seconds
+                {t("Complain, skip {seconds} seconds", { seconds: COMPLAINT_SAVES_SECONDS })}
               </button>
             ) : null}
             <div className="flex gap-2">
@@ -177,23 +185,25 @@ function CountryDrawerComponent({
                 <button
                   type="button"
                   onClick={onHolderClick}
-                  aria-label={`Hold $${HOLDER_MIN_USD} of ${COIN_TICKER} and attack every ${HOLDER_COOLDOWN_SECONDS} seconds`}
+                  aria-label={t("Hold ${usd} of {coin} and attack every {seconds} seconds", { usd: HOLDER_MIN_USD, coin: COIN_TICKER, seconds: HOLDER_COOLDOWN_SECONDS })}
                   className={SECONDARY}
                 >
                   <BrandLogo size={28} className="-ml-1 shrink-0 rounded-full" />
                   <span className="whitespace-nowrap">
-                    Drop {COOLDOWN_SECONDS - HOLDER_COOLDOWN_SECONDS}s
+                    {t("Drop {seconds}s", {
+                      seconds: COOLDOWN_SECONDS - HOLDER_COOLDOWN_SECONDS,
+                    })}
                   </span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={onCallBackup}
-                aria-label="Call for backup on X"
+                aria-label={t("Call for backup on X")}
                 className={SECONDARY}
               >
                 <XLogo className="h-[18px] w-[18px] shrink-0" />
-                {isHolder ? "Call for backup" : "Backup"}
+                {isHolder ? t("Call for backup") : t("Backup")}
               </button>
             </div>
           </>
@@ -206,18 +216,24 @@ function CountryDrawerComponent({
               className={PRIMARY}
             >
               {isBusy ? (
-                <Loader2 className="h-5 w-5 animate-spin" aria-label="Attacking" />
+                <Loader2 className="h-5 w-5 animate-spin" aria-label={t("Attacking")} />
               ) : enemy ? (
-                <>
-                  Attack <Flag country={enemy} /> {enemy.name}
-                </>
+                <span>
+                  {t.rich("Attack {flag} {country}", {
+                    flag: <Flag country={enemy} />,
+                    country: enemy.name,
+                  })}
+                </span>
               ) : (
-                "Pick who to attack"
+                t("Pick who to attack")
               )}
             </button>
             <p className="px-4 text-center text-[13px] text-sub">
-              +{ATTACK_POINTS} for {home.name}, −1 for{" "}
-              {enemy ? enemy.name : "your target"}
+              {t("+{points} for {country}, −1 for {target}", {
+                points: ATTACK_POINTS,
+                country: home.name,
+                target: enemy ? enemy.name : t("your target"),
+              })}
             </p>
           </>
         )}
@@ -227,7 +243,7 @@ function CountryDrawerComponent({
             onClick={() => onJoin(country)}
             className="press min-h-[44px] w-full rounded-full text-[15px] text-accent-text"
           >
-            Fight for {country.name} instead
+            {t("Fight for {country} instead", { country: country.name })}
           </button>
         ) : null}
       </SheetBody>

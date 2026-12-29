@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 
+import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { NicknameForm } from "@/components/NicknameForm";
 import { OldNames } from "@/components/OldNames";
@@ -36,15 +37,16 @@ function ProfileSheetComponent({
   onGoBack: () => void;
   onToggleTheme: () => void;
 }) {
+  const t = useT();
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      label="You"
+      label={t("You")}
       header={
         <SheetTitle
-          title={nickname ?? "You"}
-          subtitle={nickname ? "Everyone sees this" : "Pick a nickname to play"}
+          title={nickname ?? t("You")}
+          subtitle={nickname ? t("Everyone sees this") : t("Pick a nickname to play")}
         />
       }
     >
@@ -53,7 +55,7 @@ function ProfileSheetComponent({
           key={nickname}
           id="profile-nickname"
           current={nickname}
-          action="Save"
+          action={t("Save")}
           onClaim={onClaim}
           onDone={onSaved}
         />
@@ -61,7 +63,7 @@ function ProfileSheetComponent({
           <OldNames
             key={`old-${nickname}`}
             url="/api/nickname?names=1"
-            note="Everyone can see these."
+            note={t("Everyone can see these.")}
           />
         ) : null}
         <div className="rounded-[24px] bg-cell p-4">
@@ -70,9 +72,9 @@ function ProfileSheetComponent({
               <Flag country={home} isLarge />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] text-sub">You fight for</span>
+              <span className="block text-[13px] text-sub">{t("You fight for")}</span>
               <span className="block truncate text-[17px] leading-tight font-semibold text-ink">
-                {home?.name ?? "Nobody yet"}
+                {home?.name ?? t("Nobody yet")}
               </span>
             </span>
             <button
@@ -80,21 +82,23 @@ function ProfileSheetComponent({
               onClick={onPickCountry}
               className="press h-11 shrink-0 rounded-full bg-fill px-4 text-[15px] font-semibold text-ink"
             >
-              Change
+              {t("Change")}
             </button>
           </div>
           {origin ? (
             <>
               <p className="pt-3 text-[15px] leading-snug text-pretty text-sub">
-                You are in <Flag country={origin} /> {origin.name}. Everyone sees that
-                too.
+                {t.rich("You are in {flag} {country}. Everyone sees that too.", {
+                  flag: <Flag country={origin} />,
+                  country: origin.name,
+                })}
               </p>
               <button
                 type="button"
                 onClick={onGoBack}
                 className="press mt-3 h-11 w-full rounded-full bg-fill px-4 text-[15px] font-semibold text-ink"
               >
-                Fight for {origin.name} again
+                {t("Fight for {country} again", { country: origin.name })}
               </button>
             </>
           ) : null}
@@ -106,7 +110,7 @@ function ProfileSheetComponent({
           onClick={onToggleTheme}
           className="flex h-14 w-full cursor-pointer items-center justify-between rounded-[24px] bg-cell px-4 text-[17px] text-ink"
         >
-          Dark mode
+          {t("Dark mode")}
           <span
             aria-hidden="true"
             className={cn(

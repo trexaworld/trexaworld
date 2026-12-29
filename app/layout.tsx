@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 
+import { OPEN_IN_LANGUAGE } from "@/lib/languages/list";
 import { BRAND_DESCRIPTION, BRAND_NAME, X_HANDLE } from "@/lib/brand";
 
 import "./globals.css";
@@ -98,8 +99,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       style={{ colorScheme: "dark" }}
     >
       <head>
-        {/* Before the first paint, so the page never changes colour while it opens. */}
-        <script dangerouslySetInnerHTML={{ __html: OPEN_BY_DAY }} />
+        {/* Before the first paint, so the page never changes colour or language while it opens. */}
+        <script dangerouslySetInnerHTML={{ __html: OPEN_BY_DAY + OPEN_IN_LANGUAGE }} />
         <link rel="preload" href="/flags.webp" as="image" />
         <link
           rel="preload"

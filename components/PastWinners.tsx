@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { ChevronRight } from "lucide-react";
 
+import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { getCountryByCode } from "@/data/countries";
 import type { RoundWinner } from "@/lib/rounds";
@@ -8,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const WINNERS_SHOWN = 5;
 
-const WON_AT = new Intl.DateTimeFormat("en", { hour: "numeric" });
+
 
 /** Who won the last hours, newest first; opens the whole list. */
 function PastWinnersComponent({
@@ -21,6 +22,8 @@ function PastWinnersComponent({
   onOpen: () => void;
   className?: string;
 }) {
+  const t = useT();
+  const wonAt = new Intl.DateTimeFormat(t.language, { hour: "numeric" });
   const past = winners
     .slice(0, WINNERS_SHOWN)
     .flatMap(({ startsAt, countryCode }) => {
@@ -32,14 +35,14 @@ function PastWinnersComponent({
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Past winners: ${past.map(({ country }) => country.name).join(", ")}`}
+      aria-label={`${t("Past winners")}: ${past.map(({ country }) => country.name).join(", ")}`}
       className={cn(
         "press flex h-12 items-center gap-1.5 text-[13px] leading-none text-sub",
         className,
       )}
     >
       <span className="flex flex-1 items-center font-semibold whitespace-nowrap text-ink">
-        {past.length === 1 ? "Last winner" : "Past winners"}
+        {past.length === 1 ? t("Last winner") : t("Past winners")}
         <ChevronRight className="h-3.5 w-3.5 text-sub" strokeWidth={2.6} />
       </span>
       {past.map(({ startsAt, country }, index) => (
@@ -55,7 +58,7 @@ function PastWinnersComponent({
           </span>
           {/* The hour it won, as the visitor's clock says it. */}
           <span className="text-[11px] whitespace-nowrap tabular-nums">
-            {WON_AT.format(Date.parse(startsAt))}
+            {wonAt.format(Date.parse(startsAt))}
           </span>
         </span>
       ))}

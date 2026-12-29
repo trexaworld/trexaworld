@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 
 import { CHAT_NAME_MAX_LENGTH, CHAT_NAME_MIN_LENGTH } from "@/lib/chatLimits";
+import { useT } from "@/components/LanguageProvider";
 
 /** Used by the chat and by the first complaint. */
 export function NicknameForm({
@@ -19,6 +20,7 @@ export function NicknameForm({
   onClaim: (name: string) => Promise<string | null>;
   onDone: () => void;
 }) {
+  const t = useT();
   const [draft, setDraft] = useState(current ?? "");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -45,8 +47,8 @@ export function NicknameForm({
             setError(null);
           }}
           maxLength={CHAT_NAME_MAX_LENGTH}
-          placeholder="Nickname"
-          aria-label="Nickname"
+          placeholder={t("Nickname")}
+          aria-label={t("Nickname")}
           autoComplete="off"
           autoCapitalize="off"
           enterKeyHint="done"
@@ -58,7 +60,7 @@ export function NicknameForm({
           className="press flex h-11 min-w-20 shrink-0 items-center justify-center rounded-full bg-accent px-5 text-[15px] font-semibold text-white disabled:bg-fill-strong disabled:text-sub"
         >
           {isSaving ? (
-            <Loader2 className="h-5 w-5 animate-spin" aria-label="Saving" />
+            <Loader2 className="h-5 w-5 animate-spin" aria-label={t("Saving")} />
           ) : (
             action
           )}
@@ -68,10 +70,12 @@ export function NicknameForm({
         role={error ? "alert" : undefined}
         className={`px-5 pt-2 text-[13px] ${error ? "text-accent-text" : "text-sub"}`}
       >
-        {error ??
-          (current
-            ? "First come, first served. Anyone can take your old one."
-            : "First come, first served. You can change it later.")}
+        {t(
+          error ??
+            (current
+              ? "First come, first served. Anyone can take your old one."
+              : "First come, first served. You can change it later."),
+        )}
       </p>
     </form>
   );

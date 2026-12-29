@@ -1,3 +1,7 @@
+"use client";
+
+import { useT } from "@/components/LanguageProvider";
+
 /** One choice out of a few, as on iOS. */
 export function Segments<Id extends string>({
   label,
@@ -10,6 +14,7 @@ export function Segments<Id extends string>({
   value: Id;
   onChange: (id: Id) => void;
 }) {
+  const t = useT();
   const index = options.findIndex(({ id }) => id === value);
   return (
     <div role="tablist" aria-label={label} className="relative mb-4 flex rounded-full bg-fill p-1">
@@ -30,7 +35,7 @@ export function Segments<Id extends string>({
           onClick={() => onChange(option.id)}
           className="relative min-h-[40px] flex-1 basis-0 cursor-pointer rounded-full text-[15px] font-semibold text-ink"
         >
-          {option.label}
+          {t(option.label)}
         </button>
       ))}
     </div>

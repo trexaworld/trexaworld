@@ -2,6 +2,7 @@
 
 import { memo, useEffect } from "react";
 
+import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import type { CountryDefinition } from "@/data/countries";
 
@@ -15,6 +16,7 @@ function WelcomeFlagComponent({
   country: CountryDefinition;
   onDone: () => void;
 }) {
+  const t = useT();
   useEffect(() => {
     const timer = window.setTimeout(onDone, SHOWN_MS);
     return () => window.clearTimeout(timer);
@@ -33,13 +35,13 @@ function WelcomeFlagComponent({
         <Flag country={country} isLarge />
       </span>
       <span className="welcome-text mt-4 block text-[17px] text-sub">
-        You are fighting for
+        {t("You are fighting for")}
       </span>
       <span className="welcome-text block text-[44px] leading-tight font-bold tracking-[-0.03em] text-balance text-ink">
         {country.name}
       </span>
       <span className="welcome-text mt-3 block text-[17px] leading-snug text-balance text-sub">
-        One attack a minute. The top country wins the hour.
+        {t("One attack a minute. The top country wins the hour.")}
       </span>
     </button>
   );

@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useT } from "@/components/LanguageProvider";
 
-const READY_TITLE = "Attack ready! · Misanthropic";
+const BRAND = "Misanthropic";
 
 /**
  * Says when the wait is over: in the tab's title for whoever went elsewhere, and
  * with a short buzz on phones that can.
  */
 export function useReadyAlert(nextAttackAt: string | null) {
+  const t = useT();
   const wasWaiting = useRef(false);
 
   useEffect(() => {
@@ -23,12 +25,12 @@ export function useReadyAlert(nextAttackAt: string | null) {
       return;
     }
     const usual = document.title;
-    document.title = READY_TITLE;
+    document.title = `${t("Attack ready!")} · ${BRAND}`;
     const restore = () => {
       document.title = usual;
       document.removeEventListener("visibilitychange", restore);
     };
     document.addEventListener("visibilitychange", restore);
     return restore;
-  }, [nextAttackAt]);
+  }, [nextAttackAt, t]);
 }

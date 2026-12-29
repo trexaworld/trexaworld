@@ -1869,10 +1869,26 @@ export function getCountryByIso2(code: string): CountryDefinition | undefined {
   return COUNTRIES_BY_ISO2.get(code.trim().toUpperCase());
 }
 
-/** Shown whenever somebody plays for a country they are not connected from. */
-export function originLabel(code: string | null | undefined): string | null {
-  const country = code ? getCountryByCode(code) : undefined;
-  return country ? `connected from ${country.flag} ${country.name}` : null;
+const ENGLISH_NAMES = new Map(COUNTRIES.map(({ code, name }) => [code, name]));
+
+/** So a search finds a country by its English name too. */
+export const englishName = (code: string) => ENGLISH_NAMES.get(code) ?? "";
+
+/** The browser knows every country in every language. For the whole visit. */
+export function nameCountriesIn(language: string) {
+  if (language === "en") return;
+  const names = new Intl.DisplayNames(language, {
+    type: "region",
+    style: "short",
+    fallback: "none",
+  });
+  for (const [code, country] of COUNTRIES_BY_ISO2) {
+    try {
+      country.name = names.of(code) ?? country.name;
+    } catch {
+      // Not a region the browser knows: the English name stays.
+    }
+  }
 }
 
 export function getCountryByCode(code: string): CountryDefinition | undefined {

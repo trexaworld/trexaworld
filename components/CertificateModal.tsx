@@ -4,6 +4,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import { Check, Download, Link2, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { useT } from "@/components/LanguageProvider";
 import { CertificateCard } from "@/components/CertificateCard";
 import { XLogo } from "@/components/XLogo";
 import { X_HANDLE } from "@/lib/brand";
@@ -28,6 +29,7 @@ function CertificateModalComponent({
   rank: number;
   onClose: () => void;
 }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const slug = complaintSlug({
@@ -54,11 +56,18 @@ function CertificateModalComponent({
     const { country, number, note } = complaint;
     const standing =
       rank > 0
-        ? `${country.flag} ${country.name} complains the #${rank} most at @${X_HANDLE}.`
-        : `${country.flag} ${country.name} is not happy, @${X_HANDLE}.`;
+        ? `${country.flag} ${t("{country} is #{rank} at complaining to {handle}.", {
+            country: country.name,
+            rank: String(rank),
+            handle: `@${X_HANDLE}`,
+          })}`
+        : `${country.flag} ${t("{country} is not happy, {handle}.", {
+            country: country.name,
+            handle: `@${X_HANDLE}`,
+          })}`;
     const quote = note ? `\n“${note}”` : "";
     postOnX(
-      `I filed complaint ${formatComplaintNumber(number)} about Anthropic.${quote}\nStatus: Ignored.\n\n${standing}\n\nWhere is your country?`,
+      `${t("I filed complaint {number} about Anthropic.", { number: formatComplaintNumber(number) })}${quote}\n${t("Status: Ignored.")}\n\n${standing}\n\n${t("Where is your country?")}`,
       `/c/${slug}`,
     );
   };
@@ -69,7 +78,7 @@ function CertificateModalComponent({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1_800);
     } catch {
-      toast.error("Couldn't copy the link.");
+      toast.error(t("Couldn't copy the link."));
     }
   };
 
@@ -87,19 +96,19 @@ function CertificateModalComponent({
           tabIndex={-1}
           role="dialog"
           aria-modal="true"
-          aria-label="Your complaint certificate"
+          aria-label={t("Your complaint certificate")}
           data-open={open}
           inert={!open}
           className="pop surface outline-none! pointer-events-auto max-h-full w-full max-w-[400px] overflow-y-auto rounded-[34px] p-3"
         >
           <div className="flex items-center justify-between py-1 pr-1 pb-3 pl-3">
             <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
-              Your complaint was filed
+              {t("Your complaint was filed")}
             </p>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={t("Close")}
               className="press flex h-9 w-9 items-center justify-center rounded-full bg-fill text-sub hover:bg-fill-strong"
             >
               <X className="h-4 w-4" strokeWidth={2.4} />
@@ -114,7 +123,7 @@ function CertificateModalComponent({
             className="press mt-3 flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-accent text-[17px] font-semibold text-white hover:bg-accent-hover"
           >
             <XLogo className="h-[18px] w-[18px]" />
-            Post it on X
+            {t("Post it on X")}
           </button>
           <div className="mt-2 flex gap-2">
             <a
@@ -123,7 +132,7 @@ function CertificateModalComponent({
               className={SECONDARY}
             >
               <Download className="h-4 w-4" strokeWidth={2.2} />
-              Save image
+              {t("Save image")}
             </a>
             <button type="button" onClick={handleCopy} className={SECONDARY}>
               {copied ? (
@@ -131,7 +140,7 @@ function CertificateModalComponent({
               ) : (
                 <Link2 className="h-4 w-4" strokeWidth={2.2} />
               )}
-              {copied ? "Copied" : "Copy link"}
+              {copied ? t("Copied") : t("Copy link")}
             </button>
           </div>
         </div>

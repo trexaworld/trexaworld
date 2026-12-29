@@ -179,7 +179,7 @@ export function checkComplaintNote(
     return { error: "Tell us a bit more. We'll ignore it properly." };
   }
   if (length > NOTE_MAX_LENGTH) {
-    return { error: `Keep it under ${NOTE_MAX_LENGTH} characters.` };
+    return { error: "That's too long. Keep it short." };
   }
   if (/@\w|(?:\d[\s().-]?){7,}/.test(note)) {
     return { error: "No handles, emails or phone numbers." };

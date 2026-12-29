@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 
+import { useT } from "@/components/LanguageProvider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { callHolder, useWallets, WalletButtons } from "@/components/WalletButtons";
 import {
@@ -11,12 +12,13 @@ import {
   type Holding,
   type Ticket,
 } from "@/lib/holder";
-import { formatCompactNumber } from "@/lib/utils";
+
 
 /** A wallet app puts its wallet into the page a moment after it opens. */
 const WALLET_COMES_WITHIN_MS = 2_000;
 
 export function VerifyWallet() {
+  const t = useT();
   const wallets = useWallets();
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,20 +35,29 @@ export function VerifyWallet() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  let title = "Prove it's your wallet";
-  let text = `One free signature and ${ticket?.name ?? "you"} can attack every ${HOLDER_COOLDOWN_SECONDS} seconds. It moves nothing and gives no access.`;
+  const seconds = HOLDER_COOLDOWN_SECONDS;
+  let title = t("Prove it's your wallet");
+  let text = t("One free signature and {name} can attack every {seconds} seconds. It moves nothing and gives no access.", {
+    name: ticket?.name ?? t("you"),
+    seconds,
+  });
   if (error) {
-    title = "Start again";
-    text = error;
+    title = t("Start again");
+    text = t(error);
   } else if (holding) {
-    title = holding.isHolder ? "Done" : "Not enough yet";
+    title = holding.isHolder ? t("Done") : t("Not enough yet");
     text = holding.isHolder
-      ? `${ticket?.name ?? "You"} can attack every ${HOLDER_COOLDOWN_SECONDS} seconds now. Go back to the site.`
-      : `This wallet needs ${formatCompactNumber(holding.missingTokens)} more coins to reach $${HOLDER_MIN_USD}. It counts by itself once it does.`;
+      ? t("{name} can attack every {seconds} seconds now. Go back to the site.", {
+          name: ticket?.name ?? t("You"),
+          seconds,
+        })
+      : t("This wallet needs {coins} more coins to reach ${usd}. It counts by itself once it does.", {
+          coins: holding.missingTokens,
+          usd: HOLDER_MIN_USD,
+        });
   } else if (wallets.length === 0 && hasWaited) {
-    title = "Open this in your wallet";
-    text =
-      "No wallet here. Copy this page's address and open it in the browser inside your wallet app.";
+    title = t("Open this in your wallet");
+    text = t("No wallet here. Copy this page's address and open it in the browser inside your wallet app.");
   }
   const isWorking = !error && !holding && !(wallets.length === 0 && hasWaited);
 
@@ -61,7 +72,7 @@ export function VerifyWallet() {
       </p>
       <div className="mt-8 w-full max-w-[340px] space-y-2.5">
         {!isWorking ? null : wallets.length === 0 || !ticket ? (
-          <Loader2 className="mx-auto h-6 w-6 animate-spin text-sub" aria-label="Loading" />
+          <Loader2 className="mx-auto h-6 w-6 animate-spin text-sub" aria-label={t("Loading")} />
         ) : (
           <WalletButtons wallets={wallets} ticket={ticket} onLinked={setHolding} />
         )}

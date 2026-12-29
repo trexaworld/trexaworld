@@ -6,6 +6,10 @@ import { getCountryByCode } from "@/data/countries";
 import type { ModerationAction, ModerationMessage } from "@/lib/chatStore";
 import { cn, formatRelativeTime } from "@/lib/utils";
 import type { WrittenComplaint } from "@/lib/voteStore";
+import { createTranslate } from "@/lib/languages/translate";
+
+/** Only the moderator sees this page. */
+const IN_ENGLISH = createTranslate("en", {});
 
 const REFRESH_MS = 10_000;
 const BUTTON =
@@ -118,7 +122,7 @@ export function ModerationPanel() {
                     <span className="font-semibold">{entry.name}</span>{" "}
                     {entry.note}{" "}
                       <span className="text-[13px] text-sub">
-                        {formatRelativeTime(entry.votedAt)}
+                        {formatRelativeTime(IN_ENGLISH, entry.votedAt)}
                       </span>
                     </p>
                     <button
@@ -155,7 +159,7 @@ export function ModerationPanel() {
                         "🌍"}{" "}
                       {message.name}
                     </span>
-                    {formatRelativeTime(message.createdAt)}
+                    {formatRelativeTime(IN_ENGLISH, message.createdAt)}
                     {message.reports > 0 ? (
                       <span className="font-semibold text-accent-text">
                         {message.reports}{" "}

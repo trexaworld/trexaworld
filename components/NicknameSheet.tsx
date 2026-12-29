@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 
+import { useT } from "@/components/LanguageProvider";
 import { NicknameForm } from "@/components/NicknameForm";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 
@@ -16,15 +17,16 @@ function NicknameSheetComponent({
   onClaim: (name: string) => Promise<string | null>;
   onDone: () => void;
 }) {
+  const t = useT();
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      label="Pick a nickname"
+      label={t("Pick a nickname")}
       header={
         <SheetTitle
-          title="Your nickname"
-          subtitle="Pick one to play. Everyone will see it."
+          title={t("Your nickname")}
+          subtitle={t("Pick one to play. Everyone will see it.")}
         />
       }
     >
@@ -32,7 +34,7 @@ function NicknameSheetComponent({
         <NicknameForm
           id="complaint-nickname"
           current={null}
-          action="Go"
+          action={t("Go")}
           onClaim={onClaim}
           onDone={onDone}
         />

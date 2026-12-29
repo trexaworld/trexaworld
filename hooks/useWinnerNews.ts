@@ -3,6 +3,7 @@
 import { createElement, useEffect, useRef } from "react";
 import { toast } from "sonner";
 
+import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import { X_HANDLE } from "@/lib/brand";
@@ -14,24 +15,28 @@ import {
   type WeekStanding,
 } from "@/lib/rounds";
 import { postOnX } from "@/lib/share";
-import { formatCompactNumber } from "@/lib/utils";
+import type { Translate } from "@/lib/languages/translate";
 import { warPath } from "@/lib/warLink";
 
 function announce(
+  t: Translate,
   country: CountryDefinition,
   won: "won" | "week",
   description: string,
 ) {
-  const title = `${country.flag} ${country.name} won the ${won === "week" ? "week" : "hour"}`;
-  toast(`${country.name} won the ${won === "week" ? "week" : "hour"}`, {
+  const title =
+    won === "week"
+      ? t("{country} won the week", { country: country.name })
+      : t("{country} won the hour", { country: country.name });
+  toast(title, {
     icon: createElement(Flag, { country }),
     description,
     duration: won === "week" ? 15_000 : 9_000,
     action: {
-      label: "Post",
+      label: t("Post"),
       onClick: () =>
         postOnX(
-          `${title}.\n\nA new war has started. Pick a side. @${X_HANDLE}`,
+          `${country.flag} ${title}.\n\n${t("A new war has started. Pick a side.")} @${X_HANDLE}`,
           warPath(country, won),
         ),
     },
@@ -45,6 +50,7 @@ export function useWinnerNews(
   lastWeek: WeekStanding | null,
   isLoading: boolean,
 ) {
+  const t = useT();
   const lastRoundRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -62,15 +68,26 @@ export function useWinnerNews(
     const champion =
       isLastHour && lastWeek ? getCountryByCode(lastWeek.countryCode) : undefined;
     if (champion && lastWeek) {
-      announce(champion, "week", `${hoursWon(lastWeek.wins)}. A new week has started.`);
+      announce(
+        t,
+        champion,
+        "week",
+        `${hoursWon(t, lastWeek.wins)}. ${t("A new week has started.")}`,
+      );
       return;
     }
     const wins =
       week.find(({ countryCode }) => countryCode === winner.countryCode)?.wins ?? 0;
     announce(
+      t,
       country,
       "won",
-      `${formatCompactNumber(winner.score)} points.${wins > 0 ? ` ${hoursWon(wins)} this week.` : ""}`,
+      [
+        t("{n} point.|{n} points.", { n: winner.score }),
+        wins > 0 && t("{n} hour won this week.|{n} hours won this week.", { n: wins }),
+      ]
+        .filter(Boolean)
+        .join(" "),
     );
-  }, [isLoading, lastWeek, week, winners]);
+  }, [isLoading, lastWeek, t, week, winners]);
 }

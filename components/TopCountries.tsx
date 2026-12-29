@@ -3,6 +3,7 @@
 import { memo } from "react";
 import { ChevronRight } from "lucide-react";
 
+import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { PastWinners } from "@/components/PastWinners";
 import { CooldownText } from "@/components/CooldownText";
@@ -28,6 +29,7 @@ function TopCountriesComponent({
   onOpen: () => void;
   onOpenWinners: () => void;
 }) {
+  const t = useT();
   const topScore = entries[0]?.votes ?? 1;
 
   return (
@@ -35,25 +37,25 @@ function TopCountriesComponent({
       <button
         type="button"
         onClick={onOpen}
-        aria-label="Open the ranking"
+        aria-label={t("Open the ranking")}
         className="press block w-full rounded-[22px] text-left short:relative short:flex short:h-12 short:items-center short:rounded-full short:pr-4 short:pl-1"
       >
         <span className="flex h-9 items-center justify-between px-3 short:order-last short:h-auto short:shrink-0 short:px-0 lg:h-11">
           <span className="flex items-center text-[17px] font-bold tracking-[-0.02em] text-ink short:hidden lg:text-[20px]">
-            Leaderboard
+            {t("Leaderboard")}
             <ChevronRight className="h-5 w-5 text-sub" strokeWidth={2.4} />
           </span>
           <span className="text-[13px] text-sub tabular-nums">
-            <span className="short:hidden">Winner in </span>
+            <span className="short:hidden">{t("Winner in")} </span>
             <CooldownText endsAt={endsAt} urgentMs={LAST_CALL_MS} />
           </span>
         </span>
         {entries.length === 0 ? (
           <span className="block px-3 pb-3 text-[15px] text-sub short:min-w-0 short:flex-1 short:truncate short:pb-0">
-            {isLoading ? "Loading the war" : (
+            {isLoading ? t("Loading the war") : (
               <>
-                <span className="short:hidden">A new war just started. </span>
-                Strike first.
+                <span className="short:hidden">{t("A new war just started.")} </span>
+                {t("Strike first.")}
               </>
             )}
           </span>

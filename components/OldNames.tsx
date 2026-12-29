@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 
 import type { OtherNames } from "@/lib/nicknameStore";
+import { useT } from "@/components/LanguageProvider";
 
 /** What else somebody was called. Remount it with a key to ask again. */
 export function OldNames({ url, note }: { url: string; note?: string }) {
+  const t = useT();
   const [names, setNames] = useState<OtherNames | "failed" | null>(null);
   useEffect(() => {
     const stop = new AbortController();
@@ -25,10 +27,12 @@ export function OldNames({ url, note }: { url: string; note?: string }) {
     <section aria-live="polite" className="rounded-[24px] bg-cell px-4 py-3.5">
       {loaded?.current ? (
         <p className="pb-2 text-[17px] text-ink">
-          Now called <span className="font-semibold">{loaded.current}</span>
+          {t.rich("Now called {name}", {
+            name: <span className="font-semibold">{loaded.current}</span>,
+          })}
         </p>
       ) : null}
-      <h3 className="text-[15px] font-semibold text-ink">Old nicknames</h3>
+      <h3 className="text-[15px] font-semibold text-ink">{t("Old nicknames")}</h3>
       {loaded && loaded.old.length > 0 ? (
         <>
           <ul className="flex flex-wrap gap-1.5 pt-2">
@@ -46,10 +50,10 @@ export function OldNames({ url, note }: { url: string; note?: string }) {
       ) : (
         <p className="pt-0.5 text-[15px] text-sub">
           {names === "failed"
-            ? "Couldn't load them. Try again."
+            ? t("Couldn't load them. Try again.")
             : loaded
-              ? "None so far"
-              : "Looking"}
+              ? t("None so far")
+              : t("Looking")}
         </p>
       )}
     </section>

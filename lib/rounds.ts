@@ -1,3 +1,5 @@
+import type { Translate } from "@/lib/languages/translate";
+
 /** The end of a round, when every attack counts. */
 export const LAST_CALL_MS = 5 * 60 * 1_000;
 /** Every hour, on the hour, the war starts over and one country has won. */
@@ -58,6 +60,5 @@ export function rankWeek(winners: readonly RoundWinner[]): WeekStanding[] {
   );
 }
 
-export function hoursWon(wins: number): string {
-  return `${wins} ${wins === 1 ? "hour" : "hours"} won`;
-}
+export const hoursWon = (t: Translate, wins: number): string =>
+  t("{n} hour won|{n} hours won", { n: wins });

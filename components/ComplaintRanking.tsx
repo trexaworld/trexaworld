@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 
+import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import type { CountryDefinition } from "@/data/countries";
 import { rankComplaints } from "@/lib/complaints";
@@ -15,6 +16,7 @@ export function ComplaintRanking({
   reasonsByCountry: Readonly<Record<string, Record<string, number>>>;
   onSelectCountry: (country: CountryDefinition) => void;
 }) {
+  const t = useT();
   const ranked = useMemo(() => rankComplaints(reasonsByCountry), [reasonsByCountry]);
   const most = ranked[0]?.count ?? 1;
   return (
@@ -22,9 +24,9 @@ export function ComplaintRanking({
       {ranked.length === 0 ? (
         <div className="px-6 py-12 text-center">
           <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
-            Nobody has complained yet
+            {t("Nobody has complained yet")}
           </p>
-          <p className="mt-1 text-[15px] text-sub">Suspicious. Go first.</p>
+          <p className="mt-1 text-[15px] text-sub">{t("Suspicious. Go first.")}</p>
         </div>
       ) : (
         <ol className="group-list">
@@ -50,7 +52,7 @@ export function ComplaintRanking({
                   </span>
                   {topReason ? (
                     <span className="block truncate text-[13px] leading-snug text-sub">
-                      Mostly: {topReason.label}
+                      {t("Mostly: {reason}", { reason: t(topReason.label) })}
                     </span>
                   ) : null}
                   <span className="mt-1 mb-0.5 block h-1 overflow-hidden rounded-full bg-fill">

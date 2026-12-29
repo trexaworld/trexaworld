@@ -12,6 +12,7 @@ import {
   type CoinStats,
 } from "@/lib/coin";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/LanguageProvider";
 
 const WIDTH = 1_000;
 const HEIGHT = 420;
@@ -24,8 +25,8 @@ const RANGE_LABEL: Record<CoinRange, string> = {
   "6M": "Past 6 months",
 };
 
-function formatMoment(seconds: number, range: CoinRange): string {
-  return new Date(seconds * 1_000).toLocaleString("en-US", {
+function formatMoment(language: string, seconds: number, range: CoinRange): string {
+  return new Date(seconds * 1_000).toLocaleString(language, {
     month: "short",
     day: "numeric",
     ...(range === "6M" ? {} : { hour: "numeric", minute: "2-digit" }),
@@ -40,6 +41,7 @@ function CoinChartComponent({
   charts: CoinCharts | null;
   stats: CoinStats | null;
 }) {
+  const t = useT();
   const [range, setRange] = useState<CoinRange>("1D");
   const [touched, setTouched] = useState<number | null>(null);
 
@@ -111,7 +113,7 @@ function CoinChartComponent({
         {change === null ? null : formatChange(change)}{" "}
         <span className="font-normal text-sub">
           {index !== null && points
-            ? formatMoment(points[index]![0], range)
+            ? formatMoment(t.language, points[index]![0], range)
             : RANGE_LABEL[range]}
         </span>
       </p>
@@ -131,7 +133,11 @@ function CoinChartComponent({
               viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
               preserveAspectRatio="none"
               role="img"
-              aria-label={`Price, ${RANGE_LABEL[range].toLowerCase()}: low ${formatPrice(shape.low)}, high ${formatPrice(shape.high)}`}
+              aria-label={t("Price, {range}: low {low}, high {high}", {
+                range: t(RANGE_LABEL[range]),
+                low: formatPrice(shape.low),
+                high: formatPrice(shape.high),
+              })}
               className="chart-in absolute inset-0 h-full w-full"
             >
               <defs>
@@ -166,7 +172,7 @@ function CoinChartComponent({
           </>
         ) : charts ? (
           <p className="flex h-full items-center justify-center text-[15px] text-sub">
-            The chart is unavailable right now.
+            {t("The chart is unavailable right now.")}
           </p>
         ) : null}
       </div>

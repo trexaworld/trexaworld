@@ -1,9 +1,18 @@
 "use client";
 
 import { memo } from "react";
+import { useT } from "@/components/LanguageProvider";
+import { ChevronsUpDown } from "lucide-react";
+
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import { COMPLAINT_SAVES_SECONDS } from "@/lib/complaints";
 import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
+import {
+  LANGUAGES,
+  LANGUAGE_STORAGE_KEY,
+  pathIn,
+  type Language,
+} from "@/lib/languages/list";
 import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
 
 /** In the words of the buttons themselves, so each one is easy to find. */
@@ -15,11 +24,11 @@ const STEPS = [
   },
   {
     what: "Press Attack",
-    how: `+${ATTACK_POINTS} points for you, \u2212${HIT_POINTS} for them.`,
+    how: "+{points} points for you, −{hit} for them.",
   },
   {
     what: "Wait one minute",
-    how: `Then attack again. Complain and it is ${COMPLAINT_SAVES_SECONDS} seconds shorter.`,
+    how: "Then attack again. Complain and it is {saved} seconds shorter.",
   },
   {
     what: "Win the hour",
@@ -27,12 +36,31 @@ const STEPS = [
   },
 ] as const;
 
+/** Remembered, so the next visit opens in it too. */
+function openIn(language: Language) {
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch {
+    // Private mode: only for this visit.
+  }
+  window.location.assign(pathIn(language));
+}
+
+/** The rules as they are in the game. */
+const NUMBERS = {
+  points: ATTACK_POINTS,
+  hit: HIT_POINTS,
+  saved: COMPLAINT_SAVES_SECONDS,
+  usd: HOLDER_MIN_USD,
+  seconds: HOLDER_COOLDOWN_SECONDS,
+};
+
 const NOTES = [
   { what: "Colors", how: "Red countries attack. Gray ones only get hit." },
-  { what: "Complaints", how: `No points, but a ranking of their own and ${COMPLAINT_SAVES_SECONDS} seconds off your wait.` },
+  { what: "Complaints", how: "No points, but a ranking of their own and {saved} seconds off your wait." },
   {
     what: "Holders",
-    how: `Hold $${HOLDER_MIN_USD} of the coin and attack every ${HOLDER_COOLDOWN_SECONDS} seconds. Set it up under Coin.`,
+    how: "Hold ${usd} of the coin and attack every {seconds} seconds. Set it up under Coin.",
   },
   { what: "Chat", how: "Talk to everyone. Swearing gets starred out." },
   { what: "Nickname", how: "One per internet connection. Change it under the Attack button." },
@@ -47,15 +75,16 @@ function AboutDrawerComponent({
   instant: boolean;
   onClose: () => void;
 }) {
+  const t = useT();
   return (
     <Sheet
       open={open}
       instant={instant}
       isTab
       onClose={onClose}
-      label="About"
+      label={t("About")}
       header={
-        <SheetTitle title="How to play" subtitle="One attack a minute. That's it." />
+        <SheetTitle title={t("How to play")} subtitle={t("One attack a minute. That's it.")} />
       }
     >
       <SheetBody isTab>
@@ -67,27 +96,46 @@ function AboutDrawerComponent({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[17px] leading-snug font-semibold text-ink">
-                  {what}
+                  {t(what)}
                 </span>
                 <span className="block text-[15px] leading-snug text-pretty text-sub">
-                  {how}
+                  {t(how, NUMBERS)}
                 </span>
               </span>
             </li>
           ))}
         </ol>
         <h3 className="px-4 pt-6 pb-2 text-[20px] font-bold tracking-[-0.02em] text-ink">
-          Good to know
+          {t("Good to know")}
         </h3>
         <dl className="divide-y divide-line overflow-hidden rounded-[24px] bg-cell">
           {NOTES.map(({ what, how }) => (
             <div key={what} className="px-4 py-2.5">
-              <dt className="text-[17px] leading-snug font-semibold text-ink">{what}</dt>
-              <dd className="text-[15px] leading-snug text-pretty text-sub">{how}</dd>
+              <dt className="text-[17px] leading-snug font-semibold text-ink">{t(what)}</dt>
+              <dd className="text-[15px] leading-snug text-pretty text-sub">{t(how, NUMBERS)}</dd>
             </div>
           ))}
         </dl>
-        <p className="px-4 pt-2.5 text-[13px] text-sub">Misanthropic is a parody.</p>
+        <label className="relative mt-4 flex min-h-[52px] items-center justify-between gap-3 rounded-[24px] bg-cell px-4 text-[17px]">
+          <span className="font-semibold text-ink">{t("Language")}</span>
+          <span className="flex items-center gap-1 text-sub">
+            {LANGUAGES.find(({ code }) => code === t.language)?.name}
+            <ChevronsUpDown className="h-4 w-4" strokeWidth={2.2} />
+          </span>
+          {/* The phone's own list, on top of all of it. */}
+          <select
+            value={t.language}
+            onChange={(event) => openIn(event.target.value as Language)}
+            className="absolute inset-0 h-full w-full cursor-pointer text-[17px] opacity-0"
+          >
+            {LANGUAGES.map(({ code, name }) => (
+              <option key={code} value={code} lang={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="px-4 pt-2.5 text-[13px] text-sub">{t("Misanthropic is a parody.")}</p>
       </SheetBody>
     </Sheet>
   );

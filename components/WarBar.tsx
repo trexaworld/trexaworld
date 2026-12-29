@@ -3,6 +3,7 @@
 import { memo, type ReactNode } from "react";
 import { ArrowLeftRight, ChevronDown, Pencil } from "lucide-react";
 
+import { useT } from "@/components/LanguageProvider";
 import { AttackTicker } from "@/components/AttackFeed";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CooldownText } from "@/components/CooldownText";
@@ -16,8 +17,9 @@ import type { AttackStream } from "@/lib/attackStream";
 import { COIN_TICKER } from "@/lib/brand";
 import { COMPLAINT_SAVES_SECONDS } from "@/lib/complaints";
 import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
+import type { Translate } from "@/lib/languages/translate";
 import type { RoundWinner } from "@/lib/rounds";
-import { cn, formatCompactNumber } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { ATTACK_POINTS, type Attack } from "@/lib/war";
 
 /** Who you are, plainly a button: what it holds, and a sign that it changes. */
@@ -58,15 +60,21 @@ function ProfileButton({
 
 /** What pressing the button is good for, as the race stands. */
 function goalFor(
+  t: Translate,
   home: CountryDefinition,
   points: number,
   top: readonly RankedCountryItem[],
 ): string {
   const rival = top.find(({ country }) => country.code !== home.code)?.votes ?? 0;
-  if (points === 0) return `+${ATTACK_POINTS} points for ${home.name}`;
-  if (points > rival) return `${home.name} is winning. Keep it there.`;
-  const missing = rival - points + 1;
-  return `${formatCompactNumber(missing)} ${missing === 1 ? "point" : "points"} to take the lead`;
+  if (points === 0) {
+    return t("+{points} points for {country}", { points: ATTACK_POINTS, country: home.name });
+  }
+  if (points > rival) {
+    return t("{country} is winning. Keep it there.", { country: home.name });
+  }
+  return t("{n} point to take the lead|{n} points to take the lead", {
+    n: rival - points + 1,
+  });
 }
 
 /** Who is winning, who won before, the last hits, and the button that matters. */
@@ -135,9 +143,10 @@ function WarBarComponent({
   onOpenWinners: () => void;
   onHolderClick: () => void;
 }) {
+  const t = useT();
   return (
     <section
-      aria-label="War"
+      aria-label={t("War")}
       className={cn(
         "chrome pointer-events-none fixed inset-x-0 bottom-[calc(var(--safe-bottom)*0.6+5.25rem)] z-10 mx-auto flex max-w-[26rem] flex-col gap-2 px-4",
         "lg:top-[92px] lg:right-auto lg:bottom-[6.5rem] lg:left-6 lg:mx-0 lg:w-[360px] lg:max-w-none lg:px-0",
@@ -173,7 +182,7 @@ function WarBarComponent({
           // nothing: whoever wants to attack must never land somewhere else.
           <div className="surface pointer-events-auto flex h-14 shrink-0 items-center gap-2 rounded-full pr-1.5 pl-5 max-[350px]:pl-4 lg:bg-fill! lg:shadow-none!">
             <span className="min-w-0 flex-1 truncate text-[13px] leading-tight text-sub tabular-nums">
-              Attack in{" "}
+              {t("Attack in")}{" "}
               <span className="block text-[19px] leading-tight font-bold text-ink">
                 <CooldownText endsAt={nextAttackAt} />
               </span>
@@ -182,7 +191,7 @@ function WarBarComponent({
               <button
                 type="button"
                 onClick={onHolderClick}
-                aria-label={`Hold $${HOLDER_MIN_USD} of ${COIN_TICKER} and attack every ${HOLDER_COOLDOWN_SECONDS} seconds`}
+                aria-label={t("Hold ${usd} of {coin} and attack every {seconds} seconds", { usd: HOLDER_MIN_USD, coin: COIN_TICKER, seconds: HOLDER_COOLDOWN_SECONDS })}
                 className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-fill pr-3 pl-1 text-[15px] font-semibold text-ink tabular-nums max-[350px]:pr-1"
               >
                 <BrandLogo size={32} className="rounded-full" />
@@ -193,27 +202,27 @@ function WarBarComponent({
               <button
                 type="button"
                 onClick={onCallBackup}
-                aria-label="Call for backup on X"
+                aria-label={t("Call for backup on X")}
                 className="press flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-4 text-[15px] font-semibold text-panel"
               >
                 <XLogo className="h-4 w-4" />
                 {isHolder ? (
                   <>
-                    <span className="max-[350px]:hidden">Call for backup</span>
-                    <span className="min-[351px]:hidden">Backup</span>
+                    <span className="max-[350px]:hidden">{t("Call for backup")}</span>
+                    <span className="min-[351px]:hidden">{t("Backup")}</span>
                   </>
                 ) : (
-                  "Backup"
+                  t("Backup")
                 )}
               </button>
             ) : (
               <button
                 type="button"
                 onClick={onComplain}
-                aria-label={`Complain and attack ${COMPLAINT_SAVES_SECONDS} seconds sooner`}
+                aria-label={t("Complain and attack {seconds} seconds sooner", { seconds: COMPLAINT_SAVES_SECONDS })}
                 className="press flex h-11 shrink-0 items-center rounded-full bg-ink px-4 text-[15px] font-semibold text-panel max-[350px]:px-3 max-[350px]:text-[13px]"
               >
-                Complain, −{COMPLAINT_SAVES_SECONDS}s
+                {t("Complain, −{seconds}s", { seconds: COMPLAINT_SAVES_SECONDS })}
               </button>
             )}
           </div>
@@ -235,30 +244,31 @@ function WarBarComponent({
                 <>
                   <span className="block truncate leading-tight">
                     {isBusy ? (
-                      "Attacking"
+                      t("Attacking")
                     ) : (
-                      <>
-                        Attack <Flag country={target} /> {target.name}
-                      </>
+                      t.rich("Attack {flag} {country}", {
+                        flag: <Flag country={target} />,
+                        country: target.name,
+                      })
                     )}
                   </span>
                   <span className="block truncate text-[13px] leading-tight font-medium tracking-normal">
-                    {goalFor(home, homePoints, top)}
+                    {goalFor(t, home, homePoints, top)}
                   </span>
                 </>
               ) : home ? (
-                "Pick who to attack"
+                t("Pick who to attack")
               ) : isLocating ? (
-                "Finding your country"
+                t("Finding your country")
               ) : (
-                "Pick your country"
+                t("Pick your country")
               )}
             </button>
             {home && target ? (
               <button
                 type="button"
                 onClick={onPickTarget}
-                aria-label="Attack another country"
+                aria-label={t("Attack another country")}
                 className="press flex w-14 shrink-0 items-center justify-center rounded-full"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20">
@@ -271,21 +281,21 @@ function WarBarComponent({
         {home ? (
           <div className="flex shrink-0 gap-2">
             <ProfileButton
-              label="Nickname"
-              action={nickname ? `Your profile, ${nickname}` : "Pick a nickname"}
+              label={t("Nickname")}
+              action={nickname ? t("Your profile, {name}", { name: nickname }) : t("Pick a nickname")}
               icon={<Pencil className="h-4 w-4" strokeWidth={2.4} />}
               onClick={onShowProfile}
             >
               {nickname ?? (
                 <>
-                  <span className="short:hidden">Pick one</span>
-                  <span className="hidden short:inline">Nickname</span>
+                  <span className="short:hidden">{t("Pick one")}</span>
+                  <span className="hidden short:inline">{t("Nickname")}</span>
                 </>
               )}
             </ProfileButton>
             <ProfileButton
-              label={origin ? `You are in ${origin.name}` : "You fight for"}
-              action={`Change your country, now ${home.name}`}
+              label={origin ? t("You are in {country}", { country: origin.name }) : t("You fight for")}
+              action={t("Change your country, now {country}", { country: home.name })}
               icon={<ArrowLeftRight className="h-4 w-4" strokeWidth={2.4} />}
               onClick={onPickCountry}
             >

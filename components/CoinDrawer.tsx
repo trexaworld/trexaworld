@@ -4,6 +4,7 @@ import { memo, useState } from "react";
 import { Check, ChevronRight, Copy, LineChart, Zap } from "lucide-react";
 import { toast } from "sonner";
 
+import { useT } from "@/components/LanguageProvider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CoinChart } from "@/components/CoinChart";
 import { Sheet, SheetBody } from "@/components/Sheet";
@@ -58,6 +59,7 @@ function CoinDrawerComponent({
   onHolderClick: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const charts = useCoinCharts(open);
   const [copied, setCopied] = useState(false);
 
@@ -67,7 +69,7 @@ function CoinDrawerComponent({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1_800);
     } catch {
-      toast.error("Couldn't copy the address.");
+      toast.error(t("Couldn't copy the address."));
     }
   };
 
@@ -77,7 +79,7 @@ function CoinDrawerComponent({
       instant={instant}
       isTab
       onClose={onClose}
-      label="The coin"
+      label={t("The coin")}
       header={
         <div className="flex items-center gap-3.5">
           <span className="coin" data-open={open}>
@@ -96,7 +98,7 @@ function CoinDrawerComponent({
     >
       <SheetBody isTab>
         <section
-          aria-label="Price"
+          aria-label={t("Price")}
           className="overflow-hidden rounded-[24px] bg-cell px-5 pt-5 pb-4"
         >
           <CoinChart charts={charts} stats={stats} />
@@ -108,7 +110,7 @@ function CoinDrawerComponent({
           rel="noopener noreferrer"
           className="press mt-4 flex min-h-[52px] w-full items-center justify-center rounded-full bg-accent text-[17px] font-semibold text-white hover:bg-accent-hover"
         >
-          Buy on pump.fun
+          {t("Buy on {site}", { site: "pump.fun" })}
         </a>
 
         <button
@@ -119,12 +121,12 @@ function CoinDrawerComponent({
           <Zap className="h-6 w-6 shrink-0 text-accent-text" strokeWidth={2.2} />
           <span className="min-w-0 flex-1">
             <span className="block text-[17px] leading-snug font-semibold text-ink">
-              Attack every {HOLDER_COOLDOWN_SECONDS} seconds
+              {t("Attack every {seconds} seconds", { seconds: HOLDER_COOLDOWN_SECONDS })}
             </span>
             <span className="block text-[15px] leading-snug text-sub">
               {isHolder
-                ? "On. You hold enough."
-                : `Hold $${HOLDER_MIN_USD} and prove it, free`}
+                ? t("On. You hold enough.")
+                : t("Hold ${usd} and prove it, free", { usd: HOLDER_MIN_USD })}
             </span>
           </span>
           <Arrow />
@@ -133,11 +135,11 @@ function CoinDrawerComponent({
         <button
           type="button"
           onClick={handleCopy}
-          aria-label="Copy contract address"
+          aria-label={t("Copy contract address")}
           className="press mt-2.5 flex w-full items-center gap-3 rounded-[24px] bg-cell px-4 py-3 text-left"
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-[13px] text-sub">Contract address (CA)</span>
+            <span className="block text-[13px] text-sub">{t("Contract address (CA)")}</span>
             <span className="mt-0.5 block text-[15px] leading-snug font-medium break-all text-ink">
               {COIN_ADDRESS}
             </span>
@@ -152,11 +154,11 @@ function CoinDrawerComponent({
         </button>
 
         <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-[24px] bg-line">
-          <Stat label="Market cap" value={dollars(stats?.marketCap)} />
-          <Stat label="Volume, 24h" value={dollars(stats?.volume24h)} />
-          <Stat label="Liquidity" value={dollars(stats?.liquidity)} />
+          <Stat label={t("Market cap")} value={dollars(stats?.marketCap)} />
+          <Stat label={t("Volume, 24h")} value={dollars(stats?.volume24h)} />
+          <Stat label={t("Liquidity")} value={dollars(stats?.liquidity)} />
           <Stat
-            label="Buys / sells, 24h"
+            label={t("Buys / sells, 24h")}
             value={
               stats?.buys24h == null || stats.sells24h == null
                 ? null
@@ -174,14 +176,14 @@ function CoinDrawerComponent({
               className="row"
             >
               <LineChart className={LINK_ICON} strokeWidth={2} />
-              <span className="flex-1 text-[17px] text-ink">Full chart</span>
+              <span className="flex-1 text-[17px] text-ink">{t("Full chart")}</span>
               <Arrow />
             </a>
           </li>
           <li>
             <a href={X_URL} target="_blank" rel="noopener noreferrer" className="row">
               <XLogo className={LINK_ICON} />
-              <span className="flex-1 text-[17px] text-ink">Follow @{X_HANDLE}</span>
+              <span className="flex-1 text-[17px] text-ink">{t("Follow {handle}", { handle: `@${X_HANDLE}` })}</span>
               <Arrow />
             </a>
           </li>
@@ -196,14 +198,13 @@ function CoinDrawerComponent({
               className="row"
             >
               <XLogo className={LINK_ICON} />
-              <span className="flex-1 text-[17px] text-ink">Post about it</span>
+              <span className="flex-1 text-[17px] text-ink">{t("Post about it")}</span>
               <Arrow />
             </button>
           </li>
         </ul>
         <p className="px-4 pt-2.5 text-[13px] text-sub">
-          Live data from DexScreener and GeckoTerminal. You never need a wallet to
-          play here.
+          {t("Live data from DexScreener and GeckoTerminal. You never need a wallet to play here.")}
         </p>
       </SheetBody>
     </Sheet>

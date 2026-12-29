@@ -3,16 +3,18 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 
+import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { Sheet, SheetBody } from "@/components/Sheet";
-import { COUNTRIES, type CountryDefinition } from "@/data/countries";
+import { COUNTRIES, englishName, type CountryDefinition } from "@/data/countries";
 import { foldText, formatCompactNumber } from "@/lib/utils";
 
 const LEADERS_SHOWN = 5;
-const INDEX = COUNTRIES.map((country) => ({
-  country,
-  text: foldText(`${country.name} ${country.code}`),
-})).sort((a, b) => a.country.name.localeCompare(b.country.name, "en"));
+const indexIn = (language: string) =>
+  COUNTRIES.map((country) => ({
+    country,
+    text: foldText(`${country.name} ${englishName(country.code)} ${country.code}`),
+  })).sort((a, b) => a.country.name.localeCompare(b.country.name, language));
 
 function CountryRow({
   country,
@@ -25,6 +27,7 @@ function CountryRow({
   isHere: boolean;
   onChoose: (country: CountryDefinition) => void;
 }) {
+  const t = useT();
   return (
     <li className="cv-row">
       <button type="button" onClick={() => onChoose(country)} className="row">
@@ -34,9 +37,7 @@ function CountryRow({
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[17px] text-ink">{country.name}</span>
           {isHere ? (
-            <span className="block text-[13px] leading-snug text-accent-text">
-              You are here
-            </span>
+            <span className="block text-[13px] leading-snug text-accent-text">{t("You are here")}</span>
           ) : null}
         </span>
         {score > 0 ? (
@@ -68,6 +69,7 @@ function CountrySearchModalComponent({
   leadersFirst: boolean;
   onSelectCountry: (country: CountryDefinition) => void;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -78,16 +80,18 @@ function CountrySearchModalComponent({
     }
   }, [open]);
 
+  const index = useMemo(() => indexIn(t.language), [t]);
   const results = useMemo(() => {
     const clean = foldText(query.trim());
-    return INDEX.filter(({ text }) => text.includes(clean))
+    return index
+      .filter(({ text }) => text.includes(clean))
       .sort(
         (a, b) =>
           Number(b.text.startsWith(clean)) - Number(a.text.startsWith(clean)) ||
           Number(b.country.code === hereCode) - Number(a.country.code === hereCode),
       )
       .map((entry) => entry.country);
-  }, [hereCode, query]);
+  }, [hereCode, index, query]);
 
   const choose = (country: CountryDefinition) => {
     inputRef.current?.blur();
@@ -118,7 +122,7 @@ function CountrySearchModalComponent({
     <Sheet
       open={open}
       onClose={onClose}
-      label="Choose a country"
+      label={t("Choose a country")}
       className="h-[calc(100dvh-var(--safe-top)-1rem)] lg:h-auto"
       header={
           <h2 className="pt-1.5 text-[34px] leading-[1.1] font-bold tracking-[-0.028em] lg:text-[28px] text-ink">
@@ -135,8 +139,8 @@ function CountrySearchModalComponent({
               onKeyDown={(event) => {
                 if (event.key === "Enter" && results[0]) choose(results[0]);
               }}
-              placeholder="Search"
-              aria-label="Search countries"
+              placeholder={t("Search")}
+              aria-label={t("Search countries")}
               autoComplete="off"
               enterKeyHint="go"
               className="min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-sub"
@@ -147,15 +151,15 @@ function CountrySearchModalComponent({
       <SheetBody>
         {results.length === 0 ? (
           <p className="px-6 py-12 text-center text-[15px] text-sub">
-            No country called “{query}”. Yet.
+            {t("No country called “{query}”. Yet.", { query })}
           </p>
         ) : (
           <>
             {leaders.length > 0 ? (
               <>
-                <h3 className="px-4 pt-1 pb-1.5 text-[13px] text-sub">Winning now</h3>
+                <h3 className="px-4 pt-1 pb-1.5 text-[13px] text-sub">{t("Winning now")}</h3>
                 <ul className="group-list mb-5">{leaders.map(renderRow)}</ul>
-                <h3 className="px-4 pb-1.5 text-[13px] text-sub">Every country</h3>
+                <h3 className="px-4 pb-1.5 text-[13px] text-sub">{t("Every country")}</h3>
               </>
             ) : null}
             <ul className="group-list">{results.map(renderRow)}</ul>
