@@ -16,7 +16,6 @@ export interface SheetProps {
   open: boolean;
   onClose: () => void;
   label: string;
-  side?: "left" | "right";
   /** A tab's page: the tab bar stays on top so you can switch directly. */
   isTab?: boolean;
   /** Leaves what is behind it bright and in reach, like a place card in Maps. */
@@ -39,7 +38,6 @@ export function Sheet({
   open,
   onClose,
   label,
-  side = "left",
   isTab = false,
   isClear = false,
   instant = false,
@@ -104,7 +102,7 @@ export function Sheet({
         !touch ||
         event.touches.length > 1 ||
         target.closest("input, select, textarea") ||
-        window.matchMedia("(min-width: 1024px)").matches
+        window.matchMedia("(min-width: 700px)").matches
       ) {
         start = null;
         return;
@@ -219,7 +217,6 @@ export function Sheet({
         ref={sheetRef}
         aria-label={label}
         data-open={open}
-        data-side={side}
         data-instant={instant}
         inert={!open}
         className={cn(
@@ -227,10 +224,11 @@ export function Sheet({
           "sheet fixed flex flex-col overflow-hidden bg-page",
           "inset-x-0 bottom-0 mx-auto max-w-xl rounded-t-[34px] pb-[env(safe-area-inset-bottom)]",
           "max-h-[calc(100dvh-env(safe-area-inset-top)-1rem)]",
-          "lg:inset-x-auto lg:top-40 lg:bottom-auto lg:mx-0 lg:max-h-[calc(100dvh-16.5rem)] lg:w-[400px] lg:rounded-[30px] lg:border lg:border-line lg:pb-0 lg:shadow-float",
-          side === "left" ? "lg:left-6" : "lg:right-6",
+          "lg:inset-x-auto lg:top-[92px] lg:left-6 lg:mx-0 lg:max-h-[calc(100dvh-196px)] lg:w-[360px] lg:rounded-[30px] lg:border lg:border-line lg:pb-0 lg:shadow-float",
+          // Pages and country cards fill the panel's place, small sheets float on it.
+          isTab || isClear ? "lg:bottom-[6.5rem]" : "lg:bottom-auto",
           isTab
-            ? "z-30 h-[calc(100dvh-env(safe-area-inset-top)-1rem)] lg:h-auto"
+            ? "z-30 h-[calc(100dvh-env(safe-area-inset-top)-4.5rem)] lg:h-auto"
             : "z-50",
           className,
         )}
@@ -243,9 +241,9 @@ export function Sheet({
               type="button"
               onClick={onClose}
               aria-label={`Close ${label}`}
-              className="press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-fill-strong text-ink"
+              className="press -mt-1 flex h-12 w-12 shrink-0 cursor-pointer lg:mt-0 items-center justify-center rounded-full bg-fill-strong text-ink"
             >
-              <X className="h-5 w-5" strokeWidth={2.6} />
+              <X className="h-6 w-6" strokeWidth={2.6} />
             </button>
           </div>
           {toolbar}
@@ -295,7 +293,7 @@ export function SheetTitle({
 }) {
   return (
     <div className="min-w-0">
-      <h2 className="text-[28px] leading-tight font-bold tracking-[-0.022em] text-ink">
+      <h2 className="text-[34px] leading-[1.1] font-bold tracking-[-0.028em] lg:text-[28px] text-ink">
         {title}
       </h2>
       <p className="mt-0.5 text-[15px] text-sub tabular-nums">{subtitle}</p>

@@ -1,4 +1,5 @@
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
+import { ROUND_MS } from "@/lib/rounds";
 
 export const COMPLAINT_REASONS = [
   {
@@ -57,6 +58,8 @@ export const OWN_REASON = {
 export const NOTE_MIN_LENGTH = 8;
 export const NOTE_MAX_LENGTH = 80;
 export const COOLDOWN_SECONDS = 60;
+/** What a complaint takes off the wait for the next attack. */
+export const COMPLAINT_SAVES_SECONDS = 30;
 
 export type ComplaintReason =
   | (typeof COMPLAINT_REASONS)[number]
@@ -133,4 +136,62 @@ export function parseComplaintSlug(slug: string): ResolvedComplaint | null {
 
 export function formatComplaintNumber(value: number): string {
   return `#${value.toLocaleString("en-US")}`;
+}
+
+export interface ComplaintStanding {
+  country: CountryDefinition;
+  count: number;
+  /** Countries with as many complaints share a place. */
+  rank: number;
+  topReason: ComplaintReason | null;
+}
+
+/** The countries that complain the most, best first. */
+export function rankComplaints(
+  reasonsByCountry: Readonly<Record<string, Readonly<Record<string, number>>>>,
+): ComplaintStanding[] {
+  const counted = Object.entries(reasonsByCountry)
+    .flatMap(([code, reasons]) => {
+      const country = getCountryByCode(code);
+      const byCount = Object.entries(reasons).sort((a, b) => b[1] - a[1]);
+      const count = byCount.reduce((sum, [, amount]) => sum + amount, 0);
+      return country && count > 0
+        ? [{ country, count, topReason: getComplaintReason(byCount[0]?.[0]) }]
+        : [];
+    })
+    .sort((a, b) => b.count - a.count || a.country.name.localeCompare(b.country.name, "en"));
+  return counted.map((entry) => ({
+    ...entry,
+    rank: 1 + counted.filter(({ count }) => count > entry.count).length,
+  }));
+}
+
+/**
+ * What a country complains about most this hour. It only knows the latest
+ * complaints of the whole world, so in a rush a quiet country can miss out.
+ */
+export function topComplaintThisHour(
+  latest: readonly {
+    countryCode: string;
+    reason: string | null;
+    note: string | null;
+    votedAt: string;
+  }[],
+  countryCode: string,
+  roundEndsAt: string | null,
+): string | null {
+  if (!roundEndsAt) return null;
+  const since = Date.parse(roundEndsAt) - ROUND_MS;
+  const own = latest.filter(
+    (entry) =>
+      entry.countryCode === countryCode && Date.parse(entry.votedAt) >= since,
+  );
+  const counts = new Map<string, number>();
+  for (const { reason } of own) {
+    if (reason) counts.set(reason, (counts.get(reason) ?? 0) + 1);
+  }
+  const top = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!top) return null;
+  const note = top === OWN_REASON.id && own.find((entry) => entry.note)?.note;
+  return note ? `“${note}”` : (getComplaintReason(top)?.label ?? null);
 }

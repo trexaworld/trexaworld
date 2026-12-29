@@ -14,7 +14,7 @@ import {
 } from "@/lib/chatLimits";
 import { listChatMessages, postChatMessage } from "@/lib/chatStore";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
-import { getNickname } from "@/lib/nicknameStore";
+import { getPlayer } from "@/lib/nicknameStore";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -50,7 +50,8 @@ export async function POST(request: NextRequest) {
   const rejection = checkChatText(body);
   if (rejection) return fail(422, CHAT_REJECTION_TEXT[rejection]);
 
-  const name = await getNickname(request).catch(() => undefined);
+  const player = await getPlayer(request).catch(() => undefined);
+  const name = player && player.name;
   if (name === undefined) return fail(...POST_ERRORS.unavailable);
   if (name === null) {
     return NextResponse.json(

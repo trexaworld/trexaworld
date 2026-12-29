@@ -1,6 +1,7 @@
 import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";
 
 import { Flag } from "@/components/Flag";
+import type { ShownPlayer } from "@/components/PlayerSheet";
 import { getCountryByCode, originLabel } from "@/data/countries";
 import type { AttackStream } from "@/lib/attackStream";
 import { getRound, type RoundWinner } from "@/lib/rounds";
@@ -46,8 +47,12 @@ function RoundDivider({
   );
 }
 
+function playerOf({ name, countryCode, originCode }: Attack): ShownPlayer | null {
+  return name ? { name, countryCode, originCode } : null;
+}
+
 /** Who hit whom, on one line. */
-function AttackLine({ attack }: { attack: Attack }) {
+export function AttackLine({ attack }: { attack: Attack }) {
   const from = getCountryByCode(attack.countryCode);
   const to = getCountryByCode(attack.targetCode);
   const origin = attack.originCode && getCountryByCode(attack.originCode);
@@ -72,49 +77,19 @@ function AttackLine({ attack }: { attack: Attack }) {
   );
 }
 
-/** The newest hit, for when the board is folded; pressed, it shows them all. */
-export const LatestAttack = memo(function LatestAttack({
-  attacks,
-  stream,
-  onOpen,
-}: {
-  attacks: readonly Attack[];
-  stream: AttackStream;
-  onOpen: () => void;
-}) {
-  useFreshTimes();
-  const shownNumber = useSyncExternalStore(
-    stream.onShow,
-    stream.getShownNumber,
-    zero,
-  );
-  const latest = attacks.find(({ number }) => number <= shownNumber);
-  if (!latest) return null;
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label="Show the latest attacks"
-      className="press surface pointer-events-auto flex h-9 w-full items-center justify-center rounded-full px-4 text-[14px] text-sub"
-    >
-      <span key={latest.number} className="rise-in flex min-w-0 gap-2">
-        <AttackLine attack={latest} />
-      </span>
-    </button>
-  );
-});
-
 /** The last hits as they take off, newest on top; scroll for the earlier ones. */
 export const AttackTicker = memo(function AttackTicker({
   attacks,
   winners,
   roundEndsAt,
   stream,
+  onShowPlayer,
 }: {
   attacks: readonly Attack[];
   winners: readonly RoundWinner[];
   roundEndsAt: string | null;
   stream: AttackStream;
+  onShowPlayer: (player: ShownPlayer | null) => void;
 }) {
   useFreshTimes();
   const shownNumber = useSyncExternalStore(
@@ -131,7 +106,7 @@ export const AttackTicker = memo(function AttackTicker({
     <ul
       aria-label="Latest attacks"
       tabIndex={0}
-      className="attack-ticker pointer-events-auto h-full w-full space-y-0.5 overflow-y-auto overscroll-contain"
+      className="attack-ticker pointer-events-auto h-full w-full space-y-1.5 overflow-y-auto overscroll-contain"
     >
       {shown.map((attack, index) => {
         // Points start over every hour, so older attacks sit under their winner.
@@ -143,9 +118,16 @@ export const AttackTicker = memo(function AttackTicker({
           <Fragment key={attack.number}>
           {isNewRound ? <RoundDivider round={round} winners={winners} /> : null}
           <li
-            className="rise-in flex justify-center gap-2 text-[15px] leading-snug text-sub"
+            className="rise-in"
           >
-            <AttackLine attack={attack} />
+            <button
+              type="button"
+              disabled={!attack.name}
+              onClick={() => onShowPlayer(playerOf(attack))}
+              className="press flex w-full justify-between gap-2 text-left text-[14px] leading-snug text-sub"
+            >
+              <AttackLine attack={attack} />
+            </button>
           </li>
           </Fragment>
         );
@@ -157,8 +139,10 @@ export const AttackTicker = memo(function AttackTicker({
 /** The same hits with everything there is to know about them. */
 export const AttackList = memo(function AttackList({
   attacks,
+  onShowPlayer,
 }: {
   attacks: readonly Attack[];
+  onShowPlayer: (player: ShownPlayer | null) => void;
 }) {
   useFreshTimes();
   if (attacks.length === 0) return null;
@@ -175,10 +159,13 @@ export const AttackList = memo(function AttackList({
           const origin = originLabel(attack.originCode);
           if (!from || !to) return null;
           return (
-            <li
-              key={attack.number}
-              className="cv-row flex items-center gap-3 px-4 py-2.5"
-            >
+            <li key={attack.number} className="cv-row">
+              <button
+                type="button"
+                disabled={!attack.name}
+                onClick={() => onShowPlayer(playerOf(attack))}
+                className="row"
+              >
               <span className="shrink-0 text-[24px] leading-none">
                 <Flag country={from} />
                 <span className="px-1.5 text-[15px] text-sub">→</span>
@@ -198,6 +185,7 @@ export const AttackList = memo(function AttackList({
               <span className="shrink-0 text-[13px] text-sub tabular-nums">
                 {formatRelativeTime(attack.at)}
               </span>
+              </button>
             </li>
           );
         })}

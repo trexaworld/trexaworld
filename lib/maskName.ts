@@ -1,79 +1,223 @@
-// Found anywhere in a name, whatever is put between or repeated in the letters.
-const HIDDEN_ANYWHERE = [
-  "pornhub", "porno", "porn", "hentai", "xnxx", "xvideos", "blowjob", "dildo",
-  "cumshot", "penis", "vagina", "pussy", "bitch", "fuck", "fucker",
-  "motherfucker", "asshole", "fck", "whore", "nigger", "nigga", "faggot", "hitler",
-  "orospu", "siktir", "sikeyim", "sikerim", "yarrak", "yarak", "amcik",
-  "pezevenk", "gotveren", "kahpe",
-];
-// Also parts of ordinary names (Essex, Hancock), so only as a word of their own.
-const HIDDEN_WORDS = new Set([
-  "sex", "sexy", "seks", "sikis", "sik", "anal", "dick", "cock", "cum", "tits",
-  "boobs", "nude", "nudes", "shit", "slut", "cunt", "rape", "rapist", "nazi",
-  "fag", "ibne", "gavat", "tasak", "amk", "göt", "piç",
-]);
+import {
+  ANYWHERE,
+  EXACT,
+  EXACT_STARTS,
+  FINE,
+  NAME_ANYWHERE,
+  NAME_WORDS,
+  PHRASES,
+  STARTS,
+  WHOLE,
+} from "@/lib/badWords";
 
 const LEET: Record<string, string> = {
   "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t",
-  "@": "a", $: "s", "!": "i",
+  "@": "a", $: "s", "!": "i", "€": "e", "|": "i",
 };
-const ANYWHERE = new RegExp(
-  [...HIDDEN_ANYWHERE]
+/** Letters of other scripts that pass for Latin ones: "fuсk" with a Russian с. */
+const LOOKALIKES: Record<string, string> = {
+  а: "a", в: "b", с: "c", е: "e", н: "h", і: "i", ј: "j", к: "k", м: "m",
+  о: "o", р: "p", ѕ: "s", т: "t", у: "y", х: "x", α: "a", ε: "e", ι: "i",
+  κ: "k", ν: "v", ο: "o", ρ: "p", τ: "t", υ: "u", χ: "x",
+};
+const SAME_LETTERS: Record<string, string> = {
+  ı: "i", ß: "ss", ł: "l", đ: "d", ø: "o", æ: "ae", œ: "oe", ς: "σ",
+  أ: "ا", إ: "ا", آ: "ا", ى: "ي", ی: "ي", ک: "ك", ة: "ه", ـ: "",
+};
+/** Their marks are letters or tones, so taking them off changes the word. */
+const KEEPS_MARKS = /[\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Thai}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
+const foldCache = new Map<string, string>();
+/** One character as it is compared: no case, accents or digit tricks. */
+function fold(char: string): string {
+  const known = foldCache.get(char);
+  if (known !== undefined) return known;
+  const wide = char.normalize("NFKC").toLowerCase();
+  const base = KEEPS_MARKS.test(wide)
+    ? wide
+    : wide.normalize("NFKD").replace(/\p{M}/gu, (mark) =>
+        KEEPS_MARKS.test(mark) ? mark : "",
+      );
+  const folded = Array.from(base, (c) => SAME_LETTERS[c] ?? LEET[c] ?? c).join("");
+  if (foldCache.size < 5_000) foldCache.set(char, folded);
+  return folded;
+}
+const foldAll = (text: string) => Array.from(text.normalize("NFC"), fold).join("");
+
+/** "fuuuck" is still "fuck". */
+const stretchy = (word: string) =>
+  Array.from(word, (c) => `${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}+`).join("");
+const oneOf = (words: readonly string[]) =>
+  [...new Set(words.map(foldAll))]
     .sort((a, b) => b.length - a.length)
-    .map((word) => [...word].join("+") + "+")
-    .join("|"),
-  "g",
+    .map(stretchy)
+    .join("|");
+
+interface Net {
+  anywhere: RegExp;
+  word: RegExp;
+}
+const makeNet = (anywhere: readonly string[], whole: readonly string[]): Net => ({
+  anywhere: new RegExp(oneOf(anywhere), "gu"),
+  word: new RegExp(`^(?:(?:${oneOf(STARTS)}).*|(?:${oneOf(whole)})s?)$`, "u"),
+});
+const TEXT_NET = makeNet(ANYWHERE, WHOLE);
+const NAME_NET = makeNet(
+  [...ANYWHERE, ...NAME_ANYWHERE],
+  [...WHOLE, ...NAME_WORDS],
+);
+const IS_FINE = new RegExp(`^(?:${oneOf(FINE)})`, "u");
+const EXACT_WORDS = new Set(EXACT);
+const PHRASE_NET = new RegExp(
+  `(?<= )(?:${PHRASES.map((phrase) => {
+    const isOpen = phrase.endsWith("*");
+    const words = foldAll(isOpen ? phrase.slice(0, -1) : phrase).split(" ");
+    return words.map(stretchy).join(" ") + (isOpen ? "[^ ]*" : "");
+  }).join("|")})(?= )`,
+  "gu",
 );
 
-function plain(char: string): string {
-  const base = char.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
-  return base === "ı" ? "i" : (LEET[base] ?? base);
+interface Token {
+  /** Where each folded letter sits in the text. */
+  places: number[];
+  letters: string;
 }
 
-/**
- * Hides a rude word in a nickname but its first and last letter: "p***o".
- * New ones are refused; this covers the names picked before that.
- */
-export function maskName(name: string): string {
-  const chars = Array.from(name);
-  const hide = (start: number, end: number) => {
-    for (let i = start + 1; i < end; i += 1) chars[i] = "*";
-  };
+const WORD_CHAR = /[\p{L}\p{N}\p{M}@$!€|]/u;
+const LETTER = /\p{L}|\p{M}/u;
 
-  let letters = "";
-  const places: number[] = [];
-  chars.forEach((char, index) => {
-    for (const letter of plain(char)) {
-      if (!/[a-z]/.test(letter)) continue;
-      letters += letter;
-      places.push(index);
-    }
-  });
-  for (const match of letters.matchAll(ANYWHERE)) {
-    hide(
-      places[match.index] ?? 0,
-      places[match.index + match[0].length - 1] ?? 0,
-    );
+/** The words of a text, with "f.u.c.k" and "f u c k" put back together. */
+function tokenize(chars: readonly string[]): Token[] {
+  const runs: Array<{ start: number; end: number }> = [];
+  for (let i = 0; i < chars.length; i += 1) {
+    if (!WORD_CHAR.test(chars[i] ?? "")) continue;
+    let end = i;
+    while (WORD_CHAR.test(chars[end + 1] ?? "")) end += 1;
+    const next = end + 1;
+    // An exclamation mark at either side is just that.
+    while (end > i && /[!|]/.test(chars[end] ?? "")) end -= 1;
+    runs.push({ start: i, end });
+    i = next;
   }
 
-  const original = Array.from(name);
-  let start = 0;
-  for (let i = 0; i <= original.length; i += 1) {
-    if (i < original.length && /[\p{L}\p{N}\p{M}@$!]/u.test(original[i] ?? "")) {
+  const toToken = (parts: typeof runs): Token => {
+    const token: Token = { places: [], letters: "" };
+    const text = parts.flatMap(({ start, end }) => chars.slice(start, end + 1));
+    const isMixed =
+      /\p{Script=Latin}/u.test(text.join("")) &&
+      /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(text.join(""));
+    for (const { start, end } of parts) {
+      for (let i = start; i <= end; i += 1) {
+        const folded = fold(chars[i] ?? "");
+        for (const letter of isMixed ? (LOOKALIKES[folded] ?? folded) : folded) {
+          token.letters += letter;
+          token.places.push(i);
+        }
+      }
+    }
+    return token;
+  };
+
+  const tokens = runs.map((run) => toToken([run]));
+  for (let i = 0; i < runs.length; i += 1) {
+    let j = i;
+    const isSingle = (index: number) => {
+      const run = runs[index];
+      return run !== undefined && run.end === run.start && LETTER.test(chars[run.start] ?? "");
+    };
+    while (isSingle(j)) j += 1;
+    if (j - i >= 3) tokens.push(toToken(runs.slice(i, j)));
+    if (j > i) i = j - 1;
+  }
+  return tokens;
+}
+
+/** Which characters to hide, as [first, last] of each rude word. */
+function findRude(chars: readonly string[], net: Net): Array<[number, number]> {
+  const found: Array<[number, number]> = [];
+  const add = (first: number | undefined, last: number | undefined) => {
+    if (first !== undefined && last !== undefined) found.push([first, last]);
+  };
+  const tokens = tokenize(chars);
+  let line = " ";
+  const linePlaces = [0];
+  for (const { letters, places } of tokens) {
+    const first = places[0];
+    const last = places.at(-1);
+    if (first === undefined || last === undefined) continue;
+    line += `${letters} `;
+    linePlaces.push(...places, last);
+    if (IS_FINE.test(letters)) continue;
+    const raw = chars.slice(first, last + 1).join("").toLowerCase();
+    // "amk31" and "sh1t": digits can be letters or just digits.
+    const bare = /\d$/.test(raw)
+      ? foldAll(raw.replace(/\d+$/, ""))
+      : letters;
+    if (
+      net.word.test(letters) ||
+      net.word.test(bare) ||
+      EXACT_WORDS.has(raw) ||
+      EXACT_STARTS.some((start) => raw.startsWith(start))
+    ) {
+      add(first, last);
       continue;
     }
-    const word = original.slice(start, i);
-    if (
-      HIDDEN_WORDS.has(word.map(plain).join("").replace(/\d+$/, "")) ||
-      HIDDEN_WORDS.has(word.join("").normalize("NFC").toLowerCase())
-    ) {
-      hide(start, i - 1);
+    for (const match of letters.matchAll(net.anywhere)) {
+      add(places[match.index], places[match.index + match[0].length - 1]);
     }
-    start = i + 1;
+  }
+  for (const match of line.matchAll(PHRASE_NET)) {
+    add(linePlaces[match.index], linePlaces[match.index + match[0].length - 1]);
+  }
+  return found;
+}
+
+/** Hides all but the first and last letter: "p***o". */
+function hide(chars: string[], ranges: ReadonlyArray<[number, number]>): string {
+  for (const [first, last] of ranges) {
+    // Two letters would leave everything readable.
+    const end = last - first < 2 ? last + 1 : last;
+    for (let i = first + 1; i < end; i += 1) {
+      if (chars[i] !== " ") chars[i] = "*";
+    }
   }
   return chars.join("");
 }
 
+/** Everything in a name, whatever is put between the letters. */
+function findInName(chars: readonly string[]): Array<[number, number]> {
+  const found = findRude(chars, NAME_NET);
+  const letters: string[] = [];
+  const places: number[] = [];
+  chars.forEach((char, index) => {
+    if (!WORD_CHAR.test(char)) return;
+    for (const letter of fold(char)) {
+      letters.push(letter);
+      places.push(index);
+    }
+  });
+  const joined = letters.join("");
+  if (IS_FINE.test(joined)) return found;
+  for (const match of joined.matchAll(NAME_NET.anywhere)) {
+    const first = places[match.index];
+    const last = places[match.index + match[0].length - 1];
+    if (first !== undefined && last !== undefined) found.push([first, last]);
+  }
+  return found;
+}
+
+/** New rude names are refused; this covers the ones picked before that. */
+export function maskName(name: string): string {
+  const chars = Array.from(name.normalize("NFC"));
+  return hide(chars, findInName(chars));
+}
+
+/** A message with its swearing starred out. */
+export function maskText(text: string): string {
+  const chars = Array.from(text.normalize("NFC"));
+  return hide(chars, findRude(chars, TEXT_NET));
+}
+
 export function isRudeName(name: string): boolean {
-  return maskName(name) !== name;
+  return findInName(Array.from(name.normalize("NFC"))).length > 0;
 }

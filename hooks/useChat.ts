@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CHAT_GAP_SECONDS, NICKNAME_NEEDED } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
 import { subscribeToInserts } from "@/lib/supabaseClient";
-import { maskName } from "@/lib/maskName";
+import { maskName, maskText } from "@/lib/maskName";
 
 const POLL_MS = 2_500;
 /** With realtime on, polling only reconciles messages a moderator removed. */
@@ -88,7 +88,7 @@ export function useChat(open: boolean, onNicknameNeeded: () => void) {
               seq: Number(row.seq),
               name: maskName(String(row.author_name)),
               countryCode: row.country_code as string | null,
-              body: String(row.body),
+              body: maskText(String(row.body)),
               createdAt: String(row.created_at),
             },
           ]),
@@ -145,15 +145,6 @@ export function useChat(open: boolean, onNicknameNeeded: () => void) {
     [onNicknameNeeded],
   );
 
-  const report = useCallback(async (messageId: string) => {
-    setMessages((prev) => prev.filter((message) => message.id !== messageId));
-    await fetch("/api/chat/report", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messageId }),
-    }).catch(() => undefined);
-  }, []);
-
   const clearError = useCallback(() => setError(null), []);
 
   return {
@@ -164,6 +155,5 @@ export function useChat(open: boolean, onNicknameNeeded: () => void) {
     isSending,
     readyAt,
     send,
-    report,
   };
 }

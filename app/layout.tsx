@@ -49,7 +49,10 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: APP_TITLE,
-    statusBarStyle: "black-translucent",
+    // Not "black-translucent": iOS then lays the page out one status bar too
+    // short and leaves a black strip at the bottom that nothing can paint
+    // (https://bugs.webkit.org/show_bug.cgi?id=313800).
+    statusBarStyle: "default",
   },
   openGraph: {
     type: "website",
@@ -80,8 +83,8 @@ export const viewport: Viewport = {
   userScalable: false,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  // Every visit opens in the dark; useTheme changes it with the page.
-  themeColor: "#000000",
+  // Every visit opens by day; useTheme changes it with the page.
+  themeColor: "#F2F2F7",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -89,8 +92,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
-      style={{ colorScheme: "dark" }}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      style={{ colorScheme: "light" }}
     >
       <head>
         <link rel="preload" href="/flags.webp" as="image" />

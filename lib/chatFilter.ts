@@ -1,6 +1,6 @@
 import { CHAT_NAME_MAX_LENGTH, CHAT_NAME_MIN_LENGTH } from "@/lib/chatLimits";
 import { NOTE_MAX_LENGTH, NOTE_MIN_LENGTH } from "@/lib/complaints";
-import { isRudeName } from "@/lib/maskName";
+import { isRudeName, maskText } from "@/lib/maskName";
 
 export type ChatRejection = "empty" | "link" | "language" | "spam";
 
@@ -48,22 +48,18 @@ const LINK_PATTERNS = [
   /[1-9A-HJ-NP-Za-km-z]{32,}/,
 ];
 
-// Matched as whole words (plus a simple plural), so innocent words that merely
-// contain one are not blocked. A basic net: reports and moderation do the rest.
+// Hate and threats are refused outright; plain swearing is only starred out
+// (maskText). Matched as whole words, so innocent ones that merely contain one
+// are not blocked.
 const BLOCKED_WORDS = new Set([
   "nigger", "nigga", "faggot", "fag", "kike", "spic", "chink", "gook",
   "wetback", "tranny", "retard", "raghead", "towelhead", "coon", "dyke",
   "paki", "kys", "rape", "rapist", "nazi", "hitler", "heil", "pedo",
-  "cunt", "whore", "slut",
-  "orospu", "orospucocugu", "oc", "pic", "ibne", "amk", "amina", "aminakoyim",
-  "siktir", "sikeyim", "sikerim", "yarrak", "kahpe", "gavat", "pezevenk",
 ]);
 const BLOCKED_PHRASES = [
   "kill yourself", "kill urself", "hang yourself", "gas the", "heil hitler",
-  "kendini oldur", "orospu cocugu", "amina koy",
+  "kendini oldur",
 ];
-// Everyday English or initialisms that collide with the Turkish entries.
-const ALLOWED_RAW = new Set(["pic", "pics", "oc", "ocs"]);
 
 function hasBlockedLanguage(text: string): boolean {
   const clean = normalize(text);
@@ -75,7 +71,7 @@ function hasBlockedLanguage(text: string): boolean {
     (run) => run.replace(/[^a-z]/g, ""),
   );
   for (const word of `${clean} ${glued}`.split(/[^a-z]+/)) {
-    if (!word || ALLOWED_RAW.has(word)) continue;
+    if (!word) continue;
     const squeezed = word.replace(/(.)\1{2,}/g, "$1$1");
     const single = word.replace(/(.)\1+/g, "$1");
     for (const form of [word, squeezed, single]) {
@@ -196,5 +192,5 @@ export function checkComplaintNote(
   if (isGibberish(note)) {
     return { error: "That's not a real complaint. Use actual words." };
   }
-  return { note };
+  return { note: maskText(note) };
 }

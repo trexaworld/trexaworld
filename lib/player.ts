@@ -3,8 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCountryByIso2 } from "@/data/countries";
 import { NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
-import { getNickname } from "@/lib/nicknameStore";
-import { hashVisitorToken, readVisitorToken } from "@/lib/visitor";
+import { getPlayer } from "@/lib/nicknameStore";
 
 export const NO_STORE = { "Cache-Control": "no-store" };
 export const DESK_IS_DOWN = "Too much anger at once. Try again in a moment.";
@@ -27,9 +26,9 @@ export function locateVisitor(request: NextRequest) {
 }
 
 /**
- * Who is playing, or the answer that says why nobody is. The wait is
- * per person and per game, so one Wi-Fi can hold many players and a complaint
- * never costs a turn in the war.
+ * Who is playing, or the answer that says why nobody is. The wait is per
+ * nickname and per game, so a second device brings no second turn and a
+ * complaint never costs a turn in the war.
  */
 export async function identifyPlayer(
   request: NextRequest,
@@ -37,21 +36,21 @@ export async function identifyPlayer(
   countryCode: string,
 ) {
   const located = locateVisitor(request)?.code ?? null;
-  const token = readVisitorToken(request);
-  const [identity, name] = await Promise.all([
+  const [identity, player] = await Promise.all([
     detectNetworkIdentity(request),
-    getNickname(request).catch(() => undefined),
+    getPlayer(request).catch(() => undefined),
   ]);
-  if (name === undefined) return refuse(503, DESK_IS_DOWN);
-  if (name === null || !token) {
+  if (player === undefined) return refuse(503, DESK_IS_DOWN);
+  if (player === null) {
     return refuse(401, "Pick a nickname first.", { code: NICKNAME_NEEDED });
   }
   return {
-    name,
+    name: player.name,
     countryCode,
     // Anyone may play for another country, but never in secret.
     originCode: located === countryCode ? null : located,
-    voterKey: `${game}:${hashVisitorToken(token)}`,
+    voterKey: `${game}:${player.ownerKey}`,
+    attackKey: `war:${player.ownerKey}`,
     networkKey: `${game}:${identity.voterKey}`,
   };
 }

@@ -29,41 +29,34 @@ export interface WorldGlobeProps {
   homeSignal: number;
   /** The visitor's own country, which the globe turns to. */
   homeLongitude: number | null;
-  /** True once the opening is over and the planet fills the screen. */
-  isImmersive: boolean;
   /** True while a panel hides the globe on phones. */
   isCovered: boolean;
   theme: ThemeMode;
   onSelectCountry: (country: CountryDefinition) => void;
   onClearSelection: () => void;
   onReady: () => void;
-  /** They turn the globe with a finger, so everything else can step aside. */
   onExplore: () => void;
 }
 
 const CONTROL =
   "flex h-11 w-11 cursor-pointer items-center justify-center text-ink transition-colors hover:bg-fill active:bg-fill-strong";
 
-function paddingFor(hasSelection: boolean, isImmersive: boolean) {
-  if (window.innerWidth >= 1024) {
-    return {
-      top: isImmersive ? -24 : 60,
-      right: hasSelection ? 440 : 0,
-      bottom: isImmersive ? (hasSelection ? 0 : -24) : 250,
-      left: 0,
-    };
+const TWO_PANES_PX = 700;
+/** Lets a page slide away before the globe starts drawing again. */
+const RESUME_MS = 260;
+
+function paddingFor(hasSelection: boolean) {
+  const { innerWidth, innerHeight } = window;
+  // Beside the panel, in all the room that is left.
+  if (innerWidth >= TWO_PANES_PX) {
+    return { top: 40, right: 0, bottom: 24, left: 392 };
   }
-  return hasSelection
-    ? { top: 124, right: 0, bottom: window.innerHeight * 0.6, left: 0 }
-    : isImmersive
-      ? // Wider than the screen, so the planet runs off both sides.
-        { top: 0, right: -120, bottom: 0, left: -120 }
-      : {
-          top: 124,
-          right: 0,
-          bottom: Math.min(410, window.innerHeight * 0.48),
-          left: 0,
-        };
+  return {
+    top: 104,
+    right: 0,
+    bottom: hasSelection ? innerHeight * 0.56 : Math.min(334, innerHeight * 0.52),
+    left: 0,
+  };
 }
 
 function WorldGlobeComponent({
@@ -72,7 +65,6 @@ function WorldGlobeComponent({
   attackStream,
   homeSignal,
   homeLongitude,
-  isImmersive,
   isCovered,
   theme,
   onSelectCountry,
@@ -160,11 +152,11 @@ function WorldGlobeComponent({
 
   const hasSelection = selectedCountry !== null;
   useEffect(() => {
-    const apply = () => globeRef.current?.setPadding(paddingFor(hasSelection, isImmersive));
+    const apply = () => globeRef.current?.setPadding(paddingFor(hasSelection));
     apply();
     window.addEventListener("resize", apply);
     return () => window.removeEventListener("resize", apply);
-  }, [hasSelection, isImmersive]);
+  }, [hasSelection]);
 
   useEffect(() => {
     globeRef.current?.select(selectedCountry?.code ?? null);
@@ -188,7 +180,18 @@ function WorldGlobeComponent({
     globe.goHome(homeLongitude);
   }, [homeSignal, homeLongitude]);
 
-  useEffect(() => globeRef.current?.setPaused(isCovered), [isCovered]);
+  // On a phone a page hides all of it; beside a panel it stays in view.
+  useEffect(() => {
+    if (isCovered) {
+      globeRef.current?.setPaused(window.innerWidth < TWO_PANES_PX);
+      return;
+    }
+    const timer = window.setTimeout(
+      () => globeRef.current?.setPaused(false),
+      RESUME_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [isCovered]);
 
   useEffect(
     () =>
@@ -227,7 +230,7 @@ function WorldGlobeComponent({
       <div
         role="group"
         aria-label="Globe controls"
-        className="chrome surface fixed right-6 bottom-7 z-20 hidden flex-col overflow-hidden rounded-full lg:flex"
+        className="surface fixed right-6 bottom-7 z-20 hidden flex-col overflow-hidden rounded-full lg:flex"
       >
         <button
           type="button"

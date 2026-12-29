@@ -4,15 +4,17 @@ import { z } from "zod";
 import { getMessageAuthorName } from "@/lib/chatStore";
 import { getOtherNames } from "@/lib/nicknameStore";
 
-/** The other nicknames of whoever wrote a message; the same for everyone. */
+/** The other nicknames of a player or of whoever wrote a message; the same for everyone. */
 export async function GET(request: NextRequest) {
   await connection();
-  const id = z.uuid().safeParse(request.nextUrl.searchParams.get("id"));
-  if (!id.success) {
-    return NextResponse.json({ error: "Which message?" }, { status: 400 });
+  const { searchParams } = request.nextUrl;
+  const id = z.uuid().safeParse(searchParams.get("id"));
+  const asked = z.string().min(1).max(40).safeParse(searchParams.get("name"));
+  if (!id.success && !asked.success) {
+    return NextResponse.json({ error: "Who?" }, { status: 400 });
   }
   try {
-    const name = await getMessageAuthorName(id.data);
+    const name = id.success ? await getMessageAuthorName(id.data) : asked.data;
     return NextResponse.json(
       name ? await getOtherNames(name) : { current: null, old: [] },
       { headers: { "Cache-Control": "public, max-age=0, s-maxage=60" } },

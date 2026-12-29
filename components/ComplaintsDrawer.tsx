@@ -5,6 +5,8 @@ import { ChevronDown, Loader2 } from "lucide-react";
 
 import { Flag } from "@/components/Flag";
 import { CooldownText } from "@/components/CooldownText";
+import { ComplaintRanking } from "@/components/ComplaintRanking";
+import { Segments } from "@/components/Segments";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import {
   getCountryByCode,
@@ -20,6 +22,12 @@ import {
 } from "@/lib/complaints";
 import { cn, formatCompactNumber, formatRelativeTime } from "@/lib/utils";
 import type { VoteEvent } from "@/lib/voteStore";
+
+const VIEWS = [
+  { id: "complain", label: "Complain" },
+  { id: "ranking", label: "Ranking" },
+] as const;
+type ComplainView = (typeof VIEWS)[number]["id"];
 
 const NO_COUNTS: Readonly<Record<string, number>> = {};
 
@@ -66,6 +74,7 @@ function ComplaintsDrawerComponent({
   onChangeCountry,
   onFile,
   onShowCertificate,
+  onSelectCountry,
 }: {
   open: boolean;
   instant: boolean;
@@ -87,7 +96,9 @@ function ComplaintsDrawerComponent({
     onFiled: () => void,
   ) => void;
   onShowCertificate: () => void;
+  onSelectCountry: (country: CountryDefinition) => void;
 }) {
+  const [view, setView] = useState<ComplainView>("complain");
   const [reason, setReason] = useState<ComplaintReasonId | null>(null);
   const [note, setNote] = useState("");
   const isOwn = reason === OWN_REASON.id;
@@ -147,6 +158,14 @@ function ComplaintsDrawerComponent({
       }
     >
       <SheetBody isTab>
+        <Segments label="Complaints" options={VIEWS} value={view} onChange={setView} />
+        {view === "ranking" ? (
+          <ComplaintRanking
+            reasonsByCountry={reasonsByCountry}
+            onSelectCountry={onSelectCountry}
+          />
+        ) : (
+          <>
         <div
           role="radiogroup"
           aria-label="What went wrong"
@@ -160,13 +179,13 @@ function ComplaintsDrawerComponent({
               aria-checked={reason === option.id}
               onClick={() => setReason(option.id)}
               className={cn(
-                "press relative flex min-h-[104px] flex-col items-start justify-between rounded-[22px] p-3.5 text-left",
+                "press relative flex min-h-[96px] flex-col items-start justify-between gap-2 rounded-[22px] p-3.5 text-left",
                 reason === option.id
                   ? "bg-accent text-white"
                   : "bg-cell text-ink",
               )}
             >
-              <span className="text-[30px] leading-none">{option.emoji}</span>
+              <span className="text-[26px] leading-none">{option.emoji}</span>
               <span className="text-[15px] leading-tight font-semibold">
                 {option.label}
               </span>
@@ -252,6 +271,8 @@ function ComplaintsDrawerComponent({
             </ul>
           </section>
         ) : null}
+          </>
+        )}
       </SheetBody>
     </Sheet>
   );

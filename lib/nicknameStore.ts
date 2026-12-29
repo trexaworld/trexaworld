@@ -9,16 +9,24 @@ import {
   getOldNames,
   rememberOldName,
 } from "@/lib/nicknameHistory";
+import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { hashVisitorToken, readVisitorToken } from "@/lib/visitor";
 
 const MAX_NEW_PER_NETWORK_PER_DAY = 100;
+/** Providers hand addresses on, so a network does not hold a nickname forever. */
+const NETWORK_HOLDS_MS = 30 * 24 * 60 * 60 * 1_000;
 
-export type ClaimResult = "ok" | "taken" | "limit" | "unavailable";
+export type ClaimResult = "ok" | "taken" | "limit" | "network" | "unavailable";
 
-interface LocalNickname {
+export interface Player {
   name: string;
   ownerKey: string;
+}
+
+interface LocalNickname extends Player {
+  networkKey?: string;
+  createdAt?: number;
 }
 
 const shared = globalThis as typeof globalThis & {
@@ -44,10 +52,44 @@ export function nicknameKey(name: string): string {
     .replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-/** The nickname this browser owns. Throws when the database cannot answer. */
-export async function getNickname(request: NextRequest): Promise<string | null> {
+/**
+ * Who this browser plays as: its own nickname, else the first one made on the
+ * same network, so a phone and a computer at home are one player. Throws when
+ * the database cannot answer.
+ */
+export async function getPlayer(request: NextRequest): Promise<Player | null> {
   const token = readVisitorToken(request);
-  return token ? getNicknameOf(hashVisitorToken(token)) : null;
+  if (token) {
+    const ownerKey = hashVisitorToken(token);
+    const name = await getNicknameOf(ownerKey);
+    if (name) return { name, ownerKey };
+  }
+  const { voterKey } = await detectNetworkIdentity(request);
+  return getPlayerOnNetwork(voterKey);
+}
+
+async function getPlayerOnNetwork(networkKey: string): Promise<Player | null> {
+  const since = Date.now() - NETWORK_HOLDS_MS;
+  const supabase = getSupabaseAdmin();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("nicknames")
+      .select("name, owner_key")
+      .eq("network_key", networkKey)
+      .gte("created_at", new Date(since).toISOString())
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw new Error(`[nickname] ${error.message}`);
+    return data
+      ? { name: String(data.name), ownerKey: String(data.owner_key) }
+      : null;
+  }
+  const [first] = Object.values(await getLocalNicknames())
+    .filter((entry) => entry.networkKey === networkKey)
+    .filter((entry) => (entry.createdAt ?? 0) >= since)
+    .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
+  return first ? { name: first.name, ownerKey: first.ownerKey } : null;
 }
 
 async function getNicknameOf(ownerKey: string): Promise<string | null> {
@@ -117,13 +159,25 @@ export async function getOtherNames(name: string): Promise<OtherNames> {
   };
 }
 
-/** First come, first served. Picking a new nickname frees the old one. */
+/**
+ * First come, first served, and one per network. Picking a new nickname frees
+ * the old one.
+ */
 export async function claimNickname(input: {
   name: string;
   ownerKey: string;
   networkKey: string;
 }): Promise<ClaimResult> {
-  const previous = await getNicknameOf(input.ownerKey).catch(() => null);
+  let previous: string | null;
+  try {
+    previous = await getNicknameOf(input.ownerKey);
+    if (!previous && (await getPlayerOnNetwork(input.networkKey))) {
+      return "network";
+    }
+  } catch (error) {
+    console.error(error);
+    return "unavailable";
+  }
   const result = await saveNickname(input);
   if (result === "ok" && previous) {
     const previousKey = nicknameKey(previous);
@@ -159,10 +213,16 @@ async function saveNickname(input: {
   const nicknames = await getLocalNicknames();
   const holder = nicknames[key];
   if (holder && holder.ownerKey !== input.ownerKey) return "taken";
+  let kept = { networkKey: input.networkKey, createdAt: Date.now() };
   for (const [other, entry] of Object.entries(nicknames)) {
-    if (entry.ownerKey === input.ownerKey) delete nicknames[other];
+    if (entry.ownerKey !== input.ownerKey) continue;
+    kept = {
+      networkKey: entry.networkKey ?? kept.networkKey,
+      createdAt: entry.createdAt ?? kept.createdAt,
+    };
+    delete nicknames[other];
   }
-  nicknames[key] = { name: input.name, ownerKey: input.ownerKey };
+  nicknames[key] = { name: input.name, ownerKey: input.ownerKey, ...kept };
   await fs.mkdir(path.dirname(LOCAL_FILE), { recursive: true }).catch(() => undefined);
   await fs.writeFile(LOCAL_FILE, JSON.stringify(nicknames)).catch(() => undefined);
   return "ok";

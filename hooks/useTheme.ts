@@ -1,52 +1,46 @@
 "use client";
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 
 export type ThemeMode = "light" | "dark";
 
 const THEME_STORAGE_KEY = "wt_theme_mode_v1";
-const LIGHT_QUERY = "(prefers-color-scheme: light)";
 const THEME_EVENT_NAME = "wt-theme-change";
 
-/** Every visit opens in the dark; `lightUp` hands over to the chosen theme. */
-let isNight = true;
-const LIGHTING_MS = 900;
-let lightingTimer = 0;
+/** Every visit opens by day; `nightFall` hands over to the chosen theme. */
+let isDay = true;
+/** The button answers fast, the opening takes its time. */
+const FADE_MS = 260;
+const NIGHTFALL_MS = 700;
+let lastSwitch = 0;
 
 function subscribeTheme(listener: () => void): () => void {
   window.addEventListener("storage", listener);
   window.addEventListener(THEME_EVENT_NAME, listener);
-  const system = window.matchMedia(LIGHT_QUERY);
-  system.addEventListener("change", listener);
   return () => {
     window.removeEventListener("storage", listener);
     window.removeEventListener(THEME_EVENT_NAME, listener);
-    system.removeEventListener("change", listener);
   };
 }
 
-function systemTheme(): ThemeMode {
-  return window.matchMedia(LIGHT_QUERY).matches ? "light" : "dark";
-}
-
 function getThemeClientSnapshot(): ThemeMode {
-  return isNight ? "dark" : getChosenTheme();
+  return isDay ? "light" : getChosenTheme();
 }
 
+/** Night, unless they chose the day themselves. */
 function getChosenTheme(): ThemeMode {
   try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === "dark" || stored === "light") {
-      return stored;
-    }
-    return systemTheme();
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === "light"
+      ? "light"
+      : "dark";
   } catch {
-    return systemTheme();
+    return "dark";
   }
 }
 
 function getThemeServerSnapshot(): ThemeMode {
-  return "dark";
+  return "light";
 }
 
 export function applyThemeToDocument(theme: ThemeMode): void {
@@ -59,17 +53,39 @@ export function applyThemeToDocument(theme: ThemeMode): void {
   });
 }
 
-/** Colours ease over instead of snapping, only for this moment. */
-function blendTheme(theme: ThemeMode, isSunrise = false): void {
+/**
+ * The browser keeps a picture of the page as it was and fades it out over the
+ * new one. That costs a phone two pictures, where easing every colour made it
+ * restyle and repaint the whole page on every frame.
+ */
+function switchTheme(durationMs: number, choose: () => void): void {
   const root = document.documentElement;
-  window.clearTimeout(lightingTimer);
-  root.classList.add("lighting");
-  root.classList.toggle("sunrise", isSunrise);
-  lightingTimer = window.setTimeout(
-    () => root.classList.remove("lighting", "sunrise"),
-    LIGHTING_MS,
-  );
-  applyThemeToDocument(theme);
+  const change = () => {
+    choose();
+    applyThemeToDocument(getThemeClientSnapshot());
+    // Drawn before the browser takes its second picture, the globe included.
+    flushSync(() => window.dispatchEvent(new Event(THEME_EVENT_NAME)));
+  };
+  lastSwitch += 1;
+  const id = lastSwitch;
+  const settle = () => {
+    if (id === lastSwitch) root.classList.remove("switching");
+  };
+  root.classList.add("switching");
+  if (
+    typeof document.startViewTransition !== "function" ||
+    document.visibilityState !== "visible" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    change();
+    window.setTimeout(settle, 50);
+    return;
+  }
+  root.style.setProperty("--fade", `${durationMs}ms`);
+  const transition = document.startViewTransition(change);
+  // A newer switch skips this one, which is fine.
+  transition.ready.catch(() => undefined);
+  void transition.finished.finally(settle).catch(() => undefined);
 }
 
 export function useTheme() {
@@ -84,35 +100,28 @@ export function useTheme() {
     applyThemeToDocument(getThemeClientSnapshot());
   }, [theme]);
 
-  const setTheme = useCallback((nextTheme: ThemeMode) => {
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-      blendTheme(nextTheme);
-      window.dispatchEvent(new Event(THEME_EVENT_NAME));
-    } catch {
-      blendTheme(nextTheme);
-    }
-  }, []);
-
   const toggleTheme = useCallback(() => {
-    const current = getThemeClientSnapshot();
-    isNight = false;
-    setTheme(current === "dark" ? "light" : "dark");
-  }, [setTheme]);
-
-  const lightUp = useCallback(() => {
-    if (!isNight) return;
-    isNight = false;
-    if (getChosenTheme() === "dark") return;
-    blendTheme("light", true);
-    window.dispatchEvent(new Event(THEME_EVENT_NAME));
+    const next = getThemeClientSnapshot() === "dark" ? "light" : "dark";
+    switchTheme(FADE_MS, () => {
+      isDay = false;
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // Private mode: only the night is left.
+      }
+    });
   }, []);
 
-  return {
-    theme,
-    isDark: theme === "dark",
-    setTheme,
-    toggleTheme,
-    lightUp,
-  };
+  const nightFall = useCallback(() => {
+    if (!isDay) return;
+    if (getChosenTheme() === "light") {
+      isDay = false;
+      return;
+    }
+    switchTheme(NIGHTFALL_MS, () => {
+      isDay = false;
+    });
+  }, []);
+
+  return { theme, isDark: theme === "dark", toggleTheme, nightFall };
 }

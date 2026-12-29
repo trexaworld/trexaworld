@@ -4,7 +4,9 @@ import { memo, useMemo, useState } from "react";
 
 import { Flag } from "@/components/Flag";
 import { AttackList } from "@/components/AttackFeed";
+import type { ShownPlayer } from "@/components/PlayerSheet";
 import { CooldownText } from "@/components/CooldownText";
+import { Segments } from "@/components/Segments";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import { XLogo } from "@/components/XLogo";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
@@ -21,15 +23,13 @@ import {
 import { postOnX } from "@/lib/share";
 import { cn, formatCompactNumber } from "@/lib/utils";
 import {
-  ATTACK_POINTS,
-  HIT_POINTS,
   type Attack,
   type WarTallies,
 } from "@/lib/war";
 
 const PERIODS = [
-  { id: "hour", label: "This hour" },
-  { id: "week", label: "This week" },
+  { id: "hour", label: "Hour" },
+  { id: "week", label: "Week" },
   { id: "winners", label: "Winners" },
 ] as const;
 export type RankingPeriod = (typeof PERIODS)[number]["id"];
@@ -171,9 +171,8 @@ function LeaderboardDrawerComponent({
   war,
   roundEndsAt,
   onSelectCountry,
-  nickname,
-  onNicknameClick,
   onInstallClick,
+  onShowPlayer,
 }: {
   open: boolean;
   period: RankingPeriod;
@@ -190,9 +189,8 @@ function LeaderboardDrawerComponent({
   war: WarTallies;
   roundEndsAt: string | null;
   onSelectCountry: (country: CountryDefinition) => void;
-  nickname: string | null;
-  onNicknameClick: () => void;
   onInstallClick: () => void;
+  onShowPlayer: (player: ShownPlayer | null) => void;
 }) {
   const champion = lastWeek ? getCountryByCode(lastWeek.countryCode) : undefined;
   const [showCalm, setShowCalm] = useState(false);
@@ -201,7 +199,8 @@ function LeaderboardDrawerComponent({
     () => entries.filter((entry) => entry.votes > 0),
     [entries],
   );
-  const topScore = scoring[0]?.votes ?? 0;
+  const leader = scoring[0];
+  const topScore = leader?.votes ?? 0;
 
   // Changes with the round, so it is never more than an hour old.
   const weekEndsText = useMemo(() => {
@@ -262,29 +261,12 @@ function LeaderboardDrawerComponent({
       }
     >
       <SheetBody isTab>
-        <div
-          role="tablist"
-          aria-label="Period"
-          className="relative mb-4 grid grid-cols-3 rounded-full bg-fill p-1"
-        >
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-panel shadow-float transition-transform dark:bg-fill-strong duration-[240ms] ease-glide"
-            style={{ transform: `translate3d(${PERIODS.findIndex(({ id }) => id === period) * 100}%, 0, 0)` }}
-          />
-          {PERIODS.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={period === id}
-              onClick={() => onPeriodChange(id)}
-              className="relative min-h-[40px] cursor-pointer rounded-full text-[15px] font-semibold text-ink"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <Segments
+          label="Period"
+          options={PERIODS}
+          value={period}
+          onChange={onPeriodChange}
+        />
 
         {period === "hour" ? (
           <>
@@ -299,12 +281,28 @@ function LeaderboardDrawerComponent({
           </div>
         ) : null}
 
-        <p className="px-4 pb-2.5 text-[15px] leading-snug text-pretty text-sub">
-          Attack: +{ATTACK_POINTS} points. Get hit: −{HIT_POINTS}. The country with the
-          most points wins the hour.
-        </p>
+        {leader ? (
+          <button
+            type="button"
+            onClick={() => onSelectCountry(leader.country)}
+            className="press mb-5 flex w-full flex-col items-center pt-2 text-center"
+          >
+            <span className="text-[84px] leading-none">
+              <Flag country={leader.country} isLarge />
+            </span>
+            <span className="mt-4 max-w-full truncate text-[28px] leading-tight font-bold tracking-[-0.028em] text-ink">
+              {leader.country.name}
+            </span>
+            <span className="text-[17px] text-sub tabular-nums">
+              {scoring[1]?.votes === leader.votes ? "Tied for first" : "Winning"} with{" "}
+              {formatCompactNumber(leader.votes)}{" "}
+              {leader.votes === 1 ? "point" : "points"}
+            </span>
+          </button>
+        ) : null}
+
         <ol className="group-list">
-          {(showCalm ? entries : scoring).map((entry) => (
+          {(showCalm ? entries : scoring).slice(leader ? 1 : 0).map((entry) => (
             <LeaderboardRow
               key={entry.country.code}
               country={entry.country}
@@ -318,7 +316,7 @@ function LeaderboardDrawerComponent({
           ))}
         </ol>
 
-        <AttackList attacks={roundAttacks} />
+        <AttackList attacks={roundAttacks} onShowPlayer={onShowPlayer} />
 
         {scoring.length < entries.length ? (
           <button
@@ -410,16 +408,6 @@ function LeaderboardDrawerComponent({
 
           </>
         )}
-        <button
-          type="button"
-          onClick={onNicknameClick}
-          className="press mt-5 flex min-h-[52px] w-full items-center justify-between gap-3 rounded-full bg-cell px-5 text-[17px] text-ink"
-        >
-          <span className="truncate">{nickname ?? "No nickname yet"}</span>
-          <span className="shrink-0 text-accent-text">
-            {nickname ? "Change nickname" : "Pick one"}
-          </span>
-        </button>
         <button
           type="button"
           onClick={onInstallClick}

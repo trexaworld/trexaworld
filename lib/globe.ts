@@ -98,8 +98,10 @@ const STRIKE_MS = 1_000;
 const STRIKE_FADE = 0.55;
 const MAX_STRIKES = 16;
 const COLOR_SLOTS = 256;
-const MAX_PIXEL_RATIO = 2.5;
-const MAX_CANVAS_PIXELS = 5_000_000;
+/** As sharp as the screen, then less if the device can't keep up. */
+const PIXEL_RATIOS = [3, 2, 1.25] as const;
+/** A whole 4K screen. */
+const MAX_CANVAS_PIXELS = 3840 * 2160;
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -569,8 +571,10 @@ interface Gpu {
 
 // --------------------------------------------------------------------- globe --
 
-const THEME_LIMIT_MS = 1_500;
-const TONE_KEYS = ["space", "ocean", "oceanEdge", "glow", "border", "levels"] as const;
+/** New colours that come along with a new theme are part of it. */
+const THEME_SNAP_MS = 60;
+/** An idle turn is so slow that half the frames look the same. */
+const CALM_FRAME_MS = 28;
 interface Tones extends Record<"space" | "ocean" | "oceanEdge" | "glow" | "border", Rgb> {
   /** Glow strength and shade. */
   levels: [number, number];
@@ -596,8 +600,8 @@ export class Globe {
   private width = 1;
   private height = 1;
   private pixelRatio = 1;
-  private maxPixelRatio = MAX_PIXEL_RATIO;
-  private sharpness: "full" | "reduced" | "settled" = "full";
+  private maxPixelRatio: number = PIXEL_RATIOS[0];
+  private isSharpnessSettled = false;
   private slowFrames = 0;
   private cappedFrames = 0;
   private padding: GlobePadding = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -616,7 +620,7 @@ export class Globe {
   private glideLon = 0;
   private glideLat = 0;
 
-  private palette: Palette = PALETTES.dark;
+  private palette: Palette = PALETTES.light;
   private heat: Readonly<Record<string, string>> = {};
   private selected: string | null = null;
   private hovered: string | null = null;
@@ -626,11 +630,10 @@ export class Globe {
   private isColoring = false;
   /** Country slot and when it was hit. */
   private flashes = new Map<number, number>();
-  private hasColors = false;
-  /** The palette as drawn, on its way to the chosen one. */
-  private tones: Tones = tonesOf(PALETTES.dark);
-  private themeShift: { start: number; tones: Tones; colors: Float32Array } | null =
-    null;
+  private tones: Tones = tonesOf(PALETTES.light);
+  private snapUntil = 0;
+  /** Only the idle turn is moving. */
+  private isCalm = false;
 
   private pulses: Pulse[] = [];
   private strikes: Strike[] = [];
@@ -712,22 +715,18 @@ export class Globe {
     const next = PALETTES[theme];
     if (next === this.palette) return;
     this.palette = next;
-    if (this.hasColors) {
-      this.themeShift = {
-        start: performance.now(),
-        tones: structuredClone(this.tones),
-        colors: this.colorNow.slice(),
-      };
-    } else {
-      this.tones = tonesOf(next);
-    }
-    this.refreshColors(!this.hasColors);
-    this.wake();
+    this.tones = tonesOf(next);
+    this.snapUntil = performance.now() + THEME_SNAP_MS;
+    this.refreshColors(true);
+    // At once, also while covered: the page is about to be pictured.
+    this.draw(performance.now());
   }
 
   setHeat(heat: Readonly<Record<string, string>>) {
     this.heat = heat;
-    this.refreshColors(false);
+    const isSnap = performance.now() < this.snapUntil;
+    this.refreshColors(isSnap);
+    if (isSnap) this.draw(performance.now());
   }
 
   setPadding(padding: GlobePadding) {
@@ -736,10 +735,10 @@ export class Globe {
     this.wake();
   }
 
-  /** Stops idle motion while a panel covers the globe. */
+  /** Stops drawing while a page covers the globe, and leaves the phone to it. */
   setPaused(paused: boolean) {
     this.isPaused = paused;
-    this.wake();
+    if (!paused) this.wake();
   }
 
   select(code: string | null) {
@@ -822,7 +821,7 @@ export class Globe {
     const end = toVec3(to[0], to[1]);
     this.strikes = [
       ...this.strikes.slice(
-        1 - (this.maxPixelRatio < MAX_PIXEL_RATIO ? MAX_STRIKES / 2 : MAX_STRIKES),
+        1 - (this.maxPixelRatio < 2 ? MAX_STRIKES / 2 : MAX_STRIKES),
       ),
       {
         code,
@@ -1029,7 +1028,7 @@ export class Globe {
         if (this.isTap) {
           // The drag starts here, so the globe doesn't jump to catch up.
           this.isTap = false;
-          if (event.pointerType !== "mouse") this.handlers.onExplore();
+          this.handlers.onExplore();
           this.regrab();
           return;
         }
@@ -1292,7 +1291,6 @@ export class Globe {
     });
     if (instantly) {
       this.colorNow.set(colorTarget);
-      this.hasColors = true;
       this.uploadColors();
     } else {
       this.isColoring = true;
@@ -1432,18 +1430,25 @@ export class Globe {
   }
 
   private wake() {
-    if (this.frame !== 0) return;
+    this.isCalm = false;
+    if (this.frame !== 0 || this.isPaused) return;
     this.lastTime = 0;
     this.frame = requestAnimationFrame(this.tick);
   }
 
   private readonly tick = (now: number) => {
     this.frame = 0;
+    if (this.isPaused) return;
+    if (this.isCalm && this.lastTime !== 0 && now - this.lastTime < CALM_FRAME_MS) {
+      this.frame = requestAnimationFrame(this.tick);
+      return;
+    }
     const elapsed = this.lastTime === 0 ? 16 : now - this.lastTime;
     this.lastTime = now;
-    this.watchFrameRate(elapsed);
+    if (!this.isCalm) this.watchFrameRate(elapsed);
     const seconds = Math.min(elapsed, 64) / 1_000;
     let moving = false;
+    let isTurning = false;
 
     if (this.isGliding) {
       const decay = Math.exp(-seconds / 0.325); // UIScrollView's normal glide
@@ -1456,11 +1461,13 @@ export class Globe {
         Math.hypot(this.glideLon, this.glideLat) > slowest;
       moving = true;
     } else if (this.pointers.size === 0) {
-      if (this.isSpinning && !this.isPaused && this.mesh) {
+      if (this.isSpinning && this.mesh) {
         this.lon.target += IDLE_SPIN_DEG_PER_S * seconds;
-        moving = true;
       }
-      moving = this.lon.step(seconds, this.response, 0.002) || moving;
+      // Turning by itself, it only ever trails its target by a little.
+      isTurning = this.isSpinning && Math.abs(this.lon.target - this.lon.value) < 4;
+      const isLonMoving = this.lon.step(seconds, this.response, 0.002);
+      moving = (isLonMoving && !isTurning) || moving;
       moving = this.lat.step(seconds, this.response, 0.002) || moving;
     }
     moving = this.zoom.step(seconds, this.response, 0.0005) || moving;
@@ -1476,63 +1483,27 @@ export class Globe {
       this.baseRadiusNow = base;
     }
 
-    if (this.stepTheme(now)) {
-      moving = true;
-    } else if (this.isColoring) {
+    if (this.isColoring) {
       this.isColoring = this.stepColors(seconds);
       moving = true;
     }
     if (this.pulses.length > 0 || this.strikes.length > 0) moving = true;
 
+    this.isCalm = isTurning && !moving;
     this.draw(now);
-    if (moving && this.frame === 0) {
+    if ((moving || isTurning) && this.frame === 0) {
       this.frame = requestAnimationFrame(this.tick);
     }
   };
 
   /**
-   * Night and day follow the page: its background is blending in CSS right now
-   * (html.lighting in globals.css), so the globe and what floats on it are
-   * always at the same point.
-   */
-  private stepTheme(now: number): boolean {
-    const shift = this.themeShift;
-    if (!shift) return false;
-    const from = shift.tones.space[1];
-    const to = hexToRgb(this.palette.space)[1];
-    const ground = getComputedStyle(document.documentElement)
-      .getPropertyValue("--ground")
-      .match(/^rgb\(\s*[\d.]+[,\s]+([\d.]+)/)?.[1];
-    // Browsers that cannot blend it have already changed.
-    const isLate = now - shift.start > THEME_LIMIT_MS;
-    const blend =
-      ground === undefined || isLate || Math.abs(to - from) < 0.01
-        ? 1
-        : Math.min(1, Math.max(0, (Number(ground) / 255 - from) / (to - from)));
-    const goal = tonesOf(this.palette);
-    for (const key of TONE_KEYS) {
-      goal[key].forEach((end, i) => {
-        const start = shift.tones[key][i] ?? end;
-        this.tones[key][i] = start + (end - start) * blend;
-      });
-    }
-    for (let i = 0; i < this.colorNow.length; i += 1) {
-      const start = shift.colors[i] ?? 0;
-      this.colorNow[i] = start + ((this.colorTarget[i] ?? 0) - start) * blend;
-    }
-    this.uploadColors();
-    if (blend > 0.998) this.themeShift = null;
-    return true;
-  }
-
-  /**
    * On a phone that can't keep up, trade a little sharpness and half of the
    * attacks in flight for smoothness.
    * Low Power Mode also caps pages at 30 frames a second; fewer pixels don't
-   * change that, so then the full sharpness comes back for good.
+   * change that, so then a good sharpness comes back for good.
    */
   private watchFrameRate(elapsed: number) {
-    if (this.sharpness === "settled") return;
+    if (this.isSharpnessSettled) return;
     if (elapsed > 21 && elapsed < 100) {
       this.slowFrames += 1;
       if (elapsed > 31 && elapsed < 36) this.cappedFrames += 1;
@@ -1545,13 +1516,13 @@ export class Globe {
     const isCapped = this.cappedFrames > this.slowFrames * 0.8;
     this.slowFrames = 0;
     this.cappedFrames = 0;
-    if (this.sharpness === "full") {
-      this.sharpness = "reduced";
-      this.maxPixelRatio = 1.25;
+    const lower = PIXEL_RATIOS.find((ratio) => ratio < this.pixelRatio);
+    if (lower) {
+      this.maxPixelRatio = lower;
     } else {
-      this.sharpness = "settled";
+      this.isSharpnessSettled = true;
       if (!isCapped) return;
-      this.maxPixelRatio = MAX_PIXEL_RATIO;
+      this.maxPixelRatio = 2;
     }
     this.resize();
   }

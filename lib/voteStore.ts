@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import {
+  COMPLAINT_SAVES_SECONDS,
   COOLDOWN_SECONDS,
   getComplaintReason,
   type ComplaintReasonId,
@@ -20,7 +21,7 @@ import {
 } from "@/lib/rounds";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { warScore, withAttack, type Attack, type WarTally } from "@/lib/war";
-import { maskName } from "@/lib/maskName";
+import { maskName, maskText } from "@/lib/maskName";
 
 const MAX_RECENT_VOTES = 50;
 const MAX_WINNERS = 24;
@@ -62,6 +63,8 @@ export interface WorldSnapshot {
   reasonsByCountry: Record<string, Record<string, number>>;
   recentVotes: VoteEvent[];
   activeUsers: number;
+  /** Real attacks in the last 24 hours. */
+  attacksToday: number;
 }
 
 type Refusal =
@@ -205,6 +208,9 @@ async function getLocalSnapshot(): Promise<WorldSnapshot> {
     reasonsByCountry,
     recentVotes: votes.slice(0, MAX_RECENT_VOTES),
     activeUsers: countLocalVisitors(),
+    attacksToday: attacks.filter(
+      ({ at }) => Date.parse(at) > Date.now() - DAY_MS,
+    ).length,
   };
 }
 
@@ -239,6 +245,26 @@ const toStanding = ({ country_code, wins, score }: RawStanding): WeekStanding =>
   wins,
   score,
 });
+
+const DAY_MS = 24 * 60 * 60 * 1_000;
+const DAY_COUNT_CACHE_MS = 60_000;
+let dayCount = { value: 0, expiresAt: 0 };
+
+/** Changes slowly, so once a minute is plenty for the database. */
+async function countAttacksToday(): Promise<number> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase || dayCount.expiresAt > Date.now()) return dayCount.value;
+  const { count, error } = await supabase
+    .from("war_attacks")
+    .select("id", { count: "exact", head: true })
+    .gte("created_at", new Date(Date.now() - DAY_MS).toISOString());
+  if (error) console.error("[world] Day count failed:", error.message);
+  dayCount = {
+    value: count ?? dayCount.value,
+    expiresAt: Date.now() + DAY_COUNT_CACHE_MS,
+  };
+  return dayCount.value;
+}
 
 async function fetchSnapshot(): Promise<WorldSnapshot | null> {
   const supabase = getSupabaseAdmin();
@@ -310,17 +336,21 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
     week: raw.week.map(toStanding),
     lastWeek: raw.last_week ? toStanding(raw.last_week) : null,
     activeUsers: raw.online,
+    attacksToday: await countAttacksToday(),
   };
 }
 
-/** Names are masked on the way out, so older ones are covered too. */
-function withMaskedNames(snapshot: WorldSnapshot): WorldSnapshot {
+/** Masked on the way out, so older names and words are covered too. */
+function withMaskedWords(snapshot: WorldSnapshot): WorldSnapshot {
   const mask = <T extends { name: string | null }>(entry: T): T =>
     entry.name ? { ...entry, name: maskName(entry.name) } : entry;
   return {
     ...snapshot,
     recentAttacks: snapshot.recentAttacks.map(mask),
-    recentVotes: snapshot.recentVotes.map(mask),
+    recentVotes: snapshot.recentVotes.map((vote) => ({
+      ...mask(vote),
+      note: vote.note && maskText(vote.note),
+    })),
   };
 }
 
@@ -329,7 +359,7 @@ export async function getWorldSnapshot(): Promise<WorldSnapshot | null> {
   if (cached && cached.expiresAt > Date.now()) return cached.data;
   inflight ??= fetchSnapshot()
     .then((read) => {
-      const data = read && withMaskedNames(read);
+      const data = read && withMaskedWords(read);
       if (data) cached = { data, expiresAt: Date.now() + CACHE_MS };
       return data;
     })
@@ -450,6 +480,45 @@ export async function attackCountry(
   state.attacks = [attack, ...state.attacks].slice(0, MAX_LOCAL_VOTES);
   scheduleDiskFlush();
   return { attack, nextAt };
+}
+
+/**
+ * A complaint brings the next attack closer. Returns when that is, or null when
+ * there was nothing to wait for. Complaints have a wait of their own, so this
+ * cannot be repeated at will; if it fails, the full wait simply stays.
+ */
+export async function shortenAttackWait(attackKey: string): Promise<string | null> {
+  const now = Date.now();
+  const sooner = (expiresAtMs: number) =>
+    Math.max(now, expiresAtMs - COMPLAINT_SAVES_SECONDS * 1_000);
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    const state = await getLocalState();
+    const wait = state.cooldownsByKey[attackKey];
+    if (!wait || wait.expiresAtMs <= now) return null;
+    wait.expiresAtMs = sooner(wait.expiresAtMs);
+    scheduleDiskFlush();
+    return new Date(wait.expiresAtMs).toISOString();
+  }
+
+  const { data, error } = await supabase
+    .from("network_cooldowns")
+    .select("expires_at")
+    .eq("voter_key", attackKey)
+    .maybeSingle();
+  if (error) console.error("[world] Wait not read:", error.message);
+  const before = data?.expires_at as string | undefined;
+  if (!before || Date.parse(before) <= now) return null;
+  const after = new Date(sooner(Date.parse(before))).toISOString();
+  const { data: changed, error: failure } = await supabase
+    .from("network_cooldowns")
+    .update({ expires_at: after })
+    .eq("voter_key", attackKey)
+    // Not if another attack started a new wait in between.
+    .eq("expires_at", before)
+    .select("voter_key");
+  if (failure) console.error("[world] Wait not shortened:", failure.message);
+  return changed?.length ? after : null;
 }
 
 // ---------------------------------------------------------------------------

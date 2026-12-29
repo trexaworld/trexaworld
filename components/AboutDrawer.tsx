@@ -1,25 +1,36 @@
 "use client";
 
 import { memo } from "react";
-import {
-  CalendarDays,
-  Crown,
-  Megaphone,
-  ShieldAlert,
-  Swords,
-  Timer,
-} from "lucide-react";
-
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
+import { COMPLAINT_SAVES_SECONDS } from "@/lib/complaints";
+import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
 
-/** The whole game, one short line each. */
-const RULES = [
-  { icon: Swords, what: "Attack a country", result: "+2 points" },
-  { icon: ShieldAlert, what: "Get hit", result: "\u22121 point" },
-  { icon: Timer, what: "Attack again", result: "every minute" },
-  { icon: Crown, what: "Most points", result: "wins the hour" },
-  { icon: CalendarDays, what: "Most hours won", result: "wins the week" },
-  { icon: Megaphone, what: "Complaints", result: "just for venting" },
+/** In the words of the buttons themselves, so each one is easy to find. */
+const STEPS = [
+  { what: "Pick your country", how: "Press “You fight for”." },
+  {
+    what: "Pick who to attack",
+    how: "Press “You attack”, or any country on the globe.",
+  },
+  {
+    what: "Press Attack",
+    how: `+${ATTACK_POINTS} points for you, \u2212${HIT_POINTS} for them.`,
+  },
+  {
+    what: "Wait one minute",
+    how: `Then attack again. Complain and it is ${COMPLAINT_SAVES_SECONDS} seconds shorter.`,
+  },
+  {
+    what: "Win the hour",
+    how: "The most points wins, then everyone starts from zero. The most hours won takes the week.",
+  },
+] as const;
+
+const NOTES = [
+  { what: "Colors", how: "Red countries attack. Gray ones only get hit." },
+  { what: "Complaints", how: `No points, but a ranking of their own and ${COMPLAINT_SAVES_SECONDS} seconds off your wait.` },
+  { what: "Chat", how: "Talk to everyone. Swearing gets starred out." },
+  { what: "Nickname", how: "One per internet connection. Change it at the top right." },
 ] as const;
 
 function AboutDrawerComponent({
@@ -39,25 +50,39 @@ function AboutDrawerComponent({
       onClose={onClose}
       label="About"
       header={
-        <SheetTitle title="About" subtitle="Pick a country. Fight for it." />
+        <SheetTitle title="How to play" subtitle="One attack a minute. That's it." />
       }
     >
       <SheetBody isTab>
-        <ul className="group-list">
-          {RULES.map(({ icon: Icon, what, result }) => (
-            <li
-              key={what}
-              className="flex min-h-[56px] items-center gap-3.5 px-4 text-[17px]"
-            >
-              <Icon className="h-[22px] w-[30px] shrink-0 text-accent-text" strokeWidth={2} />
-              <span className="flex-1 text-ink">{what}</span>
-              <span className="text-[15px] font-semibold text-ink tabular-nums">
-                {result}
+        <ol className="group-list">
+          {STEPS.map(({ what, how }, index) => (
+            <li key={what} className="flex items-center gap-3.5 px-4 py-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-[15px] font-bold text-white tabular-nums">
+                {index + 1}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[17px] leading-snug font-semibold text-ink">
+                  {what}
+                </span>
+                <span className="block text-[15px] leading-snug text-pretty text-sub">
+                  {how}
+                </span>
               </span>
             </li>
           ))}
-        </ul>
-        <p className="px-4 pt-2.5 text-[13px] text-sub">This is a parody.</p>
+        </ol>
+        <h3 className="px-4 pt-6 pb-2 text-[20px] font-bold tracking-[-0.02em] text-ink">
+          Good to know
+        </h3>
+        <dl className="divide-y divide-line overflow-hidden rounded-[24px] bg-cell">
+          {NOTES.map(({ what, how }) => (
+            <div key={what} className="px-4 py-2.5">
+              <dt className="text-[17px] leading-snug font-semibold text-ink">{what}</dt>
+              <dd className="text-[15px] leading-snug text-pretty text-sub">{how}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="px-4 pt-2.5 text-[13px] text-sub">Misanthropic is a parody.</p>
       </SheetBody>
     </Sheet>
   );

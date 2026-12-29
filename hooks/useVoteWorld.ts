@@ -103,6 +103,7 @@ function withOwn(
   const next = { ...world };
   if (attack && !world.recentAttacks.some(({ number }) => number >= attack.number)) {
     next.recentAttacks = [attack, ...world.recentAttacks];
+    next.attacksToday = world.attacksToday + 1;
     if (attack.at >= world.roundStartsAt && attack.at < world.roundEndsAt) {
       next.war = withAttack(world.war, attack);
     }
@@ -164,7 +165,7 @@ function useWait(storageKey: string) {
 async function post<T>(
   url: string,
   body: object,
-): Promise<Partial<T> & { error?: string; code?: string; nextAt?: string }> {
+): Promise<Partial<T> & { error?: string; code?: string; nextAt?: string; nextAttackAt?: string }> {
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -174,9 +175,10 @@ async function post<T>(
     const data = await response.json();
     // A phone whose clock is off would count down from the wrong moment.
     const serverNow = Date.parse(response.headers.get("date") ?? "");
-    if (data.nextAt && Number.isFinite(serverNow)) {
-      const waitMs = Math.max(0, Date.parse(data.nextAt) - serverNow);
-      data.nextAt = new Date(Date.now() + waitMs).toISOString();
+    for (const key of ["nextAt", "nextAttackAt"]) {
+      if (!data[key] || !Number.isFinite(serverNow)) continue;
+      const waitMs = Math.max(0, Date.parse(data[key]) - serverNow);
+      data[key] = new Date(Date.now() + waitMs).toISOString();
     }
     return data;
   } catch {
@@ -382,12 +384,13 @@ export function useVoteWorld(theme: ThemeMode) {
       if (isBusy) return null;
       setIsBusy(true);
       toast.dismiss();
-      const { complaint, error, code, nextAt } = await post<{
+      const { complaint, error, code, nextAt, nextAttackAt: soonerAt } = await post<{
         complaint: FiledComplaint;
       }>("/api/votes", { countryCode: country.code, reason, note });
       setIsBusy(false);
       if (code === NICKNAME_NEEDED) return NICKNAME_NEEDED;
       if (nextAt) waitToComplain(nextAt);
+      if (soonerAt) waitToAttack(soonerAt);
       if (!complaint) {
         toast.error(error ?? "Couldn't file your complaint. Ironic.");
         return null;
@@ -399,7 +402,7 @@ export function useVoteWorld(theme: ThemeMode) {
       });
       return complaint;
     },
-    [isBusy, waitToComplain],
+    [isBusy, waitToAttack, waitToComplain],
   );
 
   const attack = useCallback(
@@ -428,13 +431,8 @@ export function useVoteWorld(theme: ThemeMode) {
     [isBusy, launch, waitToAttack],
   );
 
-  const attackCount = useMemo(
-    () => Object.values(war ?? {}).reduce((sum, { attacks }) => sum + attacks, 0),
-    [war],
-  );
-
   return {
-    attackCount,
+    attacksToday: world?.attacksToday ?? 0,
     war: war ?? NO_WAR,
     scoresByCode,
     reasonsByCountry: world?.reasonsByCountry ?? NO_REASONS,

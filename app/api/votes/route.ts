@@ -12,7 +12,7 @@ import {
   refuse,
   refuseTurn,
 } from "@/lib/player";
-import { fileComplaint, getWorldSnapshot } from "@/lib/voteStore";
+import { fileComplaint, getWorldSnapshot, shortenAttackWait } from "@/lib/voteStore";
 
 const bodySchema = z.object({
   countryCode: z.string().trim().min(2).max(3),
@@ -71,5 +71,6 @@ export async function POST(request: NextRequest) {
   if ("error" in result) {
     return refuseTurn(result, "One complaint a minute. Breathe.");
   }
-  return NextResponse.json(result, { headers: NO_STORE });
+  const nextAttackAt = await shortenAttackWait(player.attackKey).catch(() => null);
+  return NextResponse.json({ ...result, nextAttackAt }, { headers: NO_STORE });
 }

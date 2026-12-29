@@ -10,25 +10,23 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { ArrowDown, ArrowUp, Flag as FlagIcon } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 
 import { Flag } from "@/components/Flag";
 import { NicknameForm } from "@/components/NicknameForm";
+import type { ShownPlayer } from "@/components/PlayerSheet";
 import { Sheet, SheetTitle } from "@/components/Sheet";
 import { COUNTRIES, getCountryByCode, originLabel } from "@/data/countries";
 import { useChat } from "@/hooks/useChat";
 import { CHAT_MAX_LENGTH } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
 import { complaintFeedText, formatComplaintNumber } from "@/lib/complaints";
-import type { OtherNames } from "@/lib/nicknameStore";
 import { cn, formatCompactNumber, formatRelativeTime } from "@/lib/utils";
 import type { VoteEvent } from "@/lib/voteStore";
 
 const COUNTRY_KEY = "ms_chat_country_v1";
-const REPORTED_KEY = "ms_chat_reported_v1";
 const NEAR_BOTTOM_PX = 90;
-const MAX_COMPLAINT_ROWS = 8;
+const MAX_COMPLAINT_ROWS = 2;
 
 function readStorage(key: string): string {
   try {
@@ -46,56 +44,40 @@ function writeStorage(key: string, value: string) {
   }
 }
 
-/** What else they were called, under their message. */
-function OtherNamesLine({ messageId }: { messageId: string }) {
-  const [text, setText] = useState("Looking");
-  useEffect(() => {
-    const stop = new AbortController();
-    fetch(`/api/chat/names?id=${messageId}`, { signal: stop.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        const { current, old } = (await response.json()) as OtherNames;
-        const parts = [
-          current ? `Now ${current}` : "",
-          old.length > 0 ? `Before: ${old.join(", ")}` : "",
-        ].filter(Boolean);
-        setText(parts.join(". ") || "No other nicknames");
-      })
-      .catch(() => {
-        if (!stop.signal.aborted) setText("Couldn't load that. Try again.");
-      });
-    return () => stop.abort();
-  }, [messageId]);
-  return (
-    <p aria-live="polite" className="rise-in px-3 pt-1 text-[12px] [overflow-wrap:anywhere] text-sub">
-      {text}
-    </p>
-  );
-}
-
 const MessageRow = memo(function MessageRow({
   message,
-  onReport,
+  onShowPlayer,
 }: {
   message: ChatMessage;
-  onReport: (id: string) => void;
+  onShowPlayer: (player: ShownPlayer | null) => void;
 }) {
-  const [showsNames, setShowsNames] = useState(false);
+  const showPlayer = () =>
+    onShowPlayer({
+      name: message.name,
+      countryCode: message.countryCode,
+      messageId: message.id,
+    });
   return (
     <li className="group rise-in flex items-end gap-2 px-4 py-1.5">
-      <span className="mb-1 text-[26px] leading-none">
+      <button
+        type="button"
+        onClick={showPlayer}
+        aria-hidden="true"
+        tabIndex={-1}
+        className="press -m-1.5 p-1.5 pb-2.5 text-[26px] leading-none"
+      >
         <Flag country={getCountryByCode(message.countryCode ?? "")} />
-      </span>
+      </button>
       <div className="min-w-0 flex-1">
         <p className="flex items-baseline gap-1.5 px-3 text-[12px] text-sub">
           <button
             type="button"
-            onClick={() => setShowsNames((shown) => !shown)}
-            aria-expanded={showsNames}
-            title="Other nicknames"
-            className="press -my-2 min-w-0 truncate py-2 font-semibold"
+            onClick={showPlayer}
+            aria-label={`About ${message.name}`}
+            className="press -my-2 flex min-w-0 items-center py-2 font-semibold"
           >
-            {message.name}
+            <span className="truncate">{message.name}</span>
+            <ChevronRight className="h-3 w-3 shrink-0" strokeWidth={2.8} />
           </button>
           <span className="shrink-0">
             {formatRelativeTime(message.createdAt)}
@@ -104,17 +86,7 @@ const MessageRow = memo(function MessageRow({
         <p className="mt-0.5 w-fit max-w-full rounded-[20px] bg-cell px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-ink">
           {message.body}
         </p>
-        {showsNames ? <OtherNamesLine messageId={message.id} /> : null}
       </div>
-      <button
-        type="button"
-        onClick={() => onReport(message.id)}
-        aria-label={`Report message from ${message.name}`}
-        title="Report"
-        className="press -mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sub opacity-45 hover:bg-fill hover:opacity-100 focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-70"
-      >
-        <FlagIcon className="h-3.5 w-3.5" strokeWidth={2} />
-      </button>
     </li>
   );
 });
@@ -299,6 +271,7 @@ function ChatDrawerComponent({
   nickname,
   onClaimNickname,
   onNicknameNeeded,
+  onShowPlayer,
 }: {
   open: boolean;
   instant: boolean;
@@ -311,9 +284,9 @@ function ChatDrawerComponent({
   nickname: string | null;
   onClaimNickname: (name: string) => Promise<string | null>;
   onNicknameNeeded: () => void;
+  onShowPlayer: (player: ShownPlayer | null) => void;
 }) {
   const chat = useChat(open, onNicknameNeeded);
-  const { report } = chat;
   const lastSeq = chat.messages.at(-1)?.seq ?? 0;
   useEffect(() => {
     if (open && lastSeq > 0) onSeen(lastSeq);
@@ -325,14 +298,10 @@ function ChatDrawerComponent({
   /** The row being read, and how far it is from the top of the list. */
   const anchorRef = useRef<{ row: HTMLElement; top: number } | null>(null);
   const [hasUnseen, setHasUnseen] = useState(false);
-  const [reported, setReported] = useState<ReadonlySet<string>>(
-    () => new Set(readStorage(REPORTED_KEY).split(",").filter(Boolean)),
-  );
 
   const feed = useMemo<FeedItem[]>(() => {
     const items: FeedItem[] = [
       ...chat.messages
-        .filter((message) => !reported.has(message.id))
         .map((message) => ({
           kind: "message" as const,
           at: Date.parse(message.createdAt),
@@ -345,7 +314,7 @@ function ChatDrawerComponent({
       })),
     ];
     return items.sort((a, b) => a.at - b.at);
-  }, [chat.messages, complaints, reported]);
+  }, [chat.messages, complaints]);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior) => {
     const list = listRef.current;
@@ -409,19 +378,6 @@ function ChatDrawerComponent({
     return () => observer.disconnect();
   }, [open, scrollToBottom]);
 
-  const handleReport = useCallback(
-    (id: string) => {
-      setReported((prev) => {
-        const next = new Set(prev).add(id);
-        writeStorage(REPORTED_KEY, [...next].slice(-100).join(","));
-        return next;
-      });
-      void report(id);
-      toast("Reported. You won't see that message again.");
-    },
-    [report],
-  );
-
   const handleSend = useCallback<typeof chat.send>(
     async (input) => {
       isNearBottomRef.current = true;
@@ -438,11 +394,14 @@ function ChatDrawerComponent({
       isTab
       onClose={onClose}
       label="World chat"
-      className="lg:h-[calc(100dvh-16.5rem)]"
       header={
         <SheetTitle
           title="Chat"
-          subtitle={`${formatCompactNumber(activeUsers)} online`}
+          subtitle={
+            activeUsers > 0
+              ? `${formatCompactNumber(activeUsers)} online`
+              : "The whole world in one room"
+          }
         />
       }
     >
@@ -469,7 +428,7 @@ function ChatDrawerComponent({
                   <MessageRow
                     key={item.message.id}
                     message={item.message}
-                    onReport={handleReport}
+                    onShowPlayer={onShowPlayer}
                   />
                 ) : (
                   <ComplaintRow key={item.event.id} event={item.event} />

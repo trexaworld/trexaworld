@@ -27,7 +27,7 @@ const DOCK_ITEMS: ReadonlyArray<{
 }> = [
   { id: "map", label: "War", icon: Globe },
   { id: "leaderboard", label: "Ranking", icon: Trophy },
-  { id: "activity", label: "Complaints", icon: Megaphone },
+  { id: "activity", label: "Complain", icon: Megaphone },
   { id: "coin", label: "Coin", icon: CoinIcon },
   { id: "about", label: "About", icon: Info },
 ];
@@ -45,9 +45,9 @@ function FloatingDockComponent({
   return (
     <nav
       aria-label="Main"
-      className="dock chrome pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)*0.6+0.75rem)] z-40 flex justify-center px-5"
+      className="dock chrome pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)*0.6+0.75rem)] z-40 flex justify-center px-4 lg:inset-x-auto lg:bottom-6 lg:left-6 lg:w-[360px] lg:px-0"
     >
-      <div className="surface pointer-events-auto w-full max-w-[24rem] rounded-full p-1">
+      <div className="surface pointer-events-auto w-full max-w-[26rem] rounded-full p-1">
         <div className="relative grid grid-cols-5">
           <span
             aria-hidden="true"

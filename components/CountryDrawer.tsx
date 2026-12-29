@@ -8,6 +8,7 @@ import { CooldownText } from "@/components/CooldownText";
 import { Sheet, SheetBody } from "@/components/Sheet";
 import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
+import { COMPLAINT_SAVES_SECONDS } from "@/lib/complaints";
 import { formatCompactNumber } from "@/lib/utils";
 import { ATTACK_POINTS } from "@/lib/war";
 
@@ -27,6 +28,7 @@ function CountryDrawerComponent({
   attacks,
   hits,
   standing,
+  complaint,
   nextAttackAt,
   isBusy,
   onClose,
@@ -34,6 +36,8 @@ function CountryDrawerComponent({
   onAttack,
   onPickTarget,
   onCallBackup,
+  canComplain,
+  onComplain,
 }: {
   country: CountryDefinition | null;
   home: CountryDefinition | null;
@@ -48,6 +52,8 @@ function CountryDrawerComponent({
   hits: number;
   /** One line about the race, e.g. "3 points behind Germany". */
   standing: string;
+  /** What it complains about most this hour, if it does. */
+  complaint: string | null;
   nextAttackAt: string | null;
   isBusy: boolean;
   onClose: () => void;
@@ -55,8 +61,10 @@ function CountryDrawerComponent({
   onAttack: (target: CountryDefinition) => void;
   onPickTarget: () => void;
   onCallBackup: () => void;
+  canComplain: boolean;
+  onComplain: () => void;
 }) {
-  const current = { country: selected, score, rank, attacks, hits, standing };
+  const current = { country: selected, score, rank, attacks, hits, standing, complaint };
   // Keep showing the last country while the sheet slides away.
   const [shown, setShown] = useState(current);
   if (
@@ -66,7 +74,8 @@ function CountryDrawerComponent({
       shown.rank !== rank ||
       shown.attacks !== attacks ||
       shown.hits !== hits ||
-      shown.standing !== standing)
+      shown.standing !== standing ||
+      shown.complaint !== complaint)
   ) {
     setShown(current);
   }
@@ -83,7 +92,6 @@ function CountryDrawerComponent({
       open={selected !== null}
       onClose={onClose}
       label={country.name}
-      side="right"
       isClear
       header={
         <div className="flex items-center gap-3.5">
@@ -91,7 +99,7 @@ function CountryDrawerComponent({
             <Flag country={country} isLarge />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-[24px] leading-tight font-bold tracking-[-0.022em] text-ink">
+            <h2 className="truncate text-[24px] leading-tight lg:text-[21px] font-bold tracking-[-0.022em] text-ink">
               {country.name}
             </h2>
             <p className="truncate text-[15px] text-sub tabular-nums">
@@ -110,18 +118,20 @@ function CountryDrawerComponent({
       }
     >
       <SheetBody className="flex flex-col gap-2.5 pt-2 pb-5">
-        <dl className="grid grid-cols-2 gap-2.5 pb-1 text-center tabular-nums">
+        <dl className="mb-1 divide-y divide-line rounded-[20px] bg-fill px-4 text-[15px] leading-snug tabular-nums">
           {[
-            { label: "Attacks made", value: shown.attacks },
-            { label: "Times hit", value: shown.hits },
+            {
+              label: "This hour",
+              value: `${formatCompactNumber(shown.attacks)} ${shown.attacks === 1 ? "attack" : "attacks"}, hit ${formatCompactNumber(shown.hits)}×`,
+            },
+            ...(shown.complaint
+              ? [{ label: "Complains about", value: shown.complaint }]
+              : []),
           ].map(({ label, value }) => (
-            <div
-              key={label}
-              className="flex flex-col-reverse rounded-[18px] bg-fill px-3 py-2.5"
-            >
-              <dt className="text-[13px] text-sub">{label}</dt>
-              <dd className="text-[20px] leading-tight font-bold text-ink">
-                {formatCompactNumber(value)}
+            <div key={label} className="flex justify-between gap-4 py-2.5">
+              <dt className="shrink-0 text-sub">{label}</dt>
+              <dd className="line-clamp-2 min-w-0 text-right font-semibold [overflow-wrap:anywhere] text-ink">
+                {value}
               </dd>
             </div>
           ))}
@@ -143,6 +153,11 @@ function CountryDrawerComponent({
             <p className="pb-4 text-center text-[44px] leading-none font-bold tracking-tight text-accent-text tabular-nums">
               <CooldownText endsAt={nextAttackAt} />
             </p>
+            {canComplain ? (
+              <button type="button" onClick={onComplain} className={PRIMARY}>
+                Complain, skip {COMPLAINT_SAVES_SECONDS} seconds
+              </button>
+            ) : null}
             <button type="button" onClick={onCallBackup} className={SECONDARY}>
               <XLogo className="h-[18px] w-[18px]" />
               Call for backup

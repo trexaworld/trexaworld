@@ -4,12 +4,11 @@ import path from "node:path";
 
 import { CHAT_GAP_SECONDS } from "@/lib/chatLimits";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import { maskName } from "@/lib/maskName";
+import { maskName, maskText } from "@/lib/maskName";
 
 const VISIBLE_MESSAGES = 60;
 const MODERATION_MESSAGES = 200;
 const MAX_LOCAL_MESSAGES = 500;
-const REPORTS_TO_HIDE = 5;
 const LIST_CACHE_MS = 1_000;
 
 export interface ChatMessage {
@@ -48,7 +47,7 @@ export function chatRowToMessage(row: ChatRow): ChatMessage {
     seq: Number(row.seq),
     name: maskName(row.author_name),
     countryCode: row.country_code,
-    body: row.body,
+    body: maskText(row.body),
     createdAt: row.created_at,
   };
 }
@@ -99,7 +98,14 @@ function saveLocalChat(state: LocalChatState) {
 
 function toPublic(message: LocalMessage): ChatMessage {
   const { id, seq, name, countryCode, body, createdAt } = message;
-  return { id, seq, name: maskName(name), countryCode, body, createdAt };
+  return {
+    id,
+    seq,
+    name: maskName(name),
+    countryCode,
+    body: maskText(body),
+    createdAt,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -218,33 +224,6 @@ export async function postChatMessage(input: {
   return { ok: true, message: toPublic(message) };
 }
 
-export async function reportChatMessage(
-  messageId: string,
-  reporterKey: string,
-): Promise<boolean> {
-  const supabase = getSupabaseAdmin();
-  if (supabase) {
-    const { error } = await supabase.rpc("report_chat_message", {
-      p_message_id: messageId,
-      p_reporter_key: reporterKey,
-      p_threshold: REPORTS_TO_HIDE,
-    });
-    if (error) console.error("[chat] Report failed:", error.message);
-    return !error;
-  }
-
-  const state = await getLocalChat();
-  const message = state.messages.find((entry) => entry.id === messageId);
-  if (message && !message.reporters.includes(reporterKey)) {
-    message.reporters.push(reporterKey);
-    if (message.reporters.length >= REPORTS_TO_HIDE && !message.reviewed) {
-      message.hidden = true;
-    }
-    saveLocalChat(state);
-  }
-  return true;
-}
-
 /** Newest first, including hidden messages. */
 export async function listForModeration(): Promise<ModerationMessage[] | null> {
   const supabase = getSupabaseAdmin();
@@ -259,6 +238,8 @@ export async function listForModeration(): Promise<ModerationMessage[] | null> {
     type Row = ChatRow & { hidden: boolean; reports: number; banned: boolean };
     return (data as Row[]).map((row) => ({
       ...chatRowToMessage(row),
+      // Moderators judge what was really written.
+      body: row.body,
       hidden: row.hidden,
       reports: Number(row.reports),
       banned: row.banned,
@@ -271,6 +252,7 @@ export async function listForModeration(): Promise<ModerationMessage[] | null> {
     .reverse()
     .map((message) => ({
       ...toPublic(message),
+      body: message.body,
       hidden: message.hidden,
       reports: message.reporters.length,
       banned: state.banned.includes(message.authorKey),

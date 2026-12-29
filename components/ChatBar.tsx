@@ -1,63 +1,75 @@
 "use client";
 
-import { memo } from "react";
-import { MessageCircle } from "lucide-react";
+import { memo, useEffect, useState } from "react";
+import { ChevronRight, MessageCircle } from "lucide-react";
 
 import { Flag } from "@/components/Flag";
 import { getCountryByCode } from "@/data/countries";
 import type { ChatMessage } from "@/lib/chatStore";
-import { formatCompactNumber } from "@/lib/utils";
+import { formatRelativeTime } from "@/lib/utils";
 
-/** The way into the chat: who is here and the last thing somebody said. */
+const TURN_MS = 4_500;
+const NO_MESSAGES: readonly ChatMessage[] = [];
+
+/** The way into the chat: the last few things people really said, in turn. */
 function ChatBarComponent({
   latest,
-  activeUsers,
   hasNew,
   onOpen,
 }: {
-  latest: ChatMessage | undefined;
-  activeUsers: number;
+  /** Oldest first; null until the first answer. */
+  latest: readonly ChatMessage[] | null;
   /** Something they have not read yet. */
   hasNew: boolean;
   onOpen: () => void;
 }) {
+  const messages = latest ?? NO_MESSAGES;
+  const newestId = messages.at(-1)?.id ?? null;
+  const [turn, setTurn] = useState({ newestId, back: 0 });
+  // A new message always goes first.
+  if (turn.newestId !== newestId) setTurn({ newestId, back: 0 });
+  const count = messages.length;
+  useEffect(() => {
+    if (count < 2) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      setTurn((current) => ({ ...current, back: (current.back + 1) % count }));
+    }, TURN_MS);
+    return () => window.clearInterval(timer);
+  }, [count, newestId]);
+  const shown = messages[count - 1 - turn.back] ?? messages.at(-1);
+
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="press surface pointer-events-auto mb-2 flex w-full max-w-[24rem] items-center gap-3 rounded-full p-1.5 pr-2 text-left"
+      aria-label="Open the world chat"
+      className="press surface pointer-events-auto flex h-12 w-full max-w-[26rem] shrink-0 items-center gap-2.5 rounded-full pr-3.5 pl-1.5 text-left text-[15px] text-sub lg:max-w-none"
     >
-      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-white">
-        <MessageCircle className="h-[22px] w-[22px]" strokeWidth={2.4} />
+      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fill text-ink">
+        <MessageCircle className="h-5 w-5" strokeWidth={2.2} />
         {hasNew ? (
-          <span className="absolute top-0 right-0 h-3 w-3 rounded-full bg-live ring-2 ring-panel" />
+          <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-accent ring-2 ring-panel" />
         ) : null}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2 text-[15px] leading-tight font-bold text-ink">
-          World chat
-          <span className="flex items-center gap-1 text-[13px] font-semibold text-up tabular-nums">
-            <span aria-hidden="true" className="live-dot h-2 w-2 rounded-full bg-live" />
-            {formatCompactNumber(activeUsers)} online
+      {shown ? (
+        <span key={shown.id} className="rise-in flex min-w-0 flex-1 items-center gap-2">
+          <span className="min-w-0 flex-1 truncate">
+            <Flag country={getCountryByCode(shown.countryCode ?? "")} />{" "}
+            <span className="font-semibold text-ink">{shown.name}</span>{" "}
+            {shown.body}
+          </span>
+          <span className="shrink-0 text-[13px] tabular-nums">
+            {formatRelativeTime(shown.createdAt)}
           </span>
         </span>
-        <span
-          key={latest?.id}
-          className="rise-in block truncate text-[15px] leading-snug text-sub"
-        >
-          {latest ? (
-            <>
-              <Flag country={getCountryByCode(latest.countryCode ?? "")} />{" "}
-              {latest.name}: {latest.body}
-            </>
-          ) : (
-            "Say something first"
-          )}
+      ) : (
+        <span className="min-w-0 flex-1 truncate">
+          <span className="font-semibold text-ink">World chat</span> Say something
+          first
         </span>
-      </span>
-      <span className="flex h-10 shrink-0 items-center rounded-full bg-accent px-4 text-[15px] font-semibold text-white">
-        Join
-      </span>
+      )}
+      <ChevronRight className="h-4 w-4 shrink-0" strokeWidth={2.6} />
     </button>
   );
 }

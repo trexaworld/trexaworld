@@ -9,8 +9,7 @@ const MAX_AGE_SECONDS = 400 * 24 * 60 * 60;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
 /**
- * Nicknames belong to a browser, not a network, so housemates can each have
- * one. The random token stays in an httpOnly cookie; only its hash is stored.
+ * A nickname belongs to the browser that made it. The random token stays in an httpOnly cookie; only its hash is stored.
  */
 export function hashVisitorToken(token: string): string {
   return crypto

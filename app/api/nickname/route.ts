@@ -4,7 +4,7 @@ import { z } from "zod";
 import { checkChatName } from "@/lib/chatFilter";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { locateVisitor } from "@/lib/player";
-import { claimNickname, getNickname, nicknameKey } from "@/lib/nicknameStore";
+import { claimNickname, getOtherNames, getPlayer, nicknameKey } from "@/lib/nicknameStore";
 import {
   createVisitorToken,
   hashVisitorToken,
@@ -18,15 +18,34 @@ const bodySchema = z.object({ name: z.string().max(100) });
 const CLAIM_ERRORS = {
   taken: [409, "Someone already has that nickname."],
   limit: [429, "Too many new nicknames from your network today."],
+  network: [
+    409,
+    "One nickname per connection. Change it on the device that made it.",
+  ],
   unavailable: [503, "Couldn't save that. Try again in a moment."],
 } as const;
 
-/** Who and where the visitor is. */
+/** Who and where the visitor is; with ?names, what they were called before. */
 export async function GET(request: NextRequest) {
   await connection();
+  if (request.nextUrl.searchParams.has("names")) {
+    try {
+      const player = await getPlayer(request);
+      const names = player
+        ? await getOtherNames(player.name)
+        : { current: null, old: [] };
+      return NextResponse.json(names, { headers: NO_STORE });
+    } catch (error) {
+      console.error(error);
+      return NextResponse.json(
+        { error: "Try again in a moment." },
+        { status: 503, headers: NO_STORE },
+      );
+    }
+  }
   const countryCode = locateVisitor(request)?.code ?? null;
   try {
-    const name = await getNickname(request);
+    const name = (await getPlayer(request))?.name ?? null;
     return NextResponse.json({ name, countryCode }, { headers: NO_STORE });
   } catch (error) {
     console.error(error);

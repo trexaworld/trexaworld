@@ -1,26 +1,6 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Declared as colours so they can blend: everything that uses one, gradients
-   too, then turns from night to day in step. */
-@property --ground { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --page { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --panel { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --cell { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --fill { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --fill-strong { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --line { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --ink { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --sub { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --accent { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --accent-hover { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --accent-text { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --accent-soft { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --live { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --up { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --victim { syntax: "<color>"; inherits: true; initial-value: #000; }
-@property --down { syntax: "<color>"; inherits: true; initial-value: #000; }
-
 :root {
   --ground: #f2f2f7; /* behind the globe */
   --page: #f2f2f7; /* sheets */
@@ -28,6 +8,7 @@
   --cell: #ffffff; /* grouped rows inside sheets */
   --fill: rgb(118 118 128 / 0.12);
   --fill-strong: rgb(118 118 128 / 0.22);
+  --chip: #ffffff; /* round buttons on the bare page */
   --line: rgb(60 60 67 / 0.14);
   --ink: #000000;
   --sub: rgb(60 60 67 / 0.7);
@@ -52,6 +33,7 @@ html.dark {
   --cell: #2c2c2e;
   --fill: rgb(118 118 128 / 0.28);
   --fill-strong: rgb(118 118 128 / 0.42);
+  --chip: #2c2c2e;
   --line: rgb(84 84 88 / 0.6);
   --ink: #ffffff;
   --sub: rgb(235 235 245 / 0.62);
@@ -66,6 +48,11 @@ html.dark {
   --float: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 8px 28px rgb(0 0 0 / 0.5);
 }
 
+@theme {
+  /* From here on there is room for two panes: an unfolded phone, a tablet. */
+  --breakpoint-lg: 43.75rem;
+}
+
 @theme inline {
   --color-ground: var(--ground);
   --color-page: var(--page);
@@ -73,6 +60,7 @@ html.dark {
   --color-cell: var(--cell);
   --color-fill: var(--fill);
   --color-fill-strong: var(--fill-strong);
+  --color-chip: var(--chip);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-sub: var(--sub);
@@ -96,8 +84,12 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+html,
 body {
   background: var(--ground);
+}
+
+body {
   color: var(--ink);
   font-family:
     -apple-system, BlinkMacSystemFont, var(--font-geist-sans), "Segoe UI",
@@ -131,67 +123,35 @@ input:focus-visible {
   );
 }
 
-/* Only the planet: the interface drifts off its own edge and fades. */
-.chrome {
-  --away: translate3d(0, 28px, 0);
-  transition:
-    opacity 420ms ease,
-    transform 620ms var(--glide),
-    visibility 0s;
+/* The match lies on the page itself; the globe sinks away behind it. */
+.war-fade {
+  background: linear-gradient(to top, var(--ground) 76%, transparent);
 }
-.chrome-top {
-  --away: translate3d(0, -28px, 0);
-}
-main[data-world-only="true"] .chrome {
-  opacity: 0;
-  visibility: hidden;
-  transform: var(--away);
-  transition:
-    opacity 420ms ease,
-    transform 620ms var(--glide),
-    visibility 0s 420ms;
-}
-.world-handle {
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 260ms ease,
-    visibility 0s 260ms;
-}
-main[data-world-only="true"] .world-handle {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 420ms ease 300ms;
-}
-.world-hint {
-  opacity: 0;
-}
-main[data-world-only="true"] .world-hint {
-  animation: world-hint 3.6s ease 600ms;
-}
-@keyframes world-hint {
-  15%,
-  80% {
-    opacity: 1;
+@media (min-width: 700px) {
+  .war-panel {
+    border-radius: 30px;
+    padding: 0.5rem;
+    background: var(--panel);
+    box-shadow: var(--float);
   }
 }
 
-/* The opening: everything shows, then steps aside for the planet. */
-@media not (min-width: 1024px) {
-  .hud-leaves {
-    transition:
-      opacity 320ms ease,
-      visibility 0s 320ms;
-  }
-  .hud[data-immersive="true"] .hud-leaves {
+/* Unpinned, the menu sinks out of the way while a finger moves the map. */
+.chrome {
+  transition:
+    opacity 180ms ease,
+    transform 420ms var(--glide),
+    visibility 0s;
+}
+@media not (min-width: 700px) {
+  main[data-away="true"] .chrome {
     opacity: 0;
     visibility: hidden;
-  }
-  .hud-rises {
-    transition: transform 620ms var(--glide);
-  }
-  .hud[data-immersive="true"] .hud-rises {
-    transform: translate3d(0, -60px, 0);
+    transform: translate3d(0, 40px, 0);
+    transition:
+      opacity 180ms ease,
+      transform 420ms var(--glide),
+      visibility 0s 180ms;
   }
 }
 
@@ -241,17 +201,14 @@ a {
     transform: var(--closed);
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 700px) {
   .sheet {
-    --closed: translate3d(calc(100% + 3rem), 0, 0);
-  }
-  .sheet[data-side="left"] {
     --closed: translate3d(calc(-100% - 3rem), 0, 0);
   }
 }
 
 /* Moving between tabs swaps pages in place, like a native tab bar. */
-@media not (min-width: 1024px) {
+@media not (min-width: 700px) {
   .sheet[data-instant="true"],
   .scrim[data-instant="true"] {
     transition: none;
@@ -311,7 +268,7 @@ a {
 .above-dock {
   padding-bottom: calc(env(safe-area-inset-bottom) * 0.6 + 5rem);
 }
-@media (min-width: 1024px) {
+@media (min-width: 700px) {
   .above-dock {
     padding-bottom: 0.75rem;
   }
@@ -404,7 +361,7 @@ a {
 .install-only {
   display: flex;
 }
-@media (display-mode: standalone), (display-mode: fullscreen), (min-width: 1024px) {
+@media (display-mode: standalone), (display-mode: fullscreen), (min-width: 700px) {
   .install-only {
     display: none;
   }
@@ -499,31 +456,11 @@ a {
   }
 }
 
-/* Messages pop in one by one and leave together. */
-.chat-peek {
-  animation: peek-out 420ms ease 5180ms both;
-}
-.chat-bubble {
-  transform-origin: bottom left;
-  animation: bubble-in 420ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
-}
-@keyframes bubble-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.8);
-  }
-}
-@keyframes peek-out {
-  to {
-    opacity: 0;
-  }
-}
-
 /* The attack feed scrolls; its last line fades to say there is more. */
 .attack-ticker {
   touch-action: pan-y;
   scrollbar-width: none;
-  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 75%, transparent);
 }
 .attack-ticker::-webkit-scrollbar {
   display: none;
@@ -551,39 +488,31 @@ a {
   box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.22);
 }
 
-/* Night to day: the palette itself blends, and the globe reads --ground on every
-   frame to keep in step. Slow for the sunrise, quick for the button. Anything easing its colours by
-   itself would trail behind, so for this moment only movement may ease. */
-html.lighting {
-  --blend: 320ms;
-  transition:
-    --ground var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --page var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --panel var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --cell var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --fill var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --fill-strong var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --line var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --ink var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --sub var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --accent var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --accent-hover var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --accent-text var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --accent-soft var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --victim var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --live var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --up var(--blend) cubic-bezier(0.333, 0, 0.667, 1),
-    --down var(--blend) cubic-bezier(0.333, 0, 0.667, 1);
-}
-html.sunrise {
-  --blend: 800ms;
-}
-html.lighting body,
-html.lighting body * {
+/* Day to night: the old picture fades out over the new page, see useTheme.ts.
+   Nothing may ease its own colours meanwhile, or it would trail behind. */
+html.switching body,
+html.switching body * {
   transition-property: transform, translate, scale, rotate, opacity, visibility !important;
 }
-html.lighting .surface {
-  transition: box-shadow var(--blend) cubic-bezier(0.333, 0, 0.667, 1) !important;
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: page-out var(--fade, 260ms) ease-in-out both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
 }
 
 /* A note never blocks what is under it; only its own button can be pressed. */

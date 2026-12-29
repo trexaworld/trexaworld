@@ -1,17 +1,53 @@
 "use client";
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 import { Flag } from "@/components/Flag";
 import { Sheet, SheetBody } from "@/components/Sheet";
 import { COUNTRIES, type CountryDefinition } from "@/data/countries";
 import { foldText, formatCompactNumber } from "@/lib/utils";
 
+const LEADERS_SHOWN = 5;
 const INDEX = COUNTRIES.map((country) => ({
   country,
   text: foldText(`${country.name} ${country.code}`),
 })).sort((a, b) => a.country.name.localeCompare(b.country.name, "en"));
+
+function CountryRow({
+  country,
+  score,
+  isHere,
+  onChoose,
+}: {
+  country: CountryDefinition;
+  score: number;
+  isHere: boolean;
+  onChoose: (country: CountryDefinition) => void;
+}) {
+  return (
+    <li className="cv-row">
+      <button type="button" onClick={() => onChoose(country)} className="row">
+        <span className="text-[28px] leading-none">
+          <Flag country={country} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[17px] text-ink">{country.name}</span>
+          {isHere ? (
+            <span className="block text-[13px] leading-snug text-accent-text">
+              You are here
+            </span>
+          ) : null}
+        </span>
+        {score > 0 ? (
+          <span className="text-[15px] text-sub tabular-nums">
+            {formatCompactNumber(score)} {score === 1 ? "point" : "points"}
+          </span>
+        ) : null}
+      </button>
+    </li>
+  );
+}
 
 function CountrySearchModalComponent({
   open,
@@ -20,6 +56,7 @@ function CountrySearchModalComponent({
   scoresByCode,
   withoutCodes,
   hereCode,
+  leadersFirst,
   onSelectCountry,
 }: {
   open: boolean;
@@ -30,6 +67,8 @@ function CountrySearchModalComponent({
   withoutCodes: readonly string[];
   /** Where the visitor is connected from; first in the list, one tap away. */
   hereCode: string | null;
+  /** Puts whoever has points on top, the best targets there are. */
+  leadersFirst: boolean;
   onSelectCountry: (country: CountryDefinition) => void;
 }) {
   const [query, setQuery] = useState("");
@@ -63,6 +102,24 @@ function CountrySearchModalComponent({
     onClose();
   };
 
+  // Only until they start looking for somebody else.
+  const leaders =
+    leadersFirst && !query.trim()
+      ? results
+          .filter(({ code }) => (scoresByCode[code] ?? 0) > 0)
+          .sort((a, b) => (scoresByCode[b.code] ?? 0) - (scoresByCode[a.code] ?? 0))
+          .slice(0, LEADERS_SHOWN)
+      : [];
+  const renderRow = (country: CountryDefinition) => (
+    <CountryRow
+      key={country.code}
+      country={country}
+      score={scoresByCode[country.code] ?? 0}
+      isHere={country.code === hereCode}
+      onChoose={choose}
+    />
+  );
+
   return (
     <Sheet
       open={open}
@@ -70,7 +127,7 @@ function CountrySearchModalComponent({
       label="Choose a country"
       className="h-[calc(100dvh-env(safe-area-inset-top)-1rem)] lg:h-auto"
       header={
-          <h2 className="pt-1.5 text-[28px] leading-tight font-bold tracking-[-0.022em] text-ink">
+          <h2 className="pt-1.5 text-[34px] leading-[1.1] font-bold tracking-[-0.028em] lg:text-[28px] text-ink">
             {title}
           </h2>
       }
@@ -99,38 +156,16 @@ function CountrySearchModalComponent({
             No country called “{query}”. Yet.
           </p>
         ) : (
-          <ul className="group-list">
-            {results.map((country) => (
-              <li key={country.code} className="cv-row">
-                <button
-                  type="button"
-                  onClick={() => choose(country)}
-                  className="row"
-                >
-                  <span className="text-[28px] leading-none"><Flag country={country} /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[17px] text-ink">
-                      {country.name}
-                    </span>
-                    {country.code === hereCode ? (
-                      <span className="block text-[13px] leading-snug text-accent-text">
-                        You are here
-                      </span>
-                    ) : null}
-                  </span>
-                  {scoresByCode[country.code] ? (
-                    <span className="text-[17px] text-sub tabular-nums">
-                      {formatCompactNumber(scoresByCode[country.code] ?? 0)}
-                    </span>
-                  ) : null}
-                  <ChevronRight
-                    className="h-4 w-4 shrink-0 text-sub opacity-50"
-                    strokeWidth={2.6}
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            {leaders.length > 0 ? (
+              <>
+                <h3 className="px-4 pt-1 pb-1.5 text-[13px] text-sub">Winning now</h3>
+                <ul className="group-list mb-5">{leaders.map(renderRow)}</ul>
+                <h3 className="px-4 pb-1.5 text-[13px] text-sub">Every country</h3>
+              </>
+            ) : null}
+            <ul className="group-list">{results.map(renderRow)}</ul>
+          </>
         )}
       </SheetBody>
     </Sheet>
