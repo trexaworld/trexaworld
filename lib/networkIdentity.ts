@@ -19,6 +19,8 @@ const reverseDnsCache = new Map<string, CachedDnsEntry>();
 export interface NetworkVoterIdentity {
   /** Stable HMAC-SHA256 key derived from the normalized client network/DNS identity */
   voterKey: string;
+  /** The same for the addresses around it. */
+  areaKey: string;
   /** Short hash tag shown cleanly in UI (e.g. "DNS-7F2A") */
   shortTag: string;
   /** Human-readable privacy-masked DNS / network label */
@@ -96,14 +98,33 @@ function extractClientIp(request: NextRequest): string {
   return "127.0.0.1";
 }
 
+/** All eight groups of an IPv6 address, with whatever "::" stands for. */
+function expandIpv6(ip: string): string[] {
+  const [head = "", tail] = ip.toLowerCase().split("%")[0]!.split("::");
+  const left = head.split(":").filter(Boolean);
+  const right = (tail ?? "").split(":").filter(Boolean);
+  const gap = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
+  return [...left, ...Array<string>(gap).fill("0"), ...right].map((group) =>
+    group.replace(/^0+(?=.)/, ""),
+  );
+}
+
+/**
+ * The line somebody is on. One household or one rented server has a whole /56 of
+ * IPv6 addresses, so all of those are one connection.
+ */
 function normalizeNetworkFingerprint(ip: string): string {
-  // Normalize IPv6 to /64 prefix so privacy address rotations on the same router
-  // still share the per-network limits.
-  if (ip.includes(":")) {
-    const parts = ip.split(":").filter((part) => part.length > 0);
-    return `ipv6:${parts.slice(0, 4).join(":")}`;
-  }
-  return `ipv4:${ip}`;
+  if (!ip.includes(":")) return `ipv4:${ip}`;
+  const groups = expandIpv6(ip);
+  const fourth = (groups[3] ?? "0").padStart(4, "0").slice(0, 2);
+  return `ipv6:${groups.slice(0, 3).join(":")}:${fourth}`;
+}
+
+/** The lines next door: where somebody with many addresses gets them from. */
+function getNeighbourhood(ip: string): string {
+  return ip.includes(":")
+    ? `ipv6:${expandIpv6(ip).slice(0, 3).join(":")}`
+    : `ipv4:${ip.split(".").slice(0, 3).join(".")}`;
 }
 
 function isPrivateOrLoopbackIp(ip: string): boolean {
@@ -191,17 +212,21 @@ export async function detectNetworkIdentity(
   const maskedIp = maskIpForDisplay(ip);
 
   const fingerprintSeed = normalizeNetworkFingerprint(ip);
-  const voterKey = crypto
-    .createHmac("sha256", getHmacSecret())
-    .update(fingerprintSeed)
-    .digest("hex")
-    .slice(0, 24);
+  const hash = (seed: string) =>
+    crypto
+      .createHmac("sha256", getHmacSecret())
+      .update(seed)
+      .digest("hex")
+      .slice(0, 24);
+  const voterKey = hash(fingerprintSeed);
+  const areaKey = hash(`area:${getNeighbourhood(ip)}`);
 
   const shortTag = maskedIp;
   const dnsLabel = maskedIp;
 
   return {
     voterKey,
+    areaKey,
     shortTag,
     dnsLabel,
     resolvedHost,

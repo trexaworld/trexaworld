@@ -9,6 +9,12 @@ import { safeCache } from "@/lib/redis";
 
 /** How long the first nickname to play on a connection has it to itself. */
 const CONNECTION_IS_TAKEN_SECONDS = 60 * 60;
+/** Connections side by side that may play in that time. */
+const MAX_PER_AREA = 12;
+/** Nicknames that differ only in their number. */
+const MAX_NAMESAKES = 4;
+/** In place of the owner, for a connection that was one too many. */
+const CROWDED = "crowded";
 
 export const NO_STORE = { "Cache-Control": "no-store" };
 export const DESK_IS_DOWN = "Too much anger at once. Try again in a moment.";
@@ -32,6 +38,40 @@ export function locateVisitor(request: NextRequest) {
   return getCountryByIso2(located ?? pretend ?? "");
 }
 
+/** "Trag12" and "Trag13" are likely the same somebody. */
+const getStem = (name: string) => name.toLowerCase().replace(/[\d_.\s-]+/g, "");
+
+/**
+ * One connection plays with one nickname, wherever that was made, and nobody
+ * gets a crowd by having many addresses or by numbering nicknames.
+ */
+async function checkConnection(
+  player: { name: string; ownerKey: string },
+  { voterKey, areaKey }: { voterKey: string; areaKey: string },
+) {
+  const crowd = () => refuse(429, "Too many players from one place. Bots are not allowed.");
+  const owner = `player:${player.ownerKey}`;
+  const { holder, isNew } = await safeCache.claim(
+    `connection:${voterKey}`,
+    owner,
+    CONNECTION_IS_TAKEN_SECONDS,
+  );
+  if (holder === CROWDED) return crowd();
+  if (holder !== owner) {
+    return refuse(409, "One nickname per connection. Another one is playing on yours.");
+  }
+  if (!isNew) return null;
+  const stem = getStem(player.name);
+  const isNumbered = /\d/.test(player.name) && stem.length > 2;
+  const [neighbours, namesakes] = await Promise.all([
+    safeCache.count(`area:${areaKey}`, CONNECTION_IS_TAKEN_SECONDS),
+    isNumbered ? safeCache.count(`stem:${stem}`, CONNECTION_IS_TAKEN_SECONDS) : 0,
+  ]);
+  if (neighbours <= MAX_PER_AREA && namesakes <= MAX_NAMESAKES) return null;
+  await safeCache.reclaim(`connection:${voterKey}`, CROWDED, CONNECTION_IS_TAKEN_SECONDS);
+  return crowd();
+}
+
 /**
  * Who is playing, or the answer that says why nobody is. The wait is per
  * nickname and per game, so a second device brings no second turn and a
@@ -51,16 +91,8 @@ export async function identifyPlayer(
   if (player === null) {
     return refuse(401, "Pick a nickname first.", { code: NICKNAME_NEEDED });
   }
-  // A nickname made elsewhere must not bring this connection a second turn.
-  const owner = `player:${player.ownerKey}`;
-  const holder = await safeCache.claim(
-    `connection:${identity.voterKey}`,
-    owner,
-    CONNECTION_IS_TAKEN_SECONDS,
-  );
-  if (holder !== owner) {
-    return refuse(409, "One nickname per connection. Another one is playing on yours.");
-  }
+  const problem = await checkConnection(player, identity);
+  if (problem) return problem;
   return {
     name: player.name,
     ownerKey: player.ownerKey,
