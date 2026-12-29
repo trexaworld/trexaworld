@@ -388,6 +388,7 @@
   "Too many players from one place. Bots are not allowed.": "同一地点的玩家太多。禁止使用机器人。",
   "Couldn't tell you from a bot. Try again.": "无法确认你不是机器人。请重试。",
   "Your connection hides where you are. Turn off Tor or your proxy to play.": "你的网络隐藏了所在位置。请关闭 Tor 或代理后再玩。",
+  "You seem to be on a VPN. Turn it off to play.": "你似乎在使用 VPN。请关闭后再玩。",
   "Bots are banned": "禁止使用机器人",
   "One person, one nickname, one connection. Attack with your own hands.": "一个人、一个昵称、一个网络。请亲手攻击。",
   "{n} hour won|{n} hours won": "赢得 {n} 小时",

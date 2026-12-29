@@ -4,6 +4,7 @@ import { getCountryByIso2 } from "@/data/countries";
 import { HUMAN_NEEDED, NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { isBehindCloudflare } from "@/lib/cloudflare";
 import { checkConnection } from "@/lib/connection";
+import { isHostingNetwork } from "@/lib/hosting";
 import { hasHumanPass } from "@/lib/humanPass";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { getPlayer } from "@/lib/nicknameStore";
@@ -32,15 +33,30 @@ function readLocation({ headers }: NextRequest) {
     : headers.get("x-vercel-ip-country");
 }
 
-export const HIDDEN_LOCATION = "Your connection hides where you are. Turn off Tor or your proxy to play.";
+const HIDDEN_LOCATION = "Your connection hides where you are. Turn off Tor or your proxy to play.";
 
 /**
  * Tor ("T1") and networks nobody can place ("XX"): there one person gets a new
  * address whenever they like, so one connection, one nickname means nothing.
  */
-export function isHiding(request: NextRequest): boolean {
-  if (!process.env.VERCEL) return false;
+function isHiding(request: NextRequest): boolean {
   return ["", "T1", "XX"].includes(readLocation(request)?.trim().toUpperCase() ?? "");
+}
+
+const ON_VPN = "You seem to be on a VPN. Turn it off to play.";
+
+/** The visitor's network number. A rule at Cloudflare writes its header anew. */
+function readNetwork({ headers }: NextRequest) {
+  return isBehindCloudflare(headers)
+    ? headers.get("x-visitor-asn")
+    : headers.get("x-vercel-ip-as-number");
+}
+
+/** Why somebody may watch but not play, or null. */
+export function whyBlocked(request: NextRequest): string | null {
+  if (!process.env.VERCEL) return null;
+  if (isHiding(request)) return HIDDEN_LOCATION;
+  return isHostingNetwork(readNetwork(request)) ? ON_VPN : null;
 }
 
 /**
@@ -53,7 +69,8 @@ export async function identifyPlayer(
   game: "war" | "complaint",
   countryCode: string,
 ) {
-  if (isHiding(request)) return refuse(403, HIDDEN_LOCATION);
+  const blocked = whyBlocked(request);
+  if (blocked) return refuse(403, blocked);
   const located = locateVisitor(request)?.code ?? null;
   const [identity, player] = await Promise.all([
     detectNetworkIdentity(request),

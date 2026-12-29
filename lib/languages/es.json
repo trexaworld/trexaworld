@@ -388,6 +388,7 @@
   "Too many players from one place. Bots are not allowed.": "Demasiados jugadores desde un mismo sitio. Los bots están prohibidos.",
   "Couldn't tell you from a bot. Try again.": "No pudimos distinguirte de un bot. Inténtalo de nuevo.",
   "Your connection hides where you are. Turn off Tor or your proxy to play.": "Tu conexión oculta dónde estás. Desactiva Tor o tu proxy para jugar.",
+  "You seem to be on a VPN. Turn it off to play.": "Parece que usas una VPN. Desactívala para jugar.",
   "Bots are banned": "Prohibidos los bots",
   "One person, one nickname, one connection. Attack with your own hands.": "Una persona, un apodo, una conexión. Ataca con tus propias manos.",
   "{n} hour won|{n} hours won": "{n} hora ganada|{n} horas ganadas",

@@ -5,7 +5,7 @@ import { checkChatName } from "@/lib/chatFilter";
 import { mayJoin } from "@/lib/connection";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { isHolder } from "@/lib/holderStore";
-import { HIDDEN_LOCATION, isHiding, locateVisitor } from "@/lib/player";
+import { locateVisitor, whyBlocked } from "@/lib/player";
 import { claimNickname, getOtherNames, getPlayer, nicknameKey } from "@/lib/nicknameStore";
 import {
   createVisitorToken,
@@ -46,16 +46,18 @@ export async function GET(request: NextRequest) {
     }
   }
   const countryCode = locateVisitor(request)?.code ?? null;
+  const blocked = whyBlocked(request);
   try {
     const player = await getPlayer(request);
     return NextResponse.json({
       name: player?.name ?? null,
       countryCode,
+      blocked,
       isHolder: player ? await isHolder(player.ownerKey) : false,
     }, { headers: NO_STORE });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ name: null, countryCode }, { headers: NO_STORE });
+    return NextResponse.json({ name: null, countryCode, blocked }, { headers: NO_STORE });
   }
 }
 
@@ -72,7 +74,8 @@ export async function POST(request: NextRequest) {
     return fail(422, "That nickname won't work. Try another.");
   }
 
-  if (isHiding(request)) return fail(403, HIDDEN_LOCATION);
+  const blocked = whyBlocked(request);
+  if (blocked) return fail(403, blocked);
 
   const token = readVisitorToken(request) ?? createVisitorToken();
   const { voterKey, areaKey } = await detectNetworkIdentity(request);

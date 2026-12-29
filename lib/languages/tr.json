@@ -388,6 +388,7 @@
   "Too many players from one place. Bots are not allowed.": "Aynı yerden çok fazla oyuncu var. Bot yasak.",
   "Couldn't tell you from a bot. Try again.": "Seni bottan ayıramadık. Tekrar dene.",
   "Your connection hides where you are. Turn off Tor or your proxy to play.": "Bağlantın nerede olduğunu gizliyor. Oynamak için Tor'u ya da proxy'yi kapat.",
+  "You seem to be on a VPN. Turn it off to play.": "VPN kullanıyor gibisin. Oynamak için kapat.",
   "Bots are banned": "Bot saldırısı yasak",
   "One person, one nickname, one connection. Attack with your own hands.": "Bir kişi, bir takma ad, bir internet. Kendi elinle saldır.",
   "{n} hour won|{n} hours won": "{n} saat kazandı",

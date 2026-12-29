@@ -12,6 +12,9 @@ export function useNickname() {
   /** Null when the server cannot tell, undefined until it has answered. */
   const [locatedCode, setLocatedCode] = useState<string | null>();
 
+  /** Why this connection may only watch, in English. */
+  const [blocked, setBlocked] = useState<string | null>(null);
+
   useEffect(() => {
     const abort = new AbortController();
     fetch("/api/nickname", { cache: "no-store", signal: abort.signal })
@@ -21,10 +24,12 @@ export function useNickname() {
           name: string | null;
           countryCode: string | null;
           isHolder?: boolean;
+          blocked?: string | null;
         } | null,
       ) => {
         setLocatedCode(data?.countryCode ?? null);
         setIsHolder(data?.isHolder === true);
+        setBlocked(data?.blocked ?? null);
         // Never undo a nickname that was claimed while this was loading.
         if (data?.name) setNickname((current) => current ?? data.name);
       })
@@ -60,6 +65,7 @@ export function useNickname() {
     isHolder,
     setIsHolder,
     locatedCode,
+    blocked,
     claimNickname,
     forgetNickname,
   };

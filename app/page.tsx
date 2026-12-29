@@ -213,6 +213,7 @@ export default function HomePage() {
     isHolder,
     setIsHolder,
     locatedCode,
+    blocked,
     claimNickname,
     forgetNickname,
   } = useNickname();
@@ -603,6 +604,12 @@ export default function HomePage() {
       duration: 12_000,
     });
   }, [canShowNotice, t]);
+
+  // Said on every visit, before they try and wonder why nothing works.
+  useEffect(() => {
+    if (!canShowNotice || !blocked) return;
+    toast.warning(t(blocked), { id: "blocked", duration: 12_000 });
+  }, [blocked, canShowNotice, t]);
 
   // -- complaints, which have nothing to do with the war
 

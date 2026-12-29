@@ -388,6 +388,7 @@
   "Too many players from one place. Bots are not allowed.": "同じ場所からのプレイヤーが多すぎます。ボットは禁止です。",
   "Couldn't tell you from a bot. Try again.": "ボットかどうか確認できませんでした。もう一度お試しください。",
   "Your connection hides where you are. Turn off Tor or your proxy to play.": "接続元の場所が隠されています。プレイするにはTorやプロキシをオフにしてください。",
+  "You seem to be on a VPN. Turn it off to play.": "VPNを使っているようです。遊ぶにはオフにしてください。",
   "Bots are banned": "ボットは禁止です",
   "One person, one nickname, one connection. Attack with your own hands.": "1人につき、ニックネームも回線も1つ。自分の手で攻撃しましょう。",
   "{n} hour won|{n} hours won": "{n}時間勝利",

@@ -22,11 +22,17 @@ const LOOKALIKES: Record<string, string> = {
   а: "a", в: "b", с: "c", е: "e", н: "h", і: "i", ј: "j", к: "k", м: "m",
   о: "o", р: "p", ѕ: "s", т: "t", у: "y", х: "x", α: "a", ε: "e", ι: "i",
   κ: "k", ν: "v", ο: "o", ρ: "p", τ: "t", υ: "u", χ: "x",
+  э: "e", є: "e", ә: "e", ё: "e", г: "r", я: "r", п: "n", и: "n", ь: "b", ԁ: "d",
+  һ: "h", ӏ: "l", ԛ: "q", ԝ: "w", η: "n", β: "b", δ: "d", σ: "o", ω: "w", γ: "y", ц: "u",
 };
 const SAME_LETTERS: Record<string, string> = {
   ı: "i", ß: "ss", ł: "l", đ: "d", ø: "o", æ: "ae", œ: "oe", ς: "σ",
+  ə: "e", ǝ: "e", ɛ: "e", ɑ: "a", ɡ: "g", ɩ: "i", ŋ: "n",
   أ: "ا", إ: "ا", آ: "ا", ى: "ي", ی: "ي", ک: "ك", ة: "ه", ـ: "",
 };
+/** ɴɪᴄᴋɴᴀᴍᴇ */
+const SMALL_CAPS = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘʀꜱᴛᴜᴠᴡʏᴢ";
+Array.from(SMALL_CAPS, (cap, i) => (SAME_LETTERS[cap] = "abcdefghijklmnoprstuvwyz"[i] ?? cap));
 /** Their marks are letters or tones, so taking them off changes the word. */
 const KEEPS_MARKS = /[\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Thai}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
@@ -96,6 +102,9 @@ interface Token {
 const WORD_CHAR = /[\p{L}\p{N}\p{M}@$!€|]/u;
 const LETTER = /\p{L}|\p{M}/u;
 
+const mixesScripts = (text: string) =>
+  /\p{Script=Latin}/u.test(text) && /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(text);
+
 /** The words of a text, with "f.u.c.k" and "f u c k" put back together. */
 function tokenize(chars: readonly string[]): Token[] {
   const runs: Array<{ start: number; end: number }> = [];
@@ -113,9 +122,7 @@ function tokenize(chars: readonly string[]): Token[] {
   const toToken = (parts: typeof runs): Token => {
     const token: Token = { places: [], letters: "" };
     const text = parts.flatMap(({ start, end }) => chars.slice(start, end + 1));
-    const isMixed =
-      /\p{Script=Latin}/u.test(text.join("")) &&
-      /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(text.join(""));
+    const isMixed = mixesScripts(text.join(""));
     for (const { start, end } of parts) {
       for (let i = start; i <= end; i += 1) {
         const folded = fold(chars[i] ?? "");
@@ -199,9 +206,11 @@ function findInName(chars: readonly string[]): Array<[number, number]> {
   const found = findRude(chars, NAME_NET);
   const letters: string[] = [];
   const places: number[] = [];
+  const isMixed = mixesScripts(chars.join(""));
   chars.forEach((char, index) => {
     if (!WORD_CHAR.test(char)) return;
-    for (const letter of fold(char)) {
+    const folded = fold(char);
+    for (const letter of isMixed ? (LOOKALIKES[folded] ?? folded) : folded) {
       letters.push(letter);
       places.push(index);
     }
@@ -219,7 +228,8 @@ function findInName(chars: readonly string[]): Array<[number, number]> {
 /** New rude names are refused; this covers the ones picked before that. */
 export function maskName(name: string): string {
   const chars = Array.from(name.normalize("NFC"));
-  return hide(chars, findInName(chars));
+  const found = findInName(chars);
+  return hide(chars, found.length || !isHateful(name) ? found : [[0, chars.length - 1]]);
 }
 
 /** A message with its swearing starred out. */
