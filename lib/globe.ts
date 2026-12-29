@@ -1095,6 +1095,9 @@ export class Globe {
       this.grab = null;
       if (event.type === "pointercancel") return;
       if (this.isTap) {
+        // A flick can be over before a single move is reported. No tap, then.
+        const { x, y } = local(event);
+        if (Math.hypot(x - this.downAt.x, y - this.downAt.y) >= TOUCH_SLOP_PX) return;
         this.handleTap(event);
         return;
       }
@@ -1139,6 +1142,14 @@ export class Globe {
     // A tap can bring buttons up under the finger. The click a phone sends right
     // after it would then press one of them.
     canvas.addEventListener("touchend", (e) => e.preventDefault(), active);
+    // Or an app that shows the site would scroll its own page along.
+    canvas.addEventListener(
+      "touchmove",
+      (e) => {
+        if (e.cancelable) e.preventDefault();
+      },
+      active,
+    );
     // Safari would otherwise zoom the whole page on a pinch.
     canvas.addEventListener("gesturestart", (e) => e.preventDefault(), active);
     canvas.addEventListener(

@@ -1,18 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const UNPINNED_KEY = "ms_menu_unpinned_v1";
 /** How long the map is left alone before the menu comes back. */
-const BACK_AFTER_MS = 700;
+const BACK_AFTER_MS = 1_400;
 
 /**
  * Pinned, the menu always stays. Unpinned, it steps aside while a finger moves
- * the map and comes back by itself, so nobody can lose it.
+ * the map and comes back by itself, so nobody can lose it. That is one attribute
+ * on the page: rendering the whole page mid-swipe would make the map stutter.
  */
 export function useMenuPin() {
   const [isPinned, setIsPinned] = useState(true);
-  const [isMoving, setIsMoving] = useState(false);
+  const startRef = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -26,26 +27,60 @@ export function useMenuPin() {
   }, []);
 
   useEffect(() => {
-    if (!isMoving) return;
-    // Counts from the last movement, never from a finger lifting: after a quick
-    // flick that has already happened, and the menu would stay away for good.
+    if (isPinned) return;
+    const page = document.documentElement;
+    const abort = new AbortController();
+    const options = { signal: abort.signal, passive: true, capture: true };
+    const fingers = new Set<number>();
+    let isMoving = false;
     let timer = 0;
+    const comeBack = () => {
+      isMoving = false;
+      delete page.dataset.moving;
+    };
+    // Never under a finger that rests, nor between two swipes.
     const wait = () => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => setIsMoving(false), BACK_AFTER_MS);
+      if (isMoving && fingers.size === 0) {
+        timer = window.setTimeout(comeBack, BACK_AFTER_MS);
+      }
     };
-    const handleMove = (event: PointerEvent) => {
-      if (event.buttons > 0) wait();
+    const handleDown = (event: PointerEvent) => {
+      // The first finger down: whatever was still counted got lost on the way.
+      if (event.isPrimary) fingers.clear();
+      fingers.add(event.pointerId);
+      wait();
     };
-    wait();
-    window.addEventListener("pointermove", handleMove, { passive: true });
+    const handleUp = (event: PointerEvent) => {
+      fingers.delete(event.pointerId);
+      wait();
+    };
+    window.addEventListener("pointerdown", handleDown, options);
+    window.addEventListener("pointerup", handleUp, options);
+    window.addEventListener("pointercancel", handleUp, options);
+    // Leaving for another app can swallow the end of a touch.
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        fingers.clear();
+        wait();
+      },
+      options,
+    );
+    startRef.current = () => {
+      isMoving = true;
+      page.dataset.moving = "";
+      wait();
+    };
     return () => {
+      abort.abort();
       window.clearTimeout(timer);
-      window.removeEventListener("pointermove", handleMove);
+      startRef.current = () => undefined;
+      comeBack();
     };
-  }, [isMoving]);
+  }, [isPinned]);
 
-  const startMoving = useCallback(() => setIsMoving(true), []);
+  const startMoving = useCallback(() => startRef.current(), []);
   const togglePin = useCallback(() => {
     const next = !isPinned;
     setIsPinned(next);
@@ -58,5 +93,5 @@ export function useMenuPin() {
     return next;
   }, [isPinned]);
 
-  return { isPinned, isAway: isMoving && !isPinned, startMoving, togglePin };
+  return { isPinned, startMoving, togglePin };
 }

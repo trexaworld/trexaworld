@@ -162,7 +162,7 @@ input:focus-visible {
     visibility 0s;
 }
 @media not (min-width: 700px) {
-  main[data-away="true"] .chrome {
+  html[data-moving] main[data-map="true"] .chrome {
     opacity: 0;
     visibility: hidden;
     transform: translate3d(0, 40px, 0);

@@ -223,7 +223,7 @@ export default function HomePage() {
   // hydrated, so reading storage here can't change what the server rendered.
   const [welcomed, setWelcomed] = useState(readWelcomed);
   const isWelcoming = home !== null && welcomed === null;
-  const { isPinned, isAway, startMoving, togglePin } = useMenuPin();
+  const { isPinned, startMoving, togglePin } = useMenuPin();
   const handleTogglePin = useCallback(() => {
     toast(togglePin() ? "Menu always stays" : "Menu hides while you move the map");
   }, [togglePin]);
@@ -703,7 +703,7 @@ export default function HomePage() {
 
   return (
     <main
-      data-away={isAway && activeTab === "map" && !selectedCountry}
+      data-map={activeTab === "map" && !selectedCountry}
       className="fixed inset-0 overflow-hidden bg-ground"
     >
       <WorldGlobe

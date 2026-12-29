@@ -95,6 +95,7 @@ function WorldGlobeComponent({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const globeRef = useRef<Globe | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
+  const sizeRef = useRef({ width: 0, height: 0 });
 
   const handleTap = useEffectEvent((code: string | null) => {
     const country = code ? getCountryByCode(code) : undefined;
@@ -172,7 +173,22 @@ function WorldGlobeComponent({
 
   const hasSelection = selectedCountry !== null;
   useEffect(() => {
-    const apply = () => globeRef.current?.setPadding(paddingFor(hasSelection));
+    const apply = () => {
+      const padding = paddingFor(hasSelection);
+      const canvas = canvasRef.current;
+      if (canvas && window.matchMedia("(pointer: coarse)").matches) {
+        // Bars slide in and out on phones. The canvas keeps its tallest size and
+        // hangs over the edge: a new one for every step would stutter.
+        const { innerWidth, innerHeight } = window;
+        const size = sizeRef.current;
+        size.height =
+          size.width === innerWidth ? Math.max(size.height, innerHeight) : innerHeight;
+        size.width = innerWidth;
+        canvas.style.height = `${size.height}px`;
+        padding.bottom += size.height - innerHeight;
+      }
+      globeRef.current?.setPadding(padding);
+    };
     apply();
     window.addEventListener("resize", apply);
     return () => window.removeEventListener("resize", apply);
