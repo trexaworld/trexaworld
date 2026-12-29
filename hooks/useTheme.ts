@@ -5,19 +5,12 @@ import { flushSync } from "react-dom";
 
 export type ThemeMode = "light" | "dark";
 
-const THEME_STORAGE_KEY = "wt_theme_mode_v1";
+/** `app/layout.tsx` reads it too, before the first paint. */
+export const THEME_STORAGE_KEY = "wt_theme_mode_v1";
 const THEME_EVENT_NAME = "wt-theme-change";
 
-/** Every visit opens by day; `nightFall` hands over to the chosen theme. */
-let isDay = true;
-/** For the button in the profile. */
+/** How long the switch takes. */
 const FADE_MS = 260;
-/** The opening: the sky and the menu darken together, in place. */
-const NIGHTFALL_MS = 900;
-let isFalling = false;
-
-/** How long the globe takes over new colours; 0 is at once. */
-export const globeFadeMs = () => (isFalling ? NIGHTFALL_MS : 0);
 let lastSwitch = 0;
 
 function subscribeTheme(listener: () => void): () => void {
@@ -29,12 +22,8 @@ function subscribeTheme(listener: () => void): () => void {
   };
 }
 
-function getThemeClientSnapshot(): ThemeMode {
-  return isDay ? "light" : getChosenTheme();
-}
-
 /** Night, unless they chose the day themselves. */
-function getChosenTheme(): ThemeMode {
+function getThemeClientSnapshot(): ThemeMode {
   try {
     return window.localStorage.getItem(THEME_STORAGE_KEY) === "light"
       ? "light"
@@ -45,7 +34,7 @@ function getChosenTheme(): ThemeMode {
 }
 
 function getThemeServerSnapshot(): ThemeMode {
-  return "light";
+  return "dark";
 }
 
 export function applyThemeToDocument(theme: ThemeMode): void {
@@ -63,29 +52,20 @@ export function applyThemeToDocument(theme: ThemeMode): void {
  * new one. That costs a phone two pictures, where easing every colour made it
  * restyle and repaint the whole page on every frame.
  */
-function switchTheme(
-  durationMs: number,
-  choose: () => void,
-  isNightfall = false,
-): void {
+function switchTheme(choose: () => void): void {
   const root = document.documentElement;
   const change = () => {
-    // They pressed the switch in the meantime.
-    if (isNightfall && !isDay) return;
     choose();
     applyThemeToDocument(getThemeClientSnapshot());
     // Drawn before the browser takes its second picture, the globe included.
-    isFalling = isNightfall;
     flushSync(() => window.dispatchEvent(new Event(THEME_EVENT_NAME)));
-    isFalling = false;
   };
   lastSwitch += 1;
   const id = lastSwitch;
   const settle = () => {
-    if (id === lastSwitch) root.classList.remove("switching", "nightfall");
+    if (id === lastSwitch) root.classList.remove("switching");
   };
   root.classList.add("switching");
-  root.classList.toggle("nightfall", isNightfall);
   if (
     typeof document.startViewTransition !== "function" ||
     document.visibilityState !== "visible" ||
@@ -95,7 +75,7 @@ function switchTheme(
     window.setTimeout(settle, 50);
     return;
   }
-  root.style.setProperty("--fade", `${durationMs}ms`);
+  root.style.setProperty("--fade", `${FADE_MS}ms`);
   const transition = document.startViewTransition(change);
   // A newer switch skips this one, which is fine.
   transition.ready.catch(() => undefined);
@@ -116,8 +96,7 @@ export function useTheme() {
 
   const toggleTheme = useCallback(() => {
     const next = getThemeClientSnapshot() === "dark" ? "light" : "dark";
-    switchTheme(FADE_MS, () => {
-      isDay = false;
+    switchTheme(() => {
       try {
         window.localStorage.setItem(THEME_STORAGE_KEY, next);
       } catch {
@@ -126,22 +105,5 @@ export function useTheme() {
     });
   }, []);
 
-  const nightFall = useCallback(() => {
-    if (!isDay) return;
-    if (getChosenTheme() === "light") {
-      isDay = false;
-      return;
-    }
-    // The globe keeps turning and darkens by itself, so only the menu and the
-    // ground behind it are pictured. Nothing ever leaves the screen.
-    switchTheme(
-      NIGHTFALL_MS,
-      () => {
-        isDay = false;
-      },
-      true,
-    );
-  }, []);
-
-  return { theme, isDark: theme === "dark", toggleTheme, nightFall };
+  return { theme, isDark: theme === "dark", toggleTheme };
 }

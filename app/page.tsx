@@ -124,8 +124,6 @@ const PANEL_LOADERS: Record<LazyPanel, () => Promise<unknown>> = {
   search: loadSearch,
 };
 const PANEL_GAP_MS = 350;
-const NIGHTFALL_MS = 1_100;
-const NIGHTFALL_AT_LATEST_MS = 6_000;
 
 /** What the visitor is choosing a country for. */
 type Search = "browse" | "home" | "target" | "complaint";
@@ -171,7 +169,7 @@ function describeStanding(
 }
 
 export default function HomePage() {
-  const { theme, isDark, toggleTheme, nightFall } = useTheme();
+  const { theme, isDark, toggleTheme } = useTheme();
   const {
     war,
     scoresByCode,
@@ -297,15 +295,6 @@ export default function HomePage() {
   }, [isMapReady, mountPanel]);
 
   // The world appears by day, then night falls.
-  const isNightReady = isMapReady && locatedCode !== undefined && !isWelcoming;
-  useEffect(() => {
-    const timer = window.setTimeout(
-      nightFall,
-      isNightReady ? NIGHTFALL_MS : NIGHTFALL_AT_LATEST_MS,
-    );
-    return () => window.clearTimeout(timer);
-  }, [isNightReady, nightFall]);
-
   const openInstall = useCallback(() => {
     mountPanel("install");
     setIsInstallOpen(true);

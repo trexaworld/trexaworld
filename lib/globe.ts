@@ -94,9 +94,9 @@ const SLOW_TAP_MS = 300;
 const AFTER_PINCH_MS = 140;
 /** Degrees a second a flick can reach: a thumb must not send it round the world. */
 const MOUSE_GLIDE = 420;
-const TOUCH_GLIDE = 90;
-/** Closer to a pole the globe would twirl under the finger. */
-const MAX_LAT = 75;
+const TOUCH_GLIDE = 130;
+/** Right up to the poles: stopping short of them feels like a globe that is stuck. */
+const MAX_LAT = 88;
 const TOUCH_REACH_PX = [8, 15, 22] as const;
 const PULSE_MS = 1_100;
 /** A country that takes a hit lights up and cools down again. */
@@ -576,7 +576,8 @@ interface Gpu {
   lines: WebGLVertexArrayObject;
   lineBuffer: WebGLBuffer;
   dots: WebGLVertexArrayObject;
-  colors: WebGLTexture;
+  /** Taken in turns: writing to one the last frame still reads makes phones wait. */
+  colors: WebGLTexture[];
 }
 
 // --------------------------------------------------------------------- globe --
@@ -625,6 +626,8 @@ export class Globe {
   private pixelRatio = 1;
   private maxPixelRatio: number = PIXEL_RATIOS[0];
   private isSharpnessSettled = false;
+  /** Waits for the camera to rest: a new canvas takes a moment. */
+  private nextPixelRatio: number | null = null;
   private slowFrames = 0;
   private cappedFrames = 0;
   private padding: GlobePadding = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -643,7 +646,7 @@ export class Globe {
   private glideLon = 0;
   private glideLat = 0;
 
-  private palette: Palette = PALETTES.light;
+  private palette: Palette = PALETTES.dark;
   private heat: Readonly<Record<string, string>> = {};
   private selected: string | null = null;
   private hovered: string | null = null;
@@ -653,7 +656,7 @@ export class Globe {
   private isColoring = false;
   /** Country slot and when it was hit. */
   private flashes = new Map<number, number>();
-  private tones: Tones = tonesOf(PALETTES.light);
+  private tones: Tones = tonesOf(PALETTES.dark);
   /** Colours on their way to another theme. */
   private fade: { from: Tones; to: Tones; start: number; ms: number } | null = null;
   private snapUntil = 0;
@@ -662,6 +665,7 @@ export class Globe {
 
   private pulses: Pulse[] = [];
   private strikes: Strike[] = [];
+  private maxStrikes = MAX_STRIKES;
 
   private pointers = new Map<number, { x: number; y: number }>();
   private grab: Vec3 | null = null;
@@ -686,9 +690,11 @@ export class Globe {
     private readonly handlers: GlobeHandlers,
     dataUrl: string,
   ) {
+    // Phones have pixels fine enough, and every coast has a smooth line on it.
+    const isPhone = window.matchMedia("(pointer: coarse)").matches;
     const gl = canvas.getContext("webgl2", {
       alpha: false,
-      antialias: true,
+      antialias: !isPhone,
       depth: false,
       stencil: false,
       powerPreference: "high-performance",
@@ -700,7 +706,10 @@ export class Globe {
     ).matches;
     if (this.reducedMotion) this.isSpinning = false;
     // Three times the pixels of a small screen cost a phone its smoothness.
-    if (window.matchMedia("(pointer: coarse)").matches) this.maxPixelRatio = 2;
+    if (isPhone) {
+      this.maxPixelRatio = 2;
+      this.maxStrikes = MAX_STRIKES / 2;
+    }
 
     this.resizer = new ResizeObserver(() => this.resize());
     this.resizer.observe(canvas);
@@ -872,7 +881,7 @@ export class Globe {
     const end = toVec3(to[0], to[1]);
     this.strikes = [
       ...this.strikes.slice(
-        1 - (this.maxPixelRatio < 2 ? MAX_STRIKES / 2 : MAX_STRIKES),
+        1 - (this.maxPixelRatio < 2 ? MAX_STRIKES / 2 : this.maxStrikes),
       ),
       {
         code,
@@ -927,7 +936,12 @@ export class Globe {
     this.lon.target = this.lon.value + wrapLon(lon - this.lon.value);
     this.lat.target = lat;
     this.zoom.target = Math.log(zoom);
-    this.response = response;
+    // A longer way takes a little longer, or it would be a jump of a few frames.
+    const way = Math.hypot(
+      (this.lon.target - this.lon.value) * Math.cos(lat * RAD),
+      lat - this.lat.value,
+    );
+    this.response = response + Math.min(0.35, way / 200);
     if (this.reducedMotion) {
       this.lon.set(this.lon.target);
       this.lat.set(this.lat.target);
@@ -1420,7 +1434,10 @@ export class Globe {
         );
       }
     }
-    gl.bindTexture(gl.TEXTURE_2D, this.gpu.colors);
+    const next = this.gpu.colors.shift();
+    if (!next) return;
+    this.gpu.colors.push(next);
+    gl.bindTexture(gl.TEXTURE_2D, next);
     gl.texSubImage2D(
       gl.TEXTURE_2D, 0, 0, 0, COLOR_SLOTS, 1, gl.RGBA, gl.UNSIGNED_BYTE, colorBytes,
     );
@@ -1461,13 +1478,16 @@ export class Globe {
     buffer(gl.ARRAY_BUFFER, mesh.dots, gl.STATIC_DRAW);
     attribute(0, 4, 16, 0, 1);
 
-    const colors = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, colors);
-    gl.texImage2D(
-      gl.TEXTURE_2D, 0, gl.RGBA8, COLOR_SLOTS, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null,
-    );
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    const colors = [0, 1, 2].map(() => {
+      const texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(
+        gl.TEXTURE_2D, 0, gl.RGBA8, COLOR_SLOTS, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null,
+      );
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      return texture;
+    });
 
     this.gpu = {
       programs: {
@@ -1567,6 +1587,12 @@ export class Globe {
       this.baseRadiusNow = base;
     }
 
+    if (this.nextPixelRatio !== null && !moving && this.pointers.size === 0) {
+      this.maxPixelRatio = this.nextPixelRatio;
+      this.nextPixelRatio = null;
+      this.resize();
+    }
+
     if (this.fade) {
       const { from, to, ms } = this.fade;
       // From the first frame drawn, so a slow start skips nothing.
@@ -1593,7 +1619,7 @@ export class Globe {
    * On a phone that can't keep up, trade a little sharpness and half of the
    * attacks in flight for smoothness.
    * Low Power Mode also caps pages at 30 frames a second; fewer pixels don't
-   * change that, so then a good sharpness comes back for good.
+   * change that, so then the sharpness stays as it is.
    */
   private watchFrameRate(elapsed: number) {
     if (this.isSharpnessSettled) return;
@@ -1604,21 +1630,15 @@ export class Globe {
       this.slowFrames = Math.max(0, this.slowFrames - 0.5);
       if (this.slowFrames === 0) this.cappedFrames = 0;
     }
-    // A new canvas takes a moment, so never under a finger.
-    if (this.slowFrames <= 24 || this.pointers.size > 0) return;
+    if (this.slowFrames <= 24) return;
 
+    // Capped at 30 by the phone itself: a new canvas would only add a hitch.
     const isCapped = this.cappedFrames > this.slowFrames * 0.8;
     this.slowFrames = 0;
     this.cappedFrames = 0;
     const lower = PIXEL_RATIOS.find((ratio) => ratio < this.pixelRatio);
-    if (lower) {
-      this.maxPixelRatio = lower;
-    } else {
-      this.isSharpnessSettled = true;
-      if (!isCapped) return;
-      this.maxPixelRatio = 2;
-    }
-    this.resize();
+    if (isCapped || !lower) this.isSharpnessSettled = true;
+    else this.nextPixelRatio = lower;
   }
 
   private draw(now: number) {
@@ -1667,7 +1687,7 @@ export class Globe {
     gl.bindVertexArray(gpu.empty);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-    gl.bindTexture(gl.TEXTURE_2D, gpu.colors);
+    gl.bindTexture(gl.TEXTURE_2D, gpu.colors.at(-1) ?? null);
     gl.enable(gl.CULL_FACE);
     gl.uniform1f(bind("land").uniform("u_shade"), tones.levels[1]);
     gl.bindVertexArray(gpu.land);

@@ -547,66 +547,6 @@ html.switching body * {
   mix-blend-mode: normal;
   animation: page-out var(--fade, 260ms) ease-in-out both;
 }
-/* The first nightfall: the globe stays live, and each part of the menu fades
-   from its day picture to its night one without moving. */
-html.nightfall main > canvas {
-  view-transition-name: sky;
-}
-html.nightfall main > :nth-child(1):not(canvas) {
-  view-transition-name: menu-1;
-}
-html.nightfall main > :nth-child(2):not(canvas) {
-  view-transition-name: menu-2;
-}
-html.nightfall main > :nth-child(3):not(canvas) {
-  view-transition-name: menu-3;
-}
-html.nightfall main > :nth-child(4):not(canvas) {
-  view-transition-name: menu-4;
-}
-html.nightfall main > :nth-child(5):not(canvas) {
-  view-transition-name: menu-5;
-}
-html.nightfall main > :nth-child(6):not(canvas) {
-  view-transition-name: menu-6;
-}
-html.nightfall main > :nth-child(7):not(canvas) {
-  view-transition-name: menu-7;
-}
-html.nightfall main > :nth-child(8):not(canvas) {
-  view-transition-name: menu-8;
-}
-html.nightfall::view-transition-group(*) {
-  animation: none;
-}
-html.nightfall::view-transition-image-pair(*) {
-  isolation: auto;
-}
-html.nightfall::view-transition-new(*) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-html.nightfall::view-transition-old(*) {
-  z-index: 1;
-  mix-blend-mode: normal;
-  animation: page-out var(--fade) ease-in-out both;
-}
-/* Dark words on light turn into light words on dark: halfway they would be grey
-   on grey, so the menu changes quickly, while the sky behind it is half dark. */
-html.nightfall::view-transition-old(menu-1),
-html.nightfall::view-transition-old(menu-2),
-html.nightfall::view-transition-old(menu-3),
-html.nightfall::view-transition-old(menu-4),
-html.nightfall::view-transition-old(menu-5),
-html.nightfall::view-transition-old(menu-6),
-html.nightfall::view-transition-old(menu-7),
-html.nightfall::view-transition-old(menu-8) {
-  animation-duration: calc(var(--fade) * 0.24);
-  animation-delay: calc(var(--fade) * 0.36);
-}
-html.nightfall::view-transition-old(sky) {
-  display: none;
-}
 @keyframes page-out {
   to {
     opacity: 0;

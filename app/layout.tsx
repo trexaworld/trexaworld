@@ -83,19 +83,23 @@ export const viewport: Viewport = {
   userScalable: false,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  // Every visit opens by day; useTheme changes it with the page.
-  themeColor: "#F2F2F7",
+  // Night, like the page itself; useTheme changes it for who chose the day.
+  themeColor: "#000000",
 };
+
+const OPEN_BY_DAY = `try{if(localStorage.getItem("wt_theme_mode_v1")==="light"){var r=document.documentElement;r.classList.remove("dark");r.style.colorScheme="light"}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-      style={{ colorScheme: "light" }}
+      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      style={{ colorScheme: "dark" }}
     >
       <head>
+        {/* Before the first paint, so the page never changes colour while it opens. */}
+        <script dangerouslySetInnerHTML={{ __html: OPEN_BY_DAY }} />
         <link rel="preload" href="/flags.webp" as="image" />
         <link
           rel="preload"

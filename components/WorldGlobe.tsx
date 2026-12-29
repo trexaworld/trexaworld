@@ -5,7 +5,7 @@ import { Globe as GlobeIcon, Minus, Plus } from "lucide-react";
 
 import { flagPosition } from "@/components/Flag";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
-import { globeFadeMs, type ThemeMode } from "@/hooks/useTheme";
+import type { ThemeMode } from "@/hooks/useTheme";
 import type { AttackStream } from "@/lib/attackStream";
 import { Globe } from "@/lib/globe";
 import { formatCompactNumber } from "@/lib/utils";
@@ -164,7 +164,7 @@ function WorldGlobeComponent({
     };
   }, []);
 
-  useEffect(() => globeRef.current?.setTheme(theme, globeFadeMs()), [theme]);
+  useEffect(() => globeRef.current?.setTheme(theme), [theme]);
 
   useEffect(() => {
     const heat: Record<string, string> = {};
