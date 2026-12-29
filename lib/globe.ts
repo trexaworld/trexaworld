@@ -86,7 +86,17 @@ const IDLE_SPIN_DEG_PER_S = 2;
 const CATCH_SPEED = 60;
 const TAP_SLOP_PX = 8;
 /** A thumb rolls while it taps, and lands beside small countries. */
-const TOUCH_SLOP_PX = 14;
+const TOUCH_SLOP_PX = 10;
+/** The globe follows a finger long before it is clear that this is no tap. */
+const TOUCH_START_PX = 4;
+const SLOW_TAP_MS = 300;
+/** Two fingers never leave at the same moment; the last one is not a drag. */
+const AFTER_PINCH_MS = 140;
+/** Degrees a second a flick can reach: a thumb must not send it round the world. */
+const MOUSE_GLIDE = 420;
+const TOUCH_GLIDE = 90;
+/** Closer to a pole the globe would twirl under the finger. */
+const MAX_LAT = 75;
 const TOUCH_REACH_PX = [8, 15, 22] as const;
 const PULSE_MS = 1_100;
 /** A country that takes a hit lights up and cools down again. */
@@ -658,6 +668,9 @@ export class Globe {
   private pinchDistance = 0;
   private downAt = { x: 0, y: 0, time: 0 };
   private isTap = false;
+  private isDragging = false;
+  private hasPinched = false;
+  private pinchEndedAt = 0;
   private tapCode: string | null = null;
   private lastTap = { x: 0, y: 0, time: 0 };
   private trail: Array<{ time: number; lon: number; lat: number }> = [];
@@ -686,6 +699,8 @@ export class Globe {
       "(prefers-reduced-motion: reduce)",
     ).matches;
     if (this.reducedMotion) this.isSpinning = false;
+    // Three times the pixels of a small screen cost a phone its smoothness.
+    if (window.matchMedia("(pointer: coarse)").matches) this.maxPixelRatio = 2;
 
     this.resizer = new ResizeObserver(() => this.resize());
     this.resizer.observe(canvas);
@@ -753,6 +768,13 @@ export class Globe {
   setPadding(padding: GlobePadding) {
     this.padding = padding;
     this.placeCenter();
+    if (this.mesh) {
+      // One spring carries the whole change of size. Two of them, each at its own
+      // pace, made the globe shrink before it grew.
+      const base = this.baseRadius();
+      this.zoom.value += Math.log(this.baseRadiusNow / base);
+      this.baseRadiusNow = base;
+    }
     this.wake();
   }
 
@@ -769,7 +791,11 @@ export class Globe {
     this.wake();
   }
 
-  flyToCountry(code: string, fallback: readonly [number, number]) {
+  flyToCountry(
+    code: string,
+    fallback: readonly [number, number],
+    isNext: boolean,
+  ) {
     const shape = this.mesh?.countries[this.slotByCode.get(code) ?? -1];
     let zoom = 2.6;
     if (shape) {
@@ -784,7 +810,11 @@ export class Globe {
       zoom =
         (visible * 0.55) / (2 * this.baseRadius() * Math.sin((span / 2) * RAD));
     }
-    this.flyTo(fallback[0], fallback[1], clamp(zoom, 1.35, 4.5), 0.5);
+    zoom = clamp(zoom, 1.35, 4.5);
+    // From one country to the next the distance stays, as long as it suits both:
+    // in and out again for every neighbour would feel restless.
+    if (isNext) zoom = clamp(Math.exp(this.zoom.value), zoom * 0.55, zoom * 1.15);
+    this.flyTo(fallback[0], fallback[1], zoom, 0.5);
   }
 
   /** True once someone has put a finger or the mouse on the globe. */
@@ -942,11 +972,11 @@ export class Globe {
     if (this.grab && view && nearCenter) {
       const [gx, gy, gz] = this.grab;
       const flat = Math.hypot(gx, gz);
-      if (Math.abs(view[0]) < flat * 0.98) {
+      if (flat > 0.5 && Math.abs(view[0]) < flat * 0.98) {
         const turn = Math.asin(view[0] / flat);
         const lat =
           Math.atan2(gy, flat * Math.cos(turn)) - Math.atan2(view[1], view[2]);
-        if (Math.abs(lat) < 85 * RAD) {
+        if (Math.abs(lat) < MAX_LAT * RAD) {
           const lon = Math.atan2(gx, gz) - turn;
           this.lon.set(this.lon.value + wrapLon(lon / RAD - this.lon.value));
           this.lat.set(lat / RAD);
@@ -956,9 +986,9 @@ export class Globe {
     }
     // Near the rim the exact solution races; follow the finger evenly instead.
     const perPixel = 1 / RAD / this.radius();
-    const cosLat = Math.max(0.35, Math.cos(this.lat.value * RAD));
+    const cosLat = Math.max(0.5, Math.cos(this.lat.value * RAD));
     this.lon.set(this.lon.value - (dx * perPixel) / cosLat);
-    this.lat.set(clamp(this.lat.value + dy * perPixel, -85, 85));
+    this.lat.set(clamp(this.lat.value + dy * perPixel, -MAX_LAT, MAX_LAT));
     this.grab = view && view[2] > 0.5 ? this.toGlobe(view) : null;
   }
 
@@ -997,6 +1027,9 @@ export class Globe {
         } catch {
           // The pointer is already gone.
         }
+        // The first finger down: one that got lost on the way (an app's own swipe)
+        // would turn this drag into a wild pinch.
+        if (event.isPrimary) this.pointers.clear();
         this.pointers.set(event.pointerId, point);
         // Catching a fast spin only stops it; on a slow one it is a tap.
         const wasMoving =
@@ -1011,6 +1044,8 @@ export class Globe {
         if (this.pointers.size === 1) {
           this.downAt = { ...point, time: event.timeStamp };
           this.isTap = !wasMoving;
+          this.isDragging = false;
+          this.hasPinched = false;
           // Chosen now, as seen: the globe may still be on its way somewhere.
           this.tapCode =
             event.pointerType === "mouse"
@@ -1019,6 +1054,8 @@ export class Globe {
           this.regrab();
         } else {
           this.isTap = false;
+          this.isDragging = true;
+          this.hasPinched = true;
           this.startPinch();
           this.handlers.onExplore();
         }
@@ -1038,18 +1075,23 @@ export class Globe {
           }
           return;
         }
-        if (
-          this.isTap &&
-          Math.hypot(point.x - this.downAt.x, point.y - this.downAt.y) <
-            (event.pointerType === "mouse" ? TAP_SLOP_PX : TOUCH_SLOP_PX)
-        ) {
+        const isMouse = event.pointerType === "mouse";
+        const moved = Math.hypot(point.x - this.downAt.x, point.y - this.downAt.y);
+        if (this.isTap && moved >= (isMouse ? TAP_SLOP_PX : TOUCH_SLOP_PX)) {
+          this.isTap = false;
+          this.handlers.onExplore();
+        }
+        if (!this.isDragging && moved < (isMouse ? TAP_SLOP_PX : TOUCH_START_PX)) {
           return;
         }
         this.pointers.set(event.pointerId, point);
-        if (this.isTap) {
+        const isLeaving =
+          this.hasPinched &&
+          this.pointers.size === 1 &&
+          event.timeStamp - this.pinchEndedAt < AFTER_PINCH_MS;
+        if (!this.isDragging || isLeaving) {
           // The drag starts here, so the globe doesn't jump to catch up.
-          this.isTap = false;
-          this.handlers.onExplore();
+          this.isDragging = true;
           this.regrab();
           return;
         }
@@ -1089,6 +1131,7 @@ export class Globe {
       if (!this.pointers.delete(event.pointerId)) return;
       if (this.pointers.size > 0) {
         this.trail = [];
+        this.pinchEndedAt = event.timeStamp;
         this.regrab();
         return;
       }
@@ -1098,9 +1141,12 @@ export class Globe {
         // A flick can be over before a single move is reported. No tap, then.
         const { x, y } = local(event);
         if (Math.hypot(x - this.downAt.x, y - this.downAt.y) >= TOUCH_SLOP_PX) return;
+        // Nudging the globe slowly is no tap either: it would fly off to a country.
+        if (this.isDragging && event.timeStamp - this.downAt.time > SLOW_TAP_MS) return;
         this.handleTap(event);
         return;
       }
+      if (this.hasPinched) return;
       const recent = this.trail.filter(
         (sample) => event.timeStamp - sample.time < 90,
       );
@@ -1110,9 +1156,15 @@ export class Globe {
         return;
       }
       const seconds = (last.time - first.time) / 1_000;
-      const limit = 420 / Math.exp(Math.max(0, this.zoom.value));
-      this.glideLon = clamp((last.lon - first.lon) / seconds, -limit, limit);
-      this.glideLat = clamp((last.lat - first.lat) / seconds, -limit, limit);
+      const limit =
+        (event.pointerType === "mouse" ? MOUSE_GLIDE : TOUCH_GLIDE) /
+        Math.exp(Math.max(0, this.zoom.value));
+      const lon = (last.lon - first.lon) / seconds;
+      const lat = (last.lat - first.lat) / seconds;
+      // Slowed down as a whole, so it still goes where the finger sent it.
+      const slower = Math.min(1, limit / Math.max(1, Math.hypot(lon, lat)));
+      this.glideLon = lon * slower;
+      this.glideLat = lat * slower;
       this.isGliding = true;
       this.wake();
     };
@@ -1485,7 +1537,7 @@ export class Globe {
     if (this.isGliding) {
       const decay = Math.exp(-seconds / 0.325); // UIScrollView's normal glide
       this.lon.set(this.lon.value + this.glideLon * seconds);
-      this.lat.set(clamp(this.lat.value + this.glideLat * seconds, -85, 85));
+      this.lat.set(clamp(this.lat.value + this.glideLat * seconds, -MAX_LAT, MAX_LAT));
       this.glideLon *= decay;
       this.glideLat *= decay;
       const slowest = 1.5 / Math.exp(Math.max(0, this.zoom.value));
@@ -1552,7 +1604,8 @@ export class Globe {
       this.slowFrames = Math.max(0, this.slowFrames - 0.5);
       if (this.slowFrames === 0) this.cappedFrames = 0;
     }
-    if (this.slowFrames <= 24) return;
+    // A new canvas takes a moment, so never under a finger.
+    if (this.slowFrames <= 24 || this.pointers.size > 0) return;
 
     const isCapped = this.cappedFrames > this.slowFrames * 0.8;
     this.slowFrames = 0;

@@ -799,6 +799,8 @@ export default function HomePage() {
           onAttack={attackCountry}
           onPickTarget={pickTarget}
           canComplain={nextComplaintAt === null && !isHolder}
+          isHolder={isHolder}
+          onHolderClick={openHolder}
           onComplain={complain}
           onCallBackup={callBackup}
         />

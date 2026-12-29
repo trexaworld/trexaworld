@@ -45,8 +45,11 @@ const TWO_PANES_PX = 700;
 /** Lets a page slide away before the globe starts drawing again. */
 const RESUME_MS = 260;
 
-function paddingFor(hasSelection: boolean) {
-  const { innerWidth, innerHeight } = window;
+/** Bars that come and go change the height by less than this. */
+const BARS_PX = 150;
+
+function paddingFor(hasSelection: boolean, innerHeight: number) {
+  const { innerWidth } = window;
   // Beside the panel, a little larger than the room that is left.
   if (innerWidth >= TWO_PANES_PX) {
     return hasSelection
@@ -95,7 +98,7 @@ function WorldGlobeComponent({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const globeRef = useRef<Globe | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
-  const sizeRef = useRef({ width: 0, height: 0 });
+  const sizeRef = useRef({ width: 0, height: 0, layout: 0 });
 
   const handleTap = useEffectEvent((code: string | null) => {
     const country = code ? getCountryByCode(code) : undefined;
@@ -174,19 +177,29 @@ function WorldGlobeComponent({
   const hasSelection = selectedCountry !== null;
   useEffect(() => {
     const apply = () => {
-      const padding = paddingFor(hasSelection);
+      const size = sizeRef.current;
+      let layout = window.innerHeight;
       const canvas = canvasRef.current;
-      if (canvas && window.matchMedia("(pointer: coarse)").matches) {
+      const isPhone = canvas && window.matchMedia("(pointer: coarse)").matches;
+      if (isPhone) {
         // Bars slide in and out on phones. The canvas keeps its tallest size and
         // hangs over the edge: a new one for every step would stutter.
         const { innerWidth, innerHeight } = window;
-        const size = sizeRef.current;
         size.height =
           size.width === innerWidth ? Math.max(size.height, innerHeight) : innerHeight;
+        // Nor does the globe move for them: it would slip from under the finger.
+        if (
+          size.width === innerWidth &&
+          Math.abs(size.layout - innerHeight) < BARS_PX
+        ) {
+          layout = size.layout;
+        }
+        size.layout = layout;
         size.width = innerWidth;
         canvas.style.height = `${size.height}px`;
-        padding.bottom += size.height - innerHeight;
       }
+      const padding = paddingFor(hasSelection, layout);
+      if (isPhone) padding.bottom += size.height - layout;
       globeRef.current?.setPadding(padding);
     };
     apply();
@@ -194,12 +207,16 @@ function WorldGlobeComponent({
     return () => window.removeEventListener("resize", apply);
   }, [hasSelection]);
 
+  const hadSelectionRef = useRef(false);
   useEffect(() => {
+    const isNext = hadSelectionRef.current;
+    hadSelectionRef.current = selectedCountry !== null;
     globeRef.current?.select(selectedCountry?.code ?? null);
     if (selectedCountry) {
       globeRef.current?.flyToCountry(
         selectedCountry.code,
         selectedCountry.coordinates,
+        isNext,
       );
     }
   }, [selectedCountry]);

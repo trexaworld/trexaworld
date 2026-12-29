@@ -3,12 +3,15 @@
 import { memo, useState } from "react";
 import { Loader2 } from "lucide-react";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import { Flag } from "@/components/Flag";
 import { CooldownText } from "@/components/CooldownText";
 import { Sheet, SheetBody } from "@/components/Sheet";
 import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
 import { COMPLAINT_SAVES_SECONDS } from "@/lib/complaints";
+import { COIN_TICKER } from "@/lib/brand";
+import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import { formatCompactNumber } from "@/lib/utils";
 import { ATTACK_POINTS } from "@/lib/war";
 
@@ -37,6 +40,8 @@ function CountryDrawerComponent({
   onPickTarget,
   onCallBackup,
   canComplain,
+  isHolder,
+  onHolderClick,
   onComplain,
 }: {
   country: CountryDefinition | null;
@@ -62,6 +67,8 @@ function CountryDrawerComponent({
   onPickTarget: () => void;
   onCallBackup: () => void;
   canComplain: boolean;
+  isHolder: boolean;
+  onHolderClick: () => void;
   onComplain: () => void;
 }) {
   const current = { country: selected, score, rank, attacks, hits, standing, complaint };
@@ -165,10 +172,28 @@ function CountryDrawerComponent({
                 Complain, skip {COMPLAINT_SAVES_SECONDS} seconds
               </button>
             ) : null}
-            <button type="button" onClick={onCallBackup} className={SECONDARY}>
-              <XLogo className="h-[18px] w-[18px]" />
-              Call for backup
-            </button>
+            <div className="flex gap-2">
+              {isHolder ? null : (
+                <button
+                  type="button"
+                  onClick={onHolderClick}
+                  aria-label={`Hold $${HOLDER_MIN_USD} of ${COIN_TICKER} and attack every ${HOLDER_COOLDOWN_SECONDS} seconds`}
+                  className={SECONDARY}
+                >
+                  <BrandLogo size={28} className="-ml-1 shrink-0 rounded-full" />
+                  <span className="whitespace-nowrap">Wait {HOLDER_COOLDOWN_SECONDS}s</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onCallBackup}
+                aria-label="Call for backup on X"
+                className={SECONDARY}
+              >
+                <XLogo className="h-[18px] w-[18px] shrink-0" />
+                {isHolder ? "Call for backup" : "Backup"}
+              </button>
+            </div>
           </>
         ) : (
           <>

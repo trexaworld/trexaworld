@@ -171,7 +171,7 @@ function WarBarComponent({
         {home && nextAttackAt ? (
           // The countdown stays where the button was, and pressing it does
           // nothing: whoever wants to attack must never land somewhere else.
-          <div className="surface pointer-events-auto flex h-14 shrink-0 items-center gap-2 rounded-full pr-2 pl-5 max-[350px]:pl-4 lg:bg-fill! lg:shadow-none!">
+          <div className="surface pointer-events-auto flex h-14 shrink-0 items-center gap-2 rounded-full pr-1.5 pl-5 max-[350px]:pl-4 lg:bg-fill! lg:shadow-none!">
             <span className="min-w-0 flex-1 truncate text-[13px] leading-tight text-sub tabular-nums">
               Attack in{" "}
               <span className="block text-[19px] leading-tight font-bold text-ink">
@@ -183,7 +183,7 @@ function WarBarComponent({
                 type="button"
                 onClick={onHolderClick}
                 aria-label={`Hold $${HOLDER_MIN_USD} of ${COIN_TICKER} and attack every ${HOLDER_COOLDOWN_SECONDS} seconds`}
-                className="press flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-fill pr-3 pl-1 text-[15px] font-semibold text-ink tabular-nums max-[350px]:pr-1"
+                className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-fill pr-3 pl-1 text-[15px] font-semibold text-ink tabular-nums max-[350px]:pr-1"
               >
                 <BrandLogo size={32} className="rounded-full" />
                 <span className="max-[350px]:hidden">{HOLDER_COOLDOWN_SECONDS}s</span>
@@ -194,7 +194,7 @@ function WarBarComponent({
                 type="button"
                 onClick={onCallBackup}
                 aria-label="Call for backup on X"
-                className="press flex h-10 shrink-0 items-center gap-2 rounded-full bg-ink px-4 text-[15px] font-semibold text-panel"
+                className="press flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-4 text-[15px] font-semibold text-panel"
               >
                 <XLogo className="h-4 w-4" />
                 {isHolder ? (
@@ -211,7 +211,7 @@ function WarBarComponent({
                 type="button"
                 onClick={onComplain}
                 aria-label={`Complain and attack ${COMPLAINT_SAVES_SECONDS} seconds sooner`}
-                className="press flex h-10 shrink-0 items-center rounded-full bg-ink px-4 text-[15px] font-semibold text-panel max-[350px]:px-3 max-[350px]:text-[13px]"
+                className="press flex h-11 shrink-0 items-center rounded-full bg-ink px-4 text-[15px] font-semibold text-panel max-[350px]:px-3 max-[350px]:text-[13px]"
               >
                 Complain, −{COMPLAINT_SAVES_SECONDS}s
               </button>
