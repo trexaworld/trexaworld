@@ -9,7 +9,7 @@ import { CooldownText } from "@/components/CooldownText";
 import { Sheet, SheetBody } from "@/components/Sheet";
 import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
-import { COMPLAINT_SAVES_SECONDS } from "@/lib/complaints";
+import { COMPLAINT_SAVES_SECONDS, COOLDOWN_SECONDS } from "@/lib/complaints";
 import { COIN_TICKER } from "@/lib/brand";
 import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import { formatCompactNumber } from "@/lib/utils";
@@ -181,7 +181,9 @@ function CountryDrawerComponent({
                   className={SECONDARY}
                 >
                   <BrandLogo size={28} className="-ml-1 shrink-0 rounded-full" />
-                  <span className="whitespace-nowrap">Wait {HOLDER_COOLDOWN_SECONDS}s</span>
+                  <span className="whitespace-nowrap">
+                    Drop {COOLDOWN_SECONDS - HOLDER_COOLDOWN_SECONDS}s
+                  </span>
                 </button>
               )}
               <button
