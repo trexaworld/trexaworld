@@ -22,6 +22,13 @@ export function getRound(nowMs = Date.now()) {
   return getSpan(nowMs, ROUND_MS, 0);
 }
 
+/** Monday, December 28th 2026: the first week the war was played. */
+const FIRST_WEEK_MS = Date.UTC(2026, 11, 28);
+
+/** 1 for the first week of the war. */
+export const getWeekNumber = (atMs: number) =>
+  Math.floor((atMs - FIRST_WEEK_MS) / WEEK_MS) + 1;
+
 export function getWeek(nowMs = Date.now()) {
   return getSpan(nowMs, WEEK_MS, FIRST_MONDAY_MS);
 }

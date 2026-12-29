@@ -15,6 +15,7 @@ import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import { X_HANDLE } from "@/lib/brand";
 import {
   getWeek,
+  getWeekNumber,
   hoursWon,
   LAST_CALL_MS,
   ROUND_MS,
@@ -30,7 +31,7 @@ import {
 
 const PERIODS = [
   { id: "hour", label: "Hour" },
-  { id: "week", label: "Week" },
+  { id: "week", label: "This week" },
   { id: "winners", label: "Winners" },
 ] as const;
 export type RankingPeriod = (typeof PERIODS)[number]["id"];
@@ -207,8 +208,10 @@ function LeaderboardDrawerComponent({
   // Changes with the round, so it is never more than an hour old.
   const weekEndsText = useMemo(() => {
     if (!roundEndsAt) return t("Most hours won takes the week");
-    const { endsAt } = getWeek(Date.parse(roundEndsAt) - 1);
-    return t("Most hours won. Ends {time}", {
+    const now = Date.parse(roundEndsAt) - 1;
+    const { endsAt } = getWeek(now);
+    return t("Week {n}, still going. Most hours won by {time} takes it.", {
+      n: getWeekNumber(now),
       time: winnerTimeIn(t.language).format(new Date(endsAt)),
     });
   }, [roundEndsAt, t]);
@@ -388,10 +391,15 @@ function LeaderboardDrawerComponent({
                             {country.name}
                           </span>
                           <span className="block text-[13px] text-sub tabular-nums">
+                            {index === 0 ? (
+                              <span className="font-semibold text-accent-text">
+                                {t("Leading")} ·{" "}
+                              </span>
+                            ) : null}
                             {t("{n} point|{n} points", { n: score })}
                           </span>
                         </span>
-                        <span className="shrink-0 text-[15px] font-semibold text-ink tabular-nums">
+                        <span className="max-w-[76px] shrink-0 text-right text-[15px] min-[375px]:max-w-24 leading-tight font-semibold text-ink tabular-nums">
                           {hoursWon(t, wins)}
                         </span>
                       </button>
