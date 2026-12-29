@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCountryByIso2 } from "@/data/countries";
 import { HUMAN_NEEDED, NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { isBehindCloudflare } from "@/lib/cloudflare";
-import { checkConnection } from "@/lib/connection";
+import { checkConnection, isOneMachine } from "@/lib/connection";
 import { isHostingNetwork } from "@/lib/hosting";
 import { hasHumanPass } from "@/lib/humanPass";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
@@ -83,10 +83,13 @@ export async function identifyPlayer(
   if (!hasHumanPass(request, identity.voterKey)) {
     return refuse(403, "Couldn't tell you from a bot. Try again.", { code: HUMAN_NEEDED });
   }
-  const standing = await checkConnection(player, identity).catch((error) => {
-    console.error("[connection]", error);
-    return null;
-  });
+  const browser = request.headers.get("user-agent");
+  const standing = await isOneMachine(browser, countryCode, identity.voterKey)
+    .then((isOne) => (isOne ? "crowded" : checkConnection(player, identity)))
+    .catch((error) => {
+      console.error("[connection]", error);
+      return null;
+    });
   if (standing === null) return refuse(503, DESK_IS_DOWN);
   if (standing === "taken") {
     return refuse(409, "One nickname per connection. Another one is playing on yours.");

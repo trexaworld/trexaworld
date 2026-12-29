@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 /**
@@ -11,6 +13,8 @@ const MAX_PER_AREA = 12;
 /** Nicknames that only differ behind their first letters and a number. */
 const MAX_NAMESAKES = 3;
 const MAX_NEW_PER_AREA = 12;
+/** Connections with the very same browser on a Linux desktop, for one country. */
+const MAX_SAME_MACHINE = 3;
 /** In place of the owner, for a connection that was one too many. */
 const CROWDED = "crowded";
 
@@ -125,6 +129,25 @@ export async function checkConnection(
   if (neighbours <= MAX_PER_AREA && namesakes <= MAX_NAMESAKES) return "ok";
   await turnAway(key);
   return "crowded";
+}
+
+/**
+ * A machine that hops between rented home connections still has one browser.
+ * Hardly any player sits at a Linux desktop, so several with the same version
+ * for the same country are one machine: then none of them plays.
+ */
+export async function isOneMachine(
+  userAgent: string | null,
+  countryCode: string,
+  voterKey: string,
+): Promise<boolean> {
+  if (!userAgent || !/X11;.*Linux/.test(userAgent)) return false;
+  const machine = crypto
+    .createHash("sha256")
+    .update(`${userAgent}|${countryCode}`)
+    .digest("hex")
+    .slice(0, 24);
+  return (await countIn(`machine:${machine}`, voterKey)) > MAX_SAME_MACHINE;
 }
 
 /** Whether somebody new may still get a nickname around here. */
