@@ -42,6 +42,16 @@ const RECOUNTED: Record<string, string> = {
   "2026-12-29T23:00:00.000Z": "2026-12-29T23:06:00.000Z",
 };
 
+/** What a bot did for one country until it was locked out. None of it counts. */
+export const VOIDED = {
+  countryCode: "ROU",
+  from: "2026-12-29T23:06:00.000Z",
+  to: "2026-12-29T23:44:00.000Z",
+} as const;
+
+export const isVoided = ({ countryCode, at }: { countryCode: string; at: string }) =>
+  countryCode === VOIDED.countryCode && at >= VOIDED.from && at < VOIDED.to;
+
 /** When the attacks of an hour start to count. */
 export const countsFrom = (roundStartsAt: string) =>
   RECOUNTED[roundStartsAt] ?? roundStartsAt;

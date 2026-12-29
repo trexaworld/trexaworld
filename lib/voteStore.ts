@@ -18,11 +18,13 @@ import {
   countsFrom,
   getRecounted,
   isRecounted,
+  isVoided,
   rankWeek,
   ROUND_MS,
   WEEK_MS,
   type RoundWinner,
   type WeekStanding,
+  VOIDED,
 } from "@/lib/rounds";
 import { countLiveVisitors } from "@/lib/liveServer";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
@@ -166,7 +168,7 @@ function findLocalWinners(attacks: readonly Attack[], before: string) {
   const rounds = new Map<string, Record<string, WarTally>>();
   for (const attack of attacks) {
     const { startsAt } = getRound(Date.parse(attack.at));
-    if (startsAt < before && attack.at >= countsFrom(startsAt)) {
+    if (startsAt < before && attack.at >= countsFrom(startsAt) && !isVoided(attack)) {
       rounds.set(startsAt, withAttack(rounds.get(startsAt) ?? {}, attack));
     }
   }
@@ -196,7 +198,9 @@ async function getLocalSnapshot(): Promise<WorldSnapshot> {
   };
   let war: Record<string, WarTally> = {};
   for (const attack of attacks) {
-    if (attack.at >= countsFrom(round.startsAt)) war = withAttack(war, attack);
+    if (attack.at >= countsFrom(round.startsAt) && !isVoided(attack)) {
+      war = withAttack(war, attack);
+    }
   }
   const reasonsByCountry: Record<string, Record<string, number>> = {};
   for (const { countryCode, reason } of votes) {
@@ -271,12 +275,30 @@ interface RawTotal {
 
 /** An hour bots spoiled, counted only from when they were out. */
 async function recount(startsAt: string): Promise<RawTotal[]> {
-  const { data, error } = await getSupabaseAdmin()!.rpc("war_totals", {
-    p_from: countsFrom(startsAt),
-    p_to: new Date(Date.parse(startsAt) + ROUND_MS).toISOString(),
+  const supabase = getSupabaseAdmin()!;
+  const endsAt = new Date(Date.parse(startsAt) + ROUND_MS).toISOString();
+  const [{ data, error }, voided] = await Promise.all([
+    supabase.rpc("war_totals", { p_from: countsFrom(startsAt), p_to: endsAt }),
+    VOIDED.from >= startsAt && VOIDED.from < endsAt
+      ? supabase
+          .from("war_attacks")
+          .select("target_code")
+          .eq("country_code", VOIDED.countryCode)
+          .gte("created_at", VOIDED.from)
+          .lt("created_at", VOIDED.to)
+          .limit(1_000)
+      : { data: [], error: null },
+  ]);
+  const problem = error ?? voided.error;
+  if (problem) throw new Error(`[world] Recount failed: ${problem.message}`);
+  const targets = (voided.data ?? []).map((row) => row.target_code as string);
+  return (data as RawTotal[]).map((total) => {
+    const attacks =
+      total.attacks - (total.country_code === VOIDED.countryCode ? targets.length : 0);
+    const hits =
+      total.hits - targets.filter((code) => code === total.country_code).length;
+    return { ...total, attacks, hits, score: warScore({ attacks, hits }) };
   });
-  if (error) throw new Error(`[world] Recount failed: ${error.message}`);
-  return data as RawTotal[];
 }
 
 /** Hours that are over never change again. */
@@ -499,7 +521,7 @@ export async function getTopAttackers(
   if (supabase) {
     const { data, error } = await supabase
       .from("war_attacks")
-      .select("author_name")
+      .select("author_name, created_at")
       .eq("country_code", countryCode)
       .gte("created_at", startsAt)
       .order("created_at", { ascending: false })
@@ -508,10 +530,12 @@ export async function getTopAttackers(
       console.error("[world] Top attackers failed:", error.message);
       return null;
     }
-    names = data.map((row) => row.author_name as string | null);
+    names = data
+      .filter((row) => !isVoided({ countryCode, at: new Date(row.created_at).toISOString() }))
+      .map((row) => row.author_name as string | null);
   } else {
     names = (await getLocalState()).attacks
-      .filter((attack) => attack.countryCode === countryCode && attack.at >= startsAt)
+      .filter((attack) => attack.countryCode === countryCode && attack.at >= startsAt && !isVoided(attack))
       .map(({ name }) => name);
   }
   const counts = new Map<string, number>();
