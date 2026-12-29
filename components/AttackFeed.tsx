@@ -47,8 +47,17 @@ function RoundDivider({
   );
 }
 
-function playerOf({ name, countryCode, originCode }: Attack): ShownPlayer | null {
-  return name ? { name, countryCode, originCode } : null;
+function playerOf({ name, countryCode, originCode, isBot }: Attack): ShownPlayer | null {
+  return name ? { name, countryCode, originCode, isBot } : null;
+}
+
+/** Right behind the name, wherever a bot is named. */
+function BotTag() {
+  return (
+    <span className="ml-1 rounded-[5px] bg-fill-strong px-1.5 py-px align-[1px] text-[11px] font-semibold text-ink">
+      bot
+    </span>
+  );
 }
 
 /** Who hit whom, on one line. */
@@ -61,6 +70,7 @@ export function AttackLine({ attack }: { attack: Attack }) {
     <>
       <span className="min-w-0 truncate">
         <Flag country={from} /> {attack.name ?? from.name}
+        {attack.isBot ? <BotTag /> : null}
         {origin ? (
           <>
             {" "}
@@ -173,7 +183,8 @@ export const AttackList = memo(function AttackList({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] text-ink">
-                  <span className="font-semibold">{attack.name ?? from.name}</span>{" "}
+                  <span className="font-semibold">{attack.name ?? from.name}</span>
+                  {attack.isBot ? <BotTag /> : null}{" "}
                   hit {to.name}
                 </span>
                 {origin ? (

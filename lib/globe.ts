@@ -591,6 +591,19 @@ function tonesOf(palette: Palette): Tones {
   };
 }
 
+function mixTones(from: Tones, to: Tones, amount: number): Tones {
+  const mix = <T extends number[]>(a: T, b: T) =>
+    a.map((value, i) => value + ((b[i] ?? 0) - value) * amount) as T;
+  return {
+    space: mix(from.space, to.space),
+    ocean: mix(from.ocean, to.ocean),
+    oceanEdge: mix(from.oceanEdge, to.oceanEdge),
+    glow: mix(from.glow, to.glow),
+    border: mix(from.border, to.border),
+    levels: mix(from.levels, to.levels),
+  };
+}
+
 export class Globe {
   private readonly gl: WebGL2RenderingContext;
   private gpu: Gpu | null = null;
@@ -631,6 +644,8 @@ export class Globe {
   /** Country slot and when it was hit. */
   private flashes = new Map<number, number>();
   private tones: Tones = tonesOf(PALETTES.light);
+  /** Colours on their way to another theme. */
+  private fade: { from: Tones; to: Tones; start: number; ms: number } | null = null;
   private snapUntil = 0;
   /** Only the idle turn is moving. */
   private isCalm = false;
@@ -711,10 +726,16 @@ export class Globe {
 
   // -- public controls
 
-  setTheme(theme: GlobeTheme) {
+  setTheme(theme: GlobeTheme, fadeMs = 0) {
     const next = PALETTES[theme];
     if (next === this.palette) return;
     this.palette = next;
+    if (fadeMs > 0 && this.gpu && this.mesh && !this.isPaused) {
+      this.fade = { from: this.tones, to: tonesOf(next), start: 0, ms: fadeMs };
+      this.refreshColors(false);
+      return;
+    }
+    this.fade = null;
     this.tones = tonesOf(next);
     this.snapUntil = performance.now() + THEME_SNAP_MS;
     this.refreshColors(true);
@@ -1299,7 +1320,7 @@ export class Globe {
   }
 
   private stepColors(seconds: number): boolean {
-    const blend = 1 - Math.exp(-seconds / 0.09);
+    const blend = 1 - Math.exp(-seconds / (this.fade ? 0.24 : 0.09));
     let largest = 0;
     for (let i = 0; i < this.colorNow.length; i += 1) {
       const delta = (this.colorTarget[i] ?? 0) - (this.colorNow[i] ?? 0);
@@ -1483,6 +1504,15 @@ export class Globe {
       this.baseRadiusNow = base;
     }
 
+    if (this.fade) {
+      const { from, to, ms } = this.fade;
+      // From the first frame drawn, so a slow start skips nothing.
+      this.fade.start ||= now;
+      const part = clamp((now - this.fade.start) / ms, 0, 1);
+      this.tones = mixTones(from, to, part * part * (3 - 2 * part));
+      if (part === 1) this.fade = null;
+      moving = true;
+    }
     if (this.isColoring) {
       this.isColoring = this.stepColors(seconds);
       moving = true;

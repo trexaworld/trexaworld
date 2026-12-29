@@ -14,6 +14,7 @@ export interface ShownPlayer {
   originCode?: string | null;
   /** Finds people whose nickname is shown with stars. */
   messageId?: string;
+  isBot?: true;
 }
 
 /** Somebody else: their side, where they really are, what they were called. */
@@ -49,6 +50,7 @@ function PlayerSheetComponent({
               {shown.name}
             </h2>
             <p className="truncate text-[15px] text-sub">
+              {shown.isBot ? "Bot. " : null}
               {country ? `Fights for ${country.name}` : "No side yet"}
             </p>
           </div>
@@ -61,7 +63,13 @@ function PlayerSheetComponent({
             <Flag country={origin} /> Really in {origin.name}
           </p>
         ) : null}
-        <OldNames key={query} url={`/api/chat/names?${query}`} />
+        {shown.isBot ? (
+          <p className="rounded-[24px] bg-cell px-4 py-3.5 text-[15px] leading-snug text-ink">
+            Not a person. Bots keep the map busy, but they never score and never win.
+          </p>
+        ) : (
+          <OldNames key={query} url={`/api/chat/names?${query}`} />
+        )}
       </SheetBody>
     </Sheet>
   );

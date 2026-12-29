@@ -10,9 +10,16 @@ const THEME_EVENT_NAME = "wt-theme-change";
 
 /** Every visit opens by day; `nightFall` hands over to the chosen theme. */
 let isDay = true;
-/** The button answers fast, the opening takes its time. */
+/** For the button in the profile. */
 const FADE_MS = 260;
-const NIGHTFALL_MS = 700;
+/** The opening: the menu steps back, the sky darkens, the menu returns. */
+const MENU_AWAY_MS = 180;
+const MENU_BACK_MS = 450;
+const NIGHTFALL_MS = 900;
+let isFalling = false;
+
+/** How long the globe takes over new colours; 0 is at once. */
+export const globeFadeMs = () => (isFalling ? NIGHTFALL_MS : 0);
 let lastSwitch = 0;
 
 function subscribeTheme(listener: () => void): () => void {
@@ -118,9 +125,36 @@ export function useTheme() {
       isDay = false;
       return;
     }
-    switchTheme(NIGHTFALL_MS, () => {
+    const root = document.documentElement;
+    const change = () => {
+      if (!isDay) return; // They pressed the switch in the meantime.
       isDay = false;
-    });
+      root.classList.add("switching");
+      applyThemeToDocument(getThemeClientSnapshot());
+      flushSync(() => window.dispatchEvent(new Event(THEME_EVENT_NAME)));
+    };
+    if (
+      document.visibilityState !== "visible" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      change();
+      window.setTimeout(() => root.classList.remove("switching"), 50);
+      return;
+    }
+    // Everything changes in the one moment the menu is out of sight, before the
+    // sky starts to darken, so the work it takes never shows. A picture of the
+    // old page fading over a turning globe looked like stutter.
+    root.classList.add("dusk");
+    window.setTimeout(() => {
+      isFalling = true;
+      change();
+      isFalling = false;
+      window.setTimeout(() => {
+        root.classList.add("dawn");
+        root.classList.remove("dusk", "switching");
+        window.setTimeout(() => root.classList.remove("dawn"), MENU_BACK_MS + 50);
+      }, NIGHTFALL_MS * 0.35);
+    }, MENU_AWAY_MS);
   }, []);
 
   return { theme, isDark: theme === "dark", toggleTheme, nightFall };

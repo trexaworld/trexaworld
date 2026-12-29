@@ -48,7 +48,7 @@ function TopCountriesComponent({
         </span>
         {entries.length === 0 ? (
           <span className="block px-3 pb-3 text-[15px] text-sub">
-            Nobody has attacked yet. Strike first.
+            No points yet. Strike first.
           </span>
         ) : null}
         {entries.map(({ country, votes, rank }, index) => (

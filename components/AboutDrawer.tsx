@@ -29,6 +29,7 @@ const STEPS = [
 const NOTES = [
   { what: "Colors", how: "Red countries attack. Gray ones only get hit." },
   { what: "Complaints", how: `No points, but a ranking of their own and ${COMPLAINT_SAVES_SECONDS} seconds off your wait.` },
+  { what: "Bots", how: "They keep the map busy and always say “bot”. No points, no wins." },
   { what: "Chat", how: "Talk to everyone. Swearing gets starred out." },
   { what: "Nickname", how: "One per internet connection. Change it at the top right." },
 ] as const;

@@ -20,9 +20,11 @@ import { WarBar } from "@/components/WarBar";
 import { WelcomeFlag } from "@/components/WelcomeFlag";
 import { WorldGlobe } from "@/components/WorldGlobe";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
+import { useBots } from "@/hooks/useBots";
 import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
+import { useReadyAlert } from "@/hooks/useReadyAlert";
 import { useTheme } from "@/hooks/useTheme";
 import { useUnreadChat } from "@/hooks/useUnreadChat";
 import { useWinnerNews } from "@/hooks/useWinnerNews";
@@ -38,6 +40,7 @@ import {
   type ResolvedComplaint,
 } from "@/lib/complaints";
 import { postOnX } from "@/lib/share";
+import { ROUND_MS } from "@/lib/rounds";
 import { cn, formatCompactNumber } from "@/lib/utils";
 import { ATTACK_POINTS } from "@/lib/war";
 import { warPath } from "@/lib/warLink";
@@ -187,6 +190,8 @@ export default function HomePage() {
     attack,
   } = useVoteWorld(theme);
 
+  useReadyAlert(nextAttackAt);
+  const shownAttacks = useBots(recentAttacks, attackStream, !isLoading);
   useWinnerNews(winners, week, lastWeek, isLoading);
   const { nickname, locatedCode, claimNickname, forgetNickname } = useNickname();
   // What waits for a nickname; the sheet is open while it is set.
@@ -466,6 +471,17 @@ export default function HomePage() {
   }, [home, originCode, rankedCountries, recentAttacks, winners]);
   const target =
     aim && aim.code !== homeCode && aim.code !== originCode ? aim : enemy;
+  // Who hit your country last this hour. Only people: a bot does no harm.
+  const attacker = useMemo(() => {
+    const hit = recentAttacks.find(
+      ({ targetCode, countryCode, at }) =>
+        targetCode === homeCode &&
+        countryCode !== originCode &&
+        roundEndsAt !== null &&
+        Date.parse(at) >= Date.parse(roundEndsAt) - ROUND_MS,
+    );
+    return (hit && getCountryByCode(hit.countryCode)) || null;
+  }, [homeCode, originCode, recentAttacks, roundEndsAt]);
   // Your own country, chosen or real, is never a target.
   const ownCodes = useMemo(
     () =>
@@ -627,7 +643,7 @@ export default function HomePage() {
         )}
       />
       <WarBar
-        attacks={recentAttacks}
+        attacks={shownAttacks}
         attackStream={attackStream}
         chat={latestChat}
         hasNewChat={hasNewChat}
@@ -641,6 +657,8 @@ export default function HomePage() {
         homePoints={(homeCode && scoresByCode[homeCode]) || 0}
         targetPoints={(target && scoresByCode[target.code]) || 0}
         target={target}
+        attacker={attacker?.code === target?.code ? null : attacker}
+        onHitBack={setAim}
         top={topCountries}
         winners={winners}
         roundEndsAt={roundEndsAt}
@@ -699,7 +717,7 @@ export default function HomePage() {
           winners={winners}
           week={week}
           lastWeek={lastWeek}
-          attacks={recentAttacks}
+          attacks={shownAttacks}
           war={war}
           roundEndsAt={roundEndsAt}
           onSelectCountry={selectCountry}

@@ -105,6 +105,22 @@ function Side({
   );
 }
 
+/** What pressing the button is good for, as the race stands. */
+function goalFor(
+  home: CountryDefinition,
+  points: number,
+  top: readonly RankedCountryItem[],
+  isNew: boolean,
+): string {
+  const rival = top.find(({ country }) => country.code !== home.code)?.votes ?? 0;
+  if (isNew || (points === 0 && rival === 0)) {
+    return `+${ATTACK_POINTS} points for ${home.name}`;
+  }
+  if (points > rival) return `${home.name} is winning. Keep it there.`;
+  const missing = rival - points + 1;
+  return `${formatCompactNumber(missing)} ${missing === 1 ? "point" : "points"} to take the lead`;
+}
+
 /** The whole game in one breath, until someone has played once. */
 function GoalLine() {
   return (
@@ -134,6 +150,8 @@ function WarBarComponent({
   targetPoints,
   isLocating,
   target,
+  attacker,
+  onHitBack,
   top,
   winners,
   roundEndsAt,
@@ -168,6 +186,9 @@ function WarBarComponent({
   targetPoints: number;
   isLocating: boolean;
   target: CountryDefinition | null;
+  /** Hit your country lately, and is not the target yet. */
+  attacker: CountryDefinition | null;
+  onHitBack: (country: CountryDefinition) => void;
   /** The best few with points; empty while a round is fresh. */
   top: readonly RankedCountryItem[];
   /** Newest first. */
@@ -301,6 +322,17 @@ function WarBarComponent({
                   Fight for it again
                 </span>
               </button>
+            ) : attacker ? (
+              <button
+                type="button"
+                onClick={() => onHitBack(attacker)}
+                className="press mx-auto flex min-h-9 max-w-full shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] text-sub"
+              >
+                <span className="truncate">
+                  <Flag country={attacker} /> {attacker.name} hit you.
+                </span>
+                <span className="shrink-0 font-semibold text-accent-text">Hit back</span>
+              </button>
             ) : null}
           </>
         ) : null}
@@ -377,7 +409,7 @@ function WarBarComponent({
               </span>
               {home && target ? (
                 <span className="max-w-full truncate text-[13px]">
-                  +{ATTACK_POINTS} points for {home.name}
+                  {goalFor(home, homePoints, top, isNew)}
                 </span>
               ) : null}
             </button>

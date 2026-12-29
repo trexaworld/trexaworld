@@ -488,7 +488,16 @@ a {
   box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.22);
 }
 
-/* Day to night: the old picture fades out over the new page, see useTheme.ts.
+/* The first nightfall: the menu steps back while the globe darkens. */
+html.dusk main > :not(canvas) {
+  opacity: 0;
+  transition: opacity 180ms ease !important;
+}
+html.dawn main > :not(canvas) {
+  transition: opacity 450ms ease !important;
+}
+
+/* The switch in the profile: the old picture fades out over the new page, see useTheme.ts.
    Nothing may ease its own colours meanwhile, or it would trail behind. */
 html.switching body,
 html.switching body * {
