@@ -92,9 +92,25 @@ const TOUCH_START_PX = 4;
 const SLOW_TAP_MS = 300;
 /** Two fingers never leave at the same moment; the last one is not a drag. */
 const AFTER_PINCH_MS = 140;
-/** Degrees a second a flick can reach: a thumb must not send it round the world. */
-const MOUSE_GLIDE = 420;
-const TOUCH_GLIDE = 130;
+/**
+ * A let go globe goes on exactly as fast as the finger was, or it feels like a
+ * brake. What is limited is how far it gets, by slowing down sooner: a thumb must
+ * not send it round the world. In pixels, and in sizes of the globe.
+ */
+const GLIDE_SECONDS = 0.325; // UIScrollView's normal glide
+const GLIDE_REACH_PX = 1_400;
+const GLIDE_REACH_RADII = 6;
+const MAX_FLICK_PX_PER_S = 3_500;
+/** The end of a drag is what counts, not how it started. */
+const FLICK_MS = 50;
+/** A finger that rested this long before it left did not flick. */
+const REST_MS = 90;
+const ZOOM_GLIDE_SECONDS = 0.11;
+/** Degrees: where a flick stops by itself, and what it may always go. */
+const GLIDE_MAX_LAT = 62;
+const GLIDE_MIN_ROOM = 6;
+/** How far in from the rim a place still sticks to the finger: 1 is the middle. */
+const HOLD_DEPTH = 0.75;
 /** Right up to the poles: stopping short of them feels like a globe that is stuck. */
 const MAX_LAT = 88;
 const TOUCH_REACH_PX = [8, 15, 22] as const;
@@ -580,6 +596,14 @@ interface Gpu {
   colors: WebGLTexture[];
 }
 
+/** The last moves of a flick: two at least, however rarely a slow phone reports. */
+function endOf<T extends { time: number }>(trail: readonly T[], now: number): T[] {
+  const last = trail.at(-1);
+  if (!last || now - last.time > REST_MS) return [];
+  const recent = trail.filter(({ time }) => last.time - time <= FLICK_MS);
+  return recent.length > 1 ? recent : trail.slice(-2);
+}
+
 // --------------------------------------------------------------------- globe --
 
 /** New colours that come along with a new theme are part of it. */
@@ -645,6 +669,10 @@ export class Globe {
   private isGliding = false;
   private glideLon = 0;
   private glideLat = 0;
+  private glideSeconds = GLIDE_SECONDS;
+  private glideLatSeconds = GLIDE_SECONDS;
+  /** Zooming on after a pinch: how fast, and around which point. */
+  private zoomGlide = { speed: 0, x: 0, y: 0 };
 
   private palette: Palette = PALETTES.dark;
   private heat: Readonly<Record<string, string>> = {};
@@ -677,7 +705,9 @@ export class Globe {
   private pinchEndedAt = 0;
   private tapCode: string | null = null;
   private lastTap = { x: 0, y: 0, time: 0 };
-  private trail: Array<{ time: number; lon: number; lat: number }> = [];
+  /** Where the finger was lately, on the screen. */
+  private trail: Array<{ time: number; x: number; y: number }> = [];
+  private zoomTrail: Array<{ time: number; zoomed: number; x: number; y: number }> = [];
 
   private frame = 0;
   private lastTime = 0;
@@ -953,6 +983,7 @@ export class Globe {
   /** Drop any fling or spin, keeping the camera where it is. */
   private settle() {
     this.isGliding = false;
+    this.zoomGlide.speed = 0;
     this.lon.set(this.lon.value);
     this.lat.set(this.lat.value);
   }
@@ -982,7 +1013,7 @@ export class Globe {
   /** Turns the globe so the grabbed place stays under the finger. */
   private dragTo(x: number, y: number, dx: number, dy: number) {
     const view = this.toView(x, y);
-    const nearCenter = view !== null && view[2] > 0.5;
+    const nearCenter = view !== null && view[2] > HOLD_DEPTH;
     if (this.grab && view && nearCenter) {
       const [gx, gy, gz] = this.grab;
       const flat = Math.hypot(gx, gz);
@@ -1003,7 +1034,7 @@ export class Globe {
     const cosLat = Math.max(0.5, Math.cos(this.lat.value * RAD));
     this.lon.set(this.lon.value - (dx * perPixel) / cosLat);
     this.lat.set(clamp(this.lat.value + dy * perPixel, -MAX_LAT, MAX_LAT));
-    this.grab = view && view[2] > 0.5 ? this.toGlobe(view) : null;
+    this.grab = view && view[2] > HOLD_DEPTH ? this.toGlobe(view) : null;
   }
 
   private zoomAt(x: number, y: number, logDelta: number) {
@@ -1017,6 +1048,20 @@ export class Globe {
     this.grab = anchor;
     this.dragTo(x, y, 0, 0);
     this.grab = held;
+  }
+
+  /** A pinch runs out softly instead of stopping dead. */
+  private glideZoom(now: number) {
+    const recent = endOf(this.zoomTrail, now);
+    this.zoomTrail = [];
+    const first = recent[0];
+    const last = recent.at(-1);
+    if (!first || !last || last.time - first.time < 8 || this.reducedMotion) return;
+    // The first step happened before its own time stamp.
+    const zoomed = recent.slice(1).reduce((sum, step) => sum + step.zoomed, 0);
+    const speed = (zoomed / (last.time - first.time)) * 1_000;
+    this.zoomGlide = { speed: clamp(speed, -2.5, 2.5), x: last.x, y: last.y };
+    this.wake();
   }
 
   // -- input
@@ -1111,6 +1156,7 @@ export class Globe {
         }
 
         if (this.pointers.size === 1) {
+          this.zoomGlide.speed = 0;
           this.dragTo(
             point.x,
             point.y,
@@ -1120,7 +1166,10 @@ export class Globe {
         } else {
           const { x, y, distance } = this.pinchState();
           if (this.pinchDistance > 0 && distance > 0) {
-            this.zoomAt(x, y, Math.log(distance / this.pinchDistance));
+            const zoomed = Math.log(distance / this.pinchDistance);
+            this.zoomAt(x, y, zoomed);
+            this.zoomTrail.push({ time: event.timeStamp, zoomed, x, y });
+            if (this.zoomTrail.length > 16) this.zoomTrail.shift();
           }
           this.pinchDistance = distance;
           this.dragTo(
@@ -1130,11 +1179,7 @@ export class Globe {
             (point.y - previous.y) / 2,
           );
         }
-        this.trail.push({
-          time: event.timeStamp,
-          lon: this.lon.value,
-          lat: this.lat.value,
-        });
+        this.trail.push({ time: event.timeStamp, x: point.x, y: point.y });
         if (this.trail.length > 8) this.trail.shift();
         this.wake();
       },
@@ -1146,6 +1191,7 @@ export class Globe {
       if (this.pointers.size > 0) {
         this.trail = [];
         this.pinchEndedAt = event.timeStamp;
+        this.glideZoom(event.timeStamp);
         this.regrab();
         return;
       }
@@ -1161,24 +1207,36 @@ export class Globe {
         return;
       }
       if (this.hasPinched) return;
-      const recent = this.trail.filter(
-        (sample) => event.timeStamp - sample.time < 90,
-      );
+      const recent = endOf(this.trail, event.timeStamp);
       const first = recent[0];
       const last = recent.at(-1);
       if (!first || !last || last.time - first.time < 8 || this.reducedMotion) {
         return;
       }
+      // The way the finger went on the screen, not the way the globe turned under
+      // it: near the rim that tips it over, and it would run off to a pole.
       const seconds = (last.time - first.time) / 1_000;
-      const limit =
-        (event.pointerType === "mouse" ? MOUSE_GLIDE : TOUCH_GLIDE) /
-        Math.exp(Math.max(0, this.zoom.value));
-      const lon = (last.lon - first.lon) / seconds;
-      const lat = (last.lat - first.lat) / seconds;
-      // Slowed down as a whole, so it still goes where the finger sent it.
-      const slower = Math.min(1, limit / Math.max(1, Math.hypot(lon, lat)));
-      this.glideLon = lon * slower;
-      this.glideLat = lat * slower;
+      const vx = (last.x - first.x) / seconds;
+      const vy = (last.y - first.y) / seconds;
+      const speed = Math.hypot(vx, vy);
+      const slower = Math.min(1, MAX_FLICK_PX_PER_S / Math.max(1, speed));
+      const radius = this.radius();
+      const perPixel = slower / RAD / radius;
+      this.glideLon =
+        (-vx * perPixel) / Math.max(0.5, Math.cos(this.lat.value * RAD));
+      this.glideLat = vy * perPixel;
+      const reach = Math.min(GLIDE_REACH_PX, radius * GLIDE_REACH_RADII);
+      this.glideSeconds =
+        GLIDE_SECONDS / (1 + (speed * slower * GLIDE_SECONDS) / reach);
+      // Up and down it comes to rest before a pole; a finger can still go there.
+      const room = Math.max(
+        GLIDE_MIN_ROOM,
+        GLIDE_MAX_LAT - this.lat.value * Math.sign(this.glideLat),
+      );
+      this.glideLatSeconds = Math.min(
+        this.glideSeconds,
+        room / Math.max(1, Math.abs(this.glideLat)),
+      );
       this.isGliding = true;
       this.wake();
     };
@@ -1240,7 +1298,7 @@ export class Globe {
   private regrab() {
     const [point] = this.pointers.values();
     const view = point ? this.toView(point.x, point.y) : null;
-    this.grab = view && view[2] > 0.5 ? this.toGlobe(view) : null;
+    this.grab = view && view[2] > HOLD_DEPTH ? this.toGlobe(view) : null;
   }
 
   private pinchState() {
@@ -1257,7 +1315,7 @@ export class Globe {
     const { x, y, distance } = this.pinchState();
     this.pinchDistance = distance;
     const view = this.toView(x, y);
-    this.grab = view && view[2] > 0.5 ? this.toGlobe(view) : null;
+    this.grab = view && view[2] > HOLD_DEPTH ? this.toGlobe(view) : null;
   }
 
   private handleTap(event: PointerEvent) {
@@ -1555,11 +1613,11 @@ export class Globe {
     let isTurning = false;
 
     if (this.isGliding) {
-      const decay = Math.exp(-seconds / 0.325); // UIScrollView's normal glide
+      const decay = Math.exp(-seconds / this.glideSeconds);
       this.lon.set(this.lon.value + this.glideLon * seconds);
       this.lat.set(clamp(this.lat.value + this.glideLat * seconds, -MAX_LAT, MAX_LAT));
       this.glideLon *= decay;
-      this.glideLat *= decay;
+      this.glideLat *= Math.exp(-seconds / this.glideLatSeconds);
       const slowest = 1.5 / Math.exp(Math.max(0, this.zoom.value));
       this.isGliding =
         Math.hypot(this.glideLon, this.glideLat) > slowest;
@@ -1573,6 +1631,13 @@ export class Globe {
       const isLonMoving = this.lon.step(seconds, this.response, 0.002);
       moving = (isLonMoving && !isTurning) || moving;
       moving = this.lat.step(seconds, this.response, 0.002) || moving;
+    }
+    if (this.zoomGlide.speed !== 0) {
+      const { speed, x, y } = this.zoomGlide;
+      this.zoomAt(x, y, speed * seconds);
+      this.zoomGlide.speed =
+        Math.abs(speed) < 0.05 ? 0 : speed * Math.exp(-seconds / ZOOM_GLIDE_SECONDS);
+      moving = true;
     }
     moving = this.zoom.step(seconds, this.response, 0.0005) || moving;
     moving = this.centerX.step(seconds, 0.5, 0.1) || moving;
