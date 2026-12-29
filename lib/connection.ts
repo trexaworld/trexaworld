@@ -13,8 +13,9 @@ const MAX_PER_AREA = 12;
 /** Nicknames that only differ behind their first letters and a number. */
 const MAX_NAMESAKES = 3;
 const MAX_NEW_PER_AREA = 12;
-/** Connections with the very same browser on a Linux desktop, for one country. */
+/** Connections with the very same browser on a Linux desktop: for one country, and for all. */
 const MAX_SAME_MACHINE = 3;
+const MAX_SAME_MACHINE_ANYWHERE = 5;
 /** In place of the owner, for a connection that was one too many. */
 const CROWDED = "crowded";
 
@@ -134,7 +135,7 @@ export async function checkConnection(
 /**
  * A machine that hops between rented home connections still has one browser.
  * Hardly any player sits at a Linux desktop, so several with the same version
- * for the same country are one machine: then none of them plays.
+ * are one machine: then none of them plays.
  */
 export async function isOneMachine(
   userAgent: string | null,
@@ -142,12 +143,15 @@ export async function isOneMachine(
   voterKey: string,
 ): Promise<boolean> {
   if (!userAgent || !/X11;.*Linux/.test(userAgent)) return false;
-  const machine = crypto
-    .createHash("sha256")
-    .update(`${userAgent}|${countryCode}`)
-    .digest("hex")
-    .slice(0, 24);
-  return (await countIn(`machine:${machine}`, voterKey)) > MAX_SAME_MACHINE;
+  const count = (seed: string) => {
+    const machine = crypto.createHash("sha256").update(seed).digest("hex").slice(0, 24);
+    return countIn(`machine:${machine}`, voterKey);
+  };
+  const [here, anywhere] = await Promise.all([
+    count(`${userAgent}|${countryCode}`),
+    count(userAgent),
+  ]);
+  return here > MAX_SAME_MACHINE || anywhere > MAX_SAME_MACHINE_ANYWHERE;
 }
 
 /** Whether somebody new may still get a nickname around here. */
