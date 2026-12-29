@@ -43,7 +43,7 @@ function ChatPeekComponent({
   }, []);
 
   return (
-    // It lies over the globe, so only the label can be pressed.
+    // It lies over the globe, so only what is drawn can be pressed.
     <div
       className="chat-peek pointer-events-none flex w-full max-w-[24rem] flex-col items-start gap-1.5 text-left"
     >
@@ -57,11 +57,13 @@ function ChatPeekComponent({
         {t(title)}
       </button>
       {messages.map((message, index) => (
-          <span
+          <button
+            type="button"
             key={message.id}
+            onClick={onOpen}
             style={{ animationDelay: `${index * 450}ms` }}
             className={cn(
-              "chat-bubble surface max-w-[88%] rounded-[20px] rounded-bl-[6px] px-4 py-2",
+              "chat-bubble surface pointer-events-auto max-w-[88%] cursor-pointer text-left rounded-[20px] rounded-bl-[6px] px-4 py-2",
               // Short screens only have room for the newest.
               index < messages.length - 1 && "[@media(max-height:760px)]:hidden",
             )}
@@ -73,7 +75,7 @@ function ChatPeekComponent({
             <span className="line-clamp-2 text-[15px] leading-snug break-words text-ink">
               {message.body}
             </span>
-          </span>
+          </button>
         ))}
     </div>
   );

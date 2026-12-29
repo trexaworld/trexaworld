@@ -15,6 +15,8 @@ import { countLocalVisitors, ONLINE_SECONDS } from "@/lib/presenceStore";
 import {
   getRound,
   getWeek,
+  hasVoidRound,
+  isVoidRound,
   rankWeek,
   WEEK_MS,
   type RoundWinner,
@@ -162,7 +164,7 @@ function findLocalWinners(attacks: readonly Attack[], before: string) {
   const rounds = new Map<string, Record<string, WarTally>>();
   for (const attack of attacks) {
     const { startsAt } = getRound(Date.parse(attack.at));
-    if (startsAt < before) {
+    if (startsAt < before && !isVoidRound(startsAt)) {
       rounds.set(startsAt, withAttack(rounds.get(startsAt) ?? {}, attack));
     }
   }
@@ -192,7 +194,7 @@ async function getLocalSnapshot(): Promise<WorldSnapshot> {
   };
   let war: Record<string, WarTally> = {};
   for (const attack of attacks) {
-    if (attack.at >= round.startsAt) war = withAttack(war, attack);
+    if (attack.at >= round.startsAt && !isVoidRound(round.startsAt)) war = withAttack(war, attack);
   }
   const reasonsByCountry: Record<string, Record<string, number>> = {};
   for (const { countryCode, reason } of votes) {
@@ -246,6 +248,36 @@ interface RawStanding {
   wins: number;
   score: number;
 }
+interface RawWinner {
+  round_start: string;
+  country_code: string;
+  score: number;
+}
+const toWinner = (row: RawWinner): RoundWinner => ({
+  startsAt: new Date(row.round_start).toISOString(),
+  countryCode: row.country_code,
+  score: row.score,
+});
+
+/** The week the database cannot rank itself. Null when it can, or on a failure. */
+async function rankWithoutVoid(atMs: number): Promise<WeekStanding[] | null> {
+  const span = getWeek(atMs);
+  const supabase = getSupabaseAdmin();
+  if (!supabase || !hasVoidRound(span)) return null;
+  const { data, error } = await supabase
+    .from("rounds")
+    .select("round_start, country_code, score")
+    .gte("round_start", span.startsAt)
+    .lt("round_start", span.endsAt);
+  if (error) {
+    console.error("[world] Week failed:", error.message);
+    return null;
+  }
+  return rankWeek(
+    (data as RawWinner[]).map(toWinner).filter(({ startsAt }) => !isVoidRound(startsAt)),
+  );
+}
+
 const toStanding = ({ country_code, wins, score }: RawStanding): WeekStanding => ({
   countryCode: country_code,
   wins,
@@ -307,15 +339,19 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
       is_holder?: boolean;
       created_at: string;
     }>;
-    winners: Array<{ round_start: string; country_code: string; score: number }>;
+    winners: RawWinner[];
     week: RawStanding[];
     last_week: RawStanding | null;
     online: number;
   };
+  const [week, lastWeek] = await Promise.all([
+    rankWithoutVoid(Date.now()),
+    rankWithoutVoid(Date.now() - WEEK_MS),
+  ]);
   return {
     roundStartsAt: round.startsAt,
     roundEndsAt: round.endsAt,
-    war: raw.war,
+    war: isVoidRound(round.startsAt) ? {} : raw.war,
     recentAttacks: raw.attacks.map((row) => ({
       number: row.id,
       countryCode: row.country_code,
@@ -336,13 +372,12 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
       number: row.complaint_no,
       votedAt: row.created_at,
     })),
-    winners: raw.winners.map((row) => ({
-      startsAt: new Date(row.round_start).toISOString(),
-      countryCode: row.country_code,
-      score: row.score,
-    })),
-    week: raw.week.map(toStanding),
-    lastWeek: raw.last_week ? toStanding(raw.last_week) : null,
+    winners: raw.winners.map(toWinner).filter(({ startsAt }) => !isVoidRound(startsAt)),
+    week: week ?? raw.week.map(toStanding),
+    lastWeek:
+      lastWeek === null
+        ? raw.last_week && toStanding(raw.last_week)
+        : (lastWeek[0] ?? null),
     activeUsers: raw.online,
     attacksToday: await countAttacksToday(),
   };

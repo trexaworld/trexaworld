@@ -33,6 +33,14 @@ export function getWeek(nowMs = Date.now()) {
   return getSpan(nowMs, WEEK_MS, FIRST_MONDAY_MS);
 }
 
+/** Hours that bots decided: nobody won them, and they count for no week. */
+const VOID_ROUNDS = ["2026-12-29T22:00:00.000Z"];
+
+export const isVoidRound = (startsAt: string) => VOID_ROUNDS.includes(startsAt);
+
+export const hasVoidRound = (span: { startsAt: string; endsAt: string }) =>
+  VOID_ROUNDS.some((at) => at >= span.startsAt && at < span.endsAt);
+
 export interface RoundWinner {
   startsAt: string;
   countryCode: string;
