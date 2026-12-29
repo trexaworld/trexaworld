@@ -86,7 +86,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
           <span className="block truncate text-[13px] leading-snug text-sub tabular-nums">
             {formatCompactNumber(attacks)} {attacks === 1 ? "attack" : "attacks"},{" "}
             {hits === 0
-              ? "never hit"
+              ? "not hit this hour"
               : hits === 1
                 ? "hit once"
                 : `hit ${formatCompactNumber(hits)} times`}

@@ -14,25 +14,27 @@ import { Flag } from "@/components/Flag";
 import type { RankingPeriod } from "@/components/LeaderboardDrawer";
 import { FloatingDock, type DockTabId } from "@/components/FloatingDock";
 import type { ShownPlayer } from "@/components/PlayerSheet";
-import { PastWinners } from "@/components/PastWinners";
+import { ChatBar } from "@/components/ChatBar";
+import { ChatPeek, type PeekMessage } from "@/components/ChatPeek";
 import { TopHud } from "@/components/TopHud";
 import { WarBar } from "@/components/WarBar";
 import { WelcomeFlag } from "@/components/WelcomeFlag";
 import { WorldGlobe } from "@/components/WorldGlobe";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
-import { useBots } from "@/hooks/useBots";
+import { useChatPeek } from "@/hooks/useChatPeek";
+import { useComplaintPeek } from "@/hooks/useComplaintPeek";
 import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
 import { useReadyAlert } from "@/hooks/useReadyAlert";
 import { useTheme } from "@/hooks/useTheme";
-import { useUnreadChat } from "@/hooks/useUnreadChat";
 import { useWinnerNews } from "@/hooks/useWinnerNews";
 import { useVoteWorld, type RankedCountryItem } from "@/hooks/useVoteWorld";
 import { NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { X_HANDLE } from "@/lib/brand";
 import {
   complaintSlug,
+  getComplaintReason,
   parseComplaintSlug,
   topComplaintThisHour,
   type ComplaintReasonId,
@@ -40,8 +42,7 @@ import {
   type ResolvedComplaint,
 } from "@/lib/complaints";
 import { postOnX } from "@/lib/share";
-import { ROUND_MS } from "@/lib/rounds";
-import { cn, formatCompactNumber } from "@/lib/utils";
+import { formatCompactNumber } from "@/lib/utils";
 import { ATTACK_POINTS } from "@/lib/war";
 import { warPath } from "@/lib/warLink";
 
@@ -52,6 +53,7 @@ const loadChat = () => import("@/components/ChatDrawer");
 const loadCoin = () => import("@/components/CoinDrawer");
 const loadAbout = () => import("@/components/AboutDrawer");
 const loadInstall = () => import("@/components/InstallSheet");
+const loadJoin = () => import("@/components/JoinSheet");
 const loadNickname = () => import("@/components/NicknameSheet");
 const loadCertificate = () => import("@/components/CertificateModal");
 const loadProfile = () => import("@/components/ProfileSheet");
@@ -65,6 +67,7 @@ const ChatDrawer = dynamic(loadChat, { ssr: false });
 const CoinDrawer = dynamic(loadCoin, { ssr: false });
 const AboutDrawer = dynamic(loadAbout, { ssr: false });
 const InstallSheet = dynamic(loadInstall, { ssr: false });
+const JoinSheet = dynamic(loadJoin, { ssr: false });
 const NicknameSheet = dynamic(loadNickname, { ssr: false });
 const ProfileSheet = dynamic(loadProfile, { ssr: false });
 const PlayerSheet = dynamic(loadPlayer, { ssr: false });
@@ -87,8 +90,6 @@ function readWelcomed(): string | null {
 
 const confirmNickname = () => void toast("Nickname saved");
 
-const NO_CODES: readonly string[] = [];
-
 const PANELS = [
   "country",
   "leaderboard",
@@ -98,6 +99,7 @@ const PANELS = [
   "about",
   "install",
   "nickname",
+  "join",
   "profile",
   "player",
   "search",
@@ -112,6 +114,7 @@ const PANEL_LOADERS: Record<LazyPanel, () => Promise<unknown>> = {
   about: loadAbout,
   install: loadInstall,
   nickname: loadNickname,
+  join: loadJoin,
   profile: loadProfile,
   player: loadPlayer,
   search: loadSearch,
@@ -191,7 +194,6 @@ export default function HomePage() {
   } = useVoteWorld(theme);
 
   useReadyAlert(nextAttackAt);
-  const shownAttacks = useBots(recentAttacks, attackStream, !isLoading);
   useWinnerNews(winners, week, lastWeek, isLoading);
   const { nickname, locatedCode, claimNickname, forgetNickname } = useNickname();
   // What waits for a nickname; the sheet is open while it is set.
@@ -214,7 +216,13 @@ export default function HomePage() {
   const handleTogglePin = useCallback(() => {
     toast(togglePin() ? "Menu always stays" : "Menu hides while you move the map");
   }, [togglePin]);
-  const { hasNewChat, markSeen: markChatSeen } = useUnreadChat(latestChat);
+  const {
+    messages: peekMessages,
+    hasPeek,
+    hasNewChat,
+    endPeek,
+    markSeen: markChatSeen,
+  } = useChatPeek(latestChat);
   const homeCode = home?.code ?? null;
   const endWelcome = useCallback(() => {
     setWelcomed(homeCode);
@@ -336,13 +344,14 @@ export default function HomePage() {
       // Pressing the open page's tab again puts it away.
       const tab = pressed === activeTab ? "map" : pressed;
       if (tab !== "map") mountPanel(tab);
+      if (tab === "chat") endPeek();
       // Tapping the current tab goes back to its start, as on iOS.
       if (tab === "map" && activeTab === "map") setHomeSignal((n) => n + 1);
       setIsTabSwap(pressed !== activeTab);
       setSelectedCountry(null);
       setActiveTab(tab);
     },
-    [activeTab, mountPanel],
+    [activeTab, endPeek, mountPanel],
   );
 
   const openChat = useCallback(() => handleTabChange("chat"), [handleTabChange]);
@@ -400,7 +409,10 @@ export default function HomePage() {
 
   // -- war
 
-  const joinCountry = useCallback((country: CountryDefinition) => {
+  const [joining, setJoining] = useState<CountryDefinition | null>(null);
+  const cancelJoin = useCallback(() => setJoining(null), []);
+  const confirmJoin = useCallback((country: CountryDefinition) => {
+    setJoining(null);
     setChosenHome(country);
     try {
       window.localStorage.setItem(HOME_KEY, country.code);
@@ -416,6 +428,22 @@ export default function HomePage() {
       duration: 3_000,
     });
   }, [located]);
+  /** Asks first when it is not the country they are in. */
+  const joinCountry = useCallback(
+    (country: CountryDefinition) => {
+      if (country.code === homeCode) {
+        toast(`You already fight for ${country.name}`, {
+          icon: <Flag country={country} />,
+        });
+      } else if (located && located.code !== country.code) {
+        mountPanel("join");
+        setJoining(country);
+      } else {
+        confirmJoin(country);
+      }
+    },
+    [confirmJoin, homeCode, located, mountPanel],
+  );
   const goBack = useCallback(() => {
     if (located) joinCountry(located);
   }, [joinCountry, located]);
@@ -432,9 +460,25 @@ export default function HomePage() {
     return () => cancelAnimationFrame(frame);
   }, []);
 
+  /** Says why when it is their own country, chosen or real. */
+  const refuseOwn = useCallback(
+    (country: CountryDefinition) => {
+      if (country.code !== homeCode && country.code !== originCode) return false;
+      toast(`You can't attack ${country.name}`, {
+        icon: <Flag country={country} />,
+        description:
+          country.code === homeCode
+            ? "That's your own country."
+            : "That's where you are, whoever you fight for.",
+        duration: 3_500,
+      });
+      return true;
+    },
+    [homeCode, originCode],
+  );
   const attackCountry = useCallback(
     async (target: CountryDefinition) => {
-      if (!home || target.code === home.code) return;
+      if (!home || refuseOwn(target)) return;
       const launch = async () => {
         const made = await attack(home, target);
         if (made === NICKNAME_NEEDED) {
@@ -453,7 +497,7 @@ export default function HomePage() {
       };
       await launch();
     },
-    [askNickname, attack, home],
+    [askNickname, attack, home, refuseOwn],
   );
   // There is always somebody to hit, so a first visit takes one press: whoever
   // leads, else the last winner, else a country that attacked lately.
@@ -469,27 +513,13 @@ export default function HomePage() {
     const code = codes.find((entry) => entry !== home.code && entry !== originCode);
     return (code && getCountryByCode(code)) || null;
   }, [home, originCode, rankedCountries, recentAttacks, winners]);
-  const target =
-    aim && aim.code !== homeCode && aim.code !== originCode ? aim : enemy;
-  // Who hit your country last this hour. Only people: a bot does no harm.
-  const attacker = useMemo(() => {
-    const hit = recentAttacks.find(
-      ({ targetCode, countryCode, at }) =>
-        targetCode === homeCode &&
-        countryCode !== originCode &&
-        roundEndsAt !== null &&
-        Date.parse(at) >= Date.parse(roundEndsAt) - ROUND_MS,
-    );
-    return (hit && getCountryByCode(hit.countryCode)) || null;
-  }, [homeCode, originCode, recentAttacks, roundEndsAt]);
-  // Your own country, chosen or real, is never a target.
-  const ownCodes = useMemo(
-    () =>
-      search.mode === "target"
-        ? [homeCode, originCode].filter((code) => code !== null)
-        : NO_CODES,
-    [homeCode, originCode, search.mode],
-  );
+  const canAttack = (country: CountryDefinition | null) =>
+    country !== null && country.code !== homeCode && country.code !== originCode;
+  // The first suggestion stays: the button must never swap countries under a
+  // finger because somebody else took the lead.
+  const [suggested, setSuggested] = useState<CountryDefinition | null>(null);
+  if (enemy && !canAttack(suggested)) setSuggested(enemy);
+  const target = canAttack(aim) ? aim : canAttack(suggested) ? suggested : enemy;
 
   // -- complaints, which have nothing to do with the war
 
@@ -533,6 +563,7 @@ export default function HomePage() {
       if (search.mode === "home") {
         joinCountry(country);
       } else if (search.mode === "target") {
+        if (refuseOwn(country)) return;
         // Straight back to the big button, now with this flag above it.
         setAim(country);
         setSelectedCountry(null);
@@ -541,7 +572,7 @@ export default function HomePage() {
         selectCountry(country);
       }
     },
-    [joinCountry, search.mode, selectCountry],
+    [joinCountry, refuseOwn, search.mode, selectCountry],
   );
 
   // After a reload, the certificate is still there.
@@ -606,6 +637,48 @@ export default function HomePage() {
     handleTabChange("leaderboard");
   }, [handleTabChange]);
 
+  const { complaint: newComplaint, endComplaint } = useComplaintPeek(
+    recentVotes,
+    isLoading,
+  );
+  const complaintPeek = useMemo<PeekMessage[]>(
+    () =>
+      newComplaint
+        ? [
+            {
+              id: newComplaint.id,
+              name: newComplaint.name ?? "Someone",
+              countryCode: newComplaint.countryCode,
+              body:
+                newComplaint.note ??
+                getComplaintReason(newComplaint.reason)?.label ??
+                "Had enough",
+            },
+          ]
+        : [],
+    [newComplaint],
+  );
+  // What people say pops up over the globe: the last few at first, then each
+  // new one. New complaints do the same, after the chat had its turn.
+  const isChatPeek = hasPeek && peekMessages.length > 0;
+  const peek =
+    isMapReady &&
+    locatedCode !== undefined &&
+    !isWelcoming &&
+    activeTab === "map" &&
+    selectedCountry === null &&
+    (isChatPeek || complaintPeek.length > 0) ? (
+      <div className="lg:absolute lg:bottom-0 lg:left-full lg:ml-4 lg:w-80">
+        <ChatPeek
+          key={(isChatPeek ? peekMessages : complaintPeek).at(-1)?.id}
+          kind={isChatPeek ? "chat" : "complaint"}
+          messages={isChatPeek ? peekMessages : complaintPeek}
+          onOpen={isChatPeek ? openChat : complain}
+          onDone={isChatPeek ? endPeek : endComplaint}
+        />
+      </div>
+    ) : null;
+
   return (
     <main
       data-away={isAway && activeTab === "map" && !selectedCountry}
@@ -628,47 +701,45 @@ export default function HomePage() {
       <TopHud
         attacksToday={attacksToday}
         activeUsers={activeUsers}
-        nickname={nickname}
-        home={home}
-        onProfileClick={openProfile}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+        onSearchClick={browse}
+        isPinned={isPinned}
+        onTogglePin={handleTogglePin}
         coinChange={coinStats?.change24h ?? null}
         onCoinClick={openCoin}
       />
-      <PastWinners
-        winners={winners}
-        onOpen={openWinners}
-        className={cn(
-          "chrome chrome-top fixed inset-x-0 top-[calc(env(safe-area-inset-top)+4.1rem)] z-10 mx-auto w-fit px-4 lg:hidden",
-          (selectedCountry !== null || activeTab !== "map") && "invisible opacity-0",
-        )}
-      />
       <WarBar
-        attacks={shownAttacks}
+        attacks={recentAttacks}
         attackStream={attackStream}
-        chat={latestChat}
-        hasNewChat={hasNewChat}
+        chat={
+          <>
+            {peek}
+            <ChatBar
+              latest={latestChat?.at(-1)}
+              activeUsers={activeUsers}
+              hasNew={hasNewChat}
+              onOpen={openChat}
+              className={peek ? "max-lg:hidden" : undefined}
+            />
+          </>
+        }
         isLoading={isLoading}
         nextAttackAt={nextAttackAt}
         nextComplaintAt={nextComplaintAt}
-        isNew={locatedCode !== undefined && !nickname}
+        nickname={nickname}
         home={home}
         isLocating={locatedCode === undefined}
         origin={origin}
         homePoints={(homeCode && scoresByCode[homeCode]) || 0}
-        targetPoints={(target && scoresByCode[target.code]) || 0}
         target={target}
-        attacker={attacker?.code === target?.code ? null : attacker}
-        onHitBack={setAim}
         top={topCountries}
         winners={winners}
         roundEndsAt={roundEndsAt}
         isBusy={isBusy}
         isCovered={selectedCountry !== null || activeTab !== "map"}
-        isPinned={isPinned}
-        onTogglePin={handleTogglePin}
-        onOpenChat={openChat}
+        onShowProfile={openProfile}
         onPickCountry={pickHome}
-        onGoBack={goBack}
         onShowPlayer={showPlayer}
         onPickTarget={pickTarget}
         onAttack={attackCountry}
@@ -717,7 +788,7 @@ export default function HomePage() {
           winners={winners}
           week={week}
           lastWeek={lastWeek}
-          attacks={shownAttacks}
+          attacks={recentAttacks}
           war={war}
           roundEndsAt={roundEndsAt}
           onSelectCountry={selectCountry}
@@ -786,6 +857,16 @@ export default function HomePage() {
         <InstallSheet open={isInstallOpen} onClose={closeInstall} />
       ) : null}
 
+      {mounted.has("join") ? (
+        <JoinSheet
+          country={joining}
+          located={located}
+          nickname={nickname}
+          onClose={cancelJoin}
+          onJoin={confirmJoin}
+        />
+      ) : null}
+
       {mounted.has("nickname") ? (
         <NicknameSheet
           open={pending !== null}
@@ -821,8 +902,7 @@ export default function HomePage() {
           title={SEARCH_TITLES[search.mode]}
           onClose={closeSearch}
           scoresByCode={scoresByCode}
-          withoutCodes={ownCodes}
-          hereCode={located?.code ?? null}
+          hereCode={search.mode === "target" ? null : (located?.code ?? null)}
           leadersFirst={search.mode === "target"}
           onSelectCountry={handleSearched}
         />

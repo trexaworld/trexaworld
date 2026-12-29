@@ -54,7 +54,6 @@ function CountrySearchModalComponent({
   onClose,
   title,
   scoresByCode,
-  withoutCodes,
   hereCode,
   leadersFirst,
   onSelectCountry,
@@ -63,8 +62,6 @@ function CountrySearchModalComponent({
   onClose: () => void;
   title: string;
   scoresByCode: Readonly<Record<string, number>>;
-  /** Countries that cannot be chosen right now. */
-  withoutCodes: readonly string[];
   /** Where the visitor is connected from; first in the list, one tap away. */
   hereCode: string | null;
   /** Puts whoever has points on top, the best targets there are. */
@@ -83,17 +80,14 @@ function CountrySearchModalComponent({
 
   const results = useMemo(() => {
     const clean = foldText(query.trim());
-    return INDEX.filter(
-      ({ country, text }) =>
-        text.includes(clean) && !withoutCodes.includes(country.code),
-    )
+    return INDEX.filter(({ text }) => text.includes(clean))
       .sort(
         (a, b) =>
           Number(b.text.startsWith(clean)) - Number(a.text.startsWith(clean)) ||
           Number(b.country.code === hereCode) - Number(a.country.code === hereCode),
       )
       .map((entry) => entry.country);
-  }, [hereCode, query, withoutCodes]);
+  }, [hereCode, query]);
 
   const choose = (country: CountryDefinition) => {
     inputRef.current?.blur();

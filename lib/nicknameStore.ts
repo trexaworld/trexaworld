@@ -22,6 +22,8 @@ export type ClaimResult = "ok" | "taken" | "limit" | "network" | "unavailable";
 export interface Player {
   name: string;
   ownerKey: string;
+  /** Known only by the connection: another device made this nickname. */
+  isShared?: boolean;
 }
 
 interface LocalNickname extends Player {
@@ -65,7 +67,8 @@ export async function getPlayer(request: NextRequest): Promise<Player | null> {
     if (name) return { name, ownerKey };
   }
   const { voterKey } = await detectNetworkIdentity(request);
-  return getPlayerOnNetwork(voterKey);
+  const player = await getPlayerOnNetwork(voterKey);
+  return player && { ...player, isShared: true };
 }
 
 async function getPlayerOnNetwork(networkKey: string): Promise<Player | null> {

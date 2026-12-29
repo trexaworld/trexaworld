@@ -10,12 +10,12 @@ import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import { LAST_CALL_MS, type RoundWinner } from "@/lib/rounds";
 import { cn, formatCompactNumber } from "@/lib/utils";
 
-
-/** The race as it stands, where there is room for it: beside the globe. */
+/** The race as it stands, and who won the last ones. */
 function TopCountriesComponent({
   entries,
   winners,
   endsAt,
+  isLoading,
   onOpen,
   onOpenWinners,
 }: {
@@ -24,22 +24,23 @@ function TopCountriesComponent({
   /** Newest first. */
   winners: readonly RoundWinner[];
   endsAt: string | null;
+  isLoading: boolean;
   onOpen: () => void;
   onOpenWinners: () => void;
 }) {
   const topScore = entries[0]?.votes ?? 1;
 
   return (
-    <div className="shrink-0">
+    <div className="surface pointer-events-auto shrink-0 rounded-[26px] p-2 lg:bg-transparent! lg:p-0 lg:shadow-none!">
       <button
         type="button"
         onClick={onOpen}
         aria-label="Open the ranking"
         className="press block w-full rounded-[22px] text-left"
       >
-        <span className="flex h-11 items-center justify-between px-3">
-          <span className="flex items-center text-[20px] font-bold tracking-[-0.02em] text-ink">
-            This hour
+        <span className="flex h-9 items-center justify-between px-3 lg:h-11">
+          <span className="flex items-center text-[17px] font-bold tracking-[-0.02em] text-ink lg:text-[20px]">
+            Leaderboard
             <ChevronRight className="h-5 w-5 text-sub" strokeWidth={2.4} />
           </span>
           <span className="text-[13px] text-sub tabular-nums">
@@ -48,15 +49,16 @@ function TopCountriesComponent({
         </span>
         {entries.length === 0 ? (
           <span className="block px-3 pb-3 text-[15px] text-sub">
-            No points yet. Strike first.
+            {isLoading ? "Loading the war" : "A new war just started. Strike first."}
           </span>
         ) : null}
         {entries.map(({ country, votes, rank }, index) => (
           <span
             key={country.code}
             className={cn(
-              "relative flex h-9 items-center gap-2.5 overflow-hidden rounded-full px-3 text-[15px] leading-none text-ink",
-              index > 0 && "[@media(max-height:680px)]:hidden",
+              "relative flex h-8 items-center gap-2.5 overflow-hidden rounded-full px-3 text-[15px] leading-none text-ink",
+              index > 2 && "max-lg:hidden",
+              index > 0 && "[@media(max-height:700px)]:hidden",
             )}
           >
             <span
@@ -85,7 +87,7 @@ function TopCountriesComponent({
       <PastWinners
         winners={winners}
         onOpen={onOpenWinners}
-        className="w-full px-3 [@media(max-height:680px)]:hidden"
+        className="w-full px-3"
       />
     </div>
   );

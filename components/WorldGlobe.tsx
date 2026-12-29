@@ -47,15 +47,21 @@ const RESUME_MS = 260;
 
 function paddingFor(hasSelection: boolean) {
   const { innerWidth, innerHeight } = window;
-  // Beside the panel, in all the room that is left.
+  // Beside the panel, a little larger than the room that is left.
   if (innerWidth >= TWO_PANES_PX) {
-    return { top: 40, right: 0, bottom: 24, left: 392 };
+    return hasSelection
+      ? { top: 40, right: 0, bottom: 24, left: 392 }
+      : { top: -20, right: -40, bottom: -60, left: 392 };
   }
+  if (hasSelection) {
+    return { top: 116, right: 0, bottom: innerHeight * 0.56, left: 0 };
+  }
+  // Close enough to run off both sides, with its lower edge behind the board.
   return {
-    top: 104,
-    right: 0,
-    bottom: hasSelection ? innerHeight * 0.56 : Math.min(334, innerHeight * 0.52),
-    left: 0,
+    top: 80,
+    right: -24,
+    bottom: Math.min(340, innerHeight * 0.42),
+    left: -24,
   };
 }
 

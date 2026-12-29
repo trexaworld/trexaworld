@@ -85,7 +85,8 @@ function CountryDrawerComponent({
   const isHome = home?.code === country.code;
   // Nobody attacks their own country, not even from another side.
   const isOrigin = originCode === country.code;
-  const enemy = isHome || isOrigin ? target : country;
+  const isOwn = isHome || isOrigin;
+  const enemy = isOwn ? target : country;
 
   return (
     <Sheet
@@ -136,6 +137,12 @@ function CountryDrawerComponent({
             </div>
           ))}
         </dl>
+        {isOwn ? (
+          <p className="px-4 pb-1 text-center text-[15px] text-pretty text-ink">
+            {isHome ? "This is your country" : `You are in ${country.name}`}, so you
+            can&apos;t attack it.
+          </p>
+        ) : null}
         {!home ? (
           <>
             <button type="button" onClick={() => onJoin(country)} className={PRIMARY}>
@@ -182,7 +189,6 @@ function CountryDrawerComponent({
               )}
             </button>
             <p className="px-4 text-center text-[13px] text-sub">
-              {isOrigin ? `You are in ${country.name}, so you can't attack it. ` : ""}
               +{ATTACK_POINTS} for {home.name}, −1 for{" "}
               {enemy ? enemy.name : "your target"}
             </p>

@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 
 const WINNERS_SHOWN = 5;
 
+const WON_AT = new Intl.DateTimeFormat("en", { hour: "numeric" });
+
 /** Who won the last hours, newest first; opens the whole list. */
 function PastWinnersComponent({
   winners,
@@ -32,7 +34,7 @@ function PastWinnersComponent({
       onClick={onOpen}
       aria-label={`Past winners: ${past.map(({ country }) => country.name).join(", ")}`}
       className={cn(
-        "press flex h-11 items-center gap-2 text-[13px] leading-none text-sub",
+        "press flex h-12 items-center gap-1.5 text-[13px] leading-none text-sub",
         className,
       )}
     >
@@ -40,9 +42,21 @@ function PastWinnersComponent({
         {past.length === 1 ? "Last winner" : "Past winners"}
         <ChevronRight className="h-3.5 w-3.5 text-sub" strokeWidth={2.6} />
       </span>
-      {past.map(({ startsAt, country }) => (
-        <span key={startsAt} className="text-[20px]">
-          <Flag country={country} />
+      {past.map(({ startsAt, country }, index) => (
+        <span
+          key={startsAt}
+          className={cn(
+            "flex w-9 shrink-0 flex-col items-center gap-1",
+            index > 3 && "max-[350px]:hidden",
+          )}
+        >
+          <span className="text-[20px]">
+            <Flag country={country} />
+          </span>
+          {/* The hour it won, as the visitor's clock says it. */}
+          <span className="text-[11px] whitespace-nowrap tabular-nums">
+            {WON_AT.format(Date.parse(startsAt))}
+          </span>
         </span>
       ))}
     </button>

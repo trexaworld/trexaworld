@@ -32,7 +32,12 @@ export async function POST(request: NextRequest) {
     targetCode: target.code,
   });
   if ("error" in result) {
-    return refuseTurn(result, "One attack a minute. Even wars have rules.");
+    return refuseTurn(
+      result,
+      player.isShared
+        ? "Someone on your internet connection just attacked. You share one turn."
+        : "One attack a minute. Even wars have rules.",
+    );
   }
   return NextResponse.json(result, { headers: NO_STORE });
 }

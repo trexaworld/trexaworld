@@ -39,6 +39,7 @@ const VISITOR_ID_KEY = "ms_visitor_id_v1";
 const NEXT_COMPLAINT_KEY = "ms_next_vote_v1";
 const NEXT_ATTACK_KEY = "ms_next_attack_v1";
 const REFRESH_MS = 4_000;
+const POST_TIMEOUT_MS = 12_000;
 /** A page nobody has touched for a minute asks less often. */
 const IDLE_AFTER_MS = 60_000;
 const IDLE_REFRESH_MS = 16_000;
@@ -171,6 +172,8 @@ async function post<T>(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      // A request that hangs would keep the button locked for good.
+      signal: AbortSignal.timeout(POST_TIMEOUT_MS),
     });
     const data = await response.json();
     // A phone whose clock is off would count down from the wrong moment.

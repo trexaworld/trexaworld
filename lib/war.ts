@@ -17,8 +17,6 @@ export interface Attack {
   /** Where the attacker is connected from, when that is another country. */
   originCode: string | null;
   at: string;
-  /** Not a person: shown with a label, and worth no points. */
-  isBot?: true;
 }
 
 /** What an attack earns, and what it costs the target. */

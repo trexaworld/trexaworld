@@ -46,6 +46,7 @@ export async function identifyPlayer(
   }
   return {
     name: player.name,
+    isShared: player.isShared === true,
     countryCode,
     // Anyone may play for another country, but never in secret.
     originCode: located === countryCode ? null : located,

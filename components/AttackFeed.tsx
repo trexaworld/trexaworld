@@ -47,17 +47,8 @@ function RoundDivider({
   );
 }
 
-function playerOf({ name, countryCode, originCode, isBot }: Attack): ShownPlayer | null {
-  return name ? { name, countryCode, originCode, isBot } : null;
-}
-
-/** Right behind the name, wherever a bot is named. */
-function BotTag() {
-  return (
-    <span className="ml-1 rounded-[5px] bg-fill-strong px-1.5 py-px align-[1px] text-[11px] font-semibold text-ink">
-      bot
-    </span>
-  );
+function playerOf({ name, countryCode, originCode }: Attack): ShownPlayer | null {
+  return name ? { name, countryCode, originCode } : null;
 }
 
 /** Who hit whom, on one line. */
@@ -70,7 +61,6 @@ export function AttackLine({ attack }: { attack: Attack }) {
     <>
       <span className="min-w-0 truncate">
         <Flag country={from} /> {attack.name ?? from.name}
-        {attack.isBot ? <BotTag /> : null}
         {origin ? (
           <>
             {" "}
@@ -116,7 +106,7 @@ export const AttackTicker = memo(function AttackTicker({
     <ul
       aria-label="Latest attacks"
       tabIndex={0}
-      className="attack-ticker pointer-events-auto h-full w-full space-y-1.5 overflow-y-auto overscroll-contain"
+      className="attack-ticker pointer-events-auto h-full w-full space-y-1 overflow-y-auto overscroll-contain"
     >
       {shown.map((attack, index) => {
         // Points start over every hour, so older attacks sit under their winner.
@@ -184,7 +174,7 @@ export const AttackList = memo(function AttackList({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] text-ink">
                   <span className="font-semibold">{attack.name ?? from.name}</span>
-                  {attack.isBot ? <BotTag /> : null}{" "}
+                  {" "}
                   hit {to.name}
                 </span>
                 {origin ? (

@@ -1,0 +1,21 @@
+"use client";
+
+import { useCallback, useState } from "react";
+
+import type { VoteEvent } from "@/lib/voteStore";
+
+/** The newest complaint, once, when it comes in while the page is open. */
+export function useComplaintPeek(
+  complaints: readonly VoteEvent[],
+  isLoading: boolean,
+) {
+  const newest = complaints[0] ?? null;
+  /** The last one that was already here or has been shown. Undefined: not loaded. */
+  const [doneId, setDoneId] = useState<string | null | undefined>(undefined);
+  if (doneId === undefined && !isLoading) setDoneId(newest?.id ?? null);
+
+  const newestId = newest?.id ?? null;
+  const endComplaint = useCallback(() => setDoneId(newestId), [newestId]);
+  const isNew = doneId !== undefined && newestId !== null && newestId !== doneId;
+  return { complaint: isNew ? newest : null, endComplaint };
+}
