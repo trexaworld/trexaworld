@@ -33,13 +33,29 @@ export function getWeek(nowMs = Date.now()) {
   return getSpan(nowMs, WEEK_MS, FIRST_MONDAY_MS);
 }
 
-/** Hours that bots decided: nobody won them, and they count for no week. */
-const VOID_ROUNDS = ["2026-12-29T22:00:00.000Z"];
+/**
+ * Hours that bots spoiled, and since when they count instead. Counting from the
+ * end of the hour means nobody won it.
+ */
+const RECOUNTED: Record<string, string> = {
+  "2026-12-29T22:00:00.000Z": "2026-12-29T23:00:00.000Z",
+  "2026-12-29T23:00:00.000Z": "2026-12-29T23:12:00.000Z",
+};
 
-export const isVoidRound = (startsAt: string) => VOID_ROUNDS.includes(startsAt);
+/** When the attacks of an hour start to count. */
+export const countsFrom = (roundStartsAt: string) =>
+  RECOUNTED[roundStartsAt] ?? roundStartsAt;
 
-export const hasVoidRound = (span: { startsAt: string; endsAt: string }) =>
-  VOID_ROUNDS.some((at) => at >= span.startsAt && at < span.endsAt);
+export const isRecounted = (roundStartsAt: string) => roundStartsAt in RECOUNTED;
+
+/** The spoiled hours between two times that are over. */
+export const getRecounted = (span: { startsAt: string; endsAt: string }) =>
+  Object.keys(RECOUNTED).filter(
+    (at) =>
+      at >= span.startsAt &&
+      at < span.endsAt &&
+      Date.parse(at) + ROUND_MS <= Date.now(),
+  );
 
 export interface RoundWinner {
   startsAt: string;

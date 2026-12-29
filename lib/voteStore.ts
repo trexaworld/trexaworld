@@ -15,9 +15,11 @@ import { countLocalVisitors, ONLINE_SECONDS } from "@/lib/presenceStore";
 import {
   getRound,
   getWeek,
-  hasVoidRound,
-  isVoidRound,
+  countsFrom,
+  getRecounted,
+  isRecounted,
   rankWeek,
+  ROUND_MS,
   WEEK_MS,
   type RoundWinner,
   type WeekStanding,
@@ -164,7 +166,7 @@ function findLocalWinners(attacks: readonly Attack[], before: string) {
   const rounds = new Map<string, Record<string, WarTally>>();
   for (const attack of attacks) {
     const { startsAt } = getRound(Date.parse(attack.at));
-    if (startsAt < before && !isVoidRound(startsAt)) {
+    if (startsAt < before && attack.at >= countsFrom(startsAt)) {
       rounds.set(startsAt, withAttack(rounds.get(startsAt) ?? {}, attack));
     }
   }
@@ -194,7 +196,7 @@ async function getLocalSnapshot(): Promise<WorldSnapshot> {
   };
   let war: Record<string, WarTally> = {};
   for (const attack of attacks) {
-    if (attack.at >= round.startsAt && !isVoidRound(round.startsAt)) war = withAttack(war, attack);
+    if (attack.at >= countsFrom(round.startsAt)) war = withAttack(war, attack);
   }
   const reasonsByCountry: Record<string, Record<string, number>> = {};
   for (const { countryCode, reason } of votes) {
@@ -259,23 +261,72 @@ const toWinner = (row: RawWinner): RoundWinner => ({
   score: row.score,
 });
 
-/** The week the database cannot rank itself. Null when it can, or on a failure. */
-async function rankWithoutVoid(atMs: number): Promise<WeekStanding[] | null> {
+interface RawTotal {
+  country_code: string;
+  attacks: number;
+  hits: number;
+  score: number;
+  last_at: string | null;
+}
+
+/** An hour bots spoiled, counted only from when they were out. */
+async function recount(startsAt: string): Promise<RawTotal[]> {
+  const { data, error } = await getSupabaseAdmin()!.rpc("war_totals", {
+    p_from: countsFrom(startsAt),
+    p_to: new Date(Date.parse(startsAt) + ROUND_MS).toISOString(),
+  });
+  if (error) throw new Error(`[world] Recount failed: ${error.message}`);
+  return data as RawTotal[];
+}
+
+/** Hours that are over never change again. */
+const recountedWinners = new Map<string, RoundWinner | null>();
+
+async function getRecountedWinner(startsAt: string): Promise<RoundWinner | null> {
+  const known = recountedWinners.get(startsAt);
+  if (known !== undefined) return known;
+  const isEmpty = Date.parse(countsFrom(startsAt)) >= Date.parse(startsAt) + ROUND_MS;
+  const [best] = (isEmpty ? [] : await recount(startsAt))
+    .filter(({ score }) => score > 0)
+    // On a tie, whoever got there first, as in the database.
+    .sort(
+      (a, b) =>
+        b.score - a.score || (a.last_at ?? "").localeCompare(b.last_at ?? ""),
+    );
+  const winner = best
+    ? { startsAt, countryCode: best.country_code, score: best.score }
+    : null;
+  // An attack made at the bell may still be on its way.
+  if (Date.now() > Date.parse(startsAt) + ROUND_MS + 10_000) {
+    recountedWinners.set(startsAt, winner);
+  }
+  return winner;
+}
+
+/** Puts the real winners in place of the ones the bots made. */
+async function correctWinners(
+  winners: readonly RoundWinner[],
+  span: { startsAt: string; endsAt: string },
+): Promise<RoundWinner[]> {
+  const recounted = await Promise.all(getRecounted(span).map(getRecountedWinner));
+  return [
+    ...winners.filter(({ startsAt }) => !isRecounted(startsAt)),
+    ...recounted.filter((winner) => winner !== null),
+  ].sort((a, b) => b.startsAt.localeCompare(a.startsAt));
+}
+
+/** The week the database cannot rank itself. Null when it can. */
+async function rankCorrectedWeek(atMs: number): Promise<WeekStanding[] | null> {
   const span = getWeek(atMs);
   const supabase = getSupabaseAdmin();
-  if (!supabase || !hasVoidRound(span)) return null;
+  if (!supabase || getRecounted(span).length === 0) return null;
   const { data, error } = await supabase
     .from("rounds")
     .select("round_start, country_code, score")
     .gte("round_start", span.startsAt)
     .lt("round_start", span.endsAt);
-  if (error) {
-    console.error("[world] Week failed:", error.message);
-    return null;
-  }
-  return rankWeek(
-    (data as RawWinner[]).map(toWinner).filter(({ startsAt }) => !isVoidRound(startsAt)),
-  );
+  if (error) throw new Error(`[world] Week failed: ${error.message}`);
+  return rankWeek(await correctWinners((data as RawWinner[]).map(toWinner), span));
 }
 
 const toStanding = ({ country_code, wins, score }: RawStanding): WeekStanding => ({
@@ -344,14 +395,33 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
     last_week: RawStanding | null;
     online: number;
   };
-  const [week, lastWeek] = await Promise.all([
-    rankWithoutVoid(Date.now()),
-    rankWithoutVoid(Date.now() - WEEK_MS),
-  ]);
+  const winners = raw.winners.map(toWinner);
+  const corrected = await Promise.all([
+    rankCorrectedWeek(Date.now()),
+    rankCorrectedWeek(Date.now() - WEEK_MS),
+    correctWinners(winners, {
+      startsAt: winners.at(-1)?.startsAt ?? round.startsAt,
+      endsAt: round.startsAt,
+    }),
+    isRecounted(round.startsAt) ? recount(round.startsAt) : null,
+  ]).catch((problem) => {
+    console.error(problem);
+    return null;
+  });
+  // Better the last good numbers than the bots' for a moment.
+  if (!corrected) return null;
+  const [week, lastWeek, realWinners, recounted] = corrected;
   return {
     roundStartsAt: round.startsAt,
     roundEndsAt: round.endsAt,
-    war: isVoidRound(round.startsAt) ? {} : raw.war,
+    war: recounted
+      ? Object.fromEntries(
+          recounted.map(({ country_code, attacks, hits }) => [
+            country_code,
+            { attacks, hits },
+          ]),
+        )
+      : raw.war,
     recentAttacks: raw.attacks.map((row) => ({
       number: row.id,
       countryCode: row.country_code,
@@ -372,7 +442,7 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
       number: row.complaint_no,
       votedAt: row.created_at,
     })),
-    winners: raw.winners.map(toWinner).filter(({ startsAt }) => !isVoidRound(startsAt)),
+    winners: realWinners,
     week: week ?? raw.week.map(toStanding),
     lastWeek:
       lastWeek === null
@@ -423,7 +493,7 @@ const TOP_ATTACKERS = 3;
 export async function getTopAttackers(
   countryCode: string,
 ): Promise<TopAttacker[] | null> {
-  const { startsAt } = getRound();
+  const startsAt = countsFrom(getRound().startsAt);
   const supabase = getSupabaseAdmin();
   let names: Array<string | null>;
   if (supabase) {
