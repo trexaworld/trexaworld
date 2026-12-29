@@ -222,13 +222,13 @@ export function Sheet({
         className={cn(
           isClear && "shadow-float",
           "sheet fixed flex flex-col overflow-hidden bg-page",
-          "inset-x-0 bottom-0 mx-auto max-w-xl rounded-t-[34px] pb-[env(safe-area-inset-bottom)]",
-          "max-h-[calc(100dvh-env(safe-area-inset-top)-1rem)]",
+          "inset-x-0 bottom-0 mx-auto max-w-xl rounded-t-[34px] pb-[var(--safe-bottom)]",
+          "max-h-[calc(100dvh-var(--safe-top)-1rem)]",
           "lg:inset-x-auto lg:top-[92px] lg:left-6 lg:mx-0 lg:max-h-[calc(100dvh-196px)] lg:w-[360px] lg:rounded-[30px] lg:border lg:border-line lg:pb-0 lg:shadow-float",
           // Pages and country cards fill the panel's place, small sheets float on it.
           isTab || isClear ? "lg:bottom-[6.5rem]" : "lg:bottom-auto",
           isTab
-            ? "z-30 h-[calc(100dvh-env(safe-area-inset-top)-4.5rem)] lg:h-auto"
+            ? "z-30 h-[calc(100dvh-var(--safe-top)-4.5rem)] lg:h-auto"
             : "z-50",
           className,
         )}

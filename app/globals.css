@@ -1,7 +1,18 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+/* A phone with little room between its bars: a small one, or the site opened
+   inside another app with a post still showing underneath. */
+@custom-variant short {
+  @media not (min-width: 43.75rem) {
+    @container room (height < 600px) {
+      @slot;
+    }
+  }
+}
 
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --ground: #f2f2f7; /* behind the globe */
   --page: #f2f2f7; /* sheets */
   --panel: #ffffff; /* floating controls */
@@ -105,6 +116,13 @@ body {
 /* A text field already shows its caret. */
 input:focus-visible {
   outline: none;
+}
+
+/* What can really be used of the screen; the short variant measures it. */
+.room {
+  container: room / size;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(var(--safe-bottom) * 0.6);
 }
 
 /* Floating chrome. Opaque on purpose: blurring a live WebGL canvas drops frames. */
@@ -266,7 +284,7 @@ a {
 
 /* Pinned bars clear the floating tab bar, until the keyboard takes its place. */
 .above-dock {
-  padding-bottom: calc(env(safe-area-inset-bottom) * 0.6 + 5rem);
+  padding-bottom: calc(var(--safe-bottom) * 0.6 + 5rem);
 }
 @media (min-width: 700px) {
   .above-dock {

@@ -109,7 +109,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Toaster
           position="top-center"
           offset={24}
-          mobileOffset={{ top: "calc(env(safe-area-inset-top) + 12px)" }}
+          mobileOffset={{ top: "calc(var(--safe-top) + 12px)" }}
           toastOptions={{
             classNames: {
               description: "!text-sub",

@@ -56,6 +56,20 @@ function paddingFor(hasSelection: boolean) {
   if (hasSelection) {
     return { top: 116, right: 0, bottom: innerHeight * 0.56, left: 0 };
   }
+  // A short screen keeps its few buttons at the very bottom.
+  if (innerHeight < 700) {
+    // An app's own bar can take a lot off the top: down by as much, same size.
+    const inset =
+      parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue("--safe-top"),
+      ) || 0;
+    return {
+      top: 60 + inset,
+      right: -24,
+      bottom: Math.min(230, innerHeight * 0.38) - inset,
+      left: -24,
+    };
+  }
   // Close enough to run off both sides, with its lower edge behind the board.
   return {
     top: 80,

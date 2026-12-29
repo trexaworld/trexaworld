@@ -95,7 +95,7 @@ export async function signWith(
 
 /** Opens a page in the browser inside a wallet app. */
 export const WALLET_APPS = [
-  { name: "Phantom", base: "https://phantom.app/ul/browse/" },
+  { name: "Phantom", base: "https://phantom.com/ul/browse/" },
   { name: "Solflare", base: "https://solflare.com/ul/v1/browse/" },
 ].map(({ name, base }) => ({
   name,

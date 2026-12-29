@@ -45,7 +45,7 @@ function FloatingDockComponent({
   return (
     <nav
       aria-label="Main"
-      className="dock chrome pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)*0.6+0.75rem)] z-40 flex justify-center px-4 lg:inset-x-auto lg:bottom-6 lg:left-6 lg:w-[360px] lg:px-0"
+      className="dock chrome pointer-events-none fixed inset-x-0 bottom-[calc(var(--safe-bottom)*0.6+0.75rem)] z-40 flex justify-center px-4 lg:inset-x-auto lg:bottom-6 lg:left-6 lg:w-[360px] lg:px-0"
     >
       <div className="surface pointer-events-auto w-full max-w-[26rem] rounded-full p-1">
         <div className="relative grid grid-cols-5">

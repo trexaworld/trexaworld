@@ -28,8 +28,9 @@ function ChatBarComponent({
     <button
       type="button"
       onClick={onOpen}
+      aria-label="Open the world chat"
       className={cn(
-        "press surface pointer-events-auto flex w-full shrink-0 items-center gap-3 rounded-full p-1.5 pr-2 text-left",
+        "press surface pointer-events-auto flex w-full shrink-0 items-center gap-3 rounded-full p-1.5 pr-2 text-left short:w-12 short:p-0.5",
         className,
       )}
     >
@@ -39,7 +40,7 @@ function ChatBarComponent({
           <span className="absolute top-0 right-0 h-3 w-3 rounded-full bg-live ring-2 ring-panel" />
         ) : null}
       </span>
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 short:hidden">
         <span className="flex items-center gap-2 text-[15px] leading-tight font-bold whitespace-nowrap text-ink">
           World chat
           <OnlineCount count={activeUsers} className="text-[13px]" />
@@ -58,7 +59,7 @@ function ChatBarComponent({
           )}
         </span>
       </span>
-      <span className="flex h-10 shrink-0 items-center rounded-full bg-accent px-4 text-[15px] font-semibold text-white">
+      <span className="flex h-10 shrink-0 items-center rounded-full bg-accent px-4 text-[15px] font-semibold text-white short:hidden">
         Join
       </span>
     </button>

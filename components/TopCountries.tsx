@@ -31,39 +31,45 @@ function TopCountriesComponent({
   const topScore = entries[0]?.votes ?? 1;
 
   return (
-    <div className="surface pointer-events-auto shrink-0 rounded-[26px] p-2 lg:bg-transparent! lg:p-0 lg:shadow-none!">
+    <div className="surface pointer-events-auto shrink-0 rounded-[26px] p-2 short:ml-14 short:rounded-full short:p-0 lg:bg-transparent! lg:p-0 lg:shadow-none!">
       <button
         type="button"
         onClick={onOpen}
         aria-label="Open the ranking"
-        className="press block w-full rounded-[22px] text-left"
+        className="press block w-full rounded-[22px] text-left short:relative short:flex short:h-12 short:items-center short:rounded-full short:pr-4 short:pl-1"
       >
-        <span className="flex h-9 items-center justify-between px-3 lg:h-11">
-          <span className="flex items-center text-[17px] font-bold tracking-[-0.02em] text-ink lg:text-[20px]">
+        <span className="flex h-9 items-center justify-between px-3 short:order-last short:h-auto short:shrink-0 short:px-0 lg:h-11">
+          <span className="flex items-center text-[17px] font-bold tracking-[-0.02em] text-ink short:hidden lg:text-[20px]">
             Leaderboard
             <ChevronRight className="h-5 w-5 text-sub" strokeWidth={2.4} />
           </span>
           <span className="text-[13px] text-sub tabular-nums">
-            Winner in <CooldownText endsAt={endsAt} urgentMs={LAST_CALL_MS} />
+            <span className="short:hidden">Winner in </span>
+            <CooldownText endsAt={endsAt} urgentMs={LAST_CALL_MS} />
           </span>
         </span>
         {entries.length === 0 ? (
-          <span className="block px-3 pb-3 text-[15px] text-sub">
-            {isLoading ? "Loading the war" : "A new war just started. Strike first."}
+          <span className="block px-3 pb-3 text-[15px] text-sub short:min-w-0 short:flex-1 short:truncate short:pb-0">
+            {isLoading ? "Loading the war" : (
+              <>
+                <span className="short:hidden">A new war just started. </span>
+                Strike first.
+              </>
+            )}
           </span>
         ) : null}
         {entries.map(({ country, votes, rank }, index) => (
           <span
             key={country.code}
             className={cn(
-              "relative flex h-8 items-center gap-2.5 overflow-hidden rounded-full px-3 text-[15px] leading-none text-ink",
+              "relative flex h-8 items-center gap-2.5 overflow-hidden rounded-full px-3 text-[15px] leading-none text-ink short:min-w-0 short:flex-1",
               index > 2 && "max-lg:hidden",
-              index > 0 && "[@media(max-height:700px)]:hidden",
+              index > 0 && "short:hidden [@media(max-height:700px)]:hidden",
             )}
           >
             <span
               aria-hidden="true"
-              className="absolute inset-y-0.5 left-0 w-full origin-left rounded-full bg-accent/12 transition-transform duration-500 ease-glide"
+              className="absolute inset-y-0.5 short:hidden left-0 w-full origin-left rounded-full bg-accent/12 transition-transform duration-500 ease-glide"
               style={{ transform: `translate3d(${(votes / topScore - 1) * 100}%, 0, 0)` }}
             />
             <span
@@ -87,7 +93,7 @@ function TopCountriesComponent({
       <PastWinners
         winners={winners}
         onOpen={onOpenWinners}
-        className="w-full px-3"
+        className="w-full px-3 short:hidden"
       />
     </div>
   );

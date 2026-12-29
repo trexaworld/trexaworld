@@ -720,57 +720,61 @@ export default function HomePage() {
         onExplore={startMoving}
       />
 
-      <TopHud
-        attacksToday={attacksToday}
-        activeUsers={activeUsers}
-        isDark={isDark}
-        onToggleTheme={toggleTheme}
-        onSearchClick={browse}
-        isPinned={isPinned}
-        onTogglePin={handleTogglePin}
-        coinChange={coinStats?.change24h ?? null}
-        onCoinClick={openCoin}
-      />
-      <WarBar
-        attacks={recentAttacks}
-        attackStream={attackStream}
-        chat={
-          <>
-            {peek}
-            <ChatBar
-              latest={latestChat?.at(-1)}
-              activeUsers={activeUsers}
-              hasNew={hasNewChat}
-              onOpen={openChat}
-              className={peek ? "max-lg:hidden" : undefined}
-            />
-          </>
-        }
-        isLoading={isLoading}
-        nextAttackAt={nextAttackAt}
-        nextComplaintAt={nextComplaintAt}
-        nickname={nickname}
-        home={home}
-        isLocating={locatedCode === undefined}
-        origin={origin}
-        homePoints={(homeCode && scoresByCode[homeCode]) || 0}
-        target={target}
-        top={topCountries}
-        winners={winners}
-        roundEndsAt={roundEndsAt}
-        isHolder={isHolder}
-        isBusy={isBusy}
-        isCovered={selectedCountry !== null || activeTab !== "map"}
-        onShowProfile={openProfile}
-        onPickCountry={pickHome}
-        onShowPlayer={showPlayer}
-        onPickTarget={pickTarget}
-        onAttack={attackCountry}
-        onComplain={complain}
-        onCallBackup={callBackup}
-        onOpenRanking={openRanking}
-        onOpenWinners={openWinners}
-      />
+      <div className="room pointer-events-none fixed inset-0 z-20">
+        <TopHud
+          attacksToday={attacksToday}
+          activeUsers={activeUsers}
+          isDark={isDark}
+          onToggleTheme={toggleTheme}
+          onSearchClick={browse}
+          isPinned={isPinned}
+          onTogglePin={handleTogglePin}
+          coinChange={coinStats?.change24h ?? null}
+          onCoinClick={openCoin}
+        />
+        <WarBar
+          attacks={recentAttacks}
+          attackStream={attackStream}
+          chat={
+            <>
+              {/* Would cover what little of the globe a short screen shows. */}
+              {peek ? <div className="short:hidden">{peek}</div> : null}
+              <ChatBar
+                latest={latestChat?.at(-1)}
+                activeUsers={activeUsers}
+                hasNew={hasNewChat}
+                onOpen={openChat}
+                className={peek ? "max-lg:hidden short:flex" : undefined}
+              />
+            </>
+          }
+          isLoading={isLoading}
+          nextAttackAt={nextAttackAt}
+          nextComplaintAt={nextComplaintAt}
+          nickname={nickname}
+          home={home}
+          isLocating={locatedCode === undefined}
+          origin={origin}
+          homePoints={(homeCode && scoresByCode[homeCode]) || 0}
+          target={target}
+          top={topCountries}
+          winners={winners}
+          roundEndsAt={roundEndsAt}
+          isHolder={isHolder}
+          isBusy={isBusy}
+          isCovered={selectedCountry !== null || activeTab !== "map"}
+          onShowProfile={openProfile}
+          onPickCountry={pickHome}
+          onShowPlayer={showPlayer}
+          onPickTarget={pickTarget}
+          onAttack={attackCountry}
+          onComplain={complain}
+          onCallBackup={callBackup}
+          onOpenRanking={openRanking}
+          onOpenWinners={openWinners}
+          onHolderClick={openHolder}
+        />
+      </div>
       <FloatingDock
         activeTab={activeTab}
         onTabChange={handleTabChange}

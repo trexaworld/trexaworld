@@ -119,7 +119,7 @@ function CountrySearchModalComponent({
       open={open}
       onClose={onClose}
       label="Choose a country"
-      className="h-[calc(100dvh-env(safe-area-inset-top)-1rem)] lg:h-auto"
+      className="h-[calc(100dvh-var(--safe-top)-1rem)] lg:h-auto"
       header={
           <h2 className="pt-1.5 text-[34px] leading-[1.1] font-bold tracking-[-0.028em] lg:text-[28px] text-ink">
             {title}

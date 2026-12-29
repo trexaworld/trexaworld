@@ -35,7 +35,7 @@ function TopHudComponent({
   onCoinClick: () => void;
 }) {
   return (
-    <header className="chrome pointer-events-none fixed inset-x-0 top-0 z-20 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-10 lg:px-6 lg:pt-6">
+    <header className="chrome pointer-events-none fixed inset-x-0 top-0 z-20 px-4 pt-[calc(var(--safe-top)+0.75rem)] pb-10 lg:px-6 lg:pt-6">
       <div aria-hidden="true" className="hud-fade absolute inset-0 -z-10 lg:hidden" />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
         <BrandLogo size={44} className="rounded-[12px]" />

@@ -4,6 +4,7 @@ import { memo, type ReactNode } from "react";
 import { ArrowLeftRight, ChevronDown, Pencil } from "lucide-react";
 
 import { AttackTicker } from "@/components/AttackFeed";
+import { BrandLogo } from "@/components/BrandLogo";
 import { CooldownText } from "@/components/CooldownText";
 import { Flag } from "@/components/Flag";
 import type { ShownPlayer } from "@/components/PlayerSheet";
@@ -12,7 +13,9 @@ import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import type { AttackStream } from "@/lib/attackStream";
+import { COIN_TICKER } from "@/lib/brand";
 import { COMPLAINT_SAVES_SECONDS } from "@/lib/complaints";
+import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import type { RoundWinner } from "@/lib/rounds";
 import { cn, formatCompactNumber } from "@/lib/utils";
 import { ATTACK_POINTS, type Attack } from "@/lib/war";
@@ -36,10 +39,10 @@ function ProfileButton({
       type="button"
       onClick={onClick}
       aria-label={action}
-      className="press surface pointer-events-auto flex h-[50px] min-w-0 flex-1 items-center gap-2 rounded-full pr-1.5 pl-4 text-left lg:bg-fill! lg:shadow-none!"
+      className="press surface pointer-events-auto flex h-[50px] min-w-0 flex-1 items-center gap-2 rounded-full pr-1.5 pl-4 text-left short:h-11 short:pr-1 lg:bg-fill! lg:shadow-none!"
     >
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[12px] leading-tight text-sub">
+        <span className="block truncate text-[12px] leading-tight text-sub short:hidden">
           {label}
         </span>
         <span className="block truncate text-[15px] leading-tight font-semibold text-ink">
@@ -95,6 +98,7 @@ function WarBarComponent({
   onCallBackup,
   onOpenRanking,
   onOpenWinners,
+  onHolderClick,
 }: {
   attacks: readonly Attack[];
   attackStream: AttackStream;
@@ -129,12 +133,13 @@ function WarBarComponent({
   onCallBackup: () => void;
   onOpenRanking: () => void;
   onOpenWinners: () => void;
+  onHolderClick: () => void;
 }) {
   return (
     <section
       aria-label="War"
       className={cn(
-        "chrome pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)*0.6+5.25rem)] z-10 mx-auto flex max-w-[26rem] flex-col gap-2 px-4",
+        "chrome pointer-events-none fixed inset-x-0 bottom-[calc(var(--safe-bottom)*0.6+5.25rem)] z-10 mx-auto flex max-w-[26rem] flex-col gap-2 px-4",
         "lg:top-[92px] lg:right-auto lg:bottom-[6.5rem] lg:left-6 lg:mx-0 lg:w-[360px] lg:max-w-none lg:px-0",
         // Not just see-through: unseen buttons would still take the taps.
         isCovered && "invisible opacity-0",
@@ -144,7 +149,7 @@ function WarBarComponent({
         aria-hidden="true"
         className="war-fade absolute -inset-x-[50vw] -top-8 -bottom-40 -z-10 lg:hidden"
       />
-      <div className="lg:relative lg:order-last">{chat}</div>
+      <div className="short:absolute short:top-0 short:left-4 lg:relative lg:order-last">{chat}</div>
       <div className="flex min-h-0 flex-col gap-2 lg:flex-1 lg:rounded-[30px] lg:bg-panel lg:p-2 lg:shadow-(--float)">
         <TopCountries
           entries={top}
@@ -154,7 +159,7 @@ function WarBarComponent({
           onOpen={onOpenRanking}
           onOpenWinners={onOpenWinners}
         />
-        <div className="h-[42px] shrink-0 px-3 max-lg:[@media(max-height:640px)]:hidden lg:h-auto lg:min-h-0 lg:flex-1 lg:border-t lg:border-line lg:pt-2">
+        <div className="h-[42px] shrink-0 px-3 short:hidden max-lg:[@media(max-height:640px)]:hidden lg:h-auto lg:min-h-0 lg:flex-1 lg:border-t lg:border-line lg:pt-2">
           <AttackTicker
             attacks={attacks}
             winners={winners}
@@ -167,12 +172,23 @@ function WarBarComponent({
           // The countdown stays where the button was, and pressing it does
           // nothing: whoever wants to attack must never land somewhere else.
           <div className="surface pointer-events-auto flex h-14 shrink-0 items-center gap-2 rounded-full pr-2 pl-5 max-[350px]:pl-4 lg:bg-fill! lg:shadow-none!">
-            <span className="min-w-0 flex-1 truncate text-[17px] text-sub tabular-nums max-[350px]:text-[15px]">
+            <span className="min-w-0 flex-1 truncate text-[13px] leading-tight text-sub tabular-nums">
               Attack in{" "}
-              <span className="font-bold text-ink">
+              <span className="block text-[19px] leading-tight font-bold text-ink">
                 <CooldownText endsAt={nextAttackAt} />
               </span>
             </span>
+            {isHolder ? null : (
+              <button
+                type="button"
+                onClick={onHolderClick}
+                aria-label={`Hold $${HOLDER_MIN_USD} of ${COIN_TICKER} and attack every ${HOLDER_COOLDOWN_SECONDS} seconds`}
+                className="press flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-fill pr-3 pl-1 text-[15px] font-semibold text-ink tabular-nums max-[350px]:pr-1"
+              >
+                <BrandLogo size={32} className="rounded-full" />
+                <span className="max-[350px]:hidden">{HOLDER_COOLDOWN_SECONDS}s</span>
+              </button>
+            )}
             {nextComplaintAt || isHolder ? (
               <button
                 type="button"
@@ -181,8 +197,14 @@ function WarBarComponent({
                 className="press flex h-10 shrink-0 items-center gap-2 rounded-full bg-ink px-4 text-[15px] font-semibold text-panel"
               >
                 <XLogo className="h-4 w-4" />
-                <span className="max-[350px]:hidden">Call for backup</span>
-                <span className="min-[351px]:hidden">Backup</span>
+                {isHolder ? (
+                  <>
+                    <span className="max-[350px]:hidden">Call for backup</span>
+                    <span className="min-[351px]:hidden">Backup</span>
+                  </>
+                ) : (
+                  "Backup"
+                )}
               </button>
             ) : (
               <button
@@ -254,7 +276,12 @@ function WarBarComponent({
               icon={<Pencil className="h-4 w-4" strokeWidth={2.4} />}
               onClick={onShowProfile}
             >
-              {nickname ?? "Pick one"}
+              {nickname ?? (
+                <>
+                  <span className="short:hidden">Pick one</span>
+                  <span className="hidden short:inline">Nickname</span>
+                </>
+              )}
             </ProfileButton>
             <ProfileButton
               label={origin ? `You are in ${origin.name}` : "You fight for"}
