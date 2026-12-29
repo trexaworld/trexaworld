@@ -22,11 +22,24 @@ export function refuse(status: number, error: string, extra = {}) {
 export function locateVisitor(request: NextRequest) {
   // Only a local preview may pretend; on Vercel the connection decides.
   const pretend = process.env.VERCEL ? undefined : process.env.LOCAL_COUNTRY;
-  const { headers } = request;
-  const located = isBehindCloudflare(headers)
+  return getCountryByIso2(readLocation(request) ?? pretend ?? "");
+}
+
+function readLocation({ headers }: NextRequest) {
+  return isBehindCloudflare(headers)
     ? headers.get("cf-ipcountry")
     : headers.get("x-vercel-ip-country");
-  return getCountryByIso2(located ?? pretend ?? "");
+}
+
+export const HIDDEN_LOCATION = "Your connection hides where you are. Turn off Tor or your proxy to play.";
+
+/**
+ * Tor ("T1") and networks nobody can place ("XX"): there one person gets a new
+ * address whenever they like, so one connection, one nickname means nothing.
+ */
+export function isHiding(request: NextRequest): boolean {
+  if (!process.env.VERCEL) return false;
+  return ["", "T1", "XX"].includes(readLocation(request)?.trim().toUpperCase() ?? "");
 }
 
 /**
@@ -39,6 +52,7 @@ export async function identifyPlayer(
   game: "war" | "complaint",
   countryCode: string,
 ) {
+  if (isHiding(request)) return refuse(403, HIDDEN_LOCATION);
   const located = locateVisitor(request)?.code ?? null;
   const [identity, player] = await Promise.all([
     detectNetworkIdentity(request),

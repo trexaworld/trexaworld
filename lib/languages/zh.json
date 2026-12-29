@@ -386,6 +386,7 @@
   "Your whole network is at it. Wait for the next round.": "你整个网络都在攻击。等下一轮吧。",
   "One nickname per connection. Another one is playing on yours.": "每个网络只能用一个昵称。你的网络上已有另一个在玩。",
   "Too many players from one place. Bots are not allowed.": "同一地点的玩家太多。禁止使用机器人。",
+  "Your connection hides where you are. Turn off Tor or your proxy to play.": "你的网络隐藏了所在位置。请关闭 Tor 或代理后再玩。",
   "Bots are banned": "禁止使用机器人",
   "One person, one nickname, one connection. Attack with your own hands.": "一个人、一个昵称、一个网络。请亲手攻击。",
   "{n} hour won|{n} hours won": "赢得 {n} 小时",

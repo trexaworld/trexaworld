@@ -5,7 +5,7 @@ import { checkChatName } from "@/lib/chatFilter";
 import { mayJoin } from "@/lib/connection";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { isHolder } from "@/lib/holderStore";
-import { locateVisitor } from "@/lib/player";
+import { HIDDEN_LOCATION, isHiding, locateVisitor } from "@/lib/player";
 import { claimNickname, getOtherNames, getPlayer, nicknameKey } from "@/lib/nicknameStore";
 import {
   createVisitorToken,
@@ -71,6 +71,8 @@ export async function POST(request: NextRequest) {
   if (nicknameKey(name).length < 2) {
     return fail(422, "That nickname won't work. Try another.");
   }
+
+  if (isHiding(request)) return fail(403, HIDDEN_LOCATION);
 
   const token = readVisitorToken(request) ?? createVisitorToken();
   const { voterKey, areaKey } = await detectNetworkIdentity(request);

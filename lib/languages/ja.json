@@ -386,6 +386,7 @@
   "Your whole network is at it. Wait for the next round.": "回線全体で攻撃中です。次の回を待ってください。",
   "One nickname per connection. Another one is playing on yours.": "1つの回線につきニックネームは1つ。この回線では別の人がプレイ中です。",
   "Too many players from one place. Bots are not allowed.": "同じ場所からのプレイヤーが多すぎます。ボットは禁止です。",
+  "Your connection hides where you are. Turn off Tor or your proxy to play.": "接続元の場所が隠されています。プレイするにはTorやプロキシをオフにしてください。",
   "Bots are banned": "ボットは禁止です",
   "One person, one nickname, one connection. Attack with your own hands.": "1人につき、ニックネームも回線も1つ。自分の手で攻撃しましょう。",
   "{n} hour won|{n} hours won": "{n}時間勝利",

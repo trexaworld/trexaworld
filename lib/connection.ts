@@ -101,7 +101,7 @@ async function countIn(group: string, member: string): Promise<number> {
 /** "TragDate12" and "TragD760" are likely the same somebody. */
 function getSeries(name: string): string | null {
   const letters = name.toLowerCase().match(/^\p{L}{4}/u)?.[0];
-  return letters && /\d{2}/.test(name) ? letters : null;
+  return letters && /\d/.test(name) ? letters : null;
 }
 
 /**
