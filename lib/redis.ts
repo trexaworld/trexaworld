@@ -180,6 +180,23 @@ export const safeCache = {
     return memorySetNx(key, value, safeTtl);
   },
 
+  /** Whoever asks first keeps the key until it expires. Says who has it. */
+  async claim(key: string, value: string, ttlSeconds: number): Promise<string> {
+    const redis = getRedisClient();
+    if (redis) {
+      try {
+        const isMine = await redis.set(key, value, { ex: ttlSeconds, nx: true });
+        if (isMine === "OK") return value;
+        // Gone in between: it was about to expire anyway.
+        return (await redis.get<string>(key)) ?? value;
+      } catch {
+        // Unreachable: this server's own memory has to do.
+      }
+    }
+    if (memorySetNx(key, value, ttlSeconds)) return value;
+    return memoryGet(key) ?? value;
+  },
+
   async del(key: string): Promise<boolean> {
     memoryDel(key);
 
