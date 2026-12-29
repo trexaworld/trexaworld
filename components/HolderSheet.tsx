@@ -20,7 +20,7 @@ import {
   type Ticket,
 } from "@/lib/holder";
 import { formatCompactNumber } from "@/lib/utils";
-import { WALLET_APPS } from "@/lib/wallets";
+import { lastUsedFirst, rememberWallet, WALLET_APPS } from "@/lib/wallets";
 
 /** A ticket lasts 15 minutes, so there is always a good one on screen. */
 const NEW_TICKET_MS = 10 * 60_000;
@@ -218,12 +218,15 @@ function HolderSheetComponent({
             ) : (
               <>
                 {isPhone && link ? (
-                  WALLET_APPS.map(({ name, linkTo }, index) => (
+                  lastUsedFirst(WALLET_APPS).map(({ name, linkTo }) => (
                     <a
                       key={name}
                       href={linkTo(link)}
-                      onClick={() => setIsElsewhere(true)}
-                      className={index === 0 ? PRIMARY : SECONDARY}
+                      onClick={() => {
+                        rememberWallet(name);
+                        setIsElsewhere(true);
+                      }}
+                      className={SECONDARY}
                     >
                       Open in {name}
                     </a>

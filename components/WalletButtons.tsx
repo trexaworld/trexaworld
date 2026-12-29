@@ -3,7 +3,15 @@
 import { useState, useSyncExternalStore } from "react";
 
 import { type Holding, type Ticket } from "@/lib/holder";
-import { getNoWallets, getWallets, onWallets, signWith, type Wallet } from "@/lib/wallets";
+import {
+  getNoWallets,
+  getWallets,
+  lastUsedFirst,
+  onWallets,
+  rememberWallet,
+  signWith,
+  type Wallet,
+} from "@/lib/wallets";
 
 export const PRIMARY =
   "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-accent px-5 text-[17px] font-semibold text-white hover:bg-accent-hover disabled:bg-fill-strong disabled:text-sub";
@@ -51,6 +59,7 @@ export function WalletButtons({
     setError(null);
     const proof = await signWith(wallet, ticket.message).catch(() => null);
     if (proof) {
+      rememberWallet(wallet.name);
       const answer = await callHolder<{ holding: Holding }>("PUT", {
         ticket: ticket.ticket,
         ...proof,
@@ -70,13 +79,13 @@ export function WalletButtons({
           {error}
         </p>
       ) : null}
-      {wallets.map((wallet, index) => (
+      {lastUsedFirst(wallets).map((wallet) => (
         <button
           key={wallet.name}
           type="button"
           disabled={!ticket || busyWith !== null}
           onClick={() => handleClick(wallet)}
-          className={index === 0 ? PRIMARY : SECONDARY}
+          className={wallets.length === 1 ? PRIMARY : SECONDARY}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- a data: image from the wallet */}
           <img src={wallet.icon} alt="" className="h-6 w-6 rounded-md" />

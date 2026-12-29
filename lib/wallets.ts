@@ -93,6 +93,31 @@ export async function signWith(
   };
 }
 
+const LAST_USED_KEY = "ms_wallet_v1";
+
+export function rememberWallet(name: string) {
+  try {
+    window.localStorage.setItem(LAST_USED_KEY, name);
+  } catch {
+    // Private mode: the order just stays as it was.
+  }
+}
+
+/** The wallet they used last comes first, the others keep their order. */
+export function lastUsedFirst<T extends { name: string }>(
+  wallets: readonly T[],
+): readonly T[] {
+  let last: string | null = null;
+  try {
+    last = window.localStorage.getItem(LAST_USED_KEY);
+  } catch {
+    // Storage blocked.
+  }
+  return [...wallets].sort(
+    (a, b) => Number(b.name === last) - Number(a.name === last),
+  );
+}
+
 /** Opens a page in the browser inside a wallet app. */
 export const WALLET_APPS = [
   { name: "Phantom", base: "https://phantom.com/ul/browse/" },
