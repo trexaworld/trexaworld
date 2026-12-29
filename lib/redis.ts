@@ -5,8 +5,7 @@ import { getServerEnv } from "@/lib/env";
 
 export const COUNTRIES_CACHE_KEY = "world-throne:countries:snapshot:v1";
 
-const MAX_MEMORY_CACHE_ENTRIES = 5_000;
-const CLAIM_MEMORY_SECONDS = 60;
+const MAX_MEMORY_CACHE_ENTRIES = 1_000;
 
 interface MemoryCacheEntry {
   value: string;
@@ -179,59 +178,6 @@ export const safeCache = {
     }
 
     return memorySetNx(key, value, safeTtl);
-  },
-
-  /**
-   * Whoever asks first keeps the key until it expires. Says who has it, and
-   * whether that was decided just now.
-   */
-  async claim(
-    key: string,
-    value: string,
-    ttlSeconds: number,
-  ): Promise<{ holder: string; isNew: boolean }> {
-    // Known here already: somebody hammering the site costs no request.
-    const known = memoryGet(key);
-    if (known !== null) return { holder: known, isNew: false };
-    const redis = getRedisClient();
-    if (redis) {
-      try {
-        const isMine = await redis.set(key, value, { ex: ttlSeconds, nx: true });
-        const holder =
-          isMine === "OK" ? value : ((await redis.get<string>(key)) ?? value);
-        memorySet(key, holder, CLAIM_MEMORY_SECONDS);
-        return { holder, isNew: isMine === "OK" };
-      } catch {
-        // Unreachable: this server's own memory has to do.
-      }
-    }
-    memorySet(key, value, ttlSeconds);
-    return { holder: value, isNew: true };
-  },
-
-  /** Takes a claimed key away from whoever had it. */
-  async reclaim(key: string, value: string, ttlSeconds: number): Promise<void> {
-    memorySet(key, value, CLAIM_MEMORY_SECONDS);
-    const redis = getRedisClient();
-    if (!redis) return memorySet(key, value, ttlSeconds);
-    await redis.set(key, value, { ex: ttlSeconds }).catch(() => undefined);
-  },
-
-  /** How often this was called for the key since it last expired. */
-  async count(key: string, ttlSeconds: number): Promise<number> {
-    const redis = getRedisClient();
-    if (redis) {
-      try {
-        const total = await redis.incr(key);
-        if (total === 1) await redis.expire(key, ttlSeconds);
-        return total;
-      } catch {
-        // Unreachable: this server's own memory has to do.
-      }
-    }
-    const total = Number(memoryGet(key) ?? 0) + 1;
-    memorySet(key, String(total), ttlSeconds);
-    return total;
   },
 
   async del(key: string): Promise<boolean> {

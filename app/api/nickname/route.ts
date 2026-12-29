@@ -2,11 +2,11 @@ import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
 import { checkChatName } from "@/lib/chatFilter";
+import { mayJoin } from "@/lib/connection";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { isHolder } from "@/lib/holderStore";
 import { locateVisitor } from "@/lib/player";
 import { claimNickname, getOtherNames, getPlayer, nicknameKey } from "@/lib/nicknameStore";
-import { safeCache } from "@/lib/redis";
 import {
   createVisitorToken,
   hashVisitorToken,
@@ -16,8 +16,6 @@ import {
 
 const NO_STORE = { "Cache-Control": "no-store" };
 const bodySchema = z.object({ name: z.string().max(100) });
-
-const MAX_NEW_PER_AREA_PER_HOUR = 12;
 
 const CLAIM_ERRORS = {
   taken: [409, "Someone already has that nickname."],
@@ -79,7 +77,7 @@ export async function POST(request: NextRequest) {
   // Only somebody new counts: changing a nickname is free.
   if (
     !readVisitorToken(request) &&
-    (await safeCache.count(`new:${areaKey}`, 60 * 60)) > MAX_NEW_PER_AREA_PER_HOUR
+    !(await mayJoin(areaKey, hashVisitorToken(token)).catch(() => false))
   ) {
     return fail(...CLAIM_ERRORS.limit);
   }
