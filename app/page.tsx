@@ -27,12 +27,14 @@ import { useComplaintPeek } from "@/hooks/useComplaintPeek";
 import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
+import { useAwayNews, type AwayNews } from "@/hooks/useAwayNews";
 import { useReadyAlert } from "@/hooks/useReadyAlert";
 import { useTheme } from "@/hooks/useTheme";
 import { useWinnerNews } from "@/hooks/useWinnerNews";
 import { useVoteWorld, type RankedCountryItem } from "@/hooks/useVoteWorld";
 import { NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { X_HANDLE } from "@/lib/brand";
+import { recordAttack } from "@/lib/career";
 import {
   complaintSlug,
   getComplaintReason,
@@ -509,14 +511,17 @@ export default function HomePage() {
         // Still the target when the minute is over.
         setAim(target);
         setSelectedCountry(null);
+        const promotion = recordAttack();
         toast(t("Direct hit on {country}", { country: target.name }), {
           icon: <Flag country={target} />,
-          description: t("+{points} for {country}, −1 for {target}", {
-            points: ATTACK_POINTS,
-            country: home.name,
-            target: target.name,
-          }),
-          duration: 3_000,
+          description: promotion
+            ? t("You are now {rank}", { rank: t(promotion.title) })
+            : t("+{points} for {country}, −1 for {target}", {
+                points: ATTACK_POINTS,
+                country: home.name,
+                target: target.name,
+              }),
+          duration: promotion ? 5_000 : 3_000,
         });
       };
       await launch();
@@ -537,6 +542,16 @@ export default function HomePage() {
     const code = codes.find((entry) => entry !== home.code && entry !== originCode);
     return (code && getCountryByCode(code)) || null;
   }, [home, originCode, rankedCountries, recentAttacks, winners]);
+  /** The last few that hit this side, to hit back. */
+  const hitBy = useMemo(() => {
+    const codes = recentAttacks
+      .filter(({ targetCode }) => targetCode === home?.code)
+      .map(({ countryCode }) => countryCode)
+      .filter((code) => code !== originCode);
+    return [...new Set(codes)]
+      .slice(0, 3)
+      .flatMap((code) => getCountryByCode(code) ?? []);
+  }, [home, originCode, recentAttacks]);
   const canAttack = (country: CountryDefinition | null) =>
     country !== null && country.code !== homeCode && country.code !== originCode;
   // The first suggestion stays: the button must never swap countries under a
@@ -544,6 +559,31 @@ export default function HomePage() {
   const [suggested, setSuggested] = useState<CountryDefinition | null>(null);
   if (enemy && !canAttack(suggested)) setSuggested(enemy);
   const target = canAttack(aim) ? aim : canAttack(suggested) ? suggested : enemy;
+
+  const homeRank = (homeCode && rankByCode[homeCode]) || 0;
+  const showAwayNews = useCallback(
+    ({ hits, hoursWon }: AwayNews) => {
+      // Already back in the fight: the button could do nothing.
+      if (!home || nextAttackAt) return;
+      const revenge = hitBy[0] ?? target;
+      toast(t("While you were away"), {
+        icon: <Flag country={home} />,
+        description: [
+          hoursWon > 0 && t("Won {n} hour|Won {n} hours", { n: hoursWon }),
+          hits > 0 && t("Hit {n} time|Hit {n} times", { n: hits }),
+          homeRank > 0 && t("Rank #{rank}", { rank: String(homeRank) }),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        duration: 8_000,
+        action: revenge
+          ? { label: t("Attack"), onClick: () => void attackCountry(revenge) }
+          : undefined,
+      });
+    },
+    [attackCountry, hitBy, home, homeRank, nextAttackAt, t, target],
+  );
+  useAwayNews(home, war, winners, isLoading, showAwayNews);
 
   // -- complaints, which have nothing to do with the war
 
@@ -944,6 +984,7 @@ export default function HomePage() {
           scoresByCode={scoresByCode}
           hereCode={search.mode === "target" ? null : (located?.code ?? null)}
           leadersFirst={search.mode === "target"}
+          hitBy={search.mode === "target" ? hitBy : undefined}
           onSelectCountry={handleSearched}
         />
       ) : null}

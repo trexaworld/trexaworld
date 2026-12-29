@@ -389,5 +389,22 @@
   "{hours}h": "{hours} sa",
   "{days}d": "{days} g",
   "The Global Complaint Department": "Küresel Şikayet Dairesi",
-  "Countries are at war. Pick yours, attack another, win the hour. Then complain about Anthropic and get officially ignored.": "Ülkeler savaşta. Kendininkini seç, başkasına saldır, saati kazan. Sonra Anthropic’ten şikayet et ve resmen görmezden gelin."
+  "Countries are at war. Pick yours, attack another, win the hour. Then complain about Anthropic and get officially ignored.": "Ülkeler savaşta. Kendininkini seç, başkasına saldır, saati kazan. Sonra Anthropic’ten şikayet et ve resmen görmezden gelin.",
+  "Hit you last": "Az önce sana vuranlar",
+  "point|points": "puan",
+  "You are now {rank}": "Yeni rütben: {rank}",
+  "While you were away": "Sen yokken",
+  "Won {n} hour|Won {n} hours": "{n} saat kazandı",
+  "Hit {n} time|Hit {n} times": "{n} darbe aldı",
+  "Attack": "Saldır",
+  "{n} day in a row|{n} days in a row": "{n} gün üst üste",
+  "{n} to go": "{n} kaldı",
+  "Top attackers": "En çok saldıranlar",
+  "Recruit": "Acemi",
+  "Private": "Er",
+  "Corporal": "Onbaşı",
+  "Sergeant": "Çavuş",
+  "Captain": "Yüzbaşı",
+  "Colonel": "Albay",
+  "General": "General"
 }

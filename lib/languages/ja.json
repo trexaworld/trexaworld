@@ -389,5 +389,22 @@
   "{hours}h": "{hours}時間",
   "{days}d": "{days}日",
   "The Global Complaint Department": "世界苦情局",
-  "Countries are at war. Pick yours, attack another, win the hour. Then complain about Anthropic and get officially ignored.": "国どうしが戦争中。国を選び、他国を攻撃し、1時間を制そう。そしてAnthropicに苦情を出し、公式に無視されよう。"
+  "Countries are at war. Pick yours, attack another, win the hour. Then complain about Anthropic and get officially ignored.": "国どうしが戦争中。国を選び、他国を攻撃し、1時間を制そう。そしてAnthropicに苦情を出し、公式に無視されよう。",
+  "Hit you last": "さっき攻撃してきた国",
+  "point|points": "ポイント",
+  "You are now {rank}": "新しい階級：{rank}",
+  "While you were away": "留守の間に",
+  "Won {n} hour|Won {n} hours": "{n}時間勝利",
+  "Hit {n} time|Hit {n} times": "被弾{n}回",
+  "Attack": "攻撃",
+  "{n} day in a row|{n} days in a row": "{n}日連続",
+  "{n} to go": "あと{n}",
+  "Top attackers": "最多攻撃者",
+  "Recruit": "新兵",
+  "Private": "二等兵",
+  "Corporal": "伍長",
+  "Sergeant": "軍曹",
+  "Captain": "大尉",
+  "Colonel": "大佐",
+  "General": "将軍"
 }

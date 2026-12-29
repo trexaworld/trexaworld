@@ -389,5 +389,22 @@
   "{hours}h": "{hours} h",
   "{days}d": "{days} j",
   "The Global Complaint Department": "Le Bureau mondial des plaintes",
-  "Countries are at war. Pick yours, attack another, win the hour. Then complain about Anthropic and get officially ignored.": "Les pays sont en guerre. Choisis le tien, attaques-en un autre, gagne l’heure. Puis plains-toi d’Anthropic et fais-toi officiellement ignorer."
+  "Countries are at war. Pick yours, attack another, win the hour. Then complain about Anthropic and get officially ignored.": "Les pays sont en guerre. Choisis le tien, attaques-en un autre, gagne l’heure. Puis plains-toi d’Anthropic et fais-toi officiellement ignorer.",
+  "Hit you last": "T’ont frappé en dernier",
+  "point|points": "point|points",
+  "You are now {rank}": "Nouveau grade : {rank}",
+  "While you were away": "Pendant ton absence",
+  "Won {n} hour|Won {n} hours": "{n} heure gagnée|{n} heures gagnées",
+  "Hit {n} time|Hit {n} times": "Frappé {n} fois",
+  "Attack": "Attaquer",
+  "{n} day in a row|{n} days in a row": "{n} jour de suite|{n} jours de suite",
+  "{n} to go": "encore {n}",
+  "Top attackers": "Top attaquants",
+  "Recruit": "Recrue",
+  "Private": "Soldat",
+  "Corporal": "Caporal",
+  "Sergeant": "Sergent",
+  "Captain": "Capitaine",
+  "Colonel": "Colonel",
+  "General": "Général"
 }

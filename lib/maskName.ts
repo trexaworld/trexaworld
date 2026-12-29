@@ -3,6 +3,9 @@ import {
   EXACT,
   EXACT_STARTS,
   FINE,
+  HATE_ANYWHERE,
+  HATE_PHRASES,
+  HATE_WORDS,
   NAME_ANYWHERE,
   NAME_WORDS,
   PHRASES,
@@ -68,14 +71,21 @@ const NAME_NET = makeNet(
 );
 const IS_FINE = new RegExp(`^(?:${oneOf(FINE)})`, "u");
 const EXACT_WORDS = new Set(EXACT);
-const PHRASE_NET = new RegExp(
-  `(?<= )(?:${PHRASES.map((phrase) => {
-    const isOpen = phrase.endsWith("*");
-    const words = foldAll(isOpen ? phrase.slice(0, -1) : phrase).split(" ");
-    return words.map(stretchy).join(" ") + (isOpen ? "[^ ]*" : "");
-  }).join("|")})(?= )`,
-  "gu",
-);
+const makePhraseNet = (phrases: readonly string[]) =>
+  new RegExp(
+    `(?<= )(?:${phrases
+      .map((phrase) => {
+        const isOpen = phrase.endsWith("*");
+        const words = foldAll(isOpen ? phrase.slice(0, -1) : phrase).split(" ");
+        return words.map(stretchy).join(" ") + (isOpen ? "[^ ]*" : "");
+      })
+      .join("|")})(?= )`,
+    "gu",
+  );
+const PHRASE_NET = makePhraseNet(PHRASES);
+const HATE_WORD = new RegExp(`^(?:${oneOf(HATE_WORDS)})s?$`, "u");
+const HATE_INSIDE = new RegExp(oneOf(HATE_ANYWHERE), "u");
+const HATE_PHRASE = new RegExp(makePhraseNet(HATE_PHRASES).source, "u");
 
 interface Token {
   /** Where each folded letter sits in the text. */
@@ -220,4 +230,19 @@ export function maskText(text: string): string {
 
 export function isRudeName(name: string): boolean {
   return findInName(Array.from(name.normalize("NFC"))).length > 0;
+}
+
+/** Hate or a threat, in any of the site's languages: refused, not starred out. */
+export function isHateful(text: string): boolean {
+  // "k.i.l.l yourself": spelled out letters are one word again.
+  const plain = text
+    .normalize("NFC")
+    .replace(/(?<!\p{L})(?:\p{L}[\s.\-_*]+){2,}\p{L}(?!\p{L})/gu, (run) =>
+      run.replace(/[\s.\-_*]/g, ""),
+    );
+  const words = tokenize(Array.from(plain)).map(({ letters }) => letters);
+  return (
+    words.some((word) => HATE_WORD.test(word) || HATE_INSIDE.test(word)) ||
+    HATE_PHRASE.test(` ${words.join(" ")} `)
+  );
 }

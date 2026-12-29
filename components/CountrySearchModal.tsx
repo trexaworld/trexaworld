@@ -7,7 +7,7 @@ import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { Sheet, SheetBody } from "@/components/Sheet";
 import { COUNTRIES, englishName, type CountryDefinition } from "@/data/countries";
-import { foldText, formatCompactNumber } from "@/lib/utils";
+import { foldText } from "@/lib/utils";
 
 const LEADERS_SHOWN = 5;
 const indexIn = (language: string) =>
@@ -42,7 +42,7 @@ function CountryRow({
         </span>
         {score > 0 ? (
           <span className="text-[15px] text-sub tabular-nums">
-            {formatCompactNumber(score)} {score === 1 ? "point" : "points"}
+            {t("{n} point|{n} points", { n: score })}
           </span>
         ) : null}
       </button>
@@ -57,6 +57,7 @@ function CountrySearchModalComponent({
   scoresByCode,
   hereCode,
   leadersFirst,
+  hitBy = [],
   onSelectCountry,
 }: {
   open: boolean;
@@ -67,6 +68,8 @@ function CountrySearchModalComponent({
   hereCode: string | null;
   /** Puts whoever has points on top, the best targets there are. */
   leadersFirst: boolean;
+  /** Whoever hit the visitor's country last, to hit back; above everybody. */
+  hitBy?: readonly CountryDefinition[];
   onSelectCountry: (country: CountryDefinition) => void;
 }) {
   const t = useT();
@@ -101,10 +104,11 @@ function CountrySearchModalComponent({
   };
 
   // Only until they start looking for somebody else.
+  const avengeable = query.trim() ? [] : hitBy;
   const leaders =
     leadersFirst && !query.trim()
       ? results
-          .filter(({ code }) => (scoresByCode[code] ?? 0) > 0)
+          .filter((country) => (scoresByCode[country.code] ?? 0) > 0 && !hitBy.includes(country))
           .sort((a, b) => (scoresByCode[b.code] ?? 0) - (scoresByCode[a.code] ?? 0))
           .slice(0, LEADERS_SHOWN)
       : [];
@@ -155,12 +159,20 @@ function CountrySearchModalComponent({
           </p>
         ) : (
           <>
+            {avengeable.length > 0 ? (
+              <>
+                <h3 className="px-4 pt-1 pb-1.5 text-[13px] text-sub">{t("Hit you last")}</h3>
+                <ul className="group-list mb-5">{avengeable.map(renderRow)}</ul>
+              </>
+            ) : null}
             {leaders.length > 0 ? (
               <>
                 <h3 className="px-4 pt-1 pb-1.5 text-[13px] text-sub">{t("Winning now")}</h3>
                 <ul className="group-list mb-5">{leaders.map(renderRow)}</ul>
-                <h3 className="px-4 pb-1.5 text-[13px] text-sub">{t("Every country")}</h3>
               </>
+            ) : null}
+            {avengeable.length > 0 || leaders.length > 0 ? (
+              <h3 className="px-4 pb-1.5 text-[13px] text-sub">{t("Every country")}</h3>
             ) : null}
             <ul className="group-list">{results.map(renderRow)}</ul>
           </>

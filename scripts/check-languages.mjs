@@ -31,6 +31,7 @@ const LISTED = {
   "components/InstallSheet.tsx": /^text$/,
   "components/LeaderboardDrawer.tsx": /^label$/,
   "app/page.tsx": /^(browse|home|target|complaint)$/,
+  "lib/career.ts": /^title$/,
   "lib/complaints.ts": /^(label|feed|certificate)$/,
 };
 for (const file of files) {

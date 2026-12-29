@@ -389,5 +389,22 @@
   "{hours}h": "{hours} ч",
   "{days}d": "{days} д",
   "The Global Complaint Department": "Всемирный отдел жалоб",
-  "Countries are at war. Pick yours, attack another, win the hour. Then complain about Anthropic and get officially ignored.": "Страны воюют. Выбери свою, атакуй другую, выиграй час. А потом пожалуйся на Anthropic и будь официально проигнорирован."
+  "Countries are at war. Pick yours, attack another, win the hour. Then complain about Anthropic and get officially ignored.": "Страны воюют. Выбери свою, атакуй другую, выиграй час. А потом пожалуйся на Anthropic и будь официально проигнорирован.",
+  "Hit you last": "Последние удары по тебе",
+  "point|points": "очко|очка|очков",
+  "You are now {rank}": "Новое звание: {rank}",
+  "While you were away": "Пока тебя не было",
+  "Won {n} hour|Won {n} hours": "Выигран {n} час|Выиграно {n} часа|Выиграно {n} часов",
+  "Hit {n} time|Hit {n} times": "{n} удар|{n} удара|{n} ударов",
+  "Attack": "В атаку",
+  "{n} day in a row|{n} days in a row": "{n} день подряд|{n} дня подряд|{n} дней подряд",
+  "{n} to go": "ещё {n}",
+  "Top attackers": "Лучшие бойцы",
+  "Recruit": "Новобранец",
+  "Private": "Рядовой",
+  "Corporal": "Капрал",
+  "Sergeant": "Сержант",
+  "Captain": "Капитан",
+  "Colonel": "Полковник",
+  "General": "Генерал"
 }

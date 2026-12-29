@@ -1874,6 +1874,18 @@ const ENGLISH_NAMES = new Map(COUNTRIES.map(({ code, name }) => [code, name]));
 /** So a search finds a country by its English name too. */
 export const englishName = (code: string) => ENGLISH_NAMES.get(code) ?? "";
 
+/** The two the browser has no name for. */
+const UNLISTED_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  CYN: {
+    de: "Nordzypern", es: "Chipre del Norte", pt: "Chipre do Norte", fr: "Chypre du Nord",
+    ru: "Северный Кипр", tr: "Kuzey Kıbrıs", zh: "北塞浦路斯", ja: "北キプロス", ko: "북키프로스",
+  },
+  SOL: {
+    es: "Somalilandia", pt: "Somalilândia", ru: "Сомалиленд", zh: "索马里兰",
+    ja: "ソマリランド", ko: "소말릴란드",
+  },
+};
+
 /** The browser knows every country in every language. For the whole visit. */
 export function nameCountriesIn(language: string) {
   if (language === "en") return;
@@ -1888,6 +1900,10 @@ export function nameCountriesIn(language: string) {
     } catch {
       // Not a region the browser knows: the English name stays.
     }
+  }
+  for (const [code, unlisted] of Object.entries(UNLISTED_NAMES)) {
+    const country = COUNTRIES_BY_CODE[code];
+    if (country) country.name = unlisted[language] ?? country.name;
   }
 }
 

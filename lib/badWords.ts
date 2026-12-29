@@ -132,3 +132,33 @@ export const FINE = split(`
   peniston pornic dicken medick jebediah chingachgook パチンコ ロマンコメディ 시발점 시발역 jebidiah
   götürü götür götürdü götürüyor götürmek götürür götüren
 `);
+
+/**
+ * Hate and threats: a message with one of these is refused, not starred out.
+ * Whole words and phrases only. Left out on purpose: French "retard" (a delay),
+ * Spanish "pedo" (a fart) and German "heil" (unharmed) on their own.
+ */
+export const HATE_WORDS = split(`
+  nigger nigga faggot fag kike spic chink gook wetback tranny retarded raghead towelhead
+  coon dyke paki kys rape rapist nazi hitler pedophile paedophile pedofil pedophil
+  kanake kanaken neger untermensch judensau
+  sudaca bougnoule bougnoul youpin negre
+  жид жиды жидов ниггер чурка чурки хохлы москали убейся
+`);
+/** Scripts without spaces, so anywhere in the text. */
+export const HATE_ANYWHERE = split(`
+  支那 黑鬼 去自杀 去自殺 自杀吧 自殺吧
+  自殺しろ 死ね チョン公 シナ人
+  자살해 짱깨 쪽바리 깜둥이
+`);
+/** A star at the end leaves the last word open. */
+export const HATE_PHRASES = [
+  "kill yourself", "kill urself", "kill ur self", "hang yourself", "gas the", "heil hitler",
+  "sieg heil", "you retard", "ur a retard", "are a retard", "such a retard", "fucking retard",
+  "bring dich um", "hang dich auf", "erhang dich", "juden vergas*",
+  "suicidate", "matate", "pegate un tiro", "negro de mierda", "puto negro", "puto judio",
+  "se mate logo", "vai se matar", "seu macaco", "preto imundo",
+  "suicide toi", "tue toi", "pends toi", "sale arabe", "sale juif", "sale noir",
+  "убей себя", "убей себе", "повесься",
+  "kendini oldur*", "kendini as", "intihar et",
+];

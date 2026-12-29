@@ -1,0 +1,90 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+import type { CountryDefinition } from "@/data/countries";
+import { getRound, ROUND_MS, type RoundWinner } from "@/lib/rounds";
+import type { WarTallies } from "@/lib/war";
+
+const LEFT_KEY = "ms_left_v1";
+/** A glance at another app is not being away. */
+const AWAY_MS = 15 * 60_000;
+
+interface Left {
+  at: number;
+  country: string;
+  round: string;
+  hits: number;
+}
+
+export interface AwayNews {
+  /** Hits taken this hour that the visitor has not seen. */
+  hits: number;
+  hoursWon: number;
+}
+
+function readLeft(): Left | null {
+  try {
+    const left = JSON.parse(window.localStorage.getItem(LEFT_KEY) ?? "null") as Left | null;
+    return left && Date.now() - left.at >= AWAY_MS ? left : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Tells whoever comes back, once, what happened to their country meanwhile. */
+export function useAwayNews(
+  home: CountryDefinition | null,
+  war: WarTallies,
+  winners: readonly RoundWinner[],
+  isLoading: boolean,
+  onNews: (news: AwayNews) => void,
+) {
+  const latest = useRef({ home, war });
+  const left = useRef<Left | null>(null);
+  /** What was on screen when they came back, which is old by then. */
+  const staleWar = useRef<WarTallies | null>(null);
+
+  useEffect(() => {
+    left.current = readLeft();
+    const handleChange = () => {
+      const { home: country, war: tallies } = latest.current;
+      if (document.visibilityState === "visible") {
+        left.current = readLeft();
+        staleWar.current = tallies;
+        return;
+      }
+      if (!country) return;
+      const now: Left = {
+        at: Date.now(),
+        country: country.code,
+        round: getRound().startsAt,
+        hits: tallies[country.code]?.hits ?? 0,
+      };
+      try {
+        window.localStorage.setItem(LEFT_KEY, JSON.stringify(now));
+      } catch {
+        // Private mode: no news then.
+      }
+    };
+    document.addEventListener("visibilitychange", handleChange);
+    return () => document.removeEventListener("visibilitychange", handleChange);
+  }, []);
+
+  useEffect(() => {
+    latest.current = { home, war };
+    const since = left.current;
+    if (!since || !home || isLoading || war === staleWar.current) return;
+    left.current = null;
+    if (since.country !== home.code) return;
+    const hits = war[home.code]?.hits ?? 0;
+    const news = {
+      hits: since.round === getRound().startsAt ? hits - since.hits : hits,
+      hoursWon: winners.filter(
+        ({ countryCode, startsAt }) =>
+          countryCode === home.code && Date.parse(startsAt) + ROUND_MS > since.at,
+      ).length,
+    };
+    if (news.hits > 0 || news.hoursWon > 0) onNews(news);
+  }, [home, isLoading, onNews, war, winners]);
+}

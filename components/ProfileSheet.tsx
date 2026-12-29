@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useState } from "react";
 
 import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
@@ -8,7 +8,34 @@ import { NicknameForm } from "@/components/NicknameForm";
 import { OldNames } from "@/components/OldNames";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import type { CountryDefinition } from "@/data/countries";
+import { nextRankOf, rankOf, readCareer } from "@/lib/career";
 import { cn } from "@/lib/utils";
+
+/** Their rank, and what it takes to the next one. */
+function CareerRow() {
+  const t = useT();
+  const [{ attacks, days }] = useState(readCareer);
+  const next = nextRankOf(attacks);
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-[24px] bg-cell px-4 py-3">
+      <span className="min-w-0">
+        <span className="block truncate text-[17px] leading-tight font-semibold text-ink">
+          {t(rankOf(attacks).title)}
+        </span>
+        <span className="block text-[13px] leading-snug text-sub tabular-nums">
+          {t("{n} attack|{n} attacks", { n: attacks })}
+          {days > 1 ? ` · ${t("{n} day in a row|{n} days in a row", { n: days })}` : null}
+        </span>
+      </span>
+      {next ? (
+        <span className="shrink-0 text-right text-[13px] leading-snug text-sub tabular-nums">
+          {t(next.title)}
+          <span className="block">{t("{n} to go", { n: next.from - attacks })}</span>
+        </span>
+      ) : null}
+    </div>
+  );
+}
 
 /** Everything about the visitor in one place: name, side, day or night. */
 function ProfileSheetComponent({
@@ -59,6 +86,7 @@ function ProfileSheetComponent({
           onClaim={onClaim}
           onDone={onSaved}
         />
+        {open && nickname ? <CareerRow /> : null}
         {open && nickname ? (
           <OldNames
             key={`old-${nickname}`}

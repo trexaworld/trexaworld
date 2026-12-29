@@ -8,6 +8,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { Flag } from "@/components/Flag";
 import { CooldownText } from "@/components/CooldownText";
 import { Sheet, SheetBody } from "@/components/Sheet";
+import { TopAttackers } from "@/components/TopAttackers";
 import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
 import { COMPLAINT_SAVES_SECONDS, COOLDOWN_SECONDS } from "@/lib/complaints";
@@ -148,6 +149,9 @@ function CountryDrawerComponent({
               </dd>
             </div>
           ))}
+          {selected && shown.attacks > 0 ? (
+            <TopAttackers key={country.code} countryCode={country.code} />
+          ) : null}
         </dl>
         {isOwn ? (
           <p className="px-4 pb-1 text-center text-[15px] text-pretty text-ink">

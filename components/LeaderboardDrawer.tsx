@@ -100,7 +100,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
         <span className="w-14 shrink-0 text-right text-[20px] leading-none font-bold text-ink tabular-nums">
           {formatCompactNumber(votes)}
           <span className="mt-1 block text-[13px] leading-none font-normal text-sub">
-            {votes === 1 ? "point" : "points"}
+            {t("point|points", { n: votes })}
           </span>
         </span>
       </button>
@@ -147,7 +147,7 @@ function WinnerList({
                   <span className="text-[17px] font-semibold text-ink">
                     {formatCompactNumber(score)}
                   </span>{" "}
-                  {score === 1 ? "point" : "points"}
+                  {t("point|points", { n: score })}
                 </span>
               </button>
             </li>

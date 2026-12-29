@@ -1,6 +1,6 @@
 import { CHAT_NAME_MAX_LENGTH, CHAT_NAME_MIN_LENGTH } from "@/lib/chatLimits";
 import { NOTE_MAX_LENGTH, NOTE_MIN_LENGTH } from "@/lib/complaints";
-import { isRudeName, maskText } from "@/lib/maskName";
+import { isHateful, isRudeName, maskText } from "@/lib/maskName";
 
 export type ChatRejection = "empty" | "link" | "language" | "spam";
 
@@ -48,41 +48,6 @@ const LINK_PATTERNS = [
   /[1-9A-HJ-NP-Za-km-z]{32,}/,
 ];
 
-// Hate and threats are refused outright; plain swearing is only starred out
-// (maskText). Matched as whole words, so innocent ones that merely contain one
-// are not blocked.
-const BLOCKED_WORDS = new Set([
-  "nigger", "nigga", "faggot", "fag", "kike", "spic", "chink", "gook",
-  "wetback", "tranny", "retard", "raghead", "towelhead", "coon", "dyke",
-  "paki", "kys", "rape", "rapist", "nazi", "hitler", "heil", "pedo",
-]);
-const BLOCKED_PHRASES = [
-  "kill yourself", "kill urself", "hang yourself", "gas the", "heil hitler",
-  "kendini oldur",
-];
-
-function hasBlockedLanguage(text: string): boolean {
-  const clean = normalize(text);
-  if (BLOCKED_PHRASES.some((phrase) => clean.includes(phrase))) return true;
-
-  // "n i g g e r" and "f.a.g": glue runs of single letters back together.
-  const glued = clean.replace(
-    /(?<![a-z])(?:[a-z][\s.\-_*]+){2,}[a-z](?![a-z])/g,
-    (run) => run.replace(/[^a-z]/g, ""),
-  );
-  for (const word of `${clean} ${glued}`.split(/[^a-z]+/)) {
-    if (!word) continue;
-    const squeezed = word.replace(/(.)\1{2,}/g, "$1$1");
-    const single = word.replace(/(.)\1+/g, "$1");
-    for (const form of [word, squeezed, single]) {
-      if (BLOCKED_WORDS.has(form) || BLOCKED_WORDS.has(form.replace(/s$/, ""))) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
 /** Removes control, zero-width and direction-override characters. */
 export function cleanChatText(raw: string, maxLength: number): string {
   const cleaned = raw
@@ -100,7 +65,7 @@ export function checkChatText(text: string): ChatRejection | null {
   if (LINK_PATTERNS.some((pattern) => pattern.test(text.normalize("NFKC")))) {
     return "link";
   }
-  if (hasBlockedLanguage(text)) return "language";
+  if (isHateful(text)) return "language";
   if (/(.)\1{14,}/u.test(text)) return "spam";
   return null;
 }

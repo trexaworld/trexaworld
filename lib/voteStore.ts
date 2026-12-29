@@ -378,6 +378,47 @@ export async function getWorldSnapshot(): Promise<WorldSnapshot | null> {
   return inflight;
 }
 
+export interface TopAttacker {
+  name: string;
+  attacks: number;
+}
+const TOP_ATTACKERS = 3;
+
+/** Who attacked most for a country this hour. Null when nobody can tell. */
+export async function getTopAttackers(
+  countryCode: string,
+): Promise<TopAttacker[] | null> {
+  const { startsAt } = getRound();
+  const supabase = getSupabaseAdmin();
+  let names: Array<string | null>;
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("war_attacks")
+      .select("author_name")
+      .eq("country_code", countryCode)
+      .gte("created_at", startsAt)
+      .order("created_at", { ascending: false })
+      .limit(1_000);
+    if (error) {
+      console.error("[world] Top attackers failed:", error.message);
+      return null;
+    }
+    names = data.map((row) => row.author_name as string | null);
+  } else {
+    names = (await getLocalState()).attacks
+      .filter((attack) => attack.countryCode === countryCode && attack.at >= startsAt)
+      .map(({ name }) => name);
+  }
+  const counts = new Map<string, number>();
+  for (const name of names) {
+    if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, TOP_ATTACKERS)
+    .map(([name, attacks]) => ({ name: maskName(name), attacks }));
+}
+
 interface Player {
   countryCode: string;
   originCode: string | null;
