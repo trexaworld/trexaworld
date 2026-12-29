@@ -37,6 +37,7 @@ export interface WorldGlobeProps {
   onClearSelection: () => void;
   onReady: () => void;
   onExplore: () => void;
+  onCatch: () => void;
 }
 
 const CONTROL =
@@ -95,6 +96,7 @@ function WorldGlobeComponent({
   onClearSelection,
   onReady,
   onExplore,
+  onCatch,
 }: WorldGlobeProps) {
   const t = useT();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -139,6 +141,7 @@ function WorldGlobeComponent({
   );
   const handleReady = useEffectEvent(onReady);
   const handleExplore = useEffectEvent(onExplore);
+  const handleCatch = useEffectEvent(onCatch);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -152,6 +155,7 @@ function WorldGlobeComponent({
           onHover: (code, x, y) => handleHover(code, x, y),
           onReady: () => handleReady(),
           onExplore: () => handleExplore(),
+          onCatch: () => handleCatch(),
         },
         GLOBE_DATA_URL,
       );

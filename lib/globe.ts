@@ -21,6 +21,8 @@ export interface GlobeHandlers {
   onReady: () => void;
   /** A finger started turning or pinching the globe. */
   onExplore: () => void;
+  /** A tap that only stopped a globe in flight. */
+  onCatch: () => void;
 }
 
 interface CountryShape {
@@ -600,8 +602,11 @@ interface Gpu {
 function endOf<T extends { time: number }>(trail: readonly T[], now: number): T[] {
   const last = trail.at(-1);
   if (!last || now - last.time > REST_MS) return [];
-  const recent = trail.filter(({ time }) => last.time - time <= FLICK_MS);
-  return recent.length > 1 ? recent : trail.slice(-2);
+  // Two fingers report at the same moment, which says nothing about speed.
+  const before = trail.findLast(({ time }) => last.time - time >= 8);
+  if (!before) return [];
+  const from = Math.min(before.time, last.time - FLICK_MS);
+  return trail.filter(({ time }) => time >= from);
 }
 
 // --------------------------------------------------------------------- globe --
@@ -1058,7 +1063,8 @@ export class Globe {
     const last = recent.at(-1);
     if (!first || !last || last.time - first.time < 8 || this.reducedMotion) return;
     // The first step happened before its own time stamp.
-    const zoomed = recent.slice(1).reduce((sum, step) => sum + step.zoomed, 0);
+    const later = recent.filter(({ time }) => time > first.time);
+    const zoomed = later.reduce((sum, step) => sum + step.zoomed, 0);
     const speed = (zoomed / (last.time - first.time)) * 1_000;
     this.zoomGlide = { speed: clamp(speed, -2.5, 2.5), x: last.x, y: last.y };
     this.wake();
@@ -1090,7 +1096,7 @@ export class Globe {
         // would turn this drag into a wild pinch.
         if (event.isPrimary) this.pointers.clear();
         this.pointers.set(event.pointerId, point);
-        // Catching a fast spin only stops it; on a slow one it is a tap.
+        // Catching a fast spin over land only stops it; on a slow one it is a tap.
         const wasMoving =
           this.isGliding &&
           Math.hypot(this.glideLon, this.glideLat) >
@@ -1102,7 +1108,6 @@ export class Globe {
         this.setHover(null, 0, 0);
         if (this.pointers.size === 1) {
           this.downAt = { ...point, time: event.timeStamp };
-          this.isTap = !wasMoving;
           this.isDragging = false;
           this.hasPinched = false;
           // Chosen now, as seen: the globe may still be on its way somewhere.
@@ -1110,6 +1115,8 @@ export class Globe {
             event.pointerType === "mouse"
               ? this.pick(point.x, point.y, 6)
               : this.pickNear(point.x, point.y);
+          // The sea is always the way back to the menu, even while it flies past.
+          this.isTap = !wasMoving || this.tapCode === null;
           this.regrab();
         } else {
           this.isTap = false;
@@ -1207,6 +1214,10 @@ export class Globe {
         return;
       }
       if (this.hasPinched) return;
+      if (!this.isDragging) {
+        this.handlers.onCatch();
+        return;
+      }
       const recent = endOf(this.trail, event.timeStamp);
       const first = recent[0];
       const last = recent.at(-1);
@@ -1348,6 +1359,8 @@ export class Globe {
     const dot = this.pick(x, y, 18);
     if (dot) return dot;
     for (const reach of TOUCH_REACH_PX) {
+      // With a card open the sea closes it, so a coast must not reach far out.
+      if (this.selected !== null && reach > TOUCH_REACH_PX[0]) break;
       for (let i = 0; i < 12; i += 1) {
         const angle = (i / 12) * 2 * Math.PI;
         const code = this.pick(

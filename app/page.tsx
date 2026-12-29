@@ -230,7 +230,7 @@ export default function HomePage() {
   // hydrated, so reading storage here can't change what the server rendered.
   const [welcomed, setWelcomed] = useState(readWelcomed);
   const isWelcoming = home !== null && welcomed === null;
-  const { isPinned, startMoving, togglePin } = useMenuPin();
+  const { isPinned, startMoving, showMenu, togglePin } = useMenuPin();
   const handleTogglePin = useCallback(() => {
     toast(
       togglePin() ? t("Menu always stays") : t("Menu hides while you move the map"),
@@ -383,11 +383,12 @@ export default function HomePage() {
   );
   const closeCertificate = useCallback(() => setIsCertificateOpen(false), []);
   const handleMapReady = useCallback(() => setIsMapReady(true), []);
-  // A tap on the sea closes what is open.
+  // A tap on the sea closes what is open and brings the menu back.
   const clearSelection = useCallback(() => {
     setSelectedCountry(null);
     setActiveTab("map");
-  }, []);
+    showMenu();
+  }, [showMenu]);
 
   const askNickname = useCallback(
     (run: () => void) => {
@@ -759,6 +760,7 @@ export default function HomePage() {
         onClearSelection={clearSelection}
         onReady={handleMapReady}
         onExplore={startMoving}
+        onCatch={showMenu}
       />
 
       <div className="room pointer-events-none fixed inset-0 z-20">

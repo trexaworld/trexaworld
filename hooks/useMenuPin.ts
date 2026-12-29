@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const UNPINNED_KEY = "ms_menu_unpinned_v1";
 /** How long the map is left alone before the menu comes back. */
-const BACK_AFTER_MS = 1_400;
+const BACK_AFTER_MS = 1_000;
 
 /**
  * Pinned, the menu always stays. Unpinned, it steps aside while a finger moves
@@ -14,6 +14,7 @@ const BACK_AFTER_MS = 1_400;
 export function useMenuPin() {
   const [isPinned, setIsPinned] = useState(true);
   const startRef = useRef<() => void>(() => undefined);
+  const showRef = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -67,6 +68,10 @@ export function useMenuPin() {
       },
       options,
     );
+    showRef.current = () => {
+      window.clearTimeout(timer);
+      comeBack();
+    };
     startRef.current = () => {
       isMoving = true;
       page.dataset.moving = "";
@@ -76,11 +81,14 @@ export function useMenuPin() {
       abort.abort();
       window.clearTimeout(timer);
       startRef.current = () => undefined;
+      showRef.current = () => undefined;
       comeBack();
     };
   }, [isPinned]);
 
   const startMoving = useCallback(() => startRef.current(), []);
+  /** Right now, for whoever taps the sea to get it back. */
+  const showMenu = useCallback(() => showRef.current(), []);
   const togglePin = useCallback(() => {
     const next = !isPinned;
     setIsPinned(next);
@@ -93,5 +101,5 @@ export function useMenuPin() {
     return next;
   }, [isPinned]);
 
-  return { isPinned, startMoving, togglePin };
+  return { isPinned, startMoving, showMenu, togglePin };
 }
