@@ -8,8 +8,7 @@ import { flagPosition } from "@/components/Flag";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import type { ThemeMode } from "@/hooks/useTheme";
 import type { AttackStream } from "@/lib/attackStream";
-import { Globe } from "@/lib/globe";
-
+import { GlobeView } from "@/lib/globeView";
 
 export const GLOBE_DATA_URL = "/globe.bin";
 
@@ -99,8 +98,8 @@ function WorldGlobeComponent({
   onCatch,
 }: WorldGlobeProps) {
   const t = useT();
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const globeRef = useRef<Globe | null>(null);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const globeRef = useRef<GlobeView | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const sizeRef = useRef({ width: 0, height: 0, layout: 0 });
 
@@ -144,25 +143,19 @@ function WorldGlobeComponent({
   const handleCatch = useEffectEvent(onCatch);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    let globe: Globe;
-    try {
-      globe = new Globe(
-        canvas,
-        {
-          onTap: (code) => handleTap(code),
-          onHover: (code, x, y) => handleHover(code, x, y),
-          onReady: () => handleReady(),
-          onExplore: () => handleExplore(),
-          onCatch: () => handleCatch(),
-        },
-        GLOBE_DATA_URL,
-      );
-    } catch {
-      // No WebGL: the country list still does everything the globe does.
-      return;
-    }
+    const host = hostRef.current;
+    if (!host) return;
+    const globe = new GlobeView(
+      host,
+      {
+        onTap: (code) => handleTap(code),
+        onHover: (code, x, y) => handleHover(code, x, y),
+        onReady: () => handleReady(),
+        onExplore: () => handleExplore(),
+        onCatch: () => handleCatch(),
+      },
+      GLOBE_DATA_URL,
+    );
     globeRef.current = globe;
     return () => {
       globeRef.current = null;
@@ -185,8 +178,8 @@ function WorldGlobeComponent({
     const apply = () => {
       const size = sizeRef.current;
       let layout = window.innerHeight;
-      const canvas = canvasRef.current;
-      const isPhone = canvas && window.matchMedia("(pointer: coarse)").matches;
+      const host = hostRef.current;
+      const isPhone = host && window.matchMedia("(pointer: coarse)").matches;
       if (isPhone) {
         // Bars slide in and out on phones. The canvas keeps its tallest size and
         // hangs over the edge: a new one for every step would stutter.
@@ -202,7 +195,7 @@ function WorldGlobeComponent({
         }
         size.layout = layout;
         size.width = innerWidth;
-        canvas.style.height = `${size.height}px`;
+        host.style.height = `${size.height}px`;
       }
       const padding = paddingFor(hasSelection, layout);
       if (isPhone) padding.bottom += size.height - layout;
@@ -268,8 +261,8 @@ function WorldGlobeComponent({
 
   return (
     <>
-      <canvas
-        ref={canvasRef}
+      <div
+        ref={hostRef}
         role="img"
         aria-label={t("Globe of the war between countries")}
         className="fixed inset-0 h-full w-full touch-none bg-ground select-none"

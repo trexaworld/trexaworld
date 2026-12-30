@@ -2,6 +2,9 @@
  * A small WebGL globe made for this site: countries, borders, dots for tiny
  * states, attacks in flight and where they land. It draws only when something moves, and the camera is
  * driven by interruptible springs, so a finger can always grab it mid-flight.
+ *
+ * Nothing here touches the page: it runs in a worker where that is possible,
+ * see lib/globeView.ts.
  */
 
 export type GlobeTheme = "light" | "dark";
@@ -13,6 +16,33 @@ export interface GlobePadding {
   right: number;
   bottom: number;
   left: number;
+}
+
+/** What the globe needs to know of a pointer or wheel event. */
+export type GlobeInput = Pick<
+  PointerEvent & WheelEvent,
+  | "type"
+  | "pointerId"
+  | "pointerType"
+  | "isPrimary"
+  | "button"
+  | "clientX"
+  | "clientY"
+  | "timeStamp"
+  | "deltaY"
+  | "deltaMode"
+  | "ctrlKey"
+>;
+
+export interface GlobeSetup {
+  width: number;
+  height: number;
+  /** Of the screen. */
+  pixelRatio: number;
+  isPhone: boolean;
+  isStill: boolean;
+  /** Keeps its own time instead of the browser's, see `schedule`. */
+  isSelfPaced: boolean;
 }
 
 export interface GlobeHandlers {
@@ -127,7 +157,8 @@ const STRIKE_FADE = 0.55;
 const MAX_STRIKES = 16;
 const COLOR_SLOTS = 256;
 /** As sharp as the screen, then less if the device can't keep up. */
-const PIXEL_RATIOS = [3, 2, 1.25] as const;
+const PIXEL_RATIOS = [3, 2, 1.6, 1.25] as const;
+const FRAME_MS = 1_000 / 60;
 /** A whole 4K screen. */
 const MAX_CANVAS_PIXELS = 3840 * 2160;
 
@@ -191,7 +222,9 @@ interface GlobeMesh {
   countries: CountryShape[];
   vertices: Float32Array; // x, y, z, country slot
   indices: Uint16Array | Uint32Array;
-  lines: Float32Array; // ax, ay, az, bx, by, bz, slot
+  lines: Float32Array; // ax, ay, az, bx, by, bz per edge, by country
+  /** The same, but what two countries share only once. */
+  borders: Float32Array;
   dots: Float32Array; // x, y, z, slot
 }
 
@@ -215,6 +248,8 @@ function decodeMesh(buffer: ArrayBuffer): GlobeMesh {
   const slots: number[] = [];
   const indices: number[] = [];
   const lines: number[] = [];
+  const borders: number[] = [];
+  const drawn = new Set<string>();
   const dots: number[] = [];
   const countries: CountryShape[] = [];
 
@@ -223,7 +258,7 @@ function decodeMesh(buffer: ArrayBuffer): GlobeMesh {
 
   header.forEach(([code, rings, triangleCount], slot) => {
     const edges: number[] = [];
-    const lineStart = lines.length / 7;
+    const lineStart = lines.length / 6;
     let west = 180;
     let east = -180;
     let south = 90;
@@ -249,6 +284,12 @@ function decodeMesh(buffer: ArrayBuffer): GlobeMesh {
           (Math.abs(lonA) > 179.9 && Math.abs(lonB) > 179.9) ||
           (latA < -89.9 && latB < -89.9);
         if (isSeam) continue;
+        const pointA = `${lonA},${latA}`;
+        const pointB = `${lonB},${latB}`;
+        const edge = pointA < pointB ? `${pointA} ${pointB}` : `${pointB} ${pointA}`;
+        const isShared = drawn.has(edge);
+        drawn.add(edge);
+        const before = lines.length;
         const steps = Math.ceil(
           Math.max(Math.abs(lonB - lonA), Math.abs(latB - latA)) / MAX_STEP_DEG,
         );
@@ -258,9 +299,9 @@ function decodeMesh(buffer: ArrayBuffer): GlobeMesh {
           lines.push(
             ...toVec3(lonA + (lonB - lonA) * from, latA + (latB - latA) * from),
             ...toVec3(lonA + (lonB - lonA) * to, latA + (latB - latA) * to),
-            slot,
           );
         }
+        if (!isShared) borders.push(...lines.slice(before));
       }
       point += length;
     }
@@ -329,7 +370,7 @@ function decodeMesh(buffer: ArrayBuffer): GlobeMesh {
       south,
       north,
       lineStart,
-      lineCount: lines.length / 7 - lineStart,
+      lineCount: lines.length / 6 - lineStart,
       isTiny,
     });
   });
@@ -347,6 +388,7 @@ function decodeMesh(buffer: ArrayBuffer): GlobeMesh {
     indices:
       vertexCount > 65_535 ? Uint32Array.from(indices) : Uint16Array.from(indices),
     lines: Float32Array.from(lines),
+    borders: Float32Array.from(borders),
     dots: Float32Array.from(dots),
   };
 }
@@ -591,6 +633,7 @@ interface Gpu {
   programs: Record<ProgramName, Program>;
   empty: WebGLVertexArrayObject;
   land: WebGLVertexArrayObject;
+  borders: WebGLVertexArrayObject;
   lines: WebGLVertexArrayObject;
   lineBuffer: WebGLBuffer;
   dots: WebGLVertexArrayObject;
@@ -652,6 +695,7 @@ export class Globe {
 
   private width = 1;
   private height = 1;
+  private screenRatio: number;
   private pixelRatio = 1;
   private maxPixelRatio: number = PIXEL_RATIOS[0];
   private isSharpnessSettled = false;
@@ -714,73 +758,66 @@ export class Globe {
   private trail: Array<{ time: number; x: number; y: number }> = [];
   private zoomTrail: Array<{ time: number; zoomed: number; x: number; y: number }> = [];
 
+  /** The next frame, or 0 while nothing moves. */
   private frame = 0;
+  private nextFrameAt = 0;
   private lastTime = 0;
   private readonly reducedMotion: boolean;
-  private readonly abort = new AbortController();
-  private readonly resizer: ResizeObserver;
+  private readonly isSelfPaced: boolean;
 
   constructor(
-    private readonly canvas: HTMLCanvasElement,
+    private readonly canvas: HTMLCanvasElement | OffscreenCanvas,
     private readonly handlers: GlobeHandlers,
-    dataUrl: string,
+    { width, height, pixelRatio, isPhone, isStill, isSelfPaced }: GlobeSetup,
   ) {
     // Phones have pixels fine enough, and every coast has a smooth line on it.
-    const isPhone = window.matchMedia("(pointer: coarse)").matches;
     const gl = canvas.getContext("webgl2", {
       alpha: false,
       antialias: !isPhone,
       depth: false,
       stencil: false,
       powerPreference: "high-performance",
-    });
+    }) as WebGL2RenderingContext | null;
     if (!gl) throw new Error("WebGL is unavailable");
     this.gl = gl;
-    this.reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (this.reducedMotion) this.isSpinning = false;
+    this.screenRatio = pixelRatio;
+    this.isSelfPaced = isSelfPaced;
+    this.reducedMotion = isStill;
+    if (isStill) this.isSpinning = false;
     // Three times the pixels of a small screen cost a phone its smoothness.
     if (isPhone) {
       this.maxPixelRatio = 2;
       this.maxStrikes = MAX_STRIKES / 2;
     }
 
-    this.resizer = new ResizeObserver(() => this.resize());
-    this.resizer.observe(canvas);
-    this.listen();
-    this.resize();
-    this.centerX.set(this.centerX.target);
-    this.centerY.set(this.centerY.target);
+    canvas.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      this.gpu = null;
+    });
+    canvas.addEventListener("webglcontextrestored", () => {
+      this.upload();
+      this.uploadColors();
+      this.wake();
+    });
+    this.setSize(width, height, pixelRatio);
+  }
 
-    void fetch(dataUrl, { signal: this.abort.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`Globe data: ${response.status}`);
-        return response.arrayBuffer();
-      })
-      .then((buffer) => {
-        this.mesh = decodeMesh(buffer);
-        this.mesh.countries.forEach(({ code }, slot) =>
-          this.slotByCode.set(code, slot),
-        );
-        this.upload();
-        this.refreshColors(true);
-        this.lon.target = HOME.lon;
-        this.zoom.target = 0;
-        this.response = 0.8;
-        this.handlers.onReady();
-        this.wake();
-      })
-      .catch((error: unknown) => {
-        if (!this.abort.signal.aborted) console.error(error);
-      });
+  load(buffer: ArrayBuffer) {
+    this.mesh = decodeMesh(buffer);
+    this.mesh.countries.forEach(({ code }, slot) => this.slotByCode.set(code, slot));
+    this.upload();
+    this.refreshColors(true);
+    this.lon.target = HOME.lon;
+    this.zoom.target = 0;
+    this.response = 0.8;
+    this.handlers.onReady();
+    this.wake();
   }
 
   destroy() {
-    this.abort.abort();
-    this.resizer.disconnect();
+    this.isPaused = true;
     cancelAnimationFrame(this.frame);
-    this.frame = -1;
+    clearTimeout(this.frame);
   }
 
   // -- public controls
@@ -861,11 +898,6 @@ export class Globe {
     this.flyTo(fallback[0], fallback[1], zoom, 0.5);
   }
 
-  /** True once someone has put a finger or the mouse on the globe. */
-  get isTouched() {
-    return this.downAt.time > 0;
-  }
-
   goHome(longitude: number | null) {
     this.flyTo(longitude ?? this.lon.value, HOME.lat, 1, 0.5);
     this.isSpinning = !this.reducedMotion;
@@ -897,7 +929,6 @@ export class Globe {
       size: isFollowed ? 90 : 34,
       start: performance.now(),
     });
-    this.wake();
   }
 
   /** Sends an attack from one country to another; it lands with a pulse. */
@@ -910,6 +941,7 @@ export class Globe {
   ) {
     if (this.reducedMotion) {
       this.pulse({ code, target: to, color, isFollowed });
+      this.wake();
       return;
     }
     const start = toVec3(from[0], from[1]);
@@ -1072,238 +1104,180 @@ export class Globe {
 
   // -- input
 
-  private listen() {
-    const { canvas } = this;
-    const options = { signal: this.abort.signal };
-    const active = { signal: this.abort.signal, passive: false };
+  input(event: GlobeInput) {
+    if (event.type === "pointerdown") this.press(event);
+    else if (event.type === "pointermove") this.move(event);
+    else if (event.type === "pointerleave") this.setHover(null, 0, 0);
+    else if (event.type === "wheel") this.scroll(event);
+    else this.release(event);
+  }
 
-    const local = (event: PointerEvent | WheelEvent) => {
-      // The canvas fills the window, so client coordinates are canvas ones.
-      return { x: event.clientX, y: event.clientY };
-    };
+  private press(event: GlobeInput) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const point = { x: event.clientX, y: event.clientY };
+    // The first finger down: one that got lost on the way (an app's own swipe)
+    // would turn this drag into a wild pinch.
+    if (event.isPrimary) this.pointers.clear();
+    this.pointers.set(event.pointerId, point);
+    // Catching a fast spin over land only stops it; on a slow one it is a tap.
+    const wasMoving =
+      this.isGliding &&
+      Math.hypot(this.glideLon, this.glideLat) >
+        CATCH_SPEED / Math.exp(Math.max(0, this.zoom.value));
+    this.settle();
+    this.zoom.set(this.zoom.value);
+    this.isSpinning = false;
+    this.trail = [];
+    this.setHover(null, 0, 0);
+    if (this.pointers.size === 1) {
+      this.downAt = { ...point, time: event.timeStamp };
+      this.isDragging = false;
+      this.hasPinched = false;
+      // Chosen now, as seen: the globe may still be on its way somewhere.
+      this.tapCode =
+        event.pointerType === "mouse"
+          ? this.pick(point.x, point.y, 6)
+          : this.pickNear(point.x, point.y);
+      // The sea is always the way back to the menu, even while it flies past.
+      this.isTap = !wasMoving || this.tapCode === null;
+      this.regrab();
+    } else {
+      this.isTap = false;
+      this.isDragging = true;
+      this.hasPinched = true;
+      this.startPinch();
+      this.handlers.onExplore();
+    }
+    this.wake();
+  }
 
-    canvas.addEventListener(
-      "pointerdown",
-      (event) => {
-        if (event.pointerType === "mouse" && event.button !== 0) return;
-        const point = local(event);
-        try {
-          canvas.setPointerCapture(event.pointerId);
-        } catch {
-          // The pointer is already gone.
-        }
-        // The first finger down: one that got lost on the way (an app's own swipe)
-        // would turn this drag into a wild pinch.
-        if (event.isPrimary) this.pointers.clear();
-        this.pointers.set(event.pointerId, point);
-        // Catching a fast spin over land only stops it; on a slow one it is a tap.
-        const wasMoving =
-          this.isGliding &&
-          Math.hypot(this.glideLon, this.glideLat) >
-            CATCH_SPEED / Math.exp(Math.max(0, this.zoom.value));
-        this.settle();
-        this.zoom.set(this.zoom.value);
-        this.isSpinning = false;
-        this.trail = [];
-        this.setHover(null, 0, 0);
-        if (this.pointers.size === 1) {
-          this.downAt = { ...point, time: event.timeStamp };
-          this.isDragging = false;
-          this.hasPinched = false;
-          // Chosen now, as seen: the globe may still be on its way somewhere.
-          this.tapCode =
-            event.pointerType === "mouse"
-              ? this.pick(point.x, point.y, 6)
-              : this.pickNear(point.x, point.y);
-          // The sea is always the way back to the menu, even while it flies past.
-          this.isTap = !wasMoving || this.tapCode === null;
-          this.regrab();
-        } else {
-          this.isTap = false;
-          this.isDragging = true;
-          this.hasPinched = true;
-          this.startPinch();
-          this.handlers.onExplore();
-        }
-        this.wake();
-      },
-      options,
-    );
-
-    canvas.addEventListener(
-      "pointermove",
-      (event) => {
-        const point = local(event);
-        const previous = this.pointers.get(event.pointerId);
-        if (!previous) {
-          if (event.pointerType === "mouse") {
-            this.setHover(this.pick(point.x, point.y), point.x, point.y);
-          }
-          return;
-        }
-        const isMouse = event.pointerType === "mouse";
-        const moved = Math.hypot(point.x - this.downAt.x, point.y - this.downAt.y);
-        if (this.isTap && moved >= (isMouse ? TAP_SLOP_PX : TOUCH_SLOP_PX)) {
-          this.isTap = false;
-          this.handlers.onExplore();
-        }
-        if (!this.isDragging && moved < (isMouse ? TAP_SLOP_PX : TOUCH_START_PX)) {
-          return;
-        }
-        this.pointers.set(event.pointerId, point);
-        const isLeaving =
-          this.hasPinched &&
-          this.pointers.size === 1 &&
-          event.timeStamp - this.pinchEndedAt < AFTER_PINCH_MS;
-        if (!this.isDragging || isLeaving) {
-          // The drag starts here, so the globe doesn't jump to catch up.
-          this.isDragging = true;
-          this.regrab();
-          return;
-        }
-
-        if (this.pointers.size === 1) {
-          this.zoomGlide.speed = 0;
-          this.dragTo(
-            point.x,
-            point.y,
-            point.x - previous.x,
-            point.y - previous.y,
-          );
-        } else {
-          const { x, y, distance } = this.pinchState();
-          if (this.pinchDistance > 0 && distance > 0) {
-            const zoomed = Math.log(distance / this.pinchDistance);
-            this.zoomAt(x, y, zoomed);
-            this.zoomTrail.push({ time: event.timeStamp, zoomed, x, y });
-            if (this.zoomTrail.length > 16) this.zoomTrail.shift();
-          }
-          this.pinchDistance = distance;
-          this.dragTo(
-            x,
-            y,
-            (point.x - previous.x) / 2,
-            (point.y - previous.y) / 2,
-          );
-        }
-        this.trail.push({ time: event.timeStamp, x: point.x, y: point.y });
-        if (this.trail.length > 8) this.trail.shift();
-        this.wake();
-      },
-      options,
-    );
-
-    const release = (event: PointerEvent) => {
-      if (!this.pointers.delete(event.pointerId)) return;
-      if (this.pointers.size > 0) {
-        this.trail = [];
-        this.pinchEndedAt = event.timeStamp;
-        this.glideZoom(event.timeStamp);
-        this.regrab();
-        return;
+  private move(event: GlobeInput) {
+    const point = { x: event.clientX, y: event.clientY };
+    const previous = this.pointers.get(event.pointerId);
+    if (!previous) {
+      if (event.pointerType === "mouse") {
+        this.setHover(this.pick(point.x, point.y), point.x, point.y);
       }
-      this.grab = null;
-      if (event.type === "pointercancel") return;
-      if (this.isTap) {
-        // A flick can be over before a single move is reported. No tap, then.
-        const { x, y } = local(event);
-        if (Math.hypot(x - this.downAt.x, y - this.downAt.y) >= TOUCH_SLOP_PX) return;
-        // Nudging the globe slowly is no tap either: it would fly off to a country.
-        if (this.isDragging && event.timeStamp - this.downAt.time > SLOW_TAP_MS) return;
-        this.handleTap(event);
-        return;
-      }
-      if (this.hasPinched) return;
-      if (!this.isDragging) {
-        this.handlers.onCatch();
-        return;
-      }
-      const recent = endOf(this.trail, event.timeStamp);
-      const first = recent[0];
-      const last = recent.at(-1);
-      if (!first || !last || last.time - first.time < 8 || this.reducedMotion) {
-        return;
-      }
-      // The way the finger went on the screen, not the way the globe turned under
-      // it: near the rim that tips it over, and it would run off to a pole.
-      const seconds = (last.time - first.time) / 1_000;
-      const vx = (last.x - first.x) / seconds;
-      const vy = (last.y - first.y) / seconds;
-      const speed = Math.hypot(vx, vy);
-      const slower = Math.min(1, MAX_FLICK_PX_PER_S / Math.max(1, speed));
-      const radius = this.radius();
-      const perPixel = slower / RAD / radius;
-      this.glideLon =
-        (-vx * perPixel) / Math.max(0.5, Math.cos(this.lat.value * RAD));
-      this.glideLat = vy * perPixel;
-      const reach = Math.min(GLIDE_REACH_PX, radius * GLIDE_REACH_RADII);
-      this.glideSeconds =
-        GLIDE_SECONDS / (1 + (speed * slower * GLIDE_SECONDS) / reach);
-      // Up and down it comes to rest before a pole; a finger can still go there.
-      const room = Math.max(
-        GLIDE_MIN_ROOM,
-        GLIDE_MAX_LAT - this.lat.value * Math.sign(this.glideLat),
+      return;
+    }
+    const isMouse = event.pointerType === "mouse";
+    const moved = Math.hypot(point.x - this.downAt.x, point.y - this.downAt.y);
+    if (this.isTap && moved >= (isMouse ? TAP_SLOP_PX : TOUCH_SLOP_PX)) {
+      this.isTap = false;
+      this.handlers.onExplore();
+    }
+    if (!this.isDragging && moved < (isMouse ? TAP_SLOP_PX : TOUCH_START_PX)) {
+      return;
+    }
+    this.pointers.set(event.pointerId, point);
+    const isLeaving =
+      this.hasPinched &&
+      this.pointers.size === 1 &&
+      event.timeStamp - this.pinchEndedAt < AFTER_PINCH_MS;
+    if (!this.isDragging || isLeaving) {
+      // The drag starts here, so the globe doesn't jump to catch up.
+      this.isDragging = true;
+      this.regrab();
+      return;
+    }
+
+    if (this.pointers.size === 1) {
+      this.zoomGlide.speed = 0;
+      this.dragTo(
+        point.x,
+        point.y,
+        point.x - previous.x,
+        point.y - previous.y,
       );
-      this.glideLatSeconds = Math.min(
-        this.glideSeconds,
-        room / Math.max(1, Math.abs(this.glideLat)),
+    } else {
+      const { x, y, distance } = this.pinchState();
+      if (this.pinchDistance > 0 && distance > 0) {
+        const zoomed = Math.log(distance / this.pinchDistance);
+        this.zoomAt(x, y, zoomed);
+        this.zoomTrail.push({ time: event.timeStamp, zoomed, x, y });
+        if (this.zoomTrail.length > 16) this.zoomTrail.shift();
+      }
+      this.pinchDistance = distance;
+      this.dragTo(
+        x,
+        y,
+        (point.x - previous.x) / 2,
+        (point.y - previous.y) / 2,
       );
-      this.isGliding = true;
-      this.wake();
-    };
-    canvas.addEventListener("pointerup", release, options);
-    canvas.addEventListener("pointercancel", release, options);
-    canvas.addEventListener(
-      "pointerleave",
-      () => this.setHover(null, 0, 0),
-      options,
-    );
+    }
+    this.trail.push({ time: event.timeStamp, x: point.x, y: point.y });
+    if (this.trail.length > 8) this.trail.shift();
+    this.wake();
+  }
 
-    canvas.addEventListener(
-      "wheel",
-      (event) => {
-        event.preventDefault();
-        const { x, y } = local(event);
-        const lines = event.deltaMode === 1 ? 16 : 1;
-        const speed = event.ctrlKey ? 0.011 : 0.0022;
-        this.settle();
-        this.isSpinning = false;
-        this.zoomAt(x, y, clamp(-event.deltaY * lines * speed, -0.35, 0.35));
-        this.setHover(null, 0, 0);
-        this.wake();
-      },
-      active,
+  private release(event: GlobeInput) {
+    if (!this.pointers.delete(event.pointerId)) return;
+    if (this.pointers.size > 0) {
+      this.trail = [];
+      this.pinchEndedAt = event.timeStamp;
+      this.glideZoom(event.timeStamp);
+      this.regrab();
+      return;
+    }
+    this.grab = null;
+    if (event.type === "pointercancel") return;
+    if (this.isTap) {
+      // A flick can be over before a single move is reported. No tap, then.
+      const { clientX: x, clientY: y } = event;
+      if (Math.hypot(x - this.downAt.x, y - this.downAt.y) >= TOUCH_SLOP_PX) return;
+      // Nudging the globe slowly is no tap either: it would fly off to a country.
+      if (this.isDragging && event.timeStamp - this.downAt.time > SLOW_TAP_MS) return;
+      this.handleTap(event);
+      return;
+    }
+    if (this.hasPinched) return;
+    if (!this.isDragging) {
+      this.handlers.onCatch();
+      return;
+    }
+    const recent = endOf(this.trail, event.timeStamp);
+    const first = recent[0];
+    const last = recent.at(-1);
+    if (!first || !last || last.time - first.time < 8 || this.reducedMotion) {
+      return;
+    }
+    // The way the finger went on the screen, not the way the globe turned under
+    // it: near the rim that tips it over, and it would run off to a pole.
+    const seconds = (last.time - first.time) / 1_000;
+    const vx = (last.x - first.x) / seconds;
+    const vy = (last.y - first.y) / seconds;
+    const speed = Math.hypot(vx, vy);
+    const slower = Math.min(1, MAX_FLICK_PX_PER_S / Math.max(1, speed));
+    const radius = this.radius();
+    const perPixel = slower / RAD / radius;
+    this.glideLon =
+      (-vx * perPixel) / Math.max(0.5, Math.cos(this.lat.value * RAD));
+    this.glideLat = vy * perPixel;
+    const reach = Math.min(GLIDE_REACH_PX, radius * GLIDE_REACH_RADII);
+    this.glideSeconds =
+      GLIDE_SECONDS / (1 + (speed * slower * GLIDE_SECONDS) / reach);
+    // Up and down it comes to rest before a pole; a finger can still go there.
+    const room = Math.max(
+      GLIDE_MIN_ROOM,
+      GLIDE_MAX_LAT - this.lat.value * Math.sign(this.glideLat),
     );
-    // A tap can bring buttons up under the finger. The click a phone sends right
-    // after it would then press one of them.
-    canvas.addEventListener("touchend", (e) => e.preventDefault(), active);
-    // Or an app that shows the site would scroll its own page along.
-    canvas.addEventListener(
-      "touchmove",
-      (e) => {
-        if (e.cancelable) e.preventDefault();
-      },
-      active,
+    this.glideLatSeconds = Math.min(
+      this.glideSeconds,
+      room / Math.max(1, Math.abs(this.glideLat)),
     );
-    // Safari would otherwise zoom the whole page on a pinch.
-    canvas.addEventListener("gesturestart", (e) => e.preventDefault(), active);
-    canvas.addEventListener(
-      "webglcontextlost",
-      (event) => {
-        event.preventDefault();
-        this.gpu = null;
-      },
-      active,
-    );
-    canvas.addEventListener(
-      "webglcontextrestored",
-      () => {
-        this.upload();
-        this.uploadColors();
-        this.wake();
-      },
-      options,
-    );
+    this.isGliding = true;
+    this.wake();
+  }
+
+  private scroll(event: GlobeInput) {
+    const { clientX: x, clientY: y } = event;
+    const lines = event.deltaMode === 1 ? 16 : 1;
+    const speed = event.ctrlKey ? 0.011 : 0.0022;
+    this.settle();
+    this.isSpinning = false;
+    this.zoomAt(x, y, clamp(-event.deltaY * lines * speed, -0.35, 0.35));
+    this.setHover(null, 0, 0);
+    this.wake();
   }
 
   private regrab() {
@@ -1329,7 +1303,7 @@ export class Globe {
     this.grab = view && view[2] > HOLD_DEPTH ? this.toGlobe(view) : null;
   }
 
-  private handleTap(event: PointerEvent) {
+  private handleTap(event: GlobeInput) {
     const { x, y } = { x: event.clientX, y: event.clientY };
     const isDouble =
       event.timeStamp - this.lastTap.time < 300 &&
@@ -1343,9 +1317,9 @@ export class Globe {
   }
 
   private setHover(code: string | null, x: number, y: number) {
+    if (code === null && this.hovered === null) return;
     if (code !== this.hovered) {
       this.hovered = code;
-      this.canvas.style.cursor = code ? "pointer" : "";
       this.refreshColors(false);
     }
     this.handlers.onHover(code, x, y);
@@ -1538,11 +1512,17 @@ export class Globe {
     attribute(0, 4, 16, 0, 0);
     buffer(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
 
+    const borders = gl.createVertexArray();
+    gl.bindVertexArray(borders);
+    buffer(gl.ARRAY_BUFFER, mesh.borders, gl.STATIC_DRAW);
+    attribute(0, 3, 24, 0, 1);
+    attribute(1, 3, 24, 12, 1);
+
     const lines = gl.createVertexArray();
     gl.bindVertexArray(lines);
     const lineBuffer = buffer(gl.ARRAY_BUFFER, mesh.lines, gl.STATIC_DRAW);
-    attribute(0, 3, 28, 0, 1);
-    attribute(1, 3, 28, 12, 1);
+    attribute(0, 3, 24, 0, 1);
+    attribute(1, 3, 24, 12, 1);
 
     const dots = gl.createVertexArray();
     gl.bindVertexArray(dots);
@@ -1570,6 +1550,7 @@ export class Globe {
       },
       empty: gl.createVertexArray(),
       land,
+      borders,
       lines,
       lineBuffer,
       dots,
@@ -1577,16 +1558,15 @@ export class Globe {
     };
   }
 
-  private resize() {
-    const width = this.canvas.clientWidth;
-    const height = this.canvas.clientHeight;
+  setSize(width: number, height: number, screenRatio: number) {
     if (width === 0 || height === 0) return;
     this.width = width;
     this.height = height;
+    this.screenRatio = screenRatio;
     this.pixelRatio = Math.max(
       1,
       Math.min(
-        window.devicePixelRatio || 1,
+        this.screenRatio,
         this.maxPixelRatio,
         Math.sqrt(MAX_CANVAS_PIXELS / (width * height)),
       ),
@@ -1608,14 +1588,37 @@ export class Globe {
     this.isCalm = false;
     if (this.frame !== 0 || this.isPaused) return;
     this.lastTime = 0;
-    this.frame = requestAnimationFrame(this.tick);
+    this.schedule();
+  }
+
+  /**
+   * In Low Power Mode an iPhone gives pages 30 frames a second. A worker there is
+   * spared, but its frames come every 15 ms, out of step with the screen, so it
+   * counts sixtieths of a second by itself.
+   */
+  private schedule() {
+    if (!this.isSelfPaced) {
+      this.frame = requestAnimationFrame(this.tick);
+      return;
+    }
+    const now = performance.now();
+    const step = this.isCalm ? FRAME_MS * 2 : FRAME_MS;
+    this.nextFrameAt += step;
+    // Too late for that one, or the first in a while.
+    if (this.nextFrameAt < now || this.nextFrameAt > now + step * 2) {
+      this.nextFrameAt = this.lastTime === 0 ? now : now + 1;
+    }
+    this.frame = Number(
+      // The time it was meant for, so every step is as long as the last.
+      setTimeout(() => this.tick(this.nextFrameAt), this.nextFrameAt - now),
+    );
   }
 
   private readonly tick = (now: number) => {
     this.frame = 0;
     if (this.isPaused) return;
     if (this.isCalm && this.lastTime !== 0 && now - this.lastTime < CALM_FRAME_MS) {
-      this.frame = requestAnimationFrame(this.tick);
+      this.schedule();
       return;
     }
     const elapsed = this.lastTime === 0 ? 16 : now - this.lastTime;
@@ -1668,7 +1671,7 @@ export class Globe {
     if (this.nextPixelRatio !== null && !moving && this.pointers.size === 0) {
       this.maxPixelRatio = this.nextPixelRatio;
       this.nextPixelRatio = null;
-      this.resize();
+      this.setSize(this.width, this.height, this.screenRatio);
     }
 
     if (this.fade) {
@@ -1688,9 +1691,7 @@ export class Globe {
 
     this.isCalm = isTurning && !moving;
     this.draw(now);
-    if ((moving || isTurning) && this.frame === 0) {
-      this.frame = requestAnimationFrame(this.tick);
-    }
+    if ((moving || isTurning) && this.frame === 0) this.schedule();
   };
 
   /**
@@ -1781,21 +1782,22 @@ export class Globe {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     const line = bind("line");
-    gl.bindVertexArray(gpu.lines);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gpu.lineBuffer);
-    const drawLines = (start: number, count: number, width: number, color: Rgb) => {
-      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, start * 28);
-      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, start * 28 + 12);
+    const drawLines = (count: number, width: number, color: Rgb) => {
       gl.uniform1f(line.uniform("u_width"), width);
       gl.uniform4f(line.uniform("u_color"), ...color, 1);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     };
-    drawLines(0, mesh.lines.length / 7, clamp(0.45 + zoom * 0.18, 0.6, 1.4), tones.border);
+    gl.bindVertexArray(gpu.borders);
+    drawLines(mesh.borders.length / 6, clamp(0.45 + zoom * 0.18, 0.6, 1.4), tones.border);
     const shape = this.selected
       ? mesh.countries[this.slotByCode.get(this.selected) ?? -1]
       : undefined;
     if (shape) {
-      drawLines(shape.lineStart, shape.lineCount, 2.25, hexToRgb(palette.outline));
+      gl.bindVertexArray(gpu.lines);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gpu.lineBuffer);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, shape.lineStart * 24);
+      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, shape.lineStart * 24 + 12);
+      drawLines(shape.lineCount, 2.25, hexToRgb(palette.outline));
     }
 
     const dot = bind("dot");
