@@ -324,8 +324,6 @@
   "Couldn't tell you from a bot. Try again.": "봇인지 아닌지 확인하지 못했어요. 다시 시도해 주세요.",
   "Your connection hides where you are. Turn off Tor or your proxy to play.": "연결이 위치를 숨기고 있어요. 플레이하려면 Tor나 프록시를 꺼 주세요.",
   "You seem to be on a VPN. Turn it off to play.": "VPN을 사용 중인 것 같아요. 플레이하려면 꺼 주세요.",
-  "Bots are banned": "봇은 금지예요",
-  "One person, one nickname, one connection. Attack with your own hands.": "한 사람, 닉네임 하나, 인터넷 하나. 직접 공격하세요.",
   "{n} hour won|{n} hours won": "{n}시간 승리",
   "now": "방금",
   "{minutes}m": "{minutes}분",

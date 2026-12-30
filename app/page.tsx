@@ -72,8 +72,6 @@ const CountrySearchModal = dynamic(loadSearch, { ssr: false });
 
 const HOME_KEY = "ms_home_v1";
 const WELCOMED_KEY = "ms_welcomed_v1";
-/** Said once to everybody, after the bots of December 30th. */
-const BOT_NOTICE_KEY = "ms_no_bots_v1";
 
 function readWelcomed(): string | null {
   try {
@@ -604,21 +602,6 @@ export default function HomePage() {
   useAwayNews(home, war, winners, isLoading, showAwayNews);
 
   const canShowNotice = home !== null && !isWelcoming && !isLoading;
-  useEffect(() => {
-    if (!canShowNotice) return;
-    try {
-      if (window.localStorage.getItem(BOT_NOTICE_KEY)) return;
-      window.localStorage.setItem(BOT_NOTICE_KEY, "1");
-    } catch {
-      // It could not be remembered, and would come back on every visit.
-      return;
-    }
-    toast.warning(t("Bots are banned"), {
-      description: t("One person, one nickname, one connection. Attack with your own hands."),
-      duration: 12_000,
-    });
-  }, [canShowNotice, t]);
-
   // Said on every visit, before they try and wonder why nothing works.
   useEffect(() => {
     if (!canShowNotice || !blocked) return;

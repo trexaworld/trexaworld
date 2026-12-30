@@ -324,8 +324,6 @@
   "Couldn't tell you from a bot. Try again.": "Не удалось отличить тебя от бота. Попробуй ещё раз.",
   "Your connection hides where you are. Turn off Tor or your proxy to play.": "Твоё подключение скрывает, где ты. Отключи Tor или прокси, чтобы играть.",
   "You seem to be on a VPN. Turn it off to play.": "Похоже, у тебя включён VPN. Выключи его, чтобы играть.",
-  "Bots are banned": "Боты запрещены",
-  "One person, one nickname, one connection. Attack with your own hands.": "Один человек, один ник, одно подключение. Атакуй своими руками.",
   "{n} hour won|{n} hours won": "{n} час выигран|{n} часа выиграно|{n} часов выиграно",
   "now": "сейчас",
   "{minutes}m": "{minutes} мин",
