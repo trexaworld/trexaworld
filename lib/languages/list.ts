@@ -35,4 +35,4 @@ export const pathIn = (language: Language, path = "/") =>
  * one their phone speaks. Pages of the game are the same for everyone, so they
  * stay in the cache; only the browser knows the reader.
  */
-export const OPEN_IN_LANGUAGE = `(function(){var a=${JSON.stringify(TRANSLATED)},p=location.pathname,m=p.split("/")[1];if(a.indexOf(m)>=0){document.documentElement.lang=m;return}if(p!=="/"&&m!=="w")return;var c=null;try{c=localStorage.getItem("${LANGUAGE_STORAGE_KEY}")}catch(e){}if(!c)c=(navigator.language||"en").slice(0,2).toLowerCase();if(a.indexOf(c)>=0)location.replace("/"+c+location.search+location.hash)})()`;
+export const OPEN_IN_LANGUAGE = `(function(){var a=${JSON.stringify(TRANSLATED)},p=location.pathname,m=p.split("/")[1];if(a.indexOf(m)>=0){document.documentElement.lang=m;return}if(p!=="/"&&m!=="w"&&m!=="a")return;var c=null;try{c=localStorage.getItem("${LANGUAGE_STORAGE_KEY}")}catch(e){}if(!c)c=(navigator.language||"en").slice(0,2).toLowerCase();if(a.indexOf(c)>=0)location.replace("/"+c+location.search+location.hash)})()`;

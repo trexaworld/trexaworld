@@ -21,7 +21,8 @@ import type { ThemeMode } from "@/hooks/useTheme";
 import { AttackStream } from "@/lib/attackStream";
 import { HUMAN_NEEDED, NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { proveHuman } from "@/lib/humanCheck";
-import type { ComplaintReasonId, FiledComplaint } from "@/lib/complaints";
+import type { Boost } from "@/lib/boost";
+import { forgetInviter, getInviter } from "@/lib/invite";
 import {
   connectLive,
   HAS_LIVE,
@@ -34,7 +35,7 @@ import type { LiveNews } from "@/lib/liveServer";
 import { hitsToDamageColor, scoreToHeatColor } from "@/lib/utils";
 import { cleanVisitorId } from "@/lib/visitorId";
 import { warScore, withAttack, type Attack } from "@/lib/war";
-import type { VoteEvent, WorldSnapshot } from "@/lib/voteStore";
+import type { WorldSnapshot } from "@/lib/voteStore";
 
 export interface RankedCountryItem {
   country: CountryDefinition;
@@ -43,7 +44,6 @@ export interface RankedCountryItem {
 }
 
 const VISITOR_ID_KEY = "ms_visitor_id_v1";
-const NEXT_COMPLAINT_KEY = "ms_next_vote_v1";
 const NEXT_ATTACK_KEY = "ms_next_attack_v1";
 const REFRESH_MS = 4_000;
 const POST_TIMEOUT_MS = 12_000;
@@ -58,7 +58,6 @@ const MAX_STRIKES_PER_REFRESH = 16;
 const LIVE_STRIKE_WINDOW_MS = 600;
 /** As many as the server sends, so the two always agree. */
 const RECENT_ATTACKS = 20;
-const RECENT_COMPLAINTS = 50;
 const RECENT_CHAT = 3;
 /** Older news is in the totals by now, or a moderator took it away. */
 const NEWS_KEPT_MS = 20_000;
@@ -69,8 +68,6 @@ const COUNTRIES_BY_NAME = [...COUNTRIES].sort((a, b) =>
 );
 const NO_WAR: WorldSnapshot["war"] = {};
 const NO_SCORES: Readonly<Record<string, number>> = {};
-const NO_REASONS: WorldSnapshot["reasonsByCountry"] = {};
-const NO_VOTES: VoteEvent[] = [];
 const NO_ATTACKS: Attack[] = [];
 const NO_WEEK: WorldSnapshot["week"] = [];
 const NO_WINNERS: WorldSnapshot["winners"] = [];
@@ -120,7 +117,7 @@ function isMissing(numbers: number[], number: number, limit: number): boolean {
 /** Adds what just happened, unless the totals already contain it. */
 function withNews(
   world: SharedWorld,
-  { attacks = [], complaints = [], chat = [] }: LiveNews,
+  { attacks = [], chat = [] }: LiveNews,
 ): SharedWorld {
   const next = { ...world };
   for (const attack of attacks) {
@@ -133,20 +130,6 @@ function withNews(
     if (attack.at >= world.roundStartsAt && attack.at < world.roundEndsAt) {
       next.war = withAttack(next.war, attack);
     }
-  }
-  for (const complaint of complaints) {
-    const numbers = next.recentVotes.map(({ number }) => number ?? 0);
-    if (!isMissing(numbers, complaint.number ?? 0, RECENT_COMPLAINTS)) continue;
-    const reasons = next.reasonsByCountry[complaint.countryCode] ?? {};
-    const reason = complaint.reason ?? "";
-    next.recentVotes = [complaint, ...next.recentVotes].slice(0, RECENT_COMPLAINTS);
-    next.reasonsByCountry = {
-      ...next.reasonsByCountry,
-      [complaint.countryCode]: {
-        ...reasons,
-        [reason]: (reasons[reason] ?? 0) + 1,
-      },
-    };
   }
   const fresh = chat.filter(({ seq }) =>
     isMissing(next.chat.map((message) => message.seq), seq, RECENT_CHAT),
@@ -201,7 +184,7 @@ async function post<T>(
   url: string,
   body: object,
   isRetry = false,
-): Promise<Partial<T> & { error?: string; code?: string; nextAt?: string; nextAttackAt?: string }> {
+): Promise<Partial<T> & { error?: string; code?: string; nextAt?: string }> {
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -216,10 +199,9 @@ async function post<T>(
     }
     // A phone whose clock is off would count down from the wrong moment.
     const serverNow = Date.parse(response.headers.get("date") ?? "");
-    for (const key of ["nextAt", "nextAttackAt"]) {
-      if (!data[key] || !Number.isFinite(serverNow)) continue;
-      const waitMs = Math.max(0, Date.parse(data[key]) - serverNow);
-      data[key] = new Date(Date.now() + waitMs).toISOString();
+    if (data.nextAt && Number.isFinite(serverNow)) {
+      const waitMs = Math.max(0, Date.parse(data.nextAt) - serverNow);
+      data.nextAt = new Date(Date.now() + waitMs).toISOString();
     }
     return data;
   } catch {
@@ -229,11 +211,13 @@ async function post<T>(
   }
 }
 
-export function useVoteWorld(theme: ThemeMode) {
+export function useVoteWorld(
+  theme: ThemeMode,
+  onBoost: (boost: Boost | null | undefined) => void,
+) {
   const t = useT();
   const [shared, setShared] = useState<SharedWorld | null>(null);
   const [online, setOnline] = useState<number | null>(null);
-  const [nextComplaintAt, waitToComplain] = useWait(NEXT_COMPLAINT_KEY);
   const [nextAttackAt, waitToAttack] = useWait(NEXT_ATTACK_KEY);
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
@@ -333,7 +317,7 @@ export function useVoteWorld(theme: ThemeMode) {
 
     const receiveLive = ({ online: count, world, ...news }: LiveMessage) => {
       if (count !== undefined) setOnline(count);
-      if (news.attacks || news.complaints || news.chat) addNews(news);
+      if (news.attacks || news.chat) addNews(news);
       if (news.attacks) strike(news.attacks, LIVE_STRIKE_WINDOW_MS);
       if (world) receiveWorld(world);
     };
@@ -453,34 +437,6 @@ export function useVoteWorld(theme: ThemeMode) {
     [maxScore, rankByCode, scoresByCode, theme, war],
   );
 
-  const fileComplaint = useCallback(
-    async (
-      country: CountryDefinition,
-      reason: ComplaintReasonId,
-      note: string | null,
-    ): Promise<FiledComplaint | typeof NICKNAME_NEEDED | null> => {
-      if (isBusy) return null;
-      setIsBusy(true);
-      toast.dismiss();
-      const { complaint, error, code, nextAt, nextAttackAt: soonerAt } = await post<{
-        complaint: FiledComplaint;
-      }>("/api/votes", { countryCode: country.code, reason, note });
-      setIsBusy(false);
-      if (code === NICKNAME_NEEDED) return NICKNAME_NEEDED;
-      if (nextAt) waitToComplain(nextAt);
-      if (soonerAt) waitToAttack(soonerAt);
-      if (!complaint) {
-        toast.error(t(error ?? "Couldn't file your complaint. Ironic."));
-        return null;
-      }
-      const id = `own-${complaint.number}`;
-      const votedAt = new Date().toISOString();
-      addNews({ complaints: [{ ...complaint, id, votedAt }] });
-      return complaint;
-    },
-    [addNews, isBusy, waitToAttack, waitToComplain, t],
-  );
-
   const attack = useCallback(
     async (
       country: CountryDefinition,
@@ -489,9 +445,15 @@ export function useVoteWorld(theme: ThemeMode) {
       if (isBusy) return null;
       setIsBusy(true);
       toast.dismiss();
-      const { attack: made, error, code, nextAt } = await post<{
+      const invitedBy = getInviter();
+      const { attack: made, boost, error, code, nextAt } = await post<{
         attack: Attack;
-      }>("/api/war", { countryCode: country.code, targetCode: target.code });
+        boost: Boost | null;
+      }>("/api/war", {
+        countryCode: country.code,
+        targetCode: target.code,
+        ...(invitedBy && { invitedBy }),
+      });
       setIsBusy(false);
       if (code === NICKNAME_NEEDED) return NICKNAME_NEEDED;
       if (nextAt) waitToAttack(nextAt);
@@ -499,21 +461,21 @@ export function useVoteWorld(theme: ThemeMode) {
         toast.error(t(error ?? "The attack didn't launch. Try again."));
         return null;
       }
+      if (invitedBy) forgetInviter();
+      onBoost(boost);
       addNews({ attacks: [made] });
       lastNumberRef.current = Math.max(lastNumberRef.current ?? 0, made.number);
       launch(made, true, true);
       return made;
     },
-    [addNews, isBusy, launch, waitToAttack, t],
+    [addNews, isBusy, launch, onBoost, waitToAttack, t],
   );
 
   return {
     attacksToday: world?.attacksToday ?? 0,
     war: war ?? NO_WAR,
     scoresByCode,
-    reasonsByCountry: world?.reasonsByCountry ?? NO_REASONS,
     activeUsers: Math.max(1, online ?? world?.activeUsers ?? 1),
-    recentVotes: world?.recentVotes ?? NO_VOTES,
     recentAttacks: world?.recentAttacks ?? NO_ATTACKS,
     attackStream,
     latestChat: world?.chat ?? null,
@@ -524,11 +486,9 @@ export function useVoteWorld(theme: ThemeMode) {
     rankedCountries,
     rankByCode,
     countryVisuals,
-    nextComplaintAt,
     nextAttackAt,
     isLoading,
     isBusy,
-    fileComplaint,
     attack,
   };
 }

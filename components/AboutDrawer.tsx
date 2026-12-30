@@ -5,7 +5,7 @@ import { useT } from "@/components/LanguageProvider";
 import { ChevronsUpDown } from "lucide-react";
 
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
-import { COMPLAINT_SAVES_SECONDS } from "@/lib/complaints";
+import { BOOST_MINUTES } from "@/lib/boost";
 import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import {
   LANGUAGES,
@@ -28,7 +28,7 @@ const STEPS = [
   },
   {
     what: "Wait one minute",
-    how: "Then attack again. Complain and it is {saved} seconds shorter.",
+    how: "Then attack again.",
   },
   {
     what: "Win the hour",
@@ -50,18 +50,22 @@ function openIn(language: Language) {
 const NUMBERS = {
   points: ATTACK_POINTS,
   hit: HIT_POINTS,
-  saved: COMPLAINT_SAVES_SECONDS,
+  minutes: BOOST_MINUTES,
   usd: HOLDER_MIN_USD,
   seconds: HOLDER_COOLDOWN_SECONDS,
 };
 
 const NOTES = [
   { what: "Colors", how: "Red countries attack. Gray ones only get hit." },
-  { what: "Complaints", how: "No points, but a ranking of their own and {saved} seconds off your wait." },
+  {
+    what: "Attack twice as fast",
+    how: "Share your link. When a new player comes and attacks, you attack every {seconds} seconds for {minutes} minutes.",
+  },
   {
     what: "Holders",
     how: "Hold ${usd} of the coin and attack every {seconds} seconds. Set it up under Coin.",
   },
+  { what: "Ask Misanthropic", how: "Claude's grumpy twin. Post its answers on X." },
   { what: "Chat", how: "Talk to everyone. Swearing gets starred out." },
   { what: "Nickname", how: "One per internet connection. Change it under the Attack button." },
 ] as const;

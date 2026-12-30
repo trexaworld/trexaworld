@@ -15,7 +15,6 @@ import type { CountryDefinition } from "@/data/countries";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import type { AttackStream } from "@/lib/attackStream";
 import { COIN_TICKER } from "@/lib/brand";
-import { COMPLAINT_SAVES_SECONDS } from "@/lib/complaints";
 import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import type { Translate } from "@/lib/languages/translate";
 import type { RoundWinner } from "@/lib/rounds";
@@ -84,7 +83,7 @@ function WarBarComponent({
   chat,
   isLoading,
   nextAttackAt,
-  nextComplaintAt,
+  isBoosted,
   nickname,
   home,
   origin,
@@ -102,7 +101,7 @@ function WarBarComponent({
   onShowPlayer,
   onPickTarget,
   onAttack,
-  onComplain,
+  onInvite,
   onCallBackup,
   onOpenRanking,
   onOpenWinners,
@@ -114,7 +113,8 @@ function WarBarComponent({
   chat: ReactNode;
   isLoading: boolean;
   nextAttackAt: string | null;
-  nextComplaintAt: string | null;
+  /** Fast already, thanks to somebody they brought. */
+  isBoosted: boolean;
   nickname: string | null;
   /** The country this visitor fights for. */
   home: CountryDefinition | null;
@@ -137,7 +137,7 @@ function WarBarComponent({
   onShowPlayer: (player: ShownPlayer | null) => void;
   onPickTarget: () => void;
   onAttack: (target: CountryDefinition) => void;
-  onComplain: () => void;
+  onInvite: () => void;
   onCallBackup: () => void;
   onOpenRanking: () => void;
   onOpenWinners: () => void;
@@ -198,7 +198,7 @@ function WarBarComponent({
                 <span className="max-[350px]:hidden">{HOLDER_COOLDOWN_SECONDS}s</span>
               </button>
             )}
-            {nextComplaintAt || isHolder ? (
+            {isBoosted || isHolder ? (
               <button
                 type="button"
                 onClick={onCallBackup}
@@ -218,11 +218,11 @@ function WarBarComponent({
             ) : (
               <button
                 type="button"
-                onClick={onComplain}
-                aria-label={t("Complain and attack {seconds} seconds sooner", { seconds: COMPLAINT_SAVES_SECONDS })}
+                onClick={onInvite}
+                aria-label={t("Attack twice as fast")}
                 className="press flex h-11 shrink-0 items-center rounded-full bg-ink px-4 text-[15px] font-semibold text-panel max-[350px]:px-3 max-[350px]:text-[13px]"
               >
-                {t("Complain, −{seconds}s", { seconds: COMPLAINT_SAVES_SECONDS })}
+                {t("Go faster")}
               </button>
             )}
           </div>

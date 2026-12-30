@@ -1,14 +1,21 @@
-import { NextRequest, NextResponse, connection } from "next/server";
+import { NextRequest, NextResponse, after, connection } from "next/server";
 import { z } from "zod";
 
 import { getCountryByCode } from "@/data/countries";
 import { isHolder } from "@/lib/holderStore";
+import { INVITE_CODE } from "@/lib/boost";
+import { creditInviter, getBoost } from "@/lib/inviteStore";
 import { announce } from "@/lib/liveServer";
 import { identifyPlayer, NO_STORE, refuse, refuseTurn } from "@/lib/player";
 import { attackCountry } from "@/lib/voteStore";
 
 const code = z.string().trim().min(2).max(3);
-const bodySchema = z.object({ countryCode: code, targetCode: code });
+const bodySchema = z.object({
+  countryCode: code,
+  targetCode: code,
+  /** Whose link they came through. */
+  invitedBy: z.string().regex(INVITE_CODE).nullish().catch(null),
+});
 
 export async function POST(request: NextRequest) {
   await connection();
@@ -23,28 +30,36 @@ export async function POST(request: NextRequest) {
     return refuse(400, "That's your own country. Read the room.");
   }
 
-  const player = await identifyPlayer(request, "war", country.code);
+  const player = await identifyPlayer(request, country.code);
   if (player instanceof Response) return player;
   // Switching sides is fine; using it against the country you are in is not.
   if (player.originCode === target.code) {
     return refuse(400, "You can't attack the country you are in.");
   }
   const isHolding = await isHolder(player.ownerKey);
+  const boost = isHolding ? null : await getBoost(player.ownerKey);
   const result = await attackCountry({
     ...player,
     targetCode: target.code,
     isHolder: isHolding,
+    isBoosted: boost !== null,
   });
   if ("error" in result) {
     return refuseTurn(
       result,
       player.isShared
         ? "Someone on your internet connection just attacked. You share one turn."
-        : isHolding
-          ? "Too soon. Even holders have to wait."
+        : isHolding || boost
+          ? "Too soon. Even the fast ones have to wait."
           : "One attack a minute. Even wars have rules.",
     );
   }
   announce({ attacks: [result.attack] });
-  return NextResponse.json(result, { headers: NO_STORE });
+  const { invitedBy } = parsed.data;
+  if (invitedBy && !player.isShared) {
+    after(() =>
+      creditInviter(invitedBy, player).catch((error: unknown) => console.error(error)),
+    );
+  }
+  return NextResponse.json({ ...result, boost }, { headers: NO_STORE });
 }

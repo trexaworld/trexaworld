@@ -1,7 +1,7 @@
 export const BRAND_NAME = "Misanthropic";
 export const BRAND_TAGLINE = "The Global Complaint Department";
 export const BRAND_DESCRIPTION =
-  "Countries are at war. Pick yours, attack another, win the hour. Then complain about Anthropic and get officially ignored.";
+  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.";
 export const X_HANDLE = "misanthropicpf";
 export const X_URL = `https://x.com/${X_HANDLE}`;
 

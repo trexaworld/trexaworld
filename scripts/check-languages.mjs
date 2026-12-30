@@ -20,19 +20,21 @@ const collect = (node) => {
   else if (ts.isConditionalExpression(node)) [node.whenTrue, node.whenFalse].forEach(collect);
   else if (ts.isBinaryExpression(node)) [node.left, node.right].forEach(collect);
   else if (ts.isParenthesizedExpression(node)) collect(node.expression);
+  else if (ts.isArrayLiteralExpression(node)) node.elements.forEach(collect);
 };
 // Sentences kept in lists, and shown by whoever reads the list.
 const LISTED = {
   "components/AboutDrawer.tsx": /^(what|how)$/,
   "components/ChatPeek.tsx": /^(title|action)$/,
   "components/CoinChart.tsx": /^"(1D|1W|1M|6M)"$/,
-  "components/ComplaintsDrawer.tsx": /^label$/,
+  "components/InviteCard.tsx": /^text$/,
+  "lib/ask.ts": /^(ask|answers)$/,
   "components/FloatingDock.tsx": /^label$/,
   "components/InstallSheet.tsx": /^text$/,
   "components/LeaderboardDrawer.tsx": /^label$/,
-  "app/page.tsx": /^(browse|home|target|complaint)$/,
+  "app/page.tsx": /^(browse|home|target)$/,
   "lib/career.ts": /^title$/,
-  "lib/complaints.ts": /^(label|feed|certificate)$/,
+  "lib/complaints.ts": /^certificate$/,
 };
 for (const file of files) {
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);

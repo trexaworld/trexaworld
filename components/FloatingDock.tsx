@@ -4,7 +4,7 @@ import { memo, type ComponentType } from "react";
 import {
   Globe,
   Info,
-  Megaphone,
+  MessageCircleQuestion,
   Trophy,
 } from "lucide-react";
 
@@ -12,7 +12,7 @@ import { useT } from "@/components/LanguageProvider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { cn } from "@/lib/utils";
 
-export type DockTabId = "map" | "leaderboard" | "activity" | "chat" | "coin" | "about";
+export type DockTabId = "map" | "leaderboard" | "ask" | "chat" | "coin" | "about";
 
 /** The one icon in colour, so the coin gets noticed without shouting. */
 function CoinIcon({ className }: { className?: string }) {
@@ -28,7 +28,7 @@ const DOCK_ITEMS: ReadonlyArray<{
 }> = [
   { id: "map", label: "War", icon: Globe },
   { id: "leaderboard", label: "Ranking", icon: Trophy },
-  { id: "activity", label: "Complain", icon: Megaphone },
+  { id: "ask", label: "Ask", icon: MessageCircleQuestion },
   { id: "coin", label: "Coin", icon: CoinIcon },
   { id: "about", label: "About", icon: Info },
 ];

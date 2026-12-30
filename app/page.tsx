@@ -27,6 +27,7 @@ import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
 import { useAwayNews, type AwayNews } from "@/hooks/useAwayNews";
+import { useBoost, useOwnCode } from "@/hooks/useInvite";
 import { useReadyAlert } from "@/hooks/useReadyAlert";
 import { useTheme } from "@/hooks/useTheme";
 import { useWinnerNews } from "@/hooks/useWinnerNews";
@@ -34,14 +35,6 @@ import { useVoteWorld, type RankedCountryItem } from "@/hooks/useVoteWorld";
 import { NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { X_HANDLE } from "@/lib/brand";
 import { readCareer, recordAttack } from "@/lib/career";
-import {
-  complaintSlug,
-  parseComplaintSlug,
-  topComplaintThisHour,
-  type ComplaintReasonId,
-  type FiledComplaint,
-  type ResolvedComplaint,
-} from "@/lib/complaints";
 import type { Translate } from "@/lib/languages/translate";
 import { mayAskToShare, postOnX } from "@/lib/share";
 import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
@@ -49,7 +42,8 @@ import { warPath } from "@/lib/warLink";
 
 const loadCountryDrawer = () => import("@/components/CountryDrawer");
 const loadLeaderboard = () => import("@/components/LeaderboardDrawer");
-const loadComplaints = () => import("@/components/ComplaintsDrawer");
+const loadAsk = () => import("@/components/AskDrawer");
+const loadInvite = () => import("@/components/InviteCard");
 const loadChat = () => import("@/components/ChatDrawer");
 const loadCoin = () => import("@/components/CoinDrawer");
 const loadAbout = () => import("@/components/AboutDrawer");
@@ -57,14 +51,14 @@ const loadInstall = () => import("@/components/InstallSheet");
 const loadJoin = () => import("@/components/JoinSheet");
 const loadHolder = () => import("@/components/HolderSheet");
 const loadNickname = () => import("@/components/NicknameSheet");
-const loadCertificate = () => import("@/components/CertificateModal");
 const loadProfile = () => import("@/components/ProfileSheet");
 const loadPlayer = () => import("@/components/PlayerSheet");
 const loadSearch = () => import("@/components/CountrySearchModal");
 
 const CountryDrawer = dynamic(loadCountryDrawer, { ssr: false });
 const LeaderboardDrawer = dynamic(loadLeaderboard, { ssr: false });
-const ComplaintsDrawer = dynamic(loadComplaints, { ssr: false });
+const AskDrawer = dynamic(loadAsk, { ssr: false });
+const InviteSheet = dynamic(loadInvite, { ssr: false });
 const ChatDrawer = dynamic(loadChat, { ssr: false });
 const CoinDrawer = dynamic(loadCoin, { ssr: false });
 const AboutDrawer = dynamic(loadAbout, { ssr: false });
@@ -74,10 +68,8 @@ const HolderSheet = dynamic(loadHolder, { ssr: false });
 const NicknameSheet = dynamic(loadNickname, { ssr: false });
 const ProfileSheet = dynamic(loadProfile, { ssr: false });
 const PlayerSheet = dynamic(loadPlayer, { ssr: false });
-const CertificateModal = dynamic(loadCertificate, { ssr: false });
 const CountrySearchModal = dynamic(loadSearch, { ssr: false });
 
-const LAST_COMPLAINT_KEY = "ms_last_complaint_v2";
 const HOME_KEY = "ms_home_v1";
 const WELCOMED_KEY = "ms_welcomed_v1";
 /** Said once to everybody, after the bots of December 30th. */
@@ -98,7 +90,8 @@ function readWelcomed(): string | null {
 const PANELS = [
   "country",
   "leaderboard",
-  "activity",
+  "ask",
+  "invite",
   "chat",
   "coin",
   "about",
@@ -114,7 +107,8 @@ type LazyPanel = (typeof PANELS)[number];
 const PANEL_LOADERS: Record<LazyPanel, () => Promise<unknown>> = {
   country: loadCountryDrawer,
   leaderboard: loadLeaderboard,
-  activity: loadComplaints,
+  ask: loadAsk,
+  invite: loadInvite,
   chat: loadChat,
   coin: loadCoin,
   about: loadAbout,
@@ -129,29 +123,12 @@ const PANEL_LOADERS: Record<LazyPanel, () => Promise<unknown>> = {
 const PANEL_GAP_MS = 350;
 
 /** What the visitor is choosing a country for. */
-type Search = "browse" | "home" | "target" | "complaint";
+type Search = "browse" | "home" | "target";
 const SEARCH_TITLES: Record<Search, string> = {
   browse: "Find a country",
   home: "Fight for",
   target: "Attack who?",
-  complaint: "Complain from",
 };
-
-function toCertificate(filed: FiledComplaint): ResolvedComplaint | null {
-  const complaint = parseComplaintSlug(complaintSlug(filed));
-  return complaint
-    ? {
-        ...complaint,
-        note: filed.note ?? null,
-        name: filed.name ?? null,
-        originCode: filed.originCode ?? null,
-      }
-    : null;
-}
-
-function countComplaints(reasons: Readonly<Record<string, number>> | undefined) {
-  return Object.values(reasons ?? {}).reduce((sum, count) => sum + count, 0);
-}
 
 /** One line about the race, e.g. "3 points behind Germany". */
 function describeStanding(
@@ -198,14 +175,13 @@ function takesLead(
 export default function HomePage() {
   const t = useT();
   const confirmNickname = useCallback(() => void toast(t("Nickname saved")), [t]);
+  const { isBoosted, receiveBoost } = useBoost();
   const { theme, isDark, toggleTheme } = useTheme();
   const {
     war,
     scoresByCode,
-    reasonsByCountry,
     attacksToday,
     activeUsers,
-    recentVotes,
     recentAttacks,
     winners,
     week,
@@ -216,13 +192,11 @@ export default function HomePage() {
     rankByCode,
     countryVisuals,
     attackStream,
-    nextComplaintAt,
     nextAttackAt,
     isLoading,
     isBusy,
-    fileComplaint,
     attack,
-  } = useVoteWorld(theme);
+  } = useVoteWorld(theme, receiveBoost);
 
   useReadyAlert(nextAttackAt);
   useWinnerNews(winners, week, lastWeek, isLoading);
@@ -234,7 +208,8 @@ export default function HomePage() {
     blocked,
     claimNickname,
     forgetNickname,
-  } = useNickname();
+  } = useNickname(receiveBoost);
+  useOwnCode(nickname);
   // What waits for a nickname; the sheet is open while it is set.
   const [pending, setPending] = useState<{ run: () => void } | null>(null);
   // Everyone starts for the country they are in. They may switch, but where
@@ -273,10 +248,6 @@ export default function HomePage() {
       // Private mode: the flag just comes back next time.
     }
   }, [homeCode]);
-  const [complaintCountry, setComplaintCountry] =
-    useState<CountryDefinition | null>(null);
-  // Has nothing to do with the side they fight for: it starts where they are.
-  const complainer = complaintCountry ?? located ?? home;
   const [activeTab, setActiveTab] = useState<DockTabId>("map");
   const coinStats = useCoinStats(activeTab === "coin");
   /** The country they chose last; the attack button follows it. */
@@ -291,10 +262,6 @@ export default function HomePage() {
   });
   const [rankingPeriod, setRankingPeriod] = useState<RankingPeriod>("hour");
   const [isInstallOpen, setIsInstallOpen] = useState(false);
-  const [certificate, setCertificate] = useState<ResolvedComplaint | null>(
-    null,
-  );
-  const [isCertificateOpen, setIsCertificateOpen] = useState(false);
   const [isMapReady, setIsMapReady] = useState(false);
   const [mounted, setMounted] = useState<ReadonlySet<LazyPanel>>(new Set());
 
@@ -318,7 +285,6 @@ export default function HomePage() {
         await pause(PANEL_GAP_MS);
         if (isStopped) return;
       }
-      void loadCertificate().catch(() => undefined);
     };
     void build();
     return () => {
@@ -343,11 +309,6 @@ export default function HomePage() {
   const browse = useCallback(() => openSearch("browse"), [openSearch]);
   const pickHome = useCallback(() => openSearch("home"), [openSearch]);
   const pickTarget = useCallback(() => openSearch("target"), [openSearch]);
-  const pickComplaintCountry = useCallback(
-    () => openSearch("complaint"),
-    [openSearch],
-  );
-
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -387,10 +348,6 @@ export default function HomePage() {
   );
 
   const openChat = useCallback(() => handleTabChange("chat"), [handleTabChange]);
-  const complain = useCallback(
-    () => handleTabChange("activity"),
-    [handleTabChange],
-  );
   const openCoin = useCallback(() => handleTabChange("coin"), [handleTabChange]);
 
   const backToMap = useCallback(() => {
@@ -402,7 +359,6 @@ export default function HomePage() {
     () => setSearch((prev) => ({ ...prev, open: false })),
     [],
   );
-  const closeCertificate = useCallback(() => setIsCertificateOpen(false), []);
   const handleMapReady = useCallback(() => setIsMapReady(true), []);
   // A tap on the sea closes what is open and brings the menu back.
   const clearSelection = useCallback(() => {
@@ -419,6 +375,14 @@ export default function HomePage() {
     },
     [forgetNickname, mountPanel],
   );
+  const pickNickname = useCallback(() => askNickname(() => undefined), [askNickname]);
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const openInvite = useCallback(() => {
+    mountPanel("invite");
+    setIsInviteOpen(true);
+  }, [mountPanel]);
+  const closeInvite = useCallback(() => setIsInviteOpen(false), []);
+  const invitePath = home ? warPath(home) : "/";
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const openProfile = useCallback(() => {
     mountPanel("profile");
@@ -661,45 +625,8 @@ export default function HomePage() {
     toast.warning(t(blocked), { id: "blocked", duration: 12_000 });
   }, [blocked, canShowNotice, t]);
 
-  // -- complaints, which have nothing to do with the war
-
-  const handleFile = useCallback(
-    (
-      country: CountryDefinition,
-      reason: ComplaintReasonId,
-      note: string | null,
-      onFiled: () => void,
-    ) => {
-      // The server checks the words first, then asks for a nickname if needed.
-      const send = async () => {
-        const filed = await fileComplaint(country, reason, note);
-        if (filed === NICKNAME_NEEDED) {
-          askNickname(() => void send());
-          return;
-        }
-        if (!filed) return;
-        try {
-          window.localStorage.setItem(LAST_COMPLAINT_KEY, JSON.stringify(filed));
-        } catch {
-          // Private mode: the certificate just won't survive a reload.
-        }
-        setCertificate(toCertificate(filed));
-        onFiled();
-        // They came to attack sooner, so the big button is what comes next.
-        if (nextAttackAt) backToMap();
-        setIsCertificateOpen(true);
-      };
-      void send();
-    },
-    [askNickname, backToMap, fileComplaint, nextAttackAt],
-  );
-
   const handleSearched = useCallback(
     (country: CountryDefinition) => {
-      if (search.mode === "complaint") {
-        setComplaintCountry(country);
-        return;
-      }
       if (search.mode === "home") {
         joinCountry(country);
       } else if (search.mode === "target") {
@@ -715,23 +642,6 @@ export default function HomePage() {
     [joinCountry, refuseOwn, search.mode, selectCountry],
   );
 
-  // After a reload, the certificate is still there.
-  const showCertificate = useCallback(() => {
-    if (certificate) setIsCertificateOpen(true);
-  }, [certificate]);
-  useEffect(() => {
-    if (certificate) return;
-    const frame = requestAnimationFrame(() => {
-      try {
-        const saved = window.localStorage.getItem(LAST_COMPLAINT_KEY);
-        if (saved) setCertificate(toCertificate(JSON.parse(saved)));
-      } catch {
-        // Storage unavailable or unreadable.
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [certificate]);
-
   const topCountries = useMemo(
     () => rankedCountries.slice(0, 5).filter(({ votes }) => votes > 0),
     [rankedCountries],
@@ -739,12 +649,6 @@ export default function HomePage() {
   const selectedCode = selectedCountry?.code ?? null;
   const selectedVotes = selectedCode ? (scoresByCode[selectedCode] ?? 0) : 0;
   const selectedRank = selectedCode ? (rankByCode[selectedCode] ?? 0) : 0;
-
-  const complaint = useMemo(
-    () =>
-      selectedCode ? topComplaintThisHour(recentVotes, selectedCode, roundEndsAt) : null,
-    [recentVotes, roundEndsAt, selectedCode],
-  );
 
   const standing = useMemo(
     () => (selectedCode ? describeStanding(t, rankedCountries, selectedCode) : ""),
@@ -758,16 +662,6 @@ export default function HomePage() {
       warPath(home),
     );
   }, [home, rankedCountries, t]);
-  const complaintRank = useMemo(() => {
-    if (!certificate) return 0;
-    const own = countComplaints(reasonsByCountry[certificate.country.code]);
-    return (
-      1 +
-      Object.values(reasonsByCountry).filter(
-        (reasons) => countComplaints(reasons) > own,
-      ).length
-    );
-  }, [certificate, reasonsByCountry]);
   const openRanking = useCallback(() => {
     setRankingPeriod("hour");
     handleTabChange("leaderboard");
@@ -847,7 +741,7 @@ export default function HomePage() {
           }
           isLoading={isLoading}
           nextAttackAt={nextAttackAt}
-          nextComplaintAt={nextComplaintAt}
+          isBoosted={isBoosted}
           nickname={nickname}
           home={home}
           isLocating={locatedCode === undefined}
@@ -865,7 +759,7 @@ export default function HomePage() {
           onShowPlayer={showPlayer}
           onPickTarget={pickTarget}
           onAttack={attackCountry}
-          onComplain={complain}
+          onInvite={openInvite}
           onCallBackup={callBackup}
           onOpenRanking={openRanking}
           onOpenWinners={openWinners}
@@ -888,17 +782,16 @@ export default function HomePage() {
           attacks={(selectedCode && war[selectedCode]?.attacks) || 0}
           hits={(selectedCode && war[selectedCode]?.hits) || 0}
           standing={standing}
-          complaint={complaint}
           nextAttackAt={nextAttackAt}
           isBusy={isBusy}
           onClose={closeCountry}
           onJoin={joinCountry}
           onAttack={attackCountry}
           onPickTarget={pickTarget}
-          canComplain={nextComplaintAt === null && !isHolder}
+          canInvite={!isHolder && !isBoosted}
           isHolder={isHolder}
           onHolderClick={openHolder}
-          onComplain={complain}
+          onInvite={openInvite}
           onCallBackup={callBackup}
         />
       ) : null}
@@ -923,26 +816,26 @@ export default function HomePage() {
         />
       ) : null}
 
-      {mounted.has("activity") ? (
-        <ComplaintsDrawer
-          open={activeTab === "activity"}
+      {mounted.has("ask") ? (
+        <AskDrawer
+          open={activeTab === "ask"}
           instant={isTabSwap}
           onClose={backToMap}
-          country={complainer}
-          originCode={
-            located && complainer && located.code !== complainer.code
-              ? located.code
-              : null
-          }
-          events={recentVotes}
-          reasonsByCountry={reasonsByCountry}
-          nextComplaintAt={nextComplaintAt}
-          isBusy={isBusy}
-          hasCertificate={certificate !== null}
-          onChangeCountry={pickComplaintCountry}
-          onFile={handleFile}
-          onShowCertificate={showCertificate}
-          onSelectCountry={selectCountry}
+          rank={homeRank}
+          nickname={nickname}
+          isHolder={isHolder}
+          invitePath={invitePath}
+          onPickNickname={pickNickname}
+        />
+      ) : null}
+
+      {mounted.has("invite") ? (
+        <InviteSheet
+          open={isInviteOpen}
+          onClose={closeInvite}
+          nickname={nickname}
+          path={invitePath}
+          onPickNickname={pickNickname}
         />
       ) : null}
 
@@ -952,9 +845,8 @@ export default function HomePage() {
           instant={isTabSwap}
           onClose={backToMap}
           onSeen={markChatSeen}
-          complaints={recentVotes}
           activeUsers={activeUsers}
-          defaultCountryCode={home?.code ?? certificate?.country.code ?? null}
+          defaultCountryCode={home?.code ?? null}
           nickname={nickname}
           onClaimNickname={claimNickname}
           onNicknameNeeded={forgetNickname}
@@ -1045,14 +937,6 @@ export default function HomePage() {
         />
       ) : null}
 
-      {certificate ? (
-        <CertificateModal
-          open={isCertificateOpen}
-          complaint={certificate}
-          rank={complaintRank}
-          onClose={closeCertificate}
-        />
-      ) : null}
       {isWelcoming && home ? (
         <WelcomeFlag key={home.code} country={home} onDone={endWelcome} />
       ) : null}

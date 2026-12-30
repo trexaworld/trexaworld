@@ -1,13 +1,10 @@
-import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
 import {
-  COMPLAINT_SAVES_SECONDS,
   COOLDOWN_SECONDS,
   getComplaintReason,
   type ComplaintReasonId,
-  type FiledComplaint,
   type ResolvedComplaint,
 } from "@/lib/complaints";
 import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
@@ -79,10 +76,6 @@ type Refusal =
   | { error: "waiting" | "network"; nextAt: string }
   | { error: "unavailable" };
 export type AttackResult = { attack: Attack; nextAt: string } | Refusal;
-export type FileComplaintResult =
-  | { complaint: FiledComplaint; nextAt: string }
-  | Refusal;
-
 interface CooldownEntry {
   expiresAtMs: number;
 }
@@ -561,7 +554,7 @@ interface Player {
  * parallel requests cannot double up and a failure never burns the turn.
  */
 async function callTurn(
-  fn: "file_round_complaint" | "attack_country",
+  fn: "attack_country",
   player: Player,
   args: Record<string, string | number | boolean | null>,
 ): Promise<{ number: number; nextAt: string } | Refusal> {
@@ -590,47 +583,12 @@ async function callTurn(
   return { number: turn.number, nextAt: turn.next_at };
 }
 
-export async function fileComplaint(
-  input: Player & { reason: ComplaintReasonId; note: string | null },
-): Promise<FileComplaintResult> {
-  const { countryCode, originCode, reason, note } = input;
-  const name = maskName(input.name);
-  if (getSupabaseAdmin()) {
-    const turn = await callTurn("file_round_complaint", input, {
-      p_reason: reason,
-      p_note: note,
-    });
-    if ("error" in turn) return turn;
-    return {
-      complaint: { number: turn.number, countryCode, originCode, reason, note, name },
-      nextAt: turn.nextAt,
-    };
-  }
-
-  const state = await getLocalState();
-  const { isTaken, at, nextAt } = takeLocalTurn(state, input.voterKey);
-  if (!isTaken) return { error: "waiting", nextAt };
-  state.lastNumber += 1;
-  const complaint = {
-    number: state.lastNumber,
-    countryCode,
-    originCode,
-    reason,
-    note,
-    name,
-  };
-  state.votes = [
-    { ...complaint, id: crypto.randomUUID(), votedAt: at },
-    ...state.votes,
-  ].slice(0, MAX_LOCAL_VOTES);
-  scheduleDiskFlush();
-  return { complaint, nextAt };
-}
-
 export async function attackCountry(
-  input: Player & { targetCode: string; isHolder: boolean },
+  input: Player & { targetCode: string; isHolder: boolean; isBoosted: boolean },
 ): Promise<AttackResult> {
   const { countryCode, originCode, targetCode, isHolder } = input;
+  const waitSeconds =
+    isHolder || input.isBoosted ? HOLDER_COOLDOWN_SECONDS : COOLDOWN_SECONDS;
   const name = maskName(input.name);
   const describe = (number: number, at: string): Attack => ({
     number,
@@ -644,10 +602,8 @@ export async function attackCountry(
   if (getSupabaseAdmin()) {
     const turn = await callTurn("attack_country", input, {
       p_target_code: targetCode,
-      ...(isHolder && {
-        p_is_holder: true,
-        p_cooldown_seconds: HOLDER_COOLDOWN_SECONDS,
-      }),
+      p_cooldown_seconds: waitSeconds,
+      ...(isHolder && { p_is_holder: true }),
     });
     if ("error" in turn) return turn;
     return {
@@ -657,56 +613,13 @@ export async function attackCountry(
   }
 
   const state = await getLocalState();
-  const { isTaken, at, nextAt } = takeLocalTurn(
-    state,
-    input.voterKey,
-    isHolder ? HOLDER_COOLDOWN_SECONDS : COOLDOWN_SECONDS,
-  );
+  const { isTaken, at, nextAt } = takeLocalTurn(state, input.voterKey, waitSeconds);
   if (!isTaken) return { error: "waiting", nextAt };
   state.lastAttack += 1;
   const attack = describe(state.lastAttack, at);
   state.attacks = [attack, ...state.attacks].slice(0, MAX_LOCAL_VOTES);
   scheduleDiskFlush();
   return { attack, nextAt };
-}
-
-/**
- * A complaint brings the next attack closer. Returns when that is, or null when
- * there was nothing to wait for. Complaints have a wait of their own, so this
- * cannot be repeated at will; if it fails, the full wait simply stays.
- */
-export async function shortenAttackWait(attackKey: string): Promise<string | null> {
-  const now = Date.now();
-  const sooner = (expiresAtMs: number) =>
-    Math.max(now, expiresAtMs - COMPLAINT_SAVES_SECONDS * 1_000);
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
-    const state = await getLocalState();
-    const wait = state.cooldownsByKey[attackKey];
-    if (!wait || wait.expiresAtMs <= now) return null;
-    wait.expiresAtMs = sooner(wait.expiresAtMs);
-    scheduleDiskFlush();
-    return new Date(wait.expiresAtMs).toISOString();
-  }
-
-  const { data, error } = await supabase
-    .from("network_cooldowns")
-    .select("expires_at")
-    .eq("voter_key", attackKey)
-    .maybeSingle();
-  if (error) console.error("[world] Wait not read:", error.message);
-  const before = data?.expires_at as string | undefined;
-  if (!before || Date.parse(before) <= now) return null;
-  const after = new Date(sooner(Date.parse(before))).toISOString();
-  const { data: changed, error: failure } = await supabase
-    .from("network_cooldowns")
-    .update({ expires_at: after })
-    .eq("voter_key", attackKey)
-    // Not if another attack started a new wait in between.
-    .eq("expires_at", before)
-    .select("voter_key");
-  if (failure) console.error("[world] Wait not shortened:", failure.message);
-  return changed?.length ? after : null;
 }
 
 // ---------------------------------------------------------------------------

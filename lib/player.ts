@@ -61,12 +61,10 @@ export function whyBlocked(request: NextRequest): string | null {
 
 /**
  * Who is playing, or the answer that says why nobody is. The wait is per
- * nickname and per game, so a second device brings no second turn and a
- * complaint never costs a turn in the war.
+ * nickname, so a second device brings no second turn.
  */
 export async function identifyPlayer(
   request: NextRequest,
-  game: "war" | "complaint",
   countryCode: string,
 ) {
   const blocked = whyBlocked(request);
@@ -104,9 +102,9 @@ export async function identifyPlayer(
     countryCode,
     // Anyone may play for another country, but never in secret.
     originCode: located === countryCode ? null : located,
-    voterKey: `${game}:${player.ownerKey}`,
-    attackKey: `war:${player.ownerKey}`,
-    networkKey: `${game}:${identity.voterKey}`,
+    voterKey: `war:${player.ownerKey}`,
+    networkKey: `war:${identity.voterKey}`,
+    connectionKey: identity.voterKey,
   };
 }
 

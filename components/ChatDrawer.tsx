@@ -5,7 +5,6 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type FormEvent,
@@ -22,13 +21,10 @@ import { COUNTRIES, getCountryByCode } from "@/data/countries";
 import { useChat } from "@/hooks/useChat";
 import { CHAT_MAX_LENGTH } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
-import { complaintFeedText, formatComplaintNumber } from "@/lib/complaints";
 import { cn, formatRelativeTime } from "@/lib/utils";
-import type { VoteEvent } from "@/lib/voteStore";
 
 const COUNTRY_KEY = "ms_chat_country_v1";
 const NEAR_BOTTOM_PX = 90;
-const MAX_COMPLAINT_ROWS = 2;
 
 function readStorage(key: string): string {
   try {
@@ -90,30 +86,6 @@ const MessageRow = memo(function MessageRow({
           {message.body}
         </p>
       </div>
-    </li>
-  );
-});
-
-const ComplaintRow = memo(function ComplaintRow({
-  event,
-}: {
-  event: VoteEvent;
-}) {
-  const t = useT();
-  const country = getCountryByCode(event.countryCode);
-  if (!country) return null;
-  const origin = event.originCode && getCountryByCode(event.originCode);
-  return (
-    <li className="rise-in truncate px-4 py-1.5 text-center text-[12px] text-sub">
-      <Flag country={country} />{" "}
-      {event.number ? `${formatComplaintNumber(event.number)}: ` : ""}
-      {event.name
-        ? t("{name} from {country}", { name: event.name, country: country.name })
-        : country.name}
-      {origin
-        ? ` (${t("connected from {country}", { country: `${origin.flag} ${origin.name}` })})`
-        : ""}{" "}
-      {complaintFeedText(t, event)}
     </li>
   );
 });
@@ -265,16 +237,11 @@ function Composer({
   );
 }
 
-type FeedItem =
-  | { kind: "message"; at: number; message: ChatMessage }
-  | { kind: "complaint"; at: number; event: VoteEvent };
-
 function ChatDrawerComponent({
   open,
   instant,
   onClose,
   onSeen,
-  complaints,
   activeUsers,
   defaultCountryCode,
   nickname,
@@ -287,7 +254,6 @@ function ChatDrawerComponent({
   onClose: () => void;
   /** Tells which message the visitor has seen last. */
   onSeen: (lastSeq: number) => void;
-  complaints: readonly VoteEvent[];
   activeUsers: number;
   defaultCountryCode: string | null;
   nickname: string | null;
@@ -309,23 +275,6 @@ function ChatDrawerComponent({
   const anchorRef = useRef<{ row: HTMLElement; top: number } | null>(null);
   const [hasUnseen, setHasUnseen] = useState(false);
 
-  const feed = useMemo<FeedItem[]>(() => {
-    const items: FeedItem[] = [
-      ...chat.messages
-        .map((message) => ({
-          kind: "message" as const,
-          at: Date.parse(message.createdAt),
-          message,
-        })),
-      ...complaints.slice(0, MAX_COMPLAINT_ROWS).map((event) => ({
-        kind: "complaint" as const,
-        at: Date.parse(event.votedAt),
-        event,
-      })),
-    ];
-    return items.sort((a, b) => a.at - b.at);
-  }, [chat.messages, complaints]);
-
   const scrollToBottom = useCallback((behavior: ScrollBehavior) => {
     const list = listRef.current;
     list?.scrollTo({ top: list.scrollHeight, behavior });
@@ -334,10 +283,9 @@ function ChatDrawerComponent({
   // Follow new messages only when the reader is already at the bottom.
   useLayoutEffect(() => {
     const list = listRef.current;
-    const newest = feed.at(-1);
+    const newest = chat.messages.at(-1);
     if (!open || !list || !newest) return;
-    const newestId =
-      newest.kind === "message" ? newest.message.id : newest.event.id;
+    const newestId = newest.id;
     const isFirst = newestRef.current === null;
     const isNew = newestRef.current !== newestId;
     newestRef.current = newestId;
@@ -357,7 +305,7 @@ function ChatDrawerComponent({
     if (!isNew) return;
     const frame = requestAnimationFrame(() => setHasUnseen(true));
     return () => cancelAnimationFrame(frame);
-  }, [feed, open, scrollToBottom]);
+  }, [chat.messages, open, scrollToBottom]);
 
   const handleScroll = () => {
     const list = listRef.current;
@@ -423,7 +371,7 @@ function ChatDrawerComponent({
           onScroll={handleScroll}
           className="relative flex h-full flex-col overflow-y-auto overscroll-contain py-2 [overflow-anchor:none]"
         >
-          {feed.length === 0 && chat.isLoaded ? (
+          {chat.messages.length === 0 && chat.isLoaded ? (
             <div className="m-auto px-8 text-center">
               <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
                 {t("Nobody is venting yet")}
@@ -434,17 +382,13 @@ function ChatDrawerComponent({
             </div>
           ) : (
             <ul role="log" aria-label={t("Messages")} className="mt-auto">
-              {feed.map((item) =>
-                item.kind === "message" ? (
-                  <MessageRow
-                    key={item.message.id}
-                    message={item.message}
-                    onShowPlayer={onShowPlayer}
-                  />
-                ) : (
-                  <ComplaintRow key={item.event.id} event={item.event} />
-                ),
-              )}
+              {chat.messages.map((message) => (
+                <MessageRow
+                  key={message.id}
+                  message={message}
+                  onShowPlayer={onShowPlayer}
+                />
+              ))}
             </ul>
           )}
         </div>

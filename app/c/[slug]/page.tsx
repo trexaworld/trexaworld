@@ -50,7 +50,7 @@ export default function ComplaintPage(props: PageProps<"/c/[slug]">) {
           href="/"
           className="press mt-3 flex min-h-[52px] items-center justify-center rounded-full bg-accent text-[17px] font-semibold text-white hover:bg-accent-hover"
         >
-          File your own complaint
+          Join the war
         </Link>
       </div>
     </main>

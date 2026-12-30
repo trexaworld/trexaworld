@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import type { Boost } from "@/lib/boost";
+
 /** Who the visitor is and where they are. The server decides both. */
-export function useNickname() {
+export function useNickname(onBoost: (boost: Boost | null | undefined) => void) {
   const [nickname, setNickname] = useState<string | null>(null);
 
   /** Whether holding the coin makes their wait shorter. */
@@ -25,11 +27,13 @@ export function useNickname() {
           countryCode: string | null;
           isHolder?: boolean;
           blocked?: string | null;
+          boost?: Boost | null;
         } | null,
       ) => {
         setLocatedCode(data?.countryCode ?? null);
         setIsHolder(data?.isHolder === true);
         setBlocked(data?.blocked ?? null);
+        onBoost(data?.boost);
         // Never undo a nickname that was claimed while this was loading.
         if (data?.name) setNickname((current) => current ?? data.name);
       })
@@ -37,7 +41,7 @@ export function useNickname() {
         if (!abort.signal.aborted) setLocatedCode(null);
       });
     return () => abort.abort();
-  }, []);
+  }, [onBoost]);
 
   /** Returns what went wrong, or null once the nickname is yours. */
   const claimNickname = useCallback(async (name: string): Promise<string | null> => {

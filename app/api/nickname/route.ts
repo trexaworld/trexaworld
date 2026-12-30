@@ -4,6 +4,7 @@ import { z } from "zod";
 import { checkChatName } from "@/lib/chatFilter";
 import { mayJoin } from "@/lib/connection";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
+import { getBoost } from "@/lib/inviteStore";
 import { isHolder } from "@/lib/holderStore";
 import { locateVisitor, whyBlocked } from "@/lib/player";
 import { claimNickname, getOtherNames, getPlayer, nicknameKey } from "@/lib/nicknameStore";
@@ -49,11 +50,13 @@ export async function GET(request: NextRequest) {
   const blocked = whyBlocked(request);
   try {
     const player = await getPlayer(request);
+    const isHolding = player ? await isHolder(player.ownerKey) : false;
     return NextResponse.json({
       name: player?.name ?? null,
       countryCode,
       blocked,
-      isHolder: player ? await isHolder(player.ownerKey) : false,
+      isHolder: isHolding,
+      boost: player && !isHolding ? await getBoost(player.ownerKey) : null,
     }, { headers: NO_STORE });
   } catch (error) {
     console.error(error);

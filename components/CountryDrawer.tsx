@@ -11,7 +11,7 @@ import { Sheet, SheetBody } from "@/components/Sheet";
 import { TopAttackers } from "@/components/TopAttackers";
 import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
-import { COMPLAINT_SAVES_SECONDS, COOLDOWN_SECONDS } from "@/lib/complaints";
+import { COOLDOWN_SECONDS } from "@/lib/complaints";
 import { COIN_TICKER } from "@/lib/brand";
 import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import { formatCompactNumber } from "@/lib/utils";
@@ -33,7 +33,6 @@ function CountryDrawerComponent({
   attacks,
   hits,
   standing,
-  complaint,
   nextAttackAt,
   isBusy,
   onClose,
@@ -41,10 +40,10 @@ function CountryDrawerComponent({
   onAttack,
   onPickTarget,
   onCallBackup,
-  canComplain,
+  canInvite,
   isHolder,
   onHolderClick,
-  onComplain,
+  onInvite,
 }: {
   country: CountryDefinition | null;
   home: CountryDefinition | null;
@@ -59,8 +58,6 @@ function CountryDrawerComponent({
   hits: number;
   /** One line about the race, e.g. "3 points behind Germany". */
   standing: string;
-  /** What it complains about most this hour, if it does. */
-  complaint: string | null;
   nextAttackAt: string | null;
   isBusy: boolean;
   onClose: () => void;
@@ -68,13 +65,13 @@ function CountryDrawerComponent({
   onAttack: (target: CountryDefinition) => void;
   onPickTarget: () => void;
   onCallBackup: () => void;
-  canComplain: boolean;
+  canInvite: boolean;
   isHolder: boolean;
   onHolderClick: () => void;
-  onComplain: () => void;
+  onInvite: () => void;
 }) {
   const t = useT();
-  const current = { country: selected, score, rank, attacks, hits, standing, complaint };
+  const current = { country: selected, score, rank, attacks, hits, standing };
   // Keep showing the last country while the sheet slides away.
   const [shown, setShown] = useState(current);
   if (
@@ -84,8 +81,7 @@ function CountryDrawerComponent({
       shown.rank !== rank ||
       shown.attacks !== attacks ||
       shown.hits !== hits ||
-      shown.standing !== standing ||
-      shown.complaint !== complaint)
+      shown.standing !== standing)
   ) {
     setShown(current);
   }
@@ -138,9 +134,6 @@ function CountryDrawerComponent({
                 hits: shown.hits,
               }),
             },
-            ...(shown.complaint
-              ? [{ label: t("Complains about"), value: shown.complaint }]
-              : []),
           ].map(({ label, value }) => (
             <div key={label} className="flex justify-between gap-4 py-2.5">
               <dt className="shrink-0 text-sub">{label}</dt>
@@ -179,9 +172,9 @@ function CountryDrawerComponent({
             <p className="pb-4 text-center text-[44px] leading-none font-bold tracking-tight text-accent-text tabular-nums">
               <CooldownText endsAt={nextAttackAt} />
             </p>
-            {canComplain ? (
-              <button type="button" onClick={onComplain} className={PRIMARY}>
-                {t("Complain, skip {seconds} seconds", { seconds: COMPLAINT_SAVES_SECONDS })}
+            {canInvite ? (
+              <button type="button" onClick={onInvite} className={PRIMARY}>
+                {t("Attack twice as fast")}
               </button>
             ) : null}
             <div className="flex gap-2">
