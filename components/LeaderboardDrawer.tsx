@@ -14,12 +14,10 @@ import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import { X_HANDLE } from "@/lib/brand";
 import {
-  getWeek,
   getWeekNumber,
-  hoursWon,
   LAST_CALL_MS,
   ROUND_MS,
-  type RoundWinner,
+  type PastWeek,
   type WeekStanding,
 } from "@/lib/rounds";
 import { postOnX } from "@/lib/share";
@@ -31,20 +29,9 @@ import {
 
 const PERIODS = [
   { id: "hour", label: "Hour" },
-  { id: "week", label: "This week" },
   { id: "winners", label: "Winners" },
 ] as const;
 export type RankingPeriod = (typeof PERIODS)[number]["id"];
-
-/** In the visitor's own time zone. */
-const hourIn = (language: string) =>
-  new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit" });
-const winnerTimeIn = (language: string) =>
-  new Intl.DateTimeFormat(language, {
-    weekday: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  });
 
 const LeaderboardRow = memo(function LeaderboardRow({
   country,
@@ -109,52 +96,79 @@ const LeaderboardRow = memo(function LeaderboardRow({
   );
 });
 
-/** Who won each hour, newest first. */
-function WinnerList({
-  winners,
+const WEEK_LEADERS_SHOWN = 5;
+
+/** Who won the most hours of one week. */
+function WeekRanking({
+  number,
+  isRunning = false,
+  standings,
   onSelectCountry,
 }: {
-  winners: readonly RoundWinner[];
+  number: number;
+  isRunning?: boolean;
+  /** Best first. */
+  standings: readonly WeekStanding[];
   onSelectCountry: (country: CountryDefinition) => void;
 }) {
   const t = useT();
+  const [showAll, setShowAll] = useState(false);
   return (
-    <section>
-      <p className="px-4 pb-2.5 text-[15px] text-sub">
-        {t("Who won each hour, newest first.")}
-      </p>
+    <section className="mb-6">
+      <h3 className="flex items-baseline justify-between px-4 pb-2.5">
+        <span className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+          {t("Week {n}", { n: number })}
+        </span>
+        {isRunning ? (
+          <span className="text-[15px] text-sub">{t("Still going")}</span>
+        ) : null}
+      </h3>
       <ol className="group-list">
-        {winners.map(({ startsAt, countryCode, score }) => {
-          const country = getCountryByCode(countryCode);
-          const start = Date.parse(startsAt);
-          return country ? (
-            <li key={startsAt}>
-              <button
-                type="button"
-                onClick={() => onSelectCountry(country)}
-                className="row"
-              >
-                <span className="text-[28px] leading-none"><Flag country={country} /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[17px] leading-snug text-ink">
-                    {country.name}
+        {(showAll ? standings : standings.slice(0, WEEK_LEADERS_SHOWN)).map(
+          ({ countryCode, wins, score }, index) => {
+            const country = getCountryByCode(countryCode);
+            return country ? (
+              <li key={countryCode}>
+                <button
+                  type="button"
+                  onClick={() => onSelectCountry(country)}
+                  className="row"
+                >
+                  <span
+                    className={cn(
+                      "w-5 shrink-0 text-center text-[17px] font-semibold tabular-nums",
+                      index === 0 ? "text-accent-text" : "text-sub",
+                    )}
+                  >
+                    {index + 1}
                   </span>
-                  <span className="block text-[13px] text-sub tabular-nums">
-                    {winnerTimeIn(t.language).format(start)} –{" "}
-                    {hourIn(t.language).format(start + ROUND_MS)}
+                  <span className="text-2xl leading-none"><Flag country={country} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[17px] leading-snug text-ink">
+                      {country.name}
+                    </span>
+                    <span className="block text-[13px] text-sub tabular-nums">
+                      {t("{n} point|{n} points", { n: score })}
+                    </span>
                   </span>
-                </span>
-                <span className="text-[15px] text-sub tabular-nums">
-                  <span className="text-[17px] font-semibold text-ink">
-                    {formatCompactNumber(score)}
-                  </span>{" "}
-                  {t("point|points", { n: score })}
-                </span>
-              </button>
-            </li>
-          ) : null;
-        })}
+                  <span className="shrink-0 text-[17px] font-semibold text-ink tabular-nums">
+                    {t("{n} hour|{n} hours", { n: wins })}
+                  </span>
+                </button>
+              </li>
+            ) : null;
+          },
+        )}
       </ol>
+      {standings.length > WEEK_LEADERS_SHOWN ? (
+        <button
+          type="button"
+          onClick={() => setShowAll((prev) => !prev)}
+          className="press mt-1 min-h-11 w-full rounded-full text-[15px] text-accent-text hover:bg-fill"
+        >
+          {showAll ? t("Show less") : t("Show all")}
+        </button>
+      ) : null}
     </section>
   );
 }
@@ -166,9 +180,8 @@ function LeaderboardDrawerComponent({
   instant,
   onClose,
   entries,
-  winners,
   week,
-  lastWeek,
+  pastWeeks,
   attacks,
   war,
   roundEndsAt,
@@ -182,10 +195,10 @@ function LeaderboardDrawerComponent({
   instant: boolean;
   onClose: () => void;
   entries: readonly RankedCountryItem[];
-  winners: readonly RoundWinner[];
   /** Hours won since Monday, best first. */
   week: readonly WeekStanding[];
-  lastWeek: WeekStanding | null;
+  /** Newest first. */
+  pastWeeks: readonly PastWeek[];
   attacks: readonly Attack[];
   /** Attacks made and taken by country this hour. */
   war: WarTallies;
@@ -195,7 +208,6 @@ function LeaderboardDrawerComponent({
   onShowPlayer: (player: ShownPlayer | null) => void;
 }) {
   const t = useT();
-  const champion = lastWeek ? getCountryByCode(lastWeek.countryCode) : undefined;
   const [showCalm, setShowCalm] = useState(false);
 
   const scoring = useMemo(
@@ -205,16 +217,8 @@ function LeaderboardDrawerComponent({
   const leader = scoring[0];
   const topScore = leader?.votes ?? 0;
 
-  // Changes with the round, so it is never more than an hour old.
-  const weekEndsText = useMemo(() => {
-    if (!roundEndsAt) return t("Most hours won takes the week");
-    const now = Date.parse(roundEndsAt) - 1;
-    const { endsAt } = getWeek(now);
-    return t("Week {n}, still going. Most hours won by {time} takes it.", {
-      n: getWeekNumber(now),
-      time: winnerTimeIn(t.language).format(new Date(endsAt)),
-    });
-  }, [roundEndsAt, t]);
+  // The last moment of this round, so a week changes together with its hours.
+  const thisWeek = roundEndsAt ? getWeekNumber(Date.parse(roundEndsAt) - 1) : 1;
 
   const roundAttacks = useMemo(() => {
     const startsAtMs = roundEndsAt ? Date.parse(roundEndsAt) - ROUND_MS : 0;
@@ -243,8 +247,8 @@ function LeaderboardDrawerComponent({
           <SheetTitle
             title={t("Ranking")}
             subtitle={
-              period === "week" ? (
-                weekEndsText
+              period === "winners" ? (
+                t("Most hours won takes the week")
               ) : (
                 <>
                   {t("Ends in")}{" "}
@@ -335,90 +339,34 @@ function LeaderboardDrawerComponent({
           </button>
         ) : null}
           </>
-        ) : period === "winners" ? (
-          winners.length > 0 ? (
-            <WinnerList winners={winners} onSelectCountry={onSelectCountry} />
-          ) : (
-            <div className="px-6 py-12 text-center">
-              <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
-                {t("Nobody has won yet")}
-              </p>
-              <p className="mt-1 text-[15px] text-sub">
-                {t("The first winner is crowned when this hour ends.")}
-              </p>
-            </div>
-          )
-        ) : (
+        ) : week.length > 0 || pastWeeks.length > 0 ? (
           <>
-            {champion && lastWeek ? (
-              <button
-                type="button"
-                onClick={() => onSelectCountry(champion)}
-                className="press mb-4 flex w-full items-center gap-4 rounded-[22px] bg-accent p-4 text-left text-white"
-              >
-                <span className="text-[44px] leading-none"><Flag country={champion} isLarge /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px]">{t("Last week’s champion")}</span>
-                  <span className="block truncate text-[22px] leading-tight font-bold tracking-[-0.02em]">
-                    {champion.name}
-                  </span>
-                  <span className="block text-[13px]">{hoursWon(t, lastWeek.wins)}</span>
-                </span>
-              </button>
-            ) : null}
             {week.length > 0 ? (
-              <ol className="group-list">
-                {week.map(({ countryCode, wins, score }, index) => {
-                  const country = getCountryByCode(countryCode);
-                  return country ? (
-                    <li key={countryCode} className="cv-row">
-                      <button
-                        type="button"
-                        onClick={() => onSelectCountry(country)}
-                        className="row"
-                      >
-                        <span
-                          className={cn(
-                            "w-5 shrink-0 text-center text-[17px] font-semibold tabular-nums",
-                            index < 3 ? "text-accent-text" : "text-sub",
-                          )}
-                        >
-                          {index + 1}
-                        </span>
-                        <span className="text-2xl leading-none"><Flag country={country} /></span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[17px] leading-snug text-ink">
-                            {country.name}
-                          </span>
-                          <span className="block text-[13px] text-sub tabular-nums">
-                            {index === 0 ? (
-                              <span className="font-semibold text-accent-text">
-                                {t("Leading")} ·{" "}
-                              </span>
-                            ) : null}
-                            {t("{n} point|{n} points", { n: score })}
-                          </span>
-                        </span>
-                        <span className="max-w-[76px] shrink-0 text-right text-[15px] min-[375px]:max-w-24 leading-tight font-semibold text-ink tabular-nums">
-                          {hoursWon(t, wins)}
-                        </span>
-                      </button>
-                    </li>
-                  ) : null;
-                })}
-              </ol>
-            ) : (
-              <div className="px-6 py-12 text-center">
-                <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
-                  {t("No hour won yet")}
-                </p>
-                <p className="mt-1 text-[15px] text-sub">
-                  {t("Win an hour and your country leads the week.")}
-                </p>
-              </div>
-            )}
-
+              <WeekRanking
+                number={thisWeek}
+                isRunning
+                standings={week}
+                onSelectCountry={onSelectCountry}
+              />
+            ) : null}
+            {pastWeeks.map(({ startsAt, top }) => (
+              <WeekRanking
+                key={startsAt}
+                number={getWeekNumber(Date.parse(startsAt))}
+                standings={top}
+                onSelectCountry={onSelectCountry}
+              />
+            ))}
           </>
+        ) : (
+          <div className="px-6 py-12 text-center">
+            <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+              {t("No hour won yet")}
+            </p>
+            <p className="mt-1 text-[15px] text-sub">
+              {t("Win an hour and your country leads the week.")}
+            </p>
+          </div>
         )}
         <button
           type="button"

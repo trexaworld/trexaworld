@@ -184,6 +184,7 @@ export default function HomePage() {
     winners,
     week,
     lastWeek,
+    pastWeeks,
     latestChat,
     roundEndsAt,
     rankedCountries,
@@ -787,9 +788,8 @@ export default function HomePage() {
           instant={isTabSwap}
           onClose={backToMap}
           entries={rankedCountries}
-          winners={winners}
           week={week}
-          lastWeek={lastWeek}
+          pastWeeks={pastWeeks}
           attacks={recentAttacks}
           war={war}
           roundEndsAt={roundEndsAt}

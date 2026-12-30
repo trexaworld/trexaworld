@@ -60,37 +60,40 @@ function TopCountriesComponent({
             )}
           </span>
         ) : null}
-        {entries.map(({ country, votes, rank }, index) => (
-          <span
-            key={country.code}
-            className={cn(
-              "relative flex h-8 items-center gap-2.5 overflow-hidden rounded-full px-3 text-[15px] leading-none text-ink short:min-w-0 short:flex-1",
-              index > 2 && "max-lg:hidden",
-              index > 0 && "short:hidden [@media(max-height:700px)]:hidden",
-            )}
-          >
+        {/* One under the other, or side by side where the screen is low. */}
+        <span className="block low:flex low:gap-1 short:contents">
+          {entries.map(({ country, votes, rank }, index) => (
             <span
-              aria-hidden="true"
-              className="absolute inset-y-0.5 short:hidden left-0 w-full origin-left rounded-full bg-accent/12 transition-transform duration-500 ease-glide"
-              style={{ transform: `translate3d(${(votes / topScore - 1) * 100}%, 0, 0)` }}
-            />
-            <span
+              key={country.code}
               className={cn(
-                "relative w-3 text-center font-bold tabular-nums",
-                rank === 1 ? "text-accent-text" : "text-sub",
+                "relative flex h-8 items-center gap-2.5 overflow-hidden rounded-full px-3 text-[15px] leading-none text-ink low:min-w-0 low:flex-1 low:gap-1.5 low:px-2 short:min-w-0 short:gap-2.5 short:px-3 short:flex-1",
+                index > 2 && "max-lg:hidden low:hidden",
+                index > 0 && "short:hidden",
               )}
             >
-              {rank}
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-0.5 short:hidden left-0 w-full origin-left rounded-full bg-accent/12 transition-transform duration-500 ease-glide"
+                style={{ transform: `translate3d(${(votes / topScore - 1) * 100}%, 0, 0)` }}
+              />
+              <span
+                className={cn(
+                  "relative w-3 text-center font-bold tabular-nums",
+                  rank === 1 ? "text-accent-text" : "text-sub",
+                )}
+              >
+                {rank}
+              </span>
+              <span className="relative text-[20px]"><Flag country={country} /></span>
+              <span className="relative min-w-0 flex-1 truncate py-1 font-semibold low:sr-only short:not-sr-only short:relative short:flex-1 short:truncate short:py-1">
+                {country.name}
+              </span>
+              <span className="relative font-bold tabular-nums low:ml-auto">
+                {formatCompactNumber(votes)}
+              </span>
             </span>
-            <span className="relative text-[20px]"><Flag country={country} /></span>
-            <span className="relative min-w-0 flex-1 truncate py-1 font-semibold">
-              {country.name}
-            </span>
-            <span className="relative font-bold tabular-nums">
-              {formatCompactNumber(votes)}
-            </span>
-          </span>
-        ))}
+          ))}
+        </span>
       </button>
       <PastWinners
         winners={winners}

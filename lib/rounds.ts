@@ -101,6 +101,12 @@ export interface WeekStanding {
   score: number;
 }
 
+/** A week that is over, with its best countries first. */
+export interface PastWeek {
+  startsAt: string;
+  top: WeekStanding[];
+}
+
 /** Best first. `week_standings` in supabase/schema.sql does the same. */
 export function rankWeek(winners: readonly RoundWinner[]): WeekStanding[] {
   const byCode = new Map<string, WeekStanding>();

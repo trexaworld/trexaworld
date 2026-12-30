@@ -69,6 +69,7 @@ const COUNTRIES_BY_NAME = [...COUNTRIES].sort((a, b) =>
 const NO_WAR: WorldSnapshot["war"] = {};
 const NO_SCORES: Readonly<Record<string, number>> = {};
 const NO_ATTACKS: Attack[] = [];
+const NO_PAST_WEEKS: WorldSnapshot["pastWeeks"] = [];
 const NO_WEEK: WorldSnapshot["week"] = [];
 const NO_WINNERS: WorldSnapshot["winners"] = [];
 
@@ -487,6 +488,8 @@ export function useVoteWorld(
     winners: world?.winners ?? NO_WINNERS,
     week: world?.week ?? NO_WEEK,
     lastWeek: world?.lastWeek ?? null,
+    // Missing in an answer from before there were any.
+    pastWeeks: world?.pastWeeks ?? NO_PAST_WEEKS,
     roundEndsAt: world?.roundEndsAt ?? null,
     rankedCountries,
     rankByCode,

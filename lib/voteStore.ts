@@ -12,6 +12,7 @@ import { countLocalVisitors, ONLINE_SECONDS } from "@/lib/presenceStore";
 import {
   getRound,
   getWeek,
+  getWeekNumber,
   countsFrom,
   getRecounted,
   isRecounted,
@@ -19,6 +20,7 @@ import {
   rankWeek,
   ROUND_MS,
   WEEK_MS,
+  type PastWeek,
   type RoundWinner,
   type WeekStanding,
   VOIDED,
@@ -65,6 +67,8 @@ export interface WorldSnapshot {
   week: WeekStanding[];
   /** Who won last week, if anybody did. */
   lastWeek: WeekStanding | null;
+  /** The weeks before this one that somebody won, newest first. */
+  pastWeeks: PastWeek[];
   /** All complaints ever filed; they have nothing to do with the war. */
   reasonsByCountry: Record<string, Record<string, number>>;
   recentVotes: VoteEvent[];
@@ -180,6 +184,16 @@ function findLocalWinners(attacks: readonly Attack[], before: string) {
   return winners;
 }
 
+const PAST_WEEKS_SHOWN = 8;
+const PAST_WEEK_TOP = 3;
+
+/** A moment in each of the last weeks the war was played, newest first. */
+const listPastWeeks = () =>
+  Array.from(
+    { length: PAST_WEEKS_SHOWN },
+    (_, index) => Date.now() - (index + 1) * WEEK_MS,
+  ).filter((atMs) => getWeekNumber(atMs) >= 1);
+
 async function getLocalSnapshot(): Promise<WorldSnapshot> {
   const { votes, attacks } = await getLocalState();
   const round = getRound();
@@ -209,6 +223,10 @@ async function getLocalSnapshot(): Promise<WorldSnapshot> {
     winners: winners.slice(0, MAX_WINNERS),
     week: rankWeekOf(Date.now()),
     lastWeek: rankWeekOf(Date.now() - WEEK_MS)[0] ?? null,
+    pastWeeks: listPastWeeks().flatMap((atMs) => {
+      const top = rankWeekOf(atMs).slice(0, PAST_WEEK_TOP);
+      return top.length > 0 ? [{ startsAt: getWeek(atMs).startsAt, top }] : [];
+    }),
     reasonsByCountry,
     recentVotes: votes.slice(0, MAX_RECENT_VOTES),
     activeUsers: countLocalVisitors(),
@@ -352,9 +370,13 @@ async function correctWinners(
 
 /** The week the database cannot rank itself. Null when it can. */
 async function rankCorrectedWeek(atMs: number): Promise<WeekStanding[] | null> {
+  return getRecounted(getWeek(atMs)).length === 0 ? null : rankWeekAt(atMs);
+}
+
+async function rankWeekAt(atMs: number): Promise<WeekStanding[]> {
   const span = getWeek(atMs);
   const supabase = getSupabaseAdmin();
-  if (!supabase || getRecounted(span).length === 0) return null;
+  if (!supabase) return [];
   const { data, error } = await supabase
     .from("rounds")
     .select("round_start, country_code, score")
@@ -362,6 +384,39 @@ async function rankCorrectedWeek(atMs: number): Promise<WeekStanding[] | null> {
     .lt("round_start", span.endsAt);
   if (error) throw new Error(`[world] Week failed: ${error.message}`);
   return rankWeek(await correctWinners((data as RawWinner[]).map(toWinner), span));
+}
+
+const PAST_WEEKS_CACHE_MS = 60_000;
+/** Its last hour is certainly written down by then. */
+const WEEK_SETTLES_MS = 2 * ROUND_MS;
+const settledWeeks = new Map<string, PastWeek>();
+let pastWeeks = { value: [] as PastWeek[], expiresAt: 0 };
+
+/** A finished week never changes, so each is read from the database once. */
+async function getPastWeeks(): Promise<PastWeek[]> {
+  if (pastWeeks.expiresAt > Date.now()) return pastWeeks.value;
+  let { value } = pastWeeks;
+  try {
+    const weeks = await Promise.all(
+      listPastWeeks().map(async (atMs) => {
+        const { startsAt, endsAt } = getWeek(atMs);
+        const known = settledWeeks.get(startsAt);
+        if (known) return known;
+        const top = (await rankWeekAt(atMs)).slice(0, PAST_WEEK_TOP);
+        const week = { startsAt, top };
+        if (Date.parse(endsAt) + WEEK_SETTLES_MS < Date.now()) {
+          settledWeeks.set(startsAt, week);
+        }
+        return week;
+      }),
+    );
+    value = weeks.filter(({ top }) => top.length > 0);
+  } catch (problem) {
+    // The war goes on without its history.
+    console.error(problem);
+  }
+  pastWeeks = { value, expiresAt: Date.now() + PAST_WEEKS_CACHE_MS };
+  return value;
 }
 
 const toStanding = ({ country_code, wins, score }: RawStanding): WeekStanding => ({
@@ -484,6 +539,7 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
       lastWeek === null
         ? raw.last_week && toStanding(raw.last_week)
         : (lastWeek[0] ?? null),
+    pastWeeks: await getPastWeeks(),
     activeUsers: raw.online,
     attacksToday: await countAttacksToday(),
   };
