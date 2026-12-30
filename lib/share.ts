@@ -10,3 +10,19 @@ export function postOnX(text: string, path = "/") {
     "noopener,noreferrer",
   );
 }
+
+const ASKED_KEY = "ms_share_asked_v1";
+const ASK_AGAIN_MS = 60 * 60 * 1_000;
+
+/** Whether to suggest a post now. At most once an hour, so it stays welcome. */
+export function mayAskToShare(): boolean {
+  try {
+    const askedAt = Number(window.localStorage.getItem(ASKED_KEY)) || 0;
+    if (Date.now() - askedAt < ASK_AGAIN_MS) return false;
+    window.localStorage.setItem(ASKED_KEY, String(Date.now()));
+    return true;
+  } catch {
+    // It could not be remembered, and would come back on every attack.
+    return false;
+  }
+}

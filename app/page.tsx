@@ -16,14 +16,13 @@ import type { RankingPeriod } from "@/components/LeaderboardDrawer";
 import { FloatingDock, type DockTabId } from "@/components/FloatingDock";
 import type { ShownPlayer } from "@/components/PlayerSheet";
 import { ChatBar } from "@/components/ChatBar";
-import { ChatPeek, type PeekMessage } from "@/components/ChatPeek";
+import { ChatPeek } from "@/components/ChatPeek";
 import { TopHud } from "@/components/TopHud";
 import { WarBar } from "@/components/WarBar";
 import { WelcomeFlag } from "@/components/WelcomeFlag";
 import { WorldGlobe } from "@/components/WorldGlobe";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import { useChatPeek } from "@/hooks/useChatPeek";
-import { useComplaintPeek } from "@/hooks/useComplaintPeek";
 import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
@@ -34,10 +33,9 @@ import { useWinnerNews } from "@/hooks/useWinnerNews";
 import { useVoteWorld, type RankedCountryItem } from "@/hooks/useVoteWorld";
 import { NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { X_HANDLE } from "@/lib/brand";
-import { recordAttack } from "@/lib/career";
+import { readCareer, recordAttack } from "@/lib/career";
 import {
   complaintSlug,
-  getComplaintReason,
   parseComplaintSlug,
   topComplaintThisHour,
   type ComplaintReasonId,
@@ -45,8 +43,8 @@ import {
   type ResolvedComplaint,
 } from "@/lib/complaints";
 import type { Translate } from "@/lib/languages/translate";
-import { postOnX } from "@/lib/share";
-import { ATTACK_POINTS } from "@/lib/war";
+import { mayAskToShare, postOnX } from "@/lib/share";
+import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
 import { warPath } from "@/lib/warLink";
 
 const loadCountryDrawer = () => import("@/components/CountryDrawer");
@@ -175,6 +173,26 @@ function describeStanding(
   return lead > 0
     ? t("Winning by {n} point|Winning by {n} points", { n: lead })
     : t("Tied for first with {country}", { country: runnerUp?.country.name ?? "" });
+}
+
+/** Whether one more attack brings a country to the top, alone. */
+function takesLead(
+  ranked: readonly RankedCountryItem[],
+  code: string,
+  targetCode: string,
+): boolean {
+  let own = 0;
+  let before = 0;
+  let after = 0;
+  for (const { country, votes } of ranked) {
+    if (country.code === code) {
+      own = votes;
+      continue;
+    }
+    before = Math.max(before, votes);
+    after = Math.max(after, country.code === targetCode ? votes - HIT_POINTS : votes);
+  }
+  return before > 0 && own <= before && own + ATTACK_POINTS > after;
 }
 
 export default function HomePage() {
@@ -516,6 +534,38 @@ export default function HomePage() {
         setAim(target);
         setSelectedCountry(null);
         const promotion = recordAttack();
+        // Something to be proud of, or every fifth attack: a moment to tell others.
+        const isLead = takesLead(rankedCountries, home.code, target.code);
+        const { attacks } = readCareer();
+        if ((isLead || (attacks > 0 && attacks % 5 === 0)) && mayAskToShare()) {
+          toast(
+            isLead
+              ? t("You put {country} in first place", { country: home.name })
+              : t("Direct hit on {country}", { country: target.name }),
+            {
+              icon: <Flag country={isLead ? home : target} />,
+              description: promotion
+                ? t("You are now {rank}", { rank: t(promotion.title) })
+                : isLead
+                  ? t("Let everybody know.")
+                  : t("Call your friends for backup."),
+              duration: 10_000,
+              action: {
+                label: t("Post"),
+                onClick: () =>
+                  postOnX(
+                    `${home.flag} ${
+                      isLead
+                        ? t("I put {country} in first place.", { country: home.name })
+                        : t("{country} needs backup.", { country: home.name })
+                    }\n\n${t("One tap to attack, a new winner every hour.")} @${X_HANDLE}`,
+                    warPath(home),
+                  ),
+              },
+            },
+          );
+          return;
+        }
         toast(t("Direct hit on {country}", { country: target.name }), {
           icon: <Flag country={target} />,
           description: promotion
@@ -530,7 +580,7 @@ export default function HomePage() {
       };
       await launch();
     },
-    [askNickname, attack, home, refuseOwn, t],
+    [askNickname, attack, home, rankedCountries, refuseOwn, t],
   );
   // There is always somebody to hit, so a first visit takes one press: whoever
   // leads, else the last winner, else a country that attacked lately.
@@ -727,43 +777,22 @@ export default function HomePage() {
     handleTabChange("leaderboard");
   }, [handleTabChange]);
 
-  const { complaint: newComplaint, endComplaint } = useComplaintPeek(
-    recentVotes,
-    isLoading,
-  );
-  const complaintPeek = useMemo<PeekMessage[]>(
-    () =>
-      newComplaint
-        ? [
-            {
-              id: newComplaint.id,
-              name: newComplaint.name ?? t("Someone"),
-              countryCode: newComplaint.countryCode,
-              body:
-                newComplaint.note ??
-                t(getComplaintReason(newComplaint.reason)?.label ?? "Had enough"),
-            },
-          ]
-        : [],
-    [newComplaint, t],
-  );
   // What people say pops up over the globe: the last few at first, then each
-  // new one. New complaints do the same, after the chat had its turn.
-  const isChatPeek = hasPeek && peekMessages.length > 0;
+  // new one.
   const peek =
     isMapReady &&
     locatedCode !== undefined &&
     !isWelcoming &&
     activeTab === "map" &&
     selectedCountry === null &&
-    (isChatPeek || complaintPeek.length > 0) ? (
+    hasPeek &&
+    peekMessages.length > 0 ? (
       <div className="lg:absolute lg:bottom-0 lg:left-full lg:ml-4 lg:w-80">
         <ChatPeek
-          key={(isChatPeek ? peekMessages : complaintPeek).at(-1)?.id}
-          kind={isChatPeek ? "chat" : "complaint"}
-          messages={isChatPeek ? peekMessages : complaintPeek}
-          onOpen={isChatPeek ? openChat : complain}
-          onDone={isChatPeek ? endPeek : endComplaint}
+          key={peekMessages.at(-1)?.id}
+          messages={peekMessages}
+          onOpen={openChat}
+          onDone={endPeek}
         />
       </div>
     ) : null;

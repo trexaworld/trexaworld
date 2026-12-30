@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useEffectEvent } from "react";
-import { Megaphone, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
@@ -17,25 +17,17 @@ export interface PeekMessage {
   body: string;
 }
 
-const KINDS = {
-  chat: { title: "World chat", action: "Open the world chat", Icon: MessageCircle },
-  complaint: { title: "New complaint", action: "Open the complaints", Icon: Megaphone },
-} as const;
-
 /** What people are really saying, for a moment, then out of the way. */
 function ChatPeekComponent({
-  kind,
   messages,
   onOpen,
   onDone,
 }: {
-  kind: keyof typeof KINDS;
   messages: readonly PeekMessage[];
   onOpen: () => void;
   onDone: () => void;
 }) {
   const t = useT();
-  const { title, action, Icon } = KINDS[kind];
   const finish = useEffectEvent(onDone);
   useEffect(() => {
     const timer = window.setTimeout(() => finish(), SHOWN_MS);
@@ -50,11 +42,11 @@ function ChatPeekComponent({
       <button
         type="button"
         onClick={onOpen}
-        aria-label={t(action)}
+        aria-label={t("Open the world chat")}
         className="chat-bubble pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[13px] leading-none font-semibold text-white"
       >
-        <Icon className="h-3.5 w-3.5" strokeWidth={2.6} />
-        {t(title)}
+        <MessageCircle className="h-3.5 w-3.5" strokeWidth={2.6} />
+        {t("World chat")}
       </button>
       {messages.map((message, index) => (
           <button

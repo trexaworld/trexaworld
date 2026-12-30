@@ -53,7 +53,7 @@ function CertificateModalComponent({
   const getUrl = () => `${window.location.origin}/c/${slug}`;
 
   const handlePost = () => {
-    const { country, number, note } = complaint;
+    const { country, number, note, reason } = complaint;
     const standing =
       rank > 0
         ? `${country.flag} ${t("{country} is #{rank} at complaining to {handle}.", {
@@ -65,9 +65,10 @@ function CertificateModalComponent({
             country: country.name,
             handle: `@${X_HANDLE}`,
           })}`;
-    const quote = note ? `\n“${note}”` : "";
+    // Some reasons are quotes already.
+    const about = note || t(reason.label).replace(/^[“„«"「]|[”“»"」]$/g, "");
     postOnX(
-      `${t("I filed complaint {number} about Anthropic.", { number: formatComplaintNumber(number) })}${quote}\n${t("Status: Ignored.")}\n\n${standing}\n\n${t("Where is your country?")}`,
+      `${t("I filed complaint {number} about Anthropic.", { number: formatComplaintNumber(number) })}\n“${about}”\n${t("Status: Ignored.")}\n\n${standing}\n\n${t("Where is your country?")}`,
       `/c/${slug}`,
     );
   };
