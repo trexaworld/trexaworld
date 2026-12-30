@@ -56,7 +56,7 @@ function readNetwork({ headers }: NextRequest) {
 export function whyBlocked(request: NextRequest): string | null {
   if (!process.env.VERCEL) return null;
   if (isHiding(request)) return HIDDEN_LOCATION;
-  return isHostingNetwork(readNetwork(request)) ? ON_VPN : null;
+  return isHostingNetwork(readNetwork(request), request.headers.get("user-agent")) ? ON_VPN : null;
 }
 
 /**

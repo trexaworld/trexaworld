@@ -19,6 +19,13 @@ const HOSTING_NETWORKS = new Set([
   395954, 397423,
 ]);
 
-export function isHostingNetwork(asn: string | null): boolean {
-  return HOSTING_NETWORKS.has(Number(asn));
+const CLOUDFLARE = 13335;
+/** Browsers iCloud Private Relay can be behind: all on iPhones, Safari on a Mac. */
+const MAY_BE_RELAY = /iPhone|iPad|Macintosh(?!.*(?:Chrome|Firefox|Edg)\/)/;
+
+/** Anything else that comes out of Cloudflare is WARP, a VPN like the others. */
+export function isHostingNetwork(asn: string | null, userAgent: string | null): boolean {
+  const network = Number(asn);
+  if (network === CLOUDFLARE) return !MAY_BE_RELAY.test(userAgent ?? "");
+  return HOSTING_NETWORKS.has(network);
 }
