@@ -270,26 +270,27 @@ interface RawTotal {
 async function recount(startsAt: string): Promise<RawTotal[]> {
   const supabase = getSupabaseAdmin()!;
   const endsAt = new Date(Date.parse(startsAt) + ROUND_MS).toISOString();
-  const [{ data, error }, voided] = await Promise.all([
+  const [{ data, error }, ...voided] = await Promise.all([
     supabase.rpc("war_totals", { p_from: countsFrom(startsAt), p_to: endsAt }),
-    VOIDED.from >= startsAt && VOIDED.from < endsAt
-      ? supabase
-          .from("war_attacks")
-          .select("target_code")
-          .eq("country_code", VOIDED.countryCode)
-          .gte("created_at", VOIDED.from)
-          .lt("created_at", VOIDED.to)
-          .limit(1_000)
-      : { data: [], error: null },
+    ...VOIDED.filter(({ from }) => from >= startsAt && from < endsAt).map((entry) => {
+      const attacks = supabase
+        .from("war_attacks")
+        .select("country_code, target_code")
+        .eq("country_code", entry.countryCode)
+        .gte("created_at", entry.from)
+        .lt("created_at", entry.to)
+        .limit(1_000);
+      return entry.names ? attacks.in("author_name", [...entry.names]) : attacks;
+    }),
   ]);
-  const problem = error ?? voided.error;
+  const problem = error ?? voided.find((answer) => answer.error)?.error;
   if (problem) throw new Error(`[world] Recount failed: ${problem.message}`);
-  const targets = (voided.data ?? []).map((row) => row.target_code as string);
+  const undone = voided.flatMap((answer) => answer.data ?? []);
   return (data as RawTotal[]).map((total) => {
+    const code = total.country_code;
     const attacks =
-      total.attacks - (total.country_code === VOIDED.countryCode ? targets.length : 0);
-    const hits =
-      total.hits - targets.filter((code) => code === total.country_code).length;
+      total.attacks - undone.filter((row) => row.country_code === code).length;
+    const hits = total.hits - undone.filter((row) => row.target_code === code).length;
     return { ...total, attacks, hits, score: warScore({ attacks, hits }) };
   });
 }
@@ -524,7 +525,11 @@ export async function getTopAttackers(
       return null;
     }
     names = data
-      .filter((row) => !isVoided({ countryCode, at: new Date(row.created_at).toISOString() }))
+      .filter((row) => !isVoided({
+        countryCode,
+        name: row.author_name as string | null,
+        at: new Date(row.created_at).toISOString(),
+      }))
       .map((row) => row.author_name as string | null);
   } else {
     names = (await getLocalState()).attacks

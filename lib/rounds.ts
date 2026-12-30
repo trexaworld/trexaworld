@@ -40,17 +40,34 @@ export function getWeek(nowMs = Date.now()) {
 const RECOUNTED: Record<string, string> = {
   "2026-12-29T22:00:00.000Z": "2026-12-29T23:00:00.000Z",
   "2026-12-29T23:00:00.000Z": "2026-12-29T23:06:00.000Z",
+  // Counts from its start; only what is voided below is taken out.
+  "2026-12-30T00:00:00.000Z": "2026-12-30T00:00:00.000Z",
 };
 
-/** What a bot did for one country until it was locked out. None of it counts. */
-export const VOIDED = {
-  countryCode: "ROU",
-  from: "2026-12-29T23:06:00.000Z",
-  to: "2026-12-29T23:44:00.000Z",
-} as const;
+/** What cheats did until they were locked out. None of it counts, the rest does. */
+export const VOIDED: ReadonlyArray<{
+  countryCode: string;
+  /** Only these players; everybody when left out. */
+  names?: readonly string[];
+  from: string;
+  to: string;
+}> = [
+  { countryCode: "ROU", from: "2026-12-29T23:06:00.000Z", to: "2026-12-29T23:44:00.000Z" },
+  // The same bot, trying other countries.
+  { countryCode: "DEU", names: ["sorin"], from: "2026-12-29T23:06:00.000Z", to: "2026-12-30T00:00:00.000Z" },
+  { countryCode: "TCD", names: ["tudor20", "adrian", "ionut"], from: "2026-12-29T23:06:00.000Z", to: "2026-12-30T00:00:00.000Z" },
+  // A second turn through a VPN.
+  { countryCode: "FRA", names: ["Miaoumap24"], from: "2026-12-30T00:00:00.000Z", to: "2026-12-30T00:24:00.000Z" },
+];
 
-export const isVoided = ({ countryCode, at }: { countryCode: string; at: string }) =>
-  countryCode === VOIDED.countryCode && at >= VOIDED.from && at < VOIDED.to;
+export const isVoided = (attack: { countryCode: string; name: string | null; at: string }) =>
+  VOIDED.some(
+    ({ countryCode, names, from, to }) =>
+      attack.countryCode === countryCode &&
+      attack.at >= from &&
+      attack.at < to &&
+      (!names || names.includes(attack.name ?? "")),
+  );
 
 /** When the attacks of an hour start to count. */
 export const countsFrom = (roundStartsAt: string) =>
