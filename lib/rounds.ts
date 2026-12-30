@@ -40,20 +40,26 @@ export function getWeek(nowMs = Date.now()) {
 const RECOUNTED: Record<string, string> = {
   "2026-12-29T22:00:00.000Z": "2026-12-29T23:00:00.000Z",
   "2026-12-29T23:00:00.000Z": "2026-12-29T23:06:00.000Z",
+  // Counts from its start; only what is voided below is taken out.
+  "2026-12-30T00:00:00.000Z": "2026-12-30T00:00:00.000Z",
 };
 
-/** What cheats did until they were locked out. None of it counts, the rest does. */
+/** Attacks that do not count, though everything around them does. */
 export const VOIDED: ReadonlyArray<{
   countryCode: string;
   /** Only these players; everybody when left out. */
   names?: readonly string[];
   from: string;
   to: string;
+  /** The hits they took are gone too, so they start over from zero. */
+  isReset?: boolean;
 }> = [
   { countryCode: "ROU", from: "2026-12-29T23:06:00.000Z", to: "2026-12-29T23:44:00.000Z" },
   // The same bot, trying other countries.
   { countryCode: "DEU", names: ["sorin"], from: "2026-12-29T23:06:00.000Z", to: "2026-12-30T00:00:00.000Z" },
   { countryCode: "TCD", names: ["tudor20", "adrian", "ionut"], from: "2026-12-29T23:06:00.000Z", to: "2026-12-30T00:00:00.000Z" },
+  // Started over by the owner of the game, after links were swapped for speed.
+  { countryCode: "FRA", from: "2026-12-30T00:00:00.000Z", to: "2026-12-30T00:34:00.000Z", isReset: true },
 ];
 
 export const isVoided = (attack: { countryCode: string; name: string | null; at: string }) =>

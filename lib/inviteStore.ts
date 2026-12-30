@@ -2,14 +2,16 @@ import crypto from "node:crypto";
 
 import { BOOST_MINUTES, BOOSTS_PER_DAY, type Boost } from "@/lib/boost";
 import { getNicknameDetails } from "@/lib/nicknameStore";
+import { isFirstAttack } from "@/lib/voteStore";
 import { readNotes, takeNote, writeNote, writeNoteOnce } from "@/lib/shortNotes";
 
 /**
  * Who brought whom. A link carries a code that says nothing about its owner;
  * the first attack of somebody new who came through it speeds the owner up.
  */
-const HOUR_MS = 60 * 60 * 1_000;
-const DAY_MS = 24 * HOUR_MS;
+const DAY_MS = 24 * 60 * 60 * 1_000;
+/** Somebody new picks a nickname and attacks with it straight away. */
+const NEW_FOR_MS = 10 * 60 * 1_000;
 const LINK_LASTS_MS = 60 * DAY_MS;
 /** One connection is somebody new only once in a while. */
 const NEW_AGAIN_MS = 30 * DAY_MS;
@@ -25,7 +27,7 @@ export async function getInviteCode(ownerKey: string): Promise<string> {
 /** Called after an attack that went through, so bots were turned away before. */
 export async function creditInviter(
   code: string,
-  guest: { ownerKey: string; connectionKey: string },
+  guest: { ownerKey: string; name: string; connectionKey: string },
 ): Promise<void> {
   const [link] = await readNotes(`invite:${code}`);
   const owner = link?.value;
@@ -37,7 +39,9 @@ export async function creditInviter(
   if (!ownerDetails || !guestDetails) return;
   // Their own second phone, or somebody who has been playing for a while.
   if (ownerDetails.networkKey === guest.connectionKey) return;
-  if (Date.now() - guestDetails.createdAt > HOUR_MS) return;
+  if (Date.now() - guestDetails.createdAt > NEW_FOR_MS) return;
+  // Friends who already play would only pass their links around.
+  if (!(await isFirstAttack(guest.name))) return;
   const isFirst =
     (await writeNoteOnce(`guest:${guest.ownerKey}`, code, NEW_AGAIN_MS)) &&
     (await writeNoteOnce(`guest:${guest.connectionKey}`, code, NEW_AGAIN_MS));

@@ -270,9 +270,24 @@ interface RawTotal {
 async function recount(startsAt: string): Promise<RawTotal[]> {
   const supabase = getSupabaseAdmin()!;
   const endsAt = new Date(Date.parse(startsAt) + ROUND_MS).toISOString();
-  const [{ data, error }, ...voided] = await Promise.all([
+  const entries = VOIDED.filter(({ from }) => from >= startsAt && from < endsAt);
+  const [{ data, error }, hitsTaken, ...voided] = await Promise.all([
     supabase.rpc("war_totals", { p_from: countsFrom(startsAt), p_to: endsAt }),
-    ...VOIDED.filter(({ from }) => from >= startsAt && from < endsAt).map((entry) => {
+    Promise.all(
+      entries
+        .filter(({ isReset }) => isReset)
+        .map(async ({ countryCode, from, to }) => {
+          const answer = await supabase
+            .from("war_attacks")
+            .select("id", { count: "exact", head: true })
+            .eq("target_code", countryCode)
+            .gte("created_at", from)
+            .lt("created_at", to);
+          if (answer.error) throw new Error(`[world] Recount failed: ${answer.error.message}`);
+          return { countryCode, count: answer.count ?? 0 };
+        }),
+    ),
+    ...entries.map((entry) => {
       const attacks = supabase
         .from("war_attacks")
         .select("country_code, target_code")
@@ -290,7 +305,10 @@ async function recount(startsAt: string): Promise<RawTotal[]> {
     const code = total.country_code;
     const attacks =
       total.attacks - undone.filter((row) => row.country_code === code).length;
-    const hits = total.hits - undone.filter((row) => row.target_code === code).length;
+    const hits =
+      total.hits -
+      undone.filter((row) => row.target_code === code).length -
+      (hitsTaken.find(({ countryCode }) => countryCode === code)?.count ?? 0);
     return { ...total, attacks, hits, score: warScore({ attacks, hits }) };
   });
 }
@@ -544,6 +562,20 @@ export async function getTopAttackers(
     .sort((a, b) => b[1] - a[1])
     .slice(0, TOP_ATTACKERS)
     .map(([name, attacks]) => ({ name: maskName(name), attacks }));
+}
+
+/** Whether the attack they just made is the only one under that nickname. */
+export async function isFirstAttack(name: string): Promise<boolean> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    return (await getLocalState()).attacks.filter((attack) => attack.name === name).length <= 1;
+  }
+  const { count, error } = await supabase
+    .from("war_attacks")
+    .select("id", { count: "exact", head: true })
+    .eq("author_name", name);
+  if (error) throw new Error(`[world] ${error.message}`);
+  return (count ?? 0) <= 1;
 }
 
 interface Player {
