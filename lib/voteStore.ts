@@ -25,7 +25,9 @@ import {
 } from "@/lib/rounds";
 import { countLiveVisitors } from "@/lib/liveServer";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import { warScore, withAttack, type Attack, type WarTally } from "@/lib/war";
+import { warScore, withAttack, type Attack, type WarTally,
+  COUNTRY_ATTACKS_PER_MINUTE,
+} from "@/lib/war";
 import { maskName, maskText } from "@/lib/maskName";
 
 const MAX_RECENT_VOTES = 50;
@@ -370,6 +372,7 @@ const toStanding = ({ country_code, wins, score }: RawStanding): WeekStanding =>
 });
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
+const PACE_MS = 60_000;
 const DAY_COUNT_CACHE_MS = 60_000;
 let dayCount = { value: 0, expiresAt: 0 };
 
@@ -562,6 +565,35 @@ export async function getTopAttackers(
     .sort((a, b) => b[1] - a[1])
     .slice(0, TOP_ATTACKERS)
     .map(([name, attacks]) => ({ name: maskName(name), attacks }));
+}
+
+/** When the country may attack again, or null when it may right now. */
+export async function getCountryWait(countryCode: string): Promise<string | null> {
+  const since = new Date(Date.now() - PACE_MS).toISOString();
+  const supabase = getSupabaseAdmin();
+  let latest: string[];
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("war_attacks")
+      .select("created_at")
+      .eq("country_code", countryCode)
+      .gt("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(COUNTRY_ATTACKS_PER_MINUTE);
+    if (error) {
+      // Better one attack too many than a war that stands still.
+      console.error("[world] Country pace failed:", error.message);
+      return null;
+    }
+    latest = data.map((row) => String(row.created_at));
+  } else {
+    latest = (await getLocalState()).attacks
+      .filter((attack) => attack.countryCode === countryCode && attack.at > since)
+      .slice(0, COUNTRY_ATTACKS_PER_MINUTE)
+      .map(({ at }) => at);
+  }
+  const oldest = latest[COUNTRY_ATTACKS_PER_MINUTE - 1];
+  return oldest ? new Date(Date.parse(oldest) + PACE_MS).toISOString() : null;
 }
 
 /** Whether the attack they just made is the only one under that nickname. */

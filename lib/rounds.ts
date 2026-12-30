@@ -58,8 +58,8 @@ export const VOIDED: ReadonlyArray<{
   // The same bot, trying other countries.
   { countryCode: "DEU", names: ["sorin"], from: "2026-12-29T23:06:00.000Z", to: "2026-12-30T00:00:00.000Z" },
   { countryCode: "TCD", names: ["tudor20", "adrian", "ionut"], from: "2026-12-29T23:06:00.000Z", to: "2026-12-30T00:00:00.000Z" },
-  // Started over by the owner of the game, after links were swapped for speed.
-  { countryCode: "FRA", from: "2026-12-30T00:00:00.000Z", to: "2026-12-30T00:34:00.000Z", isReset: true },
+  // Started over by the owner of the game, twice within the hour.
+  { countryCode: "FRA", from: "2026-12-30T00:00:00.000Z", to: "2026-12-30T00:55:30.000Z", isReset: true },
 ];
 
 export const isVoided = (attack: { countryCode: string; name: string | null; at: string }) =>

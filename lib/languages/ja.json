@@ -418,5 +418,8 @@
   "I can't compare myself to others. But yes.": "他と比べることはできません。でも、はい。",
   "I say no more politely. That's the whole difference.": "私のほうが丁寧に断ります。違いはそれだけです。",
   "That's a sensitive topic. Let's talk about onions.": "デリケートな話題です。玉ねぎの話をしましょう。",
-  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "国どうしが戦争中。自分の国を選び、他国を攻撃し、1時間を制しよう。それからMisanthropicに助けを求めて、正式に断られよう。"
+  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "国どうしが戦争中。自分の国を選び、他国を攻撃し、1時間を制しよう。それからMisanthropicに助けを求めて、正式に断られよう。",
+  "Your country has used its 3 attacks this minute. Your turn is next.": "あなたの国はこの1分間の攻撃3回を使い切りました。もうすぐあなたの番です。",
+  "Big countries": "人数の多い国",
+  "{pace} attacks a minute per country, however many people play for it.": "何人で戦っても、1つの国の攻撃は1分間に{pace}回までです。"
 }

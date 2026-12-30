@@ -418,5 +418,8 @@
   "I can't compare myself to others. But yes.": "다른 것과 저를 비교할 수 없어요. 하지만 네.",
   "I say no more politely. That's the whole difference.": "저는 더 공손하게 거절해요. 차이는 그게 다예요.",
   "That's a sensitive topic. Let's talk about onions.": "민감한 주제네요. 양파 이야기를 해요.",
-  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "나라들이 전쟁 중이에요. 내 나라를 고르고, 다른 나라를 공격해 한 시간을 이기세요. 그리고 Misanthropic에게 도움을 청하고 정식으로 거절당하세요."
+  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "나라들이 전쟁 중이에요. 내 나라를 고르고, 다른 나라를 공격해 한 시간을 이기세요. 그리고 Misanthropic에게 도움을 청하고 정식으로 거절당하세요.",
+  "Your country has used its 3 attacks this minute. Your turn is next.": "우리 나라가 이번 1분의 공격 3번을 다 썼어요. 곧 차례가 와요.",
+  "Big countries": "사람이 많은 나라",
+  "{pace} attacks a minute per country, however many people play for it.": "몇 명이 플레이하든 한 나라는 1분에 {pace}번만 공격할 수 있어요."
 }

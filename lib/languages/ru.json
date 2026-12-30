@@ -418,5 +418,8 @@
   "I can't compare myself to others. But yes.": "Не могу сравнивать себя с другими. Но да.",
   "I say no more politely. That's the whole difference.": "Я отказываю вежливее. Вот и вся разница.",
   "That's a sensitive topic. Let's talk about onions.": "Это деликатная тема. Поговорим о луке.",
-  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Страны воюют. Выбери свою, атакуй другую, выиграй час. А потом попроси помощи у Misanthropic и получи официальный отказ."
+  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Страны воюют. Выбери свою, атакуй другую, выиграй час. А потом попроси помощи у Misanthropic и получи официальный отказ.",
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Твоя страна уже провела 3 атаки за эту минуту. Скоро твоя очередь.",
+  "Big countries": "Большие страны",
+  "{pace} attacks a minute per country, however many people play for it.": "{pace} атаки в минуту на страну, сколько бы людей за неё ни играло."
 }

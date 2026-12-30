@@ -418,5 +418,8 @@
   "I can't compare myself to others. But yes.": "Kendimi başkalarıyla kıyaslayamam. Ama evet.",
   "I say no more politely. That's the whole difference.": "Ben daha kibar reddediyorum. Bütün fark bu.",
   "That's a sensitive topic. Let's talk about onions.": "Bu hassas bir konu. Soğanlardan konuşalım.",
-  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Ülkeler savaşta. Ülkeni seç, birine saldır, saati kazan. Sonra Misanthropic'ten yardım iste ve resmen reddedil."
+  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Ülkeler savaşta. Ülkeni seç, birine saldır, saati kazan. Sonra Misanthropic'ten yardım iste ve resmen reddedil.",
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Ülken bu dakikaki 3 saldırısını yaptı. Birazdan sıra sende.",
+  "Big countries": "Kalabalık ülkeler",
+  "{pace} attacks a minute per country, however many people play for it.": "Kaç kişi oynarsa oynasın, bir ülke dakikada {pace} kez saldırır."
 }

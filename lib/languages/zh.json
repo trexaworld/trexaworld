@@ -418,5 +418,8 @@
   "I can't compare myself to others. But yes.": "我不能拿自己和别人比。但是，是的。",
   "I say no more politely. That's the whole difference.": "我拒绝得更礼貌。区别就这么多。",
   "That's a sensitive topic. Let's talk about onions.": "这个话题很敏感。我们聊聊洋葱吧。",
-  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "各国正在交战。选择你的国家，进攻别国，赢下这一小时。然后向 Misanthropic 求助，并被正式拒绝。"
+  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "各国正在交战。选择你的国家，进攻别国，赢下这一小时。然后向 Misanthropic 求助，并被正式拒绝。",
+  "Your country has used its 3 attacks this minute. Your turn is next.": "你的国家这一分钟的 3 次进攻已用完。马上轮到你。",
+  "Big countries": "人多的国家",
+  "{pace} attacks a minute per country, however many people play for it.": "无论多少人参战，每个国家每分钟只能进攻 {pace} 次。"
 }

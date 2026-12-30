@@ -418,5 +418,8 @@
   "I can't compare myself to others. But yes.": "Je ne peux pas me comparer aux autres. Mais oui.",
   "I say no more politely. That's the whole difference.": "Je dis non plus poliment. C'est toute la différence.",
   "That's a sensitive topic. Let's talk about onions.": "C'est un sujet sensible. Parlons d'oignons.",
-  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Les pays sont en guerre. Choisis le tien, attaque-en un autre, gagne l'heure. Puis demande de l'aide à Misanthropic et reçois un refus officiel."
+  "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Les pays sont en guerre. Choisis le tien, attaque-en un autre, gagne l'heure. Puis demande de l'aide à Misanthropic et reçois un refus officiel.",
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Ton pays a utilisé ses 3 attaques de cette minute. C'est bientôt ton tour.",
+  "Big countries": "Grands pays",
+  "{pace} attacks a minute per country, however many people play for it.": "{pace} attaques par minute et par pays, peu importe le nombre de joueurs."
 }
