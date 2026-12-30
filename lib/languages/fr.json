@@ -320,7 +320,6 @@
   "Opened the invoice. Closed the laptop.": "A ouvert la facture. A fermé l’ordinateur.",
   "Had a complaint of their own.": "Avait une plainte bien à soi.",
   "Too much anger at once. Try again in a moment.": "Trop de colère d’un coup. Réessaie dans un instant.",
-  "Your whole network is at it. Wait for the next round.": "Tout ton réseau s’y met. Attends la prochaine manche.",
   "One nickname per connection. Another one is playing on yours.": "Un pseudo par connexion. Un autre joue déjà sur la tienne.",
   "Too many players from one place. Bots are not allowed.": "Trop de joueurs au même endroit. Les bots sont interdits.",
   "Couldn't tell you from a bot. Try again.": "Impossible de te distinguer d’un bot. Réessaie.",
@@ -420,6 +419,7 @@
   "That's a sensitive topic. Let's talk about onions.": "C'est un sujet sensible. Parlons d'oignons.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Les pays sont en guerre. Choisis le tien, attaque-en un autre, gagne l'heure. Puis demande de l'aide à Misanthropic et reçois un refus officiel.",
   "Your country has used its 3 attacks this minute. Your turn is next.": "Ton pays a utilisé ses 3 attaques de cette minute. C'est bientôt ton tour.",
-  "Big countries": "Grands pays",
-  "{pace} attacks a minute per country, however many people play for it.": "{pace} attaques par minute et par pays, peu importe le nombre de joueurs."
+  "You've made your 15 attacks this hour. Come back for the next round.": "Tu as fait tes 15 attaques de cette heure. Reviens à la prochaine manche.",
+  "Limits": "Limites",
+  "{most} attacks an hour per player, {pace} a minute per country. Bots get nowhere.": "{most} attaques par heure et par joueur, {pace} par minute et par pays. Les bots ne servent à rien."
 }

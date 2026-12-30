@@ -13,7 +13,12 @@ import {
   pathIn,
   type Language,
 } from "@/lib/languages/list";
-import { ATTACK_POINTS, COUNTRY_ATTACKS_PER_MINUTE, HIT_POINTS } from "@/lib/war";
+import {
+  ATTACK_POINTS,
+  COUNTRY_ATTACKS_PER_MINUTE,
+  HIT_POINTS,
+  PLAYER_ATTACKS_PER_ROUND,
+} from "@/lib/war";
 
 /** In the words of the buttons themselves, so each one is easy to find. */
 const STEPS = [
@@ -52,12 +57,16 @@ const NUMBERS = {
   hit: HIT_POINTS,
   minutes: BOOST_MINUTES,
   pace: COUNTRY_ATTACKS_PER_MINUTE,
+  most: PLAYER_ATTACKS_PER_ROUND,
   usd: HOLDER_MIN_USD,
   seconds: HOLDER_COOLDOWN_SECONDS,
 };
 
 const NOTES = [
-  { what: "Big countries", how: "{pace} attacks a minute per country, however many people play for it." },
+  {
+    what: "Limits",
+    how: "{most} attacks an hour per player, {pace} a minute per country. Bots get nowhere.",
+  },
   { what: "Colors", how: "Red countries attack. Gray ones only get hit." },
   {
     what: "Attack twice as fast",

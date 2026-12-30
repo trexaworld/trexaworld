@@ -320,7 +320,6 @@
   "Opened the invoice. Closed the laptop.": "청구서를 열었다. 노트북을 닫았다.",
   "Had a complaint of their own.": "자기만의 불만이 있음.",
   "Too much anger at once. Try again in a moment.": "한꺼번에 화가 너무 많아요. 잠시 후 다시 해보세요.",
-  "Your whole network is at it. Wait for the next round.": "네트워크 전체가 공격 중이에요. 다음 라운드를 기다리세요.",
   "One nickname per connection. Another one is playing on yours.": "인터넷 하나에 닉네임 하나예요. 지금 다른 닉네임이 플레이 중이에요.",
   "Too many players from one place. Bots are not allowed.": "한곳에서 접속한 플레이어가 너무 많아요. 봇은 금지예요.",
   "Couldn't tell you from a bot. Try again.": "봇인지 아닌지 확인하지 못했어요. 다시 시도해 주세요.",
@@ -420,6 +419,7 @@
   "That's a sensitive topic. Let's talk about onions.": "민감한 주제네요. 양파 이야기를 해요.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "나라들이 전쟁 중이에요. 내 나라를 고르고, 다른 나라를 공격해 한 시간을 이기세요. 그리고 Misanthropic에게 도움을 청하고 정식으로 거절당하세요.",
   "Your country has used its 3 attacks this minute. Your turn is next.": "우리 나라가 이번 1분의 공격 3번을 다 썼어요. 곧 차례가 와요.",
-  "Big countries": "사람이 많은 나라",
-  "{pace} attacks a minute per country, however many people play for it.": "몇 명이 플레이하든 한 나라는 1분에 {pace}번만 공격할 수 있어요."
+  "You've made your 15 attacks this hour. Come back for the next round.": "이번 시간의 공격 15번을 다 썼어요. 다음 라운드에 다시 오세요.",
+  "Limits": "제한",
+  "{most} attacks an hour per player, {pace} a minute per country. Bots get nowhere.": "공격은 한 사람이 1시간에 {most}번, 한 나라가 1분에 {pace}번까지예요. 봇은 소용없어요."
 }

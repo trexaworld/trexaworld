@@ -8,9 +8,13 @@ import { isHostingNetwork } from "@/lib/hosting";
 import { hasHumanPass } from "@/lib/humanPass";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { getPlayer } from "@/lib/nicknameStore";
+import { getRound } from "@/lib/rounds";
 
 export const NO_STORE = { "Cache-Control": "no-store" };
 export const DESK_IS_DOWN = "Too much anger at once. Try again in a moment.";
+
+export const ROUND_IS_SPENT =
+  "You've made your 15 attacks this hour. Come back for the next round.";
 
 export function refuse(status: number, error: string, extra = {}) {
   return NextResponse.json({ error, ...extra }, { status, headers: NO_STORE });
@@ -103,7 +107,6 @@ export async function identifyPlayer(
     // Anyone may play for another country, but never in secret.
     originCode: located === countryCode ? null : located,
     voterKey: `war:${player.ownerKey}`,
-    networkKey: `war:${identity.voterKey}`,
     connectionKey: identity.voterKey,
   };
 }
@@ -113,11 +116,7 @@ export function refuseTurn(
   waitText: string,
 ) {
   if (result.error === "unavailable") return refuse(503, DESK_IS_DOWN);
-  return refuse(
-    429,
-    result.error === "network"
-      ? "Your whole network is at it. Wait for the next round."
-      : waitText,
-    { nextAt: result.nextAt },
-  );
+  return result.error === "network"
+    ? refuse(429, ROUND_IS_SPENT, { nextAt: getRound().endsAt })
+    : refuse(429, waitText, { nextAt: result.nextAt });
 }

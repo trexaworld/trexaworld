@@ -27,6 +27,7 @@ import { countLiveVisitors } from "@/lib/liveServer";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { warScore, withAttack, type Attack, type WarTally,
   COUNTRY_ATTACKS_PER_MINUTE,
+  PLAYER_ATTACKS_PER_ROUND,
 } from "@/lib/war";
 import { maskName, maskText } from "@/lib/maskName";
 
@@ -34,8 +35,6 @@ const MAX_RECENT_VOTES = 50;
 const MAX_WINNERS = 24;
 const MAX_RECENT_ATTACKS = 20;
 const MAX_LOCAL_VOTES = 5_000;
-/** An hour of four people playing non-stop from one connection. */
-const MAX_PER_NETWORK_PER_ROUND = 240;
 const CACHE_MS = 3_000;
 const DISK_FLUSH_DEBOUNCE_MS = 120;
 
@@ -596,6 +595,28 @@ export async function getCountryWait(countryCode: string): Promise<string | null
   return oldest ? new Date(Date.parse(oldest) + PACE_MS).toISOString() : null;
 }
 
+/** How many attacks somebody has left in this round. */
+export async function getAttacksLeft(player: { voterKey: string; name: string }): Promise<number> {
+  const { startsAt } = getRound();
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    const name = maskName(player.name);
+    const made = (await getLocalState()).attacks.filter(
+      (attack) => attack.name === name && attack.at >= startsAt,
+    );
+    return Math.max(0, PLAYER_ATTACKS_PER_ROUND - made.length);
+  }
+  const { data, error } = await supabase
+    .from("network_rounds")
+    .select("total")
+    .eq("network_key", player.voterKey)
+    .eq("round_start", startsAt)
+    .maybeSingle();
+  // The database counts again as it takes the turn, so this may be off.
+  if (error) console.error("[world] Player count failed:", error.message);
+  return Math.max(0, PLAYER_ATTACKS_PER_ROUND - Number(data?.total ?? 0));
+}
+
 /** Whether the attack they just made is the only one under that nickname. */
 export async function isFirstAttack(name: string): Promise<boolean> {
   const supabase = getSupabaseAdmin();
@@ -615,7 +636,6 @@ interface Player {
   originCode: string | null;
   name: string;
   voterKey: string;
-  networkKey: string;
 }
 
 /**
@@ -629,12 +649,13 @@ async function callTurn(
 ): Promise<{ number: number; nextAt: string } | Refusal> {
   const { data, error } = await getSupabaseAdmin()!.rpc(fn, {
     p_voter_key: player.voterKey,
-    p_network_key: player.networkKey,
+    // The hourly count is kept per player; a new nickname does not reset it.
+    p_network_key: player.voterKey,
     p_country_code: player.countryCode,
     p_author_name: player.name,
     p_origin_code: player.originCode,
     p_cooldown_seconds: COOLDOWN_SECONDS,
-    p_network_limit: MAX_PER_NETWORK_PER_ROUND,
+    p_network_limit: PLAYER_ATTACKS_PER_ROUND,
     ...args,
   });
   if (error) {

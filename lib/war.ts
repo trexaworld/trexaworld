@@ -26,6 +26,8 @@ export const ATTACK_POINTS = 2;
 export const HIT_POINTS = 1;
 /** However many play for it, so a crowd or a row of bots cannot run away with the hour. */
 export const COUNTRY_ATTACKS_PER_MINUTE = 3;
+/** Plenty for a person, and it stops whatever would press the button all night. */
+export const PLAYER_ATTACKS_PER_ROUND = 15;
 
 /** Every country that attacked or was hit this hour. */
 export type WarTallies = Readonly<Record<string, WarTally>>;

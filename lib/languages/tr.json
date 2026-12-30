@@ -320,7 +320,6 @@
   "Opened the invoice. Closed the laptop.": "Faturayı açtı. Laptopu kapattı.",
   "Had a complaint of their own.": "Kendine has bir derdi vardı.",
   "Too much anger at once. Try again in a moment.": "Bir anda çok fazla öfke. Birazdan tekrar dene.",
-  "Your whole network is at it. Wait for the next round.": "Bütün ağın saldırıyor. Sonraki turu bekle.",
   "One nickname per connection. Another one is playing on yours.": "Bir internete bir takma ad. Seninkinde şu an başkası oynuyor.",
   "Too many players from one place. Bots are not allowed.": "Aynı yerden çok fazla oyuncu var. Bot yasak.",
   "Couldn't tell you from a bot. Try again.": "Seni bottan ayıramadık. Tekrar dene.",
@@ -420,6 +419,7 @@
   "That's a sensitive topic. Let's talk about onions.": "Bu hassas bir konu. Soğanlardan konuşalım.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Ülkeler savaşta. Ülkeni seç, birine saldır, saati kazan. Sonra Misanthropic'ten yardım iste ve resmen reddedil.",
   "Your country has used its 3 attacks this minute. Your turn is next.": "Ülken bu dakikaki 3 saldırısını yaptı. Birazdan sıra sende.",
-  "Big countries": "Kalabalık ülkeler",
-  "{pace} attacks a minute per country, however many people play for it.": "Kaç kişi oynarsa oynasın, bir ülke dakikada {pace} kez saldırır."
+  "You've made your 15 attacks this hour. Come back for the next round.": "Bu saatki 15 saldırını yaptın. Yeni turda gel.",
+  "Limits": "Sınırlar",
+  "{most} attacks an hour per player, {pace} a minute per country. Bots get nowhere.": "Oyuncu başına saatte {most}, ülke başına dakikada {pace} saldırı. Bot işe yaramaz."
 }

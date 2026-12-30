@@ -320,7 +320,6 @@
   "Opened the invoice. Closed the laptop.": "Открыл счёт. Закрыл ноутбук.",
   "Had a complaint of their own.": "Жалуется по-своему.",
   "Too much anger at once. Try again in a moment.": "Слишком много злости сразу. Попробуй чуть позже.",
-  "Your whole network is at it. Wait for the next round.": "Вся твоя сеть в деле. Жди следующего раунда.",
   "One nickname per connection. Another one is playing on yours.": "Один ник на одно подключение. На твоём уже играет другой.",
   "Too many players from one place. Bots are not allowed.": "Слишком много игроков из одного места. Боты запрещены.",
   "Couldn't tell you from a bot. Try again.": "Не удалось отличить тебя от бота. Попробуй ещё раз.",
@@ -420,6 +419,7 @@
   "That's a sensitive topic. Let's talk about onions.": "Это деликатная тема. Поговорим о луке.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Страны воюют. Выбери свою, атакуй другую, выиграй час. А потом попроси помощи у Misanthropic и получи официальный отказ.",
   "Your country has used its 3 attacks this minute. Your turn is next.": "Твоя страна уже провела 3 атаки за эту минуту. Скоро твоя очередь.",
-  "Big countries": "Большие страны",
-  "{pace} attacks a minute per country, however many people play for it.": "{pace} атаки в минуту на страну, сколько бы людей за неё ни играло."
+  "You've made your 15 attacks this hour. Come back for the next round.": "Ты провёл свои 15 атак за этот час. Возвращайся в следующем раунде.",
+  "Limits": "Лимиты",
+  "{most} attacks an hour per player, {pace} a minute per country. Bots get nowhere.": "{most} атак в час на игрока, {pace} в минуту на страну. Боты не помогут."
 }
