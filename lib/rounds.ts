@@ -40,8 +40,6 @@ export function getWeek(nowMs = Date.now()) {
 const RECOUNTED: Record<string, string> = {
   "2026-12-29T22:00:00.000Z": "2026-12-29T23:00:00.000Z",
   "2026-12-29T23:00:00.000Z": "2026-12-29T23:06:00.000Z",
-  // Counts from its start; only what is voided below is taken out.
-  "2026-12-30T00:00:00.000Z": "2026-12-30T00:00:00.000Z",
 };
 
 /** What cheats did until they were locked out. None of it counts, the rest does. */
@@ -56,8 +54,6 @@ export const VOIDED: ReadonlyArray<{
   // The same bot, trying other countries.
   { countryCode: "DEU", names: ["sorin"], from: "2026-12-29T23:06:00.000Z", to: "2026-12-30T00:00:00.000Z" },
   { countryCode: "TCD", names: ["tudor20", "adrian", "ionut"], from: "2026-12-29T23:06:00.000Z", to: "2026-12-30T00:00:00.000Z" },
-  // A second turn through a VPN.
-  { countryCode: "FRA", names: ["Miaoumap24"], from: "2026-12-30T00:00:00.000Z", to: "2026-12-30T00:24:00.000Z" },
 ];
 
 export const isVoided = (attack: { countryCode: string; name: string | null; at: string }) =>
