@@ -64,8 +64,8 @@ export function whyBlocked(request: NextRequest): string | null {
 }
 
 /**
- * Who is playing, or the answer that says why nobody is. The wait is per
- * nickname, so a second device brings no second turn.
+ * Who is playing, or the answer that says why nobody is. A connection has one
+ * turn, so a second device or nickname brings no second one.
  */
 export async function identifyPlayer(
   request: NextRequest,
@@ -93,20 +93,17 @@ export async function identifyPlayer(
       return null;
     });
   if (standing === null) return refuse(503, DESK_IS_DOWN);
-  if (standing === "taken") {
-    return refuse(409, "One nickname per connection. Another one is playing on yours.");
-  }
   if (standing === "crowded") {
     return refuse(429, "Too many players from one place. Bots are not allowed.");
   }
   return {
     name: player.name,
     ownerKey: player.ownerKey,
-    isShared: player.isShared === true,
+    isShared: player.isShared === true || standing.turnOf !== player.ownerKey,
     countryCode,
     // Anyone may play for another country, but never in secret.
     originCode: located === countryCode ? null : located,
-    voterKey: `war:${player.ownerKey}`,
+    voterKey: `war:${standing.turnOf}`,
     connectionKey: identity.voterKey,
   };
 }

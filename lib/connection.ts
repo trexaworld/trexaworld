@@ -110,24 +110,26 @@ function getSeries(name: string): string | null {
 }
 
 /**
- * One connection plays with one nickname, whichever browser or device it was
- * made on, and nobody gets a crowd from many addresses or numbered nicknames.
+ * Whose turn an attack from this connection uses: that of the first to play on
+ * it within the hour. Other nicknames there share it, so they bring no second
+ * turn, and nobody gets a crowd from many addresses or numbered nicknames.
  */
 export async function checkConnection(
   player: { name: string; ownerKey: string },
   { voterKey, areaKey }: { voterKey: string; areaKey: string },
-): Promise<"ok" | "taken" | "crowded"> {
+): Promise<{ turnOf: string } | "crowded"> {
   const key = `connection:${voterKey}`;
   const { holder, isNew } = await hold(key, player.ownerKey);
   if (holder === CROWDED) return "crowded";
-  if (holder !== player.ownerKey) return "taken";
-  if (!isNew) return "ok";
+  if (!isNew) return { turnOf: holder };
   const series = getSeries(player.name);
   const [neighbours, namesakes] = await Promise.all([
     countIn(`area:${areaKey}`, voterKey),
     series ? countIn(`series:${series}`, voterKey) : 0,
   ]);
-  if (neighbours <= MAX_PER_AREA && namesakes <= MAX_NAMESAKES) return "ok";
+  if (neighbours <= MAX_PER_AREA && namesakes <= MAX_NAMESAKES) {
+    return { turnOf: holder };
+  }
   await turnAway(key);
   return "crowded";
 }
