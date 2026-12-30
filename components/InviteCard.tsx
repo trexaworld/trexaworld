@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useT } from "@/components/LanguageProvider";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import { XLogo } from "@/components/XLogo";
-import { BOOST_MINUTES, BOOSTS_PER_DAY } from "@/lib/boost";
+import { BOOST_MINUTES, BOOSTS_PER_DAY, GUEST_ATTACKS } from "@/lib/boost";
 import { X_HANDLE } from "@/lib/brand";
 import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
 import { shareUrl } from "@/lib/invite";
@@ -14,7 +14,7 @@ import { postOnX } from "@/lib/share";
 
 const STEPS = [
   { text: "Share your link" },
-  { text: "A new player comes and attacks" },
+  { text: "A new player comes and attacks {hits} times" },
   { text: "You attack every {seconds} seconds for {minutes} minutes" },
 ] as const;
 
@@ -55,7 +55,11 @@ export function InviteSteps({ nickname, path, onPickNickname }: InviteProps) {
               {index + 1}
             </span>
             <span className="text-[17px] leading-snug text-pretty text-ink">
-              {t(step, { seconds: HOLDER_COOLDOWN_SECONDS, minutes: BOOST_MINUTES })}
+              {t(step, {
+                hits: GUEST_ATTACKS,
+                seconds: HOLDER_COOLDOWN_SECONDS,
+                minutes: BOOST_MINUTES,
+              })}
             </span>
           </li>
         ))}

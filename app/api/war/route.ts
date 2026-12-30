@@ -70,9 +70,9 @@ export async function POST(request: NextRequest) {
   }
   announce({ attacks: [result.attack] });
   const { invitedBy } = parsed.data;
-  if (invitedBy && !player.isShared) {
+  if (!player.isShared) {
     after(() =>
-      creditInviter(invitedBy, player).catch((error: unknown) => console.error(error)),
+      creditInviter(invitedBy ?? null, player).catch((error: unknown) => console.error(error)),
     );
   }
   const isSpent = attacksLeft === 1;

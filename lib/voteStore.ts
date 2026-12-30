@@ -617,18 +617,18 @@ export async function getAttacksLeft(player: { voterKey: string; name: string })
   return Math.max(0, PLAYER_ATTACKS_PER_ROUND - Number(data?.total ?? 0));
 }
 
-/** Whether the attack they just made is the only one under that nickname. */
-export async function isFirstAttack(name: string): Promise<boolean> {
+/** How many attacks somebody has made in all. */
+export async function countAttacks(name: string): Promise<number> {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
-    return (await getLocalState()).attacks.filter((attack) => attack.name === name).length <= 1;
+    return (await getLocalState()).attacks.filter((attack) => attack.name === name).length;
   }
   const { count, error } = await supabase
     .from("war_attacks")
     .select("id", { count: "exact", head: true })
     .eq("author_name", name);
   if (error) throw new Error(`[world] ${error.message}`);
-  return (count ?? 0) <= 1;
+  return count ?? 0;
 }
 
 interface Player {

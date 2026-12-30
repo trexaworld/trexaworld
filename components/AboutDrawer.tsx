@@ -5,7 +5,7 @@ import { useT } from "@/components/LanguageProvider";
 import { ChevronsUpDown } from "lucide-react";
 
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
-import { BOOST_MINUTES } from "@/lib/boost";
+import { BOOST_MINUTES, GUEST_ATTACKS } from "@/lib/boost";
 import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import {
   LANGUAGES,
@@ -56,6 +56,7 @@ const NUMBERS = {
   points: ATTACK_POINTS,
   hit: HIT_POINTS,
   minutes: BOOST_MINUTES,
+  hits: GUEST_ATTACKS,
   pace: COUNTRY_ATTACKS_PER_MINUTE,
   most: PLAYER_ATTACKS_PER_ROUND,
   usd: HOLDER_MIN_USD,
@@ -70,7 +71,7 @@ const NOTES = [
   { what: "Colors", how: "Red countries attack. Gray ones only get hit." },
   {
     what: "Attack twice as fast",
-    how: "Share your link. When a new player comes and attacks, you attack every {seconds} seconds for {minutes} minutes.",
+    how: "Share your link. When a new player comes and attacks {hits} times, you attack every {seconds} seconds for {minutes} minutes.",
   },
   {
     what: "Holders",
