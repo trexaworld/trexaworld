@@ -168,6 +168,7 @@ function AttackConsoleComponent({
   isBusy,
   isHolder,
   boostPace,
+  blocked,
   onShowProfile,
   onPickCountry,
   onPickTarget,
@@ -189,6 +190,8 @@ function AttackConsoleComponent({
   isHolder: boolean;
   /** Seconds between two attacks while they are fast. */
   boostPace: number | null;
+  /** Why this connection may only watch. A press asks again. */
+  blocked: string | null;
   onShowProfile: () => void;
   onPickCountry: () => void;
   onPickTarget: () => void;
@@ -285,7 +288,11 @@ function AttackConsoleComponent({
           }
           className="press attack-button ready-in block h-16 w-full truncate px-5 text-white short:h-14"
         >
-          {home && target ? (
+          {home && blocked ? (
+            <span className="line-clamp-2 text-[15px] leading-tight font-semibold text-balance whitespace-normal">
+              {isBusy ? t("Attacking") : t(blocked)}
+            </span>
+          ) : home && target ? (
             <>
               <span className="board block truncate pt-0.5 text-[34px] leading-[0.9] short:text-[29px]">
                 {isBusy ? t("Attacking") : t("Attack")}

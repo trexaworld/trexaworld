@@ -22,6 +22,7 @@ function WarBarComponent({
   isLoading,
   nextAttackAt,
   boostPace,
+  blocked,
   nickname,
   home,
   origin,
@@ -52,6 +53,8 @@ function WarBarComponent({
   nextAttackAt: string | null;
   /** Seconds between two attacks while they are fast. */
   boostPace: number | null;
+  /** Why this connection may only watch. */
+  blocked: string | null;
   nickname: string | null;
   /** The country this visitor fights for. */
   home: CountryDefinition | null;
@@ -129,6 +132,7 @@ function WarBarComponent({
           isBusy={isBusy}
           isHolder={isHolder}
           boostPace={boostPace}
+          blocked={blocked}
           onShowProfile={onShowProfile}
           onPickCountry={onPickCountry}
           onPickTarget={onPickTarget}

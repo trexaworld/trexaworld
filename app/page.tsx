@@ -31,6 +31,7 @@ import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
 import { strikeLine } from "@/lib/ammo";
+import { suggestName } from "@/lib/suggestName";
 import { ANSWER_MINUTES, ANSWER_PACE_SECONDS } from "@/lib/boost";
 import { MISSIONS, recordMissions } from "@/lib/missions";
 import { useCountriesInNewYear } from "@/lib/newYear";
@@ -528,16 +529,29 @@ export default function HomePage() {
     },
     [homeCode, originCode, t],
   );
+  const [isJoining, setIsJoining] = useState(false);
+  /** They turned the VPN off without loading the page again. */
+  const [isBlockedNoMore, setIsBlockedNoMore] = useState(false);
   const attackCountry = useCallback(
     async (target: CountryDefinition) => {
       if (!home || refuseOwn(target)) return;
-      const launch = async () => {
+      const launch = async (isNamed = false) => {
         const made = await attack(home, target);
         if (made === NICKNAME_NEEDED) {
-          askNickname(() => void launch());
+          // Somebody new: the first press strikes, under a name they can change
+          // whenever they like. A form in between only drives people away.
+          if (!isNamed) {
+            setIsJoining(true);
+            const problem = await claimNickname(suggestName());
+            if (!problem) await launch(true);
+            setIsJoining(false);
+            if (!problem) return;
+          }
+          askNickname(() => void launch(true));
           return;
         }
         if (!made) return;
+        setIsBlockedNoMore(true);
         // Still the target when the minute is over.
         setAim(target);
         setSelectedCountry(null);
@@ -622,7 +636,7 @@ export default function HomePage() {
       };
       await launch();
     },
-    [askNickname, attack, home, rankedCountries, refuseOwn, t],
+    [askNickname, attack, claimNickname, home, rankedCountries, refuseOwn, t],
   );
   // There is always somebody to hit, so a first visit takes one press: whoever
   // leads, else the last winner, else a country that attacked lately.
@@ -856,6 +870,7 @@ export default function HomePage() {
           isLoading={isLoading}
           nextAttackAt={nextAttackAt}
           boostPace={boostPace}
+          blocked={isBlockedNoMore ? null : blocked}
           nickname={nickname}
           home={home}
           isLocating={locatedCode === undefined}
@@ -867,7 +882,7 @@ export default function HomePage() {
           winners={winners}
           roundEndsAt={roundEndsAt}
           isHolder={isHolder}
-          isBusy={isBusy}
+          isBusy={isBusy || isJoining}
           isCovered={selectedCountry !== null || activeTab !== "map"}
           onShowProfile={openProfile}
           onPickCountry={pickHome}
@@ -896,7 +911,7 @@ export default function HomePage() {
           hits={(selectedCode && war[selectedCode]?.hits) || 0}
           standing={standing}
           nextAttackAt={nextAttackAt}
-          isBusy={isBusy}
+          isBusy={isBusy || isJoining}
           onClose={closeCountry}
           onJoin={joinCountry}
           onAttack={attackCountry}
