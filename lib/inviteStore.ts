@@ -1,11 +1,14 @@
 import crypto from "node:crypto";
 
 import {
+  ANSWER_MINUTES,
+  ANSWER_PACE_SECONDS,
   BOOST_MINUTES,
   BOOSTS_PER_DAY,
   GUEST_ATTACKS,
   type Boost,
 } from "@/lib/boost";
+import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
 import { getNicknameDetails } from "@/lib/nicknameStore";
 import { countAttacks } from "@/lib/voteStore";
 import { readNotes, takeNote, writeNote, writeNoteOnce } from "@/lib/shortNotes";
@@ -84,14 +87,37 @@ export async function getBoost(ownerKey: string): Promise<Boost | null> {
     if (running) {
       return {
         secondsLeft: Math.ceil((running.expiresAt - Date.now()) / 1_000),
+        pace: Number(running.value) || HOLDER_COOLDOWN_SECONDS,
         isNew: false,
       };
     }
     if (!due[0] || !(await takeNote(due[0].key))) return null;
     await writeNote(`boost:${ownerKey}`, "", BOOST_MS);
-    return { secondsLeft: BOOST_MS / 1_000, isNew: true };
+    return { secondsLeft: BOOST_MS / 1_000, pace: HOLDER_COOLDOWN_SECONDS, isNew: true };
   } catch (error) {
     console.error(error);
     return null;
   }
+}
+
+function answerKey(ownerKey: string, text: string): string {
+  const words = text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const digest = crypto.createHash("sha256").update(words).digest("hex").slice(0, 24);
+  return `said:${ownerKey}:${digest}`;
+}
+
+/** False when they said the very same thing within a day. */
+export const rememberAnswer = (ownerKey: string, text: string): Promise<boolean> =>
+  writeNoteOnce(answerKey(ownerKey, text), "", DAY_MS);
+
+export const forgetAnswer = (ownerKey: string, text: string): Promise<boolean> =>
+  takeNote(answerKey(ownerKey, text));
+
+/** The pace for an answer. Null when they are fast already. */
+export async function startAnswerBoost(ownerKey: string): Promise<Boost | null> {
+  const lastsMs = ANSWER_MINUTES * 60 * 1_000;
+  const isFirst = await writeNoteOnce(`boost:${ownerKey}`, String(ANSWER_PACE_SECONDS), lastsMs);
+  return isFirst
+    ? { secondsLeft: lastsMs / 1_000, pace: ANSWER_PACE_SECONDS, isNew: false }
+    : null;
 }

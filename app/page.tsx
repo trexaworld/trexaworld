@@ -31,6 +31,7 @@ import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
 import { strikeLine } from "@/lib/ammo";
+import { ANSWER_MINUTES, ANSWER_PACE_SECONDS } from "@/lib/boost";
 import { MISSIONS, recordMissions } from "@/lib/missions";
 import { useCountriesInNewYear } from "@/lib/newYear";
 import { useNewYearNews } from "@/hooks/useNewYearNews";
@@ -55,7 +56,7 @@ import { warPath } from "@/lib/warLink";
 const loadCountryDrawer = () => import("@/components/CountryDrawer");
 const loadLeaderboard = () => import("@/components/LeaderboardDrawer");
 const loadAsk = () => import("@/components/AskDrawer");
-const loadInvite = () => import("@/components/InviteCard");
+const loadAnswer = () => import("@/components/AnswerSheet");
 const loadChat = () => import("@/components/ChatDrawer");
 const loadCoin = () => import("@/components/CoinDrawer");
 const loadAbout = () => import("@/components/AboutDrawer");
@@ -70,7 +71,7 @@ const loadSearch = () => import("@/components/CountrySearchModal");
 const CountryDrawer = dynamic(loadCountryDrawer, { ssr: false });
 const LeaderboardDrawer = dynamic(loadLeaderboard, { ssr: false });
 const AskDrawer = dynamic(loadAsk, { ssr: false });
-const InviteSheet = dynamic(loadInvite, { ssr: false });
+const AnswerSheet = dynamic(loadAnswer, { ssr: false });
 const ChatDrawer = dynamic(loadChat, { ssr: false });
 const CoinDrawer = dynamic(loadCoin, { ssr: false });
 const AboutDrawer = dynamic(loadAbout, { ssr: false });
@@ -101,7 +102,7 @@ const PANELS = [
   "country",
   "leaderboard",
   "ask",
-  "invite",
+  "answer",
   "chat",
   "coin",
   "about",
@@ -118,7 +119,7 @@ const PANEL_LOADERS: Record<LazyPanel, () => Promise<unknown>> = {
   country: loadCountryDrawer,
   leaderboard: loadLeaderboard,
   ask: loadAsk,
-  invite: loadInvite,
+  answer: loadAnswer,
   chat: loadChat,
   coin: loadCoin,
   about: loadAbout,
@@ -185,7 +186,7 @@ function takesLead(
 export default function HomePage() {
   const t = useT();
   const confirmNickname = useCallback(() => void toast(t("Nickname saved")), [t]);
-  const { isBoosted, receiveBoost } = useBoost();
+  const { boostPace, receiveBoost } = useBoost();
   const { theme, isDark, toggleTheme } = useTheme();
   const {
     war,
@@ -207,6 +208,7 @@ export default function HomePage() {
     isLoading,
     isBusy,
     attack,
+    answer,
   } = useVoteWorld(theme, receiveBoost);
 
   useReadyAlert(nextAttackAt);
@@ -385,14 +387,40 @@ export default function HomePage() {
     },
     [forgetNickname, mountPanel],
   );
-  const pickNickname = useCallback(() => askNickname(() => undefined), [askNickname]);
-  const [isInviteOpen, setIsInviteOpen] = useState(false);
-  const openInvite = useCallback(() => {
-    mountPanel("invite");
-    setIsInviteOpen(true);
-  }, [mountPanel]);
-  const closeInvite = useCallback(() => setIsInviteOpen(false), []);
-  const invitePath = home ? warPath(home) : "/";
+  const [isAnswerOpen, setIsAnswerOpen] = useState(false);
+  const closeAnswer = useCallback(() => setIsAnswerOpen(false), []);
+  const openAnswer = useCallback(() => {
+    const show = () => {
+      // A message on top would cover the question on a small phone.
+      toast.dismiss();
+      mountPanel("answer");
+      setIsAnswerOpen(true);
+    };
+    // An answer carries a name, so that comes first.
+    if (nickname) show();
+    else askNickname(show);
+  }, [askNickname, mountPanel, nickname]);
+  const sendAnswer = useCallback(
+    async (text: string) => {
+      if (!home) return "Pick your country";
+      const problem = await answer(home, text);
+      if (problem === NICKNAME_NEEDED) {
+        askNickname(() => undefined);
+        return "Pick a nickname first.";
+      }
+      if (problem) return problem;
+      setIsAnswerOpen(false);
+      toast.success(
+        t("You attack every {seconds} seconds for {minutes} minutes", {
+          seconds: ANSWER_PACE_SECONDS,
+          minutes: ANSWER_MINUTES,
+        }),
+        { icon: "⚡", duration: 6_000 },
+      );
+      return null;
+    },
+    [answer, askNickname, home, t],
+  );
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const openProfile = useCallback(() => {
     mountPanel("profile");
@@ -410,8 +438,8 @@ export default function HomePage() {
     if (nickname) show();
     else askNickname(show);
   }, [askNickname, mountPanel, nickname]);
-  const inviteToHolder = useCallback(() => {
-    setIsInviteOpen(false);
+  const goToHolder = useCallback(() => {
+    setIsAnswerOpen(false);
     openHolder();
   }, [openHolder]);
   const [player, setPlayer] = useState<ShownPlayer | null>(null);
@@ -813,7 +841,7 @@ export default function HomePage() {
           }
           isLoading={isLoading}
           nextAttackAt={nextAttackAt}
-          isBoosted={isBoosted}
+          boostPace={boostPace}
           nickname={nickname}
           home={home}
           isLocating={locatedCode === undefined}
@@ -831,8 +859,7 @@ export default function HomePage() {
           onShowPlayer={showPlayer}
           onPickTarget={pickTarget}
           onAttack={attackCountry}
-          onInvite={openInvite}
-          onCallBackup={callBackup}
+          onSpeedUp={openAnswer}
           onOpenRanking={openRanking}
           onOpenWinners={openWinners}
         />
@@ -859,8 +886,8 @@ export default function HomePage() {
           onJoin={joinCountry}
           onAttack={attackCountry}
           onPickTarget={pickTarget}
-          canInvite={!isHolder && !isBoosted}
-          onInvite={openInvite}
+          canSpeedUp={!isHolder && !boostPace}
+          onSpeedUp={openAnswer}
           onCallBackup={callBackup}
         />
       ) : null}
@@ -895,14 +922,12 @@ export default function HomePage() {
         />
       ) : null}
 
-      {mounted.has("invite") ? (
-        <InviteSheet
-          open={isInviteOpen}
-          onClose={closeInvite}
-          nickname={nickname}
-          path={invitePath}
-          onPickNickname={pickNickname}
-          onHolderClick={inviteToHolder}
+      {mounted.has("answer") ? (
+        <AnswerSheet
+          open={isAnswerOpen}
+          onClose={closeAnswer}
+          onAnswer={sendAnswer}
+          onHolderClick={goToHolder}
         />
       ) : null}
 

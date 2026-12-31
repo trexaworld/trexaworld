@@ -9,7 +9,7 @@ import { Flag } from "@/components/Flag";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import { getCountryByCode } from "@/data/countries";
 import { AMMO } from "@/lib/ammo";
-import { BOOST_MINUTES, GUEST_ATTACKS } from "@/lib/boost";
+import { ANSWER_MINUTES, ANSWER_PACE_SECONDS } from "@/lib/boost";
 import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import {
   LANGUAGES,
@@ -114,8 +114,8 @@ function openIn(language: Language) {
 const NUMBERS = {
   points: ATTACK_POINTS,
   hit: HIT_POINTS,
-  minutes: BOOST_MINUTES,
-  hits: GUEST_ATTACKS,
+  minutes: ANSWER_MINUTES,
+  pause: ANSWER_PACE_SECONDS,
   pace: COUNTRY_ATTACKS_PER_MINUTE,
   most: PLAYER_ATTACKS_PER_ROUND,
   usd: HOLDER_MIN_USD,
@@ -133,8 +133,8 @@ const NOTES = [
   },
   { what: "Colors", how: "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns." },
   {
-    what: "Attack twice as fast",
-    how: "Share your link. When a new player comes and attacks {hits} times, you attack every {seconds} seconds for {minutes} minutes.",
+    what: "Attack faster",
+    how: "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.",
   },
   {
     what: "Holders",

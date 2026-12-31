@@ -21,7 +21,7 @@ function WarBarComponent({
   chat,
   isLoading,
   nextAttackAt,
-  isBoosted,
+  boostPace,
   nickname,
   home,
   origin,
@@ -39,8 +39,7 @@ function WarBarComponent({
   onShowPlayer,
   onPickTarget,
   onAttack,
-  onInvite,
-  onCallBackup,
+  onSpeedUp,
   onOpenRanking,
   onOpenWinners,
 }: {
@@ -50,8 +49,8 @@ function WarBarComponent({
   chat: ReactNode;
   isLoading: boolean;
   nextAttackAt: string | null;
-  /** Fast already, thanks to somebody they brought. */
-  isBoosted: boolean;
+  /** Seconds between two attacks while they are fast. */
+  boostPace: number | null;
   nickname: string | null;
   /** The country this visitor fights for. */
   home: CountryDefinition | null;
@@ -74,8 +73,7 @@ function WarBarComponent({
   onShowPlayer: (player: ShownPlayer | null) => void;
   onPickTarget: () => void;
   onAttack: (target: CountryDefinition) => void;
-  onInvite: () => void;
-  onCallBackup: () => void;
+  onSpeedUp: () => void;
   onOpenRanking: () => void;
   onOpenWinners: () => void;
 }) {
@@ -127,13 +125,12 @@ function WarBarComponent({
           isLocating={isLocating}
           isBusy={isBusy}
           isHolder={isHolder}
-          isBoosted={isBoosted}
+          boostPace={boostPace}
           onShowProfile={onShowProfile}
           onPickCountry={onPickCountry}
           onPickTarget={onPickTarget}
           onAttack={onAttack}
-          onInvite={onInvite}
-          onCallBackup={onCallBackup}
+          onSpeedUp={onSpeedUp}
         />
       </div>
     </section>

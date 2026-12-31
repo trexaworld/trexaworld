@@ -7,13 +7,13 @@ import { useT } from "@/components/LanguageProvider";
 import { AmmoIcon } from "@/components/AmmoIcon";
 import { CooldownText } from "@/components/CooldownText";
 import { Flag } from "@/components/Flag";
-import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
 import { chooseAmmo, useAmmo } from "@/hooks/useAmmo";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import { AMMO, AMMO_EMOJI } from "@/lib/ammo";
 import type { Translate } from "@/lib/languages/translate";
 import { cn } from "@/lib/utils";
+import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
 import { ATTACK_POINTS } from "@/lib/war";
 
 /** What pressing the button is good for, as the race stands. */
@@ -167,13 +167,12 @@ function AttackConsoleComponent({
   isLocating,
   isBusy,
   isHolder,
-  isBoosted,
+  boostPace,
   onShowProfile,
   onPickCountry,
   onPickTarget,
   onAttack,
-  onInvite,
-  onCallBackup,
+  onSpeedUp,
 }: {
   /** The country this visitor fights for. */
   home: CountryDefinition | null;
@@ -188,14 +187,13 @@ function AttackConsoleComponent({
   isLocating: boolean;
   isBusy: boolean;
   isHolder: boolean;
-  /** Fast already, thanks to somebody they brought. */
-  isBoosted: boolean;
+  /** Seconds between two attacks while they are fast. */
+  boostPace: number | null;
   onShowProfile: () => void;
   onPickCountry: () => void;
   onPickTarget: () => void;
   onAttack: (target: CountryDefinition) => void;
-  onInvite: () => void;
-  onCallBackup: () => void;
+  onSpeedUp: () => void;
 }) {
   const t = useT();
   return (
@@ -256,25 +254,25 @@ function AttackConsoleComponent({
               {waitingFor(t, home, homePoints, top)}
             </span>
           </span>
-          {isBoosted || isHolder ? (
-            <button
-              type="button"
-              onClick={onCallBackup}
-              aria-label={t("Call for backup on X")}
-              className="press relative flex h-12 shrink-0 items-center gap-2 rounded-[14px] bg-ink px-3 text-[15px] min-[390px]:px-4 font-semibold text-panel"
+          {boostPace || isHolder ? (
+            <span
+              dir="ltr"
+              className="relative flex shrink-0 items-center gap-1.5 pe-2 board text-[30px] leading-none text-ink"
             >
-              <XLogo className="h-4 w-4" />
-              {t("Backup")}
-            </button>
+              <Zap aria-hidden="true" className="h-5 w-5 fill-current text-gold" strokeWidth={2} />
+              <span aria-label={t("Attack every {seconds} seconds", { seconds: boostPace ?? HOLDER_COOLDOWN_SECONDS })}>
+                {boostPace ?? HOLDER_COOLDOWN_SECONDS}
+                <span className="normal-case">s</span>
+              </span>
+            </span>
           ) : (
             <button
               type="button"
-              onClick={onInvite}
-              aria-label={t("Attack twice as fast")}
-              className="press relative flex h-12 shrink-0 items-center gap-1.5 rounded-[14px] bg-ink px-3 text-[15px] min-[390px]:px-4 font-semibold text-panel"
+              onClick={onSpeedUp}
+              className="press relative flex h-12 max-w-[46%] shrink-0 items-center gap-1.5 rounded-[14px] bg-ink px-3 text-[15px] font-semibold text-panel min-[390px]:px-4"
             >
-              <Zap aria-hidden="true" className="h-4 w-4 fill-current" strokeWidth={2} />
-              {t("2× speed")}
+              <Zap aria-hidden="true" className="h-4 w-4 shrink-0 fill-current" strokeWidth={2} />
+              <span className="truncate">{t("Speed up")}</span>
             </button>
           )}
         </div>

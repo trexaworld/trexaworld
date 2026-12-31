@@ -8,10 +8,11 @@ import { BOOST_MINUTES, type Boost } from "@/lib/boost";
 import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
 import { noteInviter, prepareOwnCode } from "@/lib/invite";
 
-/** Whether somebody they brought makes them faster right now. */
+/** How fast an answer, or somebody they brought, makes them right now. */
 export function useBoost() {
   const t = useT();
   const [until, setUntil] = useState<number | null>(null);
+  const [pace, setPace] = useState(HOLDER_COOLDOWN_SECONDS);
   useEffect(noteInviter, []);
   useEffect(() => {
     if (until === null) return;
@@ -23,6 +24,7 @@ export function useBoost() {
     (boost: Boost | null | undefined) => {
       if (!boost) return;
       setUntil(Date.now() + boost.secondsLeft * 1_000);
+      setPace(boost.pace);
       if (!boost.isNew) return;
       toast.success(t("Someone came through your link"), {
         id: "boost",
@@ -35,7 +37,7 @@ export function useBoost() {
     },
     [t],
   );
-  return { isBoosted: until !== null, receiveBoost };
+  return { boostPace: until === null ? null : pace, receiveBoost };
 }
 
 export function useOwnCode(nickname: string | null) {

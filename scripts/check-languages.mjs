@@ -27,7 +27,6 @@ const LISTED = {
   "components/AboutDrawer.tsx": /^(what|how)$/,
   "components/ChatPeek.tsx": /^(title|action)$/,
   "components/CoinChart.tsx": /^"(1D|1W|1M|6M)"$/,
-  "components/InviteCard.tsx": /^text$/,
   "components/WelcomeFlag.tsx": /^text$/,
   "lib/ask.ts": /^(ask|answers)$/,
   "components/FloatingDock.tsx": /^label$/,
@@ -49,7 +48,7 @@ for (const file of files) {
     }
     // What the server refuses with is shown as it comes. Moderators read English.
     const isRefusal =
-      /^(app\/api\/(chat|holder|nickname|votes|war)\/route|lib\/(chatFilter|player)|hooks\/use(Chat|Nickname|VoteWorld)|components\/WalletButtons)\.tsx?$/.test(file);
+      /^(app\/api\/(answer|chat|holder|nickname|votes|war)\/route|lib\/(chatFilter|player)|hooks\/use(Chat|Nickname|VoteWorld)|components\/WalletButtons)\.tsx?$/.test(file);
     if (isRefusal && (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) && /^.[A-Z][a-z']+ .*[.?!].$/s.test(node.getText())) {
       if (ts.isTemplateExpression(node)) console.log(`with a value inside, ${file}: ${node.getText()}`);
       else keys.add(node.text);

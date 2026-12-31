@@ -789,12 +789,44 @@ async function callTurn(
   return { number: turn.number, nextAt: turn.next_at };
 }
 
+/**
+ * Takes some seconds off a wait that is running. Says when it is over now, or
+ * null when nobody was waiting.
+ */
+export async function shortenWait(voterKey: string, seconds: number): Promise<string | null> {
+  const now = Date.now();
+  const shorter = (until: number) => Math.max(now, until - seconds * 1_000);
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    const wait = (await getLocalState()).cooldownsByKey[voterKey];
+    if (!wait || wait.expiresAtMs <= now) return null;
+    wait.expiresAtMs = shorter(wait.expiresAtMs);
+    return new Date(wait.expiresAtMs).toISOString();
+  }
+  const table = () => supabase.from("network_cooldowns");
+  const { data, error } = await table()
+    .select("expires_at")
+    .eq("voter_key", voterKey)
+    .gt("expires_at", new Date(now).toISOString())
+    .maybeSingle();
+  if (error) throw new Error(`[world] ${error.message}`);
+  if (!data) return null;
+  const until = new Date(shorter(Date.parse(String(data.expires_at)))).toISOString();
+  // Only the wait that was read: an attack made meanwhile has a new one.
+  const { error: failed } = await table()
+    .update({ expires_at: until })
+    .eq("voter_key", voterKey)
+    .eq("expires_at", data.expires_at);
+  if (failed) throw new Error(`[world] ${failed.message}`);
+  return until;
+}
+
 export async function attackCountry(
-  input: Player & { targetCode: string; isHolder: boolean; isBoosted: boolean },
+  input: Player & { targetCode: string; isHolder: boolean; boostPace: number | null },
 ): Promise<AttackResult> {
   const { countryCode, originCode, targetCode, isHolder } = input;
   const waitSeconds =
-    isHolder || input.isBoosted ? HOLDER_COOLDOWN_SECONDS : COOLDOWN_SECONDS;
+    isHolder ? HOLDER_COOLDOWN_SECONDS : (input.boostPace ?? COOLDOWN_SECONDS);
   const name = maskName(input.name);
   const describe = (number: number, at: string): Attack => ({
     number,

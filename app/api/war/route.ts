@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
     ...player,
     targetCode: target.code,
     isHolder: isHolding,
-    isBoosted: boost !== null,
+    boostPace: boost?.pace ?? null,
   });
   if ("error" in result) {
     return refuseTurn(

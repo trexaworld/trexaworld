@@ -36,8 +36,8 @@ function CountryDrawerComponent({
   onAttack,
   onPickTarget,
   onCallBackup,
-  canInvite,
-  onInvite,
+  canSpeedUp,
+  onSpeedUp,
 }: {
   country: CountryDefinition | null;
   home: CountryDefinition | null;
@@ -59,8 +59,8 @@ function CountryDrawerComponent({
   onAttack: (target: CountryDefinition) => void;
   onPickTarget: () => void;
   onCallBackup: () => void;
-  canInvite: boolean;
-  onInvite: () => void;
+  canSpeedUp: boolean;
+  onSpeedUp: () => void;
 }) {
   const t = useT();
   const current = { country: selected, score, rank, attacks, hits, standing };
@@ -162,9 +162,9 @@ function CountryDrawerComponent({
             <p className="pb-4 text-center board text-[64px] leading-none text-ink">
               <CooldownText endsAt={nextAttackAt} />
             </p>
-            {canInvite ? (
-              <button type="button" onClick={onInvite} className={PRIMARY}>
-                {t("Attack twice as fast")}
+            {canSpeedUp ? (
+              <button type="button" onClick={onSpeedUp} className={PRIMARY}>
+                {t("Speed up")}
               </button>
             ) : null}
             <div className="flex gap-2">

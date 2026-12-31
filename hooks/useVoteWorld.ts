@@ -518,6 +518,21 @@ export function useVoteWorld(
     [addNews, isBusy, launch, onBoost, waitToAttack, t],
   );
 
+  /** A faster pace for an answer. Says what went wrong, or null. */
+  const answer = useCallback(
+    async (country: CountryDefinition, body: string): Promise<string | null> => {
+      const { boost, error, code, nextAt } = await post<{ boost: Boost | null }>("/api/answer", {
+        countryCode: country.code,
+        body,
+      });
+      onBoost(boost);
+      if (nextAt) waitToAttack(nextAt);
+      if (code === NICKNAME_NEEDED) return NICKNAME_NEEDED;
+      return boost && !error ? null : (error ?? "That didn't send. Try again.");
+    },
+    [onBoost, waitToAttack],
+  );
+
   return {
     attacksToday: world?.attacksToday ?? 0,
     war: war ?? NO_WAR,
@@ -539,5 +554,6 @@ export function useVoteWorld(
     isLoading,
     isBusy,
     attack,
+    answer,
   };
 }
