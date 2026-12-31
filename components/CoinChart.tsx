@@ -106,7 +106,7 @@ function CoinChartComponent({
 
   return (
     <div className={isUp ? "text-up" : "text-down"}>
-      <p className="text-[34px] leading-none font-bold tracking-[-0.03em] text-ink tabular-nums">
+      <p className="board text-[52px] leading-none text-ink">
         {shown ? formatPrice(shown) : "\u2013"}
       </p>
       <p className="mt-2 h-5 text-[15px] font-semibold tabular-nums">

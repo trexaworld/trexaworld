@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Crosshair, Pencil } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
@@ -57,14 +57,68 @@ function Reload({ endsAt }: { endsAt: string }) {
     <span
       ref={ref}
       aria-hidden="true"
-      className="absolute inset-0 origin-left bg-accent/35"
+      className="absolute inset-0 origin-left bg-accent/45"
       style={{ transform: "scaleX(0)" }}
     />
   );
 }
 
-const SIDE =
-  "press flex h-14 min-w-0 flex-1 items-center gap-2.5 rounded-[20px] bg-fill px-3 text-left short:h-12 max-[350px]:gap-1.5 max-[350px]:px-2";
+/** One half of the card: a flag as large as it goes, and whose it is. */
+function Side({
+  country,
+  name,
+  note,
+  isRight = false,
+  label,
+  onClick,
+}: {
+  country: CountryDefinition | null;
+  name: string;
+  note: ReactNode;
+  isRight?: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className={cn("duel-side cursor-pointer", isRight ? "text-right" : "text-left")}
+    >
+      {country ? (
+        <span key={country.code} aria-hidden="true" className="duel-flag">
+          <Flag country={country} isLarge />
+        </span>
+      ) : (
+        <Crosshair
+          aria-hidden="true"
+          className="absolute top-3 right-4 h-9 w-9 text-accent-text short:hidden"
+          strokeWidth={2.4}
+        />
+      )}
+      <span aria-hidden="true" className="duel-shade" />
+      <span
+        className={cn(
+          "absolute inset-x-0 bottom-0 pb-2.5 short:pb-1.5",
+          isRight ? "pr-3.5 pl-3" : "pr-7 pl-3.5",
+        )}
+      >
+        <span className="board line-clamp-2 text-[27px] leading-[0.88] break-words short:text-[20px]">
+          {name}
+        </span>
+        <span
+          className={cn(
+            "mt-1 flex items-center gap-1 text-[13px] leading-tight font-semibold text-white/80",
+            isRight && "justify-end",
+          )}
+        >
+          {note}
+        </span>
+      </span>
+    </button>
+  );
+}
 
 /** Who fights whom, and the one button that matters. */
 function AttackConsoleComponent({
@@ -112,72 +166,53 @@ function AttackConsoleComponent({
 }) {
   const t = useT();
   return (
-    <div className="surface pointer-events-auto shrink-0 rounded-[30px] p-2 lg:bg-transparent! lg:p-0 lg:shadow-none!">
+    <div className="pointer-events-auto shrink-0">
       {home ? (
-        <div className="relative mb-2 flex gap-2">
-          <button
-            type="button"
+        <div className="duel mb-2" data-hit={isBusy}>
+          <Side
+            country={home}
+            name={home.name}
+            label={nickname ? t("Your profile, {name}", { name: nickname }) : t("Pick a nickname")}
             onClick={onShowProfile}
-            aria-label={
-              nickname ? t("Your profile, {name}", { name: nickname }) : t("Pick a nickname")
-            }
-            className={SIDE}
-          >
-            <span className="text-[30px] leading-none"><Flag country={home} /></span>
-            <span className="min-w-0 flex-1 pr-2.5">
-              <span className="block truncate text-[16px] leading-tight font-bold tracking-[-0.01em] text-ink">
-                {home.name}
-              </span>
-              <span className="flex items-center gap-1 text-[13px] leading-tight text-sub">
+            note={
+              <>
                 <span className="truncate">
                   {nickname ?? t("Nickname")}
                   {origin ? <> · <Flag country={origin} /></> : null}
                 </span>
-                <Pencil className="h-3 w-3 shrink-0" strokeWidth={2.4} />
-              </span>
-            </span>
-          </button>
-          <span
-            aria-hidden="true"
-            className="absolute top-1/2 left-1/2 z-10 flex h-8 w-8 -translate-1/2 items-center justify-center rounded-full bg-panel text-[11px] font-black tracking-tight text-accent-text"
-          >
-            VS
-          </span>
-          <button
-            type="button"
+                <Pencil className="h-3 w-3 shrink-0" strokeWidth={2.6} />
+              </>
+            }
+          />
+          <Side
+            isRight
+            country={target}
+            name={target?.name ?? t("Pick who to attack")}
+            label={t("Attack another country")}
             onClick={onPickTarget}
-            aria-label={t("Attack another country")}
-            className={cn(SIDE, "flex-row-reverse text-right")}
-          >
-            <span className="text-[30px] leading-none">
-              {target ? <Flag country={target} /> : <Crosshair className="h-7 w-7 text-sub" />}
-            </span>
-            <span className="min-w-0 flex-1 pl-2.5">
-              <span className="block truncate text-[16px] leading-tight font-bold tracking-[-0.01em] text-ink">
-                {target?.name ?? t("Pick who to attack")}
-              </span>
-              <span className="flex items-center justify-end gap-0.5 text-[13px] leading-tight text-sub">
+            note={
+              <>
                 <span className="truncate">{t("Target")}</span>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0" strokeWidth={2.4} />
-              </span>
-            </span>
-          </button>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0" strokeWidth={2.6} />
+              </>
+            }
+          />
         </div>
       ) : isLocating ? (
         // Their place is kept, so nothing jumps once the country is known.
-        <div aria-hidden="true" className="mb-2 flex gap-2">
-          <span className={cn(SIDE, "opacity-50")} />
-          <span className={cn(SIDE, "opacity-50")} />
+        <div aria-hidden="true" className="duel mb-2">
+          <span className="duel-side" />
+          <span className="duel-side" />
         </div>
       ) : null}
       {home && nextAttackAt ? (
         // The countdown stays where the button was, and pressing it does
         // nothing: whoever wants to attack must never land somewhere else.
-        <div className="relative flex h-[60px] items-center gap-2 overflow-hidden rounded-[22px] bg-fill pr-2 pl-4 short:h-14">
+        <div className="relative mb-[5px] flex h-16 items-center gap-2 overflow-hidden rounded-[18px] bg-cell pr-2 pl-4 short:h-14">
           <Reload endsAt={nextAttackAt} />
           <span className="relative min-w-0 flex-1 truncate text-[13px] leading-tight text-sub tabular-nums">
             {t("Attack in")}{" "}
-            <span className="block text-[24px] leading-none font-bold tracking-[-0.02em] text-ink">
+            <span className="board block text-[34px] leading-[0.95] text-ink">
               <CooldownText endsAt={nextAttackAt} />
             </span>
           </span>
@@ -186,7 +221,7 @@ function AttackConsoleComponent({
               type="button"
               onClick={onHolderClick}
               aria-label={t("Hold ${usd} of {coin} and attack every {seconds} seconds", { usd: HOLDER_MIN_USD, coin: COIN_TICKER, seconds: HOLDER_COOLDOWN_SECONDS })}
-              className="press relative flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-panel pr-3 pl-1 text-[15px] font-semibold text-ink tabular-nums max-[350px]:pr-1"
+              className="press relative flex h-12 shrink-0 items-center gap-1.5 rounded-[14px] bg-panel pr-3 pl-1 text-[15px] font-semibold text-ink tabular-nums max-[350px]:pr-1"
             >
               <BrandLogo size={36} className="rounded-full" />
               <span className="max-[350px]:hidden">{HOLDER_COOLDOWN_SECONDS}s</span>
@@ -197,7 +232,7 @@ function AttackConsoleComponent({
               type="button"
               onClick={onCallBackup}
               aria-label={t("Call for backup on X")}
-              className="press relative flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-4 text-[15px] font-semibold text-panel"
+              className="press relative flex h-12 shrink-0 items-center gap-2 rounded-[14px] bg-ink px-4 text-[15px] font-semibold text-panel"
             >
               <XLogo className="h-4 w-4" />
               {t("Backup")}
@@ -207,7 +242,7 @@ function AttackConsoleComponent({
               type="button"
               onClick={onInvite}
               aria-label={t("Attack twice as fast")}
-              className="press relative flex h-11 shrink-0 items-center rounded-full bg-ink px-4 text-[15px] font-semibold text-panel max-[350px]:px-3 max-[350px]:text-[13px]"
+              className="press relative flex h-12 shrink-0 items-center rounded-[14px] bg-ink px-4 text-[15px] font-semibold text-panel max-[350px]:px-3 max-[350px]:text-[13px]"
             >
               {t("Go faster")}
             </button>
@@ -220,19 +255,19 @@ function AttackConsoleComponent({
           onClick={
             home ? (target ? () => onAttack(target) : onPickTarget) : onPickCountry
           }
-          className="press attack-button ready-in h-[60px] w-full truncate rounded-[22px] px-5 text-white short:h-14"
+          className="press attack-button ready-in block h-16 w-full truncate px-5 text-white short:h-14"
         >
           {home && target ? (
             <>
-              <span className="block truncate text-[21px] leading-tight font-extrabold tracking-[-0.02em]">
+              <span className="board block truncate pt-0.5 text-[34px] leading-[0.9] short:text-[29px]">
                 {isBusy ? t("Attacking") : t("Attack")}
               </span>
-              <span className="block truncate text-[13px] leading-tight font-medium">
+              <span className="block truncate text-[13px] leading-tight font-semibold">
                 {goalFor(t, home, homePoints, top)}
               </span>
             </>
           ) : (
-            <span className="text-[19px] font-bold">
+            <span className="board text-[27px] leading-none">
               {home
                 ? t("Pick who to attack")
                 : isLocating

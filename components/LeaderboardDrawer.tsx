@@ -63,7 +63,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
       >
         <span
           className={cn(
-            "w-5 shrink-0 text-center text-[17px] font-semibold tabular-nums",
+            "board w-5 shrink-0 text-center text-[24px] leading-none",
             rank > 0 && rank <= 3 ? "text-accent-text" : "text-sub",
           )}
         >
@@ -87,9 +87,9 @@ const LeaderboardRow = memo(function LeaderboardRow({
             />
           </span>
         </span>
-        <span className="w-14 shrink-0 text-right text-[20px] leading-none font-bold text-ink tabular-nums">
-          {formatCompactNumber(votes)}
-          <span className="mt-1 block text-[13px] leading-none font-normal text-sub">
+        <span className="w-14 shrink-0 text-right text-ink">
+          <span className="board block text-[28px] leading-none">{formatCompactNumber(votes)}</span>
+          <span className="mt-0.5 block text-[13px] leading-none font-normal text-sub">
             {t("point|points", { n: votes })}
           </span>
         </span>
@@ -103,9 +103,9 @@ const PODIUM = 3;
 const PLACES = [1, 0, 2] as const;
 /** By rank, not by place: countries with the same points stand equally high. */
 const STEPS = [
-  { height: "h-[104px]", look: "from-[#ffd76a] to-[#e39a12]" },
-  { height: "h-[74px]", look: "from-[#c9d0d8] to-[#8b949e]" },
-  { height: "h-[54px]", look: "from-[#e8a06a] to-[#a8602c]" },
+  { height: "h-[168px]", metal: "bg-[#ffc531]" },
+  { height: "h-[132px]", metal: "bg-[#c3cbd4]" },
+  { height: "h-[104px]", metal: "bg-[#d58a52]" },
 ] as const;
 
 /** The best three of this hour. */
@@ -124,31 +124,36 @@ function Podium({
         const entry = entries[place];
         if (!entry) return <span key={place} />;
         const { country, votes, rank } = entry;
-        const { height, look } = STEPS[rank - 1] ?? STEPS[2];
+        const { height, metal } = STEPS[rank - 1] ?? STEPS[2];
         return (
           <button
             key={place}
             type="button"
             onClick={() => onSelectCountry(country)}
-            className="press flex min-w-0 flex-col items-center text-center"
+            className="press min-w-0 text-left"
           >
-            <span className={cn("leading-none", rank === 1 ? "text-[60px]" : "text-[42px]")}>
-              <Flag country={country} isLarge />
-            </span>
-            <span className="mt-2 line-clamp-2 max-w-full text-[15px] leading-tight font-semibold text-balance text-ink">
-              {country.name}
-            </span>
-            <span className="mb-2 text-[13px] text-sub tabular-nums">
-              {t("{n} point|{n} points", { n: votes })}
-            </span>
-            <span
-              className={cn(
-                "podium-step flex w-full items-start justify-center rounded-t-[16px] bg-linear-to-b pt-2.5 text-[26px] leading-none font-black text-black/65 tabular-nums",
-                height,
-                look,
-              )}
-            >
-              {rank}
+            <span className={cn("podium-step relative block overflow-hidden rounded-[16px]", height)}>
+              <span aria-hidden="true" className="duel-flag">
+                <Flag country={country} isLarge />
+              </span>
+              <span aria-hidden="true" className="duel-shade" />
+              <span aria-hidden="true" className={cn("absolute inset-x-0 top-0 h-[5px]", metal)} />
+              <span
+                className={cn(
+                  "board absolute top-0 left-2.5 rounded-b-[8px] px-2 pt-2 pb-1 text-[26px] leading-none text-black",
+                  metal,
+                )}
+              >
+                {rank}
+              </span>
+              <span className="absolute inset-x-0 bottom-0 p-2.5 text-white">
+                <span className="board line-clamp-2 text-[22px] leading-[0.88] break-words">
+                  {country.name}
+                </span>
+                <span className="mt-1 block text-[13px] leading-tight font-semibold text-white/85 tabular-nums">
+                  {t("{n} point|{n} points", { n: votes })}
+                </span>
+              </span>
             </span>
           </button>
         );
@@ -177,7 +182,7 @@ function WeekRanking({
   return (
     <section className="mb-6">
       <h3 className="flex items-baseline justify-between px-4 pb-2.5">
-        <span className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+        <span className="board text-[27px] leading-none text-ink">
           {t("Week {n}", { n: number })}
         </span>
         {isRunning ? (
@@ -197,7 +202,7 @@ function WeekRanking({
                 >
                   <span
                     className={cn(
-                      "w-5 shrink-0 text-center text-[17px] font-semibold tabular-nums",
+                      "board w-5 shrink-0 text-center text-[24px] leading-none",
                       index === 0 ? "text-accent-text" : "text-sub",
                     )}
                   >
@@ -348,7 +353,7 @@ function LeaderboardDrawerComponent({
           <>
         {scoring.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+            <p className="board text-[27px] leading-none text-ink">
               {t("World peace, apparently")}
             </p>
             <p className="mt-1 text-[15px] text-sub">
@@ -380,7 +385,7 @@ function LeaderboardDrawerComponent({
           <button
             type="button"
             onClick={() => setShowCalm((prev) => !prev)}
-            className="press mt-3 min-h-[52px] w-full rounded-full text-[17px] text-accent-text hover:bg-fill"
+            className="press mt-3 min-h-[52px] w-full rounded-[18px] text-[17px] text-accent-text hover:bg-fill"
           >
             {showCalm ? t("Hide countries without points") : t("Show every country")}
           </button>
@@ -409,7 +414,7 @@ function LeaderboardDrawerComponent({
           </>
         ) : (
           <div className="px-6 py-12 text-center">
-            <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+            <p className="board text-[27px] leading-none text-ink">
               {t("No hour won yet")}
             </p>
             <p className="mt-1 text-[15px] text-sub">

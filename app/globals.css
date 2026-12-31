@@ -43,15 +43,15 @@
 
 html.dark {
   --ground: #000000;
-  --page: #1c1c1e;
-  --panel: #1c1c1e;
-  --cell: #2c2c2e;
-  --fill: rgb(118 118 128 / 0.28);
-  --fill-strong: rgb(118 118 128 / 0.42);
-  --chip: #2c2c2e;
-  --line: rgb(84 84 88 / 0.6);
+  --page: #100c0b;
+  --panel: #1a1412;
+  --cell: #1d1715;
+  --fill: rgb(255 214 196 / 0.1);
+  --fill-strong: rgb(255 214 196 / 0.18);
+  --chip: #251d1a;
+  --line: rgb(255 214 196 / 0.13);
   --ink: #ffffff;
-  --sub: rgb(235 235 245 / 0.62);
+  --sub: rgb(255 236 228 / 0.64);
   --accent: #e5431b;
   --accent-hover: #f25a33;
   --accent-text: #ff7a55;
@@ -91,6 +91,22 @@ html.dark {
   --ease-glide: var(--glide);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+/* The voice of the scoreboard: names, numbers and the button. */
+@layer components {
+  .board {
+    font-family: var(--font-board), "Arial Narrow", -apple-system, sans-serif;
+    font-weight: 900;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+}
+/* Lines this tight would cut the dots off Ü and İ wherever text is clipped. */
+.board:is(.truncate, .line-clamp-2) {
+  padding-top: 0.2em;
+  margin-top: -0.2em;
 }
 
 html,
@@ -147,7 +163,7 @@ input:focus-visible {
 
 /* The match lies on the page itself; the globe sinks away behind it. */
 .war-fade {
-  background: linear-gradient(to top, var(--ground) 76%, transparent);
+  background: linear-gradient(to top, var(--ground) 82%, transparent);
 }
 @media (min-width: 700px) {
   .war-panel {
@@ -179,14 +195,98 @@ input:focus-visible {
 
 /* The one thing to press: lit from above, glowing onto what is below it. */
 .attack-button {
-  background: linear-gradient(to bottom, #ff6a3d, #e5431b 55%, #cf3510);
+  --deep: 5px;
+  margin-bottom: var(--deep);
+  border-radius: 18px !important;
+  background: #ee4518;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.35),
-    0 6px 22px rgb(229 67 27 / 0.45);
-  text-shadow: 0 1px 1px rgb(120 25 0 / 0.35);
+    inset 0 2px 0 rgb(255 255 255 / 0.28),
+    0 var(--deep) 0 #8f2205;
+  transition:
+    transform 70ms ease-out,
+    box-shadow 70ms ease-out;
+}
+/* A key that really goes down. */
+.attack-button.press:active:not(:disabled) {
+  transform: translate3d(0, var(--deep), 0);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.12),
+    0 0 0 #8f2205;
 }
 .attack-button:disabled {
-  opacity: 0.75;
+  opacity: 0.6;
+}
+
+/* Two flags fill the card and meet at a slash. */
+.duel {
+  --slash: 30px;
+  position: relative;
+  height: 104px;
+}
+.duel-side {
+  position: absolute;
+  inset-block: 0;
+  width: calc(50% + var(--slash) / 2 - 2px);
+  overflow: hidden;
+  background: var(--cell);
+  color: #fff;
+}
+.duel-side:first-child {
+  left: 0;
+  border-radius: 22px 0 0 22px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--slash)) 100%, 0 100%);
+}
+.duel-side:last-child {
+  right: 0;
+  border-radius: 0 22px 22px 0;
+  clip-path: polygon(var(--slash) 0, 100% 0, 100% 100%, 0 100%);
+}
+/* So a white flag still lets its name be read. */
+.duel-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(10 4 2 / 0.92) 8%, rgb(10 4 2 / 0.5) 46%, rgb(10 4 2 / 0.05) 78%);
+}
+.duel-flag {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  font-size: 180px;
+  line-height: 0;
+  animation: duel-in 380ms var(--glide) backwards;
+}
+.duel-flag .flag {
+  border-radius: 0;
+}
+.duel-flag .flag::after {
+  content: none;
+}
+@keyframes duel-in {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+/* The attack is on its way: both sides run into each other. */
+.duel[data-hit="true"] .duel-side {
+  animation: duel-hit 340ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+.duel[data-hit="true"] .duel-side:first-child {
+  --run: 14px;
+}
+.duel[data-hit="true"] .duel-side:last-child {
+  --run: -14px;
+}
+@keyframes duel-hit {
+  45% {
+    transform: translate3d(var(--run), 0, 0);
+  }
+}
+@container room (height < 600px) {
+  .duel {
+    height: 76px;
+  }
 }
 
 /* Loaded again: the button springs up where the countdown was. */
@@ -256,6 +356,10 @@ input:focus-visible {
   }
 }
 
+.podium-step .duel-flag {
+  font-size: 190px;
+  animation: none;
+}
 .podium-step {
   transform-origin: bottom;
   animation: podium 520ms var(--glide) backwards;
@@ -337,7 +441,7 @@ a {
 /* Rows grouped in a rounded card with inset separators. */
 .group-list {
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: 18px;
   background: var(--cell);
 }
 .group-list > li + li {
@@ -377,7 +481,7 @@ a {
 
 /* Pinned bars clear the floating tab bar, until the keyboard takes its place. */
 .above-dock {
-  padding-bottom: calc(var(--safe-bottom) * 0.6 + 5rem);
+  padding-bottom: calc(var(--safe-bottom) * 0.6 + 4.25rem);
 }
 @media (min-width: 700px) {
   .above-dock {

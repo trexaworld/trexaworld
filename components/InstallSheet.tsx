@@ -55,7 +55,7 @@ function InstallSheetComponent({
         <div className="flex items-center gap-3.5">
           <BrandLogo size={60} className="rounded-[15px]" />
           <div className="min-w-0">
-            <h2 className="text-[24px] leading-tight font-bold tracking-[-0.022em] text-ink">
+            <h2 className="board text-[36px] leading-[0.95] text-ink">
               {t("Get {name}", { name: BRAND_NAME })}
             </h2>
             <p className="text-[15px] text-sub">{t("No App Store needed")}</p>
@@ -97,7 +97,7 @@ function InstallSheetComponent({
         <button
           type="button"
           onClick={onClose}
-          className="press min-h-[52px] w-full attack-button rounded-full text-[17px] font-bold text-white"
+          className="press min-h-[52px] w-full attack-button rounded-[18px] board text-[25px] leading-none text-white"
         >
           {t("Got it")}
         </button>

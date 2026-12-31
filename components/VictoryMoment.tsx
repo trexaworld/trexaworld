@@ -41,7 +41,7 @@ function VictoryMomentComponent({
       >
         <Flag country={country} isLarge />
       </span>
-      <h2 className="welcome-text pointer-events-none relative mt-5 text-[34px] leading-[1.08] font-bold tracking-[-0.03em] text-balance text-ink">
+      <h2 className="welcome-text pointer-events-none relative mt-5 board text-[54px] leading-[0.96] text-balance text-ink">
         {won === "week"
           ? t("{country} won the week", { country: country.name })
           : t("{country} won the hour", { country: country.name })}

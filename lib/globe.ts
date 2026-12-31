@@ -99,14 +99,14 @@ const PALETTES: Record<GlobeTheme, Palette> = {
   },
   dark: {
     space: "#000000",
-    ocean: "#143459",
-    oceanEdge: "#050D1A",
-    land: "#566476",
-    selected: "#7A5348",
-    border: "#1B2735",
+    ocean: "#2A110A",
+    oceanEdge: "#080302",
+    land: "#5E4A43",
+    selected: "#8C5A48",
+    border: "#1E0F0A",
     outline: "#FFFFFF",
-    glow: "#5AA2F5",
-    glowStrength: 0.72,
+    glow: "#FF5A24",
+    glowStrength: 0.85,
     shade: 0.5,
     night: 1,
   },
@@ -172,7 +172,7 @@ const STRIKE_FADE = 0.55;
 const MAX_STRIKES = 16;
 const COLOR_SLOTS = 256;
 /** As sharp as the screen, then less if the device can't keep up. */
-const PIXEL_RATIOS = [3, 2, 1.6, 1.25] as const;
+const PIXEL_RATIOS = [2, 1.6, 1.25] as const;
 const FRAME_MS = 1_000 / 60;
 /** A whole 4K screen. */
 const MAX_CANVAS_PIXELS = 3840 * 2160;

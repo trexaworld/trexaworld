@@ -85,7 +85,7 @@ function PlayerSheetComponent({
             <Flag country={country} isLarge />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-[24px] leading-tight font-bold tracking-[-0.022em] text-ink">
+            <h2 className="board truncate normal-case text-[36px] leading-[0.95] text-ink">
               {shown.name}
             </h2>
             <p className="truncate text-[15px] text-sub">
@@ -107,7 +107,7 @@ function PlayerSheetComponent({
           <button
             type="button"
             onClick={() => onAim(country)}
-            className="press attack-button flex min-h-[52px] w-full items-center justify-center rounded-full px-5 text-[17px] font-bold text-white"
+            className="press attack-button flex min-h-[52px] w-full items-center justify-center rounded-[18px] px-5 board text-[25px] leading-none text-white"
           >
             <span className="truncate">
               {t.rich("Take aim at {flag} {country}", {

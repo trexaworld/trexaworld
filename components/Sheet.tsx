@@ -224,9 +224,9 @@ export function Sheet({
         className={cn(
           isClear && "shadow-float",
           "sheet fixed flex flex-col overflow-hidden bg-page",
-          "inset-x-0 bottom-0 mx-auto max-w-xl rounded-t-[34px] pb-[var(--safe-bottom)]",
+          "inset-x-0 bottom-0 mx-auto max-w-xl rounded-t-[24px] pb-[var(--safe-bottom)]",
           "max-h-[calc(100dvh-var(--safe-top)-1rem)]",
-          "lg:inset-x-auto lg:top-[92px] lg:left-6 lg:mx-0 lg:max-h-[calc(100dvh-196px)] lg:w-[360px] lg:rounded-[30px] lg:border lg:border-line lg:pb-0 lg:shadow-float",
+          "lg:inset-x-auto lg:top-[92px] lg:left-6 lg:mx-0 lg:max-h-[calc(100dvh-196px)] lg:w-[360px] lg:rounded-[24px] lg:border lg:border-line lg:pb-0 lg:shadow-float",
           // Pages and country cards fill the panel's place, small sheets float on it.
           isTab || isClear ? "lg:bottom-[6.5rem]" : "lg:bottom-auto",
           isTab
@@ -243,9 +243,9 @@ export function Sheet({
               type="button"
               onClick={onClose}
               aria-label={t("Close {what}", { what: label })}
-              className="press -mt-1 flex h-12 w-12 shrink-0 cursor-pointer lg:mt-0 items-center justify-center rounded-full bg-fill-strong text-ink"
+              className="press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[14px] bg-fill text-ink"
             >
-              <X className="h-6 w-6" strokeWidth={2.6} />
+              <X className="h-6 w-6" strokeWidth={2.8} />
             </button>
           </div>
           {toolbar}
@@ -288,17 +288,27 @@ export function SheetBody({
 
 export function SheetTitle({
   title,
+  isName = false,
   subtitle,
 }: {
   title: string;
+  /** Somebody's own spelling, left as it is. */
+  isName?: boolean;
   subtitle: ReactNode;
 }) {
   return (
     <div className="min-w-0">
-      <h2 className="text-[34px] leading-[1.1] font-bold tracking-[-0.028em] lg:text-[28px] text-ink">
-        {title}
+      <h2 className={cn(
+          "board text-[46px] leading-[0.88] text-balance break-words text-ink lg:text-[38px]",
+          isName && "normal-case",
+        )}
+      >
+        {/* English in every language: Turkish would put dots on its capitals. */}
+        {title.split(/(Misanthropic)/).map((part, index) =>
+          part === "Misanthropic" ? <span key={index} lang="en">{part}</span> : part,
+        )}
       </h2>
-      <p className="mt-0.5 text-[15px] text-sub tabular-nums">{subtitle}</p>
+      <p className="mt-1.5 text-[15px] leading-tight text-sub tabular-nums">{subtitle}</p>
     </div>
   );
 }

@@ -35,75 +35,89 @@ function TopCountriesComponent({
   const timer = <CooldownText endsAt={endsAt} urgentMs={LAST_CALL_MS} />;
 
   return (
-    <div className="surface pointer-events-auto shrink-0 rounded-full short:ml-14 lg:rounded-[26px] lg:bg-transparent! lg:shadow-none!">
+    <>
+      {/* A phone: the clock and the best three, straight on the page. */}
       <button
         type="button"
         onClick={onOpen}
         aria-label={t("Open the ranking")}
-        className="press flex h-12 w-full items-center rounded-full pr-4 pl-1.5 text-left lg:block lg:h-auto lg:rounded-[22px] lg:px-0"
+        className="press pointer-events-auto flex h-12 w-full shrink-0 items-center gap-3 text-left short:ml-14 short:w-auto lg:hidden"
       >
-        <span className="hidden h-11 items-center justify-between px-3 lg:flex">
-          <span className="flex items-center text-[20px] font-bold tracking-[-0.02em] text-ink">
-            {t("Leaderboard")}
-            <ChevronRight className="h-5 w-5 text-sub" strokeWidth={2.4} />
-          </span>
-          <span className="text-[13px] text-sub tabular-nums">
-            {t("Winner in")} {timer}
-          </span>
+        <span className="board shrink-0 text-[44px] leading-none text-ink max-[350px]:text-[36px]">
+          <span className="sr-only">{t("Winner in")} </span>
+          {timer}
         </span>
         {entries.length === 0 ? (
-          <span className="block min-w-0 flex-1 truncate px-3 text-[15px] text-sub lg:pb-3">
+          <span className="min-w-0 flex-1 text-[14px] leading-tight font-semibold text-balance text-sub">
             {isLoading
               ? t("Loading the war")
               : `${t("A new war just started.")} ${t("Strike first.")}`}
           </span>
-        ) : null}
-        {/* Side by side on a phone, one under the other in the panel. */}
-        <span className={cn("min-w-0 flex-1 gap-1 lg:block", entries.length > 0 ? "flex" : "hidden")}>
-          {entries.map(({ country, votes, rank }, index) => (
+        ) : (
+          <span className="flex min-w-0 flex-1 justify-end gap-1.5">
+            {entries.slice(0, 3).map(({ country, votes, rank }, index) => (
+              <span
+                key={country.code}
+                className={cn(
+                  "flex h-11 items-center gap-1.5 rounded-[12px] px-2",
+                  rank === 1 ? "bg-accent text-white" : "bg-cell text-ink",
+                  index > 1 && "max-[350px]:hidden short:hidden",
+                )}
+              >
+                <span className="text-[22px] leading-none"><Flag country={country} /></span>
+                <span className="sr-only">{country.name}</span>
+                <span className="board text-[25px] leading-none">{formatCompactNumber(votes)}</span>
+              </span>
+            ))}
+          </span>
+        )}
+      </button>
+      <div className="pointer-events-auto hidden shrink-0 lg:block">
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={t("Open the ranking")}
+          className="press block w-full rounded-[18px] text-left"
+        >
+          <span className="flex h-14 items-center justify-between px-3">
+            <span className="board flex items-center text-[30px] leading-none text-ink">
+              {t("Leaderboard")}
+              <ChevronRight className="h-6 w-6 text-sub" strokeWidth={2.6} />
+            </span>
+            <span className="board text-[30px] leading-none text-ink">
+              <span className="sr-only">{t("Winner in")} </span>
+              {timer}
+            </span>
+          </span>
+          {entries.length === 0 ? (
+            <span className="block truncate px-3 pb-3 text-[15px] text-sub">
+              {isLoading
+                ? t("Loading the war")
+                : `${t("A new war just started.")} ${t("Strike first.")}`}
+            </span>
+          ) : null}
+          {entries.map(({ country, votes, rank }) => (
             <span
               key={country.code}
-              className={cn(
-                "relative flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-full px-1.5 text-[15px] leading-none text-ink lg:h-8 lg:justify-start lg:gap-2.5 lg:px-3",
-                index === 0 && "max-lg:bg-accent/15",
-                index > 1 && "max-[350px]:hidden",
-                index > 2 && "max-lg:hidden",
-              )}
+              className="relative flex h-9 items-center gap-2.5 overflow-hidden rounded-[10px] px-3 text-[15px] leading-none text-ink"
             >
               <span
                 aria-hidden="true"
-                className="absolute inset-y-0.5 left-0 hidden w-full origin-left rounded-full bg-accent/12 transition-transform duration-500 ease-glide lg:block"
+                className="absolute inset-y-0.5 left-0 w-full origin-left rounded-[10px] bg-accent/15 transition-transform duration-500 ease-glide"
                 style={{ transform: `translate3d(${(votes / topScore - 1) * 100}%, 0, 0)` }}
               />
-              <span
-                className={cn(
-                  "relative text-center font-bold tabular-nums max-[350px]:hidden lg:w-3",
-                  rank === 1 ? "text-accent-text" : "text-sub",
-                )}
-              >
+              <span className={cn("board relative w-3 text-[20px]", rank === 1 ? "text-accent-text" : "text-sub")}>
                 {rank}
               </span>
               <span className="relative text-[20px]"><Flag country={country} /></span>
-              <span className="relative sr-only min-w-0 flex-1 truncate py-1 font-semibold lg:not-sr-only lg:relative lg:flex-1 lg:truncate lg:py-1">
-                {country.name}
-              </span>
-              <span className="relative font-bold tabular-nums">
-                {formatCompactNumber(votes)}
-              </span>
+              <span className="relative min-w-0 flex-1 truncate py-1 font-semibold">{country.name}</span>
+              <span className="board relative text-[22px]">{formatCompactNumber(votes)}</span>
             </span>
           ))}
-        </span>
-        <span className="ml-2 shrink-0 text-[15px] font-semibold text-sub tabular-nums lg:hidden">
-          <span className="sr-only">{t("Winner in")} </span>
-          {timer}
-        </span>
-      </button>
-      <PastWinners
-        winners={winners}
-        onOpen={onOpenWinners}
-        className="w-full px-3 max-lg:hidden"
-      />
-    </div>
+        </button>
+        <PastWinners winners={winners} onOpen={onOpenWinners} className="w-full px-3" />
+      </div>
+    </>
   );
 }
 

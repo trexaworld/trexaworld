@@ -18,9 +18,9 @@ import { formatCompactNumber } from "@/lib/utils";
 import { ATTACK_POINTS } from "@/lib/war";
 
 const PRIMARY =
-  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 attack-button rounded-full px-5 text-[17px] font-bold text-white";
+  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 attack-button rounded-[18px] px-5 board text-[25px] leading-none text-white";
 const SECONDARY =
-  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-fill px-5 text-[17px] font-semibold text-ink hover:bg-fill-strong";
+  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-[18px] bg-fill px-5 text-[17px] font-semibold text-ink hover:bg-fill-strong";
 
 /** One country in the war: your own, or one to attack. */
 function CountryDrawerComponent({
@@ -106,7 +106,7 @@ function CountryDrawerComponent({
             <Flag country={country} isLarge />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-[24px] leading-tight lg:text-[21px] font-bold tracking-[-0.022em] text-ink">
+            <h2 className="truncate board text-[36px] leading-[0.95] text-ink">
               {country.name}
             </h2>
             <p className="truncate text-[15px] text-sub tabular-nums">
@@ -114,7 +114,7 @@ function CountryDrawerComponent({
             </p>
           </div>
           <div className="shrink-0 text-right leading-none tabular-nums">
-            <p className="text-[24px] font-bold tracking-[-0.022em] text-ink">
+            <p className="board text-[36px] leading-none text-ink">
               {formatCompactNumber(shown.score)}
             </p>
             <p className="mt-1.5 text-[13px] text-sub">

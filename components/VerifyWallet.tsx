@@ -64,7 +64,7 @@ export function VerifyWallet() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-page px-6 text-center">
       <BrandLogo size={64} />
-      <h1 className="mt-6 text-[28px] leading-tight font-bold tracking-[-0.022em] text-ink">
+      <h1 className="mt-6 board text-[40px] leading-none text-ink">
         {title}
       </h1>
       <p className="mt-2 max-w-[340px] text-[17px] leading-snug text-pretty text-sub">

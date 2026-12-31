@@ -86,7 +86,7 @@ function WarBarComponent({
     <section
       aria-label={t("War")}
       className={cn(
-        "chrome pointer-events-none fixed inset-x-0 bottom-[calc(var(--safe-bottom)*0.6+5.25rem)] z-10 mx-auto flex max-w-[26rem] flex-col gap-2 px-4",
+        "chrome pointer-events-none fixed inset-x-0 bottom-[calc(var(--safe-bottom)*0.6+4.25rem)] z-10 mx-auto flex max-w-[26rem] flex-col gap-2 px-4",
         "lg:top-[92px] lg:right-auto lg:bottom-[6.5rem] lg:left-6 lg:mx-0 lg:w-[360px] lg:max-w-none lg:px-0",
         // Not just see-through: unseen buttons would still take the taps.
         isCovered && "invisible opacity-0",
@@ -97,7 +97,7 @@ function WarBarComponent({
         className="war-fade absolute -inset-x-[50vw] -top-8 -bottom-40 -z-10 lg:hidden"
       />
       <div className="short:absolute short:top-0 short:left-4 lg:relative lg:order-last flat:hidden">{chat}</div>
-      <div className="flex min-h-0 flex-col gap-2 lg:flex-1 flat:mt-auto flat:flex-none lg:rounded-[30px] lg:bg-panel lg:p-2 lg:shadow-(--float)">
+      <div className="flex min-h-0 flex-col gap-2 lg:flex-1 flat:mt-auto flat:flex-none lg:rounded-[24px] lg:bg-panel lg:p-2 lg:shadow-(--float)">
         <div className="flat:hidden">
           <TopCountries
             entries={top}
@@ -108,7 +108,7 @@ function WarBarComponent({
             onOpenWinners={onOpenWinners}
           />
         </div>
-        <div className="h-[22px] shrink-0 px-4 short:hidden lg:h-auto lg:min-h-0 lg:flex-1 lg:border-t lg:border-line lg:pt-2 flat:hidden">
+        <div className="h-[22px] shrink-0 px-0.5 short:hidden lg:px-4 lg:h-auto lg:min-h-0 lg:flex-1 lg:border-t lg:border-line lg:pt-2 flat:hidden">
           <AttackTicker
             attacks={attacks}
             winners={winners}

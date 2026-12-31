@@ -15,9 +15,9 @@ import {
 import { useT } from "@/components/LanguageProvider";
 
 export const PRIMARY =
-  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 attack-button rounded-full px-5 text-[17px] font-bold text-white";
+  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 attack-button rounded-[18px] px-5 board text-[25px] leading-none text-white";
 export const SECONDARY =
-  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-fill px-5 text-[17px] font-semibold text-ink hover:bg-fill-strong";
+  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-[18px] bg-fill px-5 text-[17px] font-semibold text-ink hover:bg-fill-strong";
 
 type Answer<T> = (T & { error?: undefined }) | { error: string };
 

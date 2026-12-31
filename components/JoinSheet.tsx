@@ -59,14 +59,14 @@ function JoinSheetComponent({
         <button
           type="button"
           onClick={() => onJoin(shown)}
-          className="press min-h-[52px] attack-button w-full rounded-full px-5 text-[17px] font-bold text-white"
+          className="press min-h-[52px] attack-button w-full rounded-[18px] px-5 board text-[25px] leading-none text-white"
         >
           {t("Fight for {country}", { country: shown.name })}
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="press min-h-[52px] w-full rounded-full bg-fill px-5 text-[17px] font-semibold text-ink hover:bg-fill-strong"
+          className="press min-h-[52px] w-full rounded-[18px] bg-fill px-5 text-[17px] font-semibold text-ink hover:bg-fill-strong"
         >
           {t("Cancel")}
         </button>

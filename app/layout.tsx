@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import { Toaster } from "sonner";
 
 import { ASK_EARLY } from "@/lib/early";
@@ -11,10 +11,20 @@ import "./globals.css";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  // iPhones and Macs have their own, so only the others fetch it.
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+  preload: false,
+});
+
+/** Names and numbers, as on a scoreboard. */
+const board = Sofia_Sans_Extra_Condensed({
+  variable: "--font-board",
+  weight: "900",
   subsets: ["latin"],
 });
 
@@ -96,7 +106,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${board.variable} dark h-full antialiased`}
       style={{ colorScheme: "dark" }}
     >
       <head>

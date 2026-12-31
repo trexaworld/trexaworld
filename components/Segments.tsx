@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/components/LanguageProvider";
+import { cn } from "@/lib/utils";
 
 /** One choice out of a few, as on iOS. */
 export function Segments<Id extends string>({
@@ -17,10 +18,10 @@ export function Segments<Id extends string>({
   const t = useT();
   const index = options.findIndex(({ id }) => id === value);
   return (
-    <div role="tablist" aria-label={label} className="relative mb-4 flex rounded-full bg-fill p-1">
+    <div role="tablist" aria-label={label} className="relative mb-4 flex rounded-[16px] bg-cell p-1">
       <span
         aria-hidden="true"
-        className="absolute inset-y-1 left-1 rounded-full bg-panel shadow-float transition-transform duration-[240ms] ease-glide dark:bg-fill-strong"
+        className="absolute inset-y-1 left-1 rounded-[12px] bg-accent transition-transform duration-[240ms] ease-glide"
         style={{
           width: `calc((100% - 0.5rem) / ${options.length})`,
           transform: `translate3d(${index * 100}%, 0, 0)`,
@@ -33,7 +34,7 @@ export function Segments<Id extends string>({
           role="tab"
           aria-selected={option.id === value}
           onClick={() => onChange(option.id)}
-          className="relative min-h-[40px] flex-1 basis-0 cursor-pointer rounded-full text-[15px] font-semibold text-ink"
+          className={cn("board relative min-h-[40px] flex-1 basis-0 cursor-pointer text-[21px] leading-none", option.id === value ? "text-white" : "text-sub")}
         >
           {t(option.label)}
         </button>

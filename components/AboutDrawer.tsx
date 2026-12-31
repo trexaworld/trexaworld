@@ -121,7 +121,7 @@ function AboutDrawerComponent({
             </li>
           ))}
         </ol>
-        <h3 className="px-4 pt-6 pb-2 text-[20px] font-bold tracking-[-0.02em] text-ink">
+        <h3 className="px-4 pt-6 pb-2 board text-[27px] leading-none text-ink">
           {t("Good to know")}
         </h3>
         <dl className="divide-y divide-line overflow-hidden rounded-[24px] bg-cell">

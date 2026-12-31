@@ -19,7 +19,7 @@ const STEPS = [
 ] as const;
 
 const BUTTON =
-  "press flex min-h-[52px] min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-4 text-[17px] font-semibold";
+  "press flex min-h-[52px] min-w-0 flex-1 items-center justify-center gap-2 rounded-[18px] px-4 text-[17px] font-semibold";
 
 interface InviteProps {
   nickname: string | null;

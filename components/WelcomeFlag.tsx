@@ -37,7 +37,7 @@ function WelcomeFlagComponent({
       <span className="welcome-text mt-4 block text-[17px] text-sub">
         {t("You are fighting for")}
       </span>
-      <span className="welcome-text block text-[44px] leading-tight font-bold tracking-[-0.03em] text-balance text-ink">
+      <span className="welcome-text block board pt-1 text-[68px] leading-[0.98] text-balance text-ink">
         {country.name}
       </span>
       <span className="welcome-text mt-3 block text-[17px] leading-snug text-balance text-sub">

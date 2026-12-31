@@ -429,7 +429,7 @@ function ChatDrawerComponent({
         >
           {chat.messages.length === 0 && chat.isLoaded ? (
             <div className="m-auto px-8 text-center">
-              <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+              <p className="board text-[27px] leading-none text-ink">
                 {t("Nobody is venting yet")}
               </p>
               <p className="mt-1 text-[15px] text-sub">

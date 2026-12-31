@@ -140,7 +140,7 @@ function AskDrawerComponent({
         </div>
         {isHolder ? null : (
           <section className="mt-6">
-            <h3 className="px-1 pb-2.5 text-[20px] font-bold tracking-[-0.02em] text-ink">
+            <h3 className="px-1 pb-2.5 board text-[27px] leading-none text-ink">
               {t("Attack twice as fast")}
             </h3>
             <div className="rounded-[24px] bg-cell p-4">

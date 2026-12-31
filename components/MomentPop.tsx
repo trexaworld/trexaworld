@@ -35,10 +35,10 @@ export function MomentPop({
     >
       {moment.kind === "newYear" ? (
         <>
-          <p className="hit-points text-[84px] leading-none font-black tracking-[-0.06em]">
+          <p className="hit-points board text-[130px] leading-none">
             {NEW_YEAR}
           </p>
-          <p className="hit-points mt-3 text-[26px] leading-tight font-extrabold tracking-[-0.03em] text-balance">
+          <p className="hit-points mt-3 board text-[42px] leading-[0.9] text-balance">
             {home ? <Flag country={home} /> : null} {t("Happy new year!")}
           </p>
         </>
@@ -52,7 +52,7 @@ export function MomentPop({
           <span className="hit-points mt-1 text-[64px] leading-none">
             <Flag country={moment.country} />
           </span>
-          <p className="hit-points mt-3 text-[26px] leading-tight font-extrabold tracking-[-0.03em] text-balance">
+          <p className="hit-points mt-3 board text-[42px] leading-[0.9] text-balance">
             {moment.isTakenFromHome
               ? t("{country} took your crown", { country: moment.country.name })
               : t("{country} takes the crown", { country: moment.country.name })}
@@ -61,7 +61,7 @@ export function MomentPop({
       ) : (
         <>
           <Timer aria-hidden="true" className="moment-crown h-14 w-14" strokeWidth={2.2} />
-          <p className="hit-points mt-2 text-[40px] leading-none font-black tracking-[-0.04em]">
+          <p className="hit-points mt-2 board text-[58px] leading-none">
             {t("Last minute!")}
           </p>
           {home ? (

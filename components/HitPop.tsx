@@ -48,7 +48,7 @@ function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
       role="status"
       className="hit-pop pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+20vh)] z-30 flex flex-col items-center lg:left-[392px]"
     >
-      <p className="hit-points flex items-center gap-3 text-[68px] leading-none font-black tracking-[-0.05em] text-white">
+      <p className="hit-points flex items-center gap-3 board text-[96px] leading-none text-white">
         <span className="text-[48px]"><Flag country={hit.from} /></span>+{ATTACK_POINTS}
       </p>
       <p className="hit-points mt-2 text-[19px] leading-none font-bold text-white">

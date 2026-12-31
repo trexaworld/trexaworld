@@ -47,19 +47,21 @@ function FloatingDockComponent({
   return (
     <nav
       aria-label="Main"
-      className="dock chrome pointer-events-none fixed inset-x-0 bottom-[calc(var(--safe-bottom)*0.6+0.75rem)] z-40 flex justify-center px-4 lg:inset-x-auto lg:bottom-6 lg:left-6 lg:w-[360px] lg:px-0"
+      className="dock chrome fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ground pb-[calc(var(--safe-bottom)*0.6)] lg:right-auto lg:bottom-6 lg:left-6 lg:w-[360px] lg:rounded-[24px] lg:border-0 lg:bg-panel lg:px-2 lg:pb-0 lg:shadow-float"
     >
-      <div className="surface pointer-events-auto w-full max-w-[26rem] rounded-full p-1">
+      <div className="mx-auto max-w-[26rem]">
         <div className="relative grid grid-cols-5">
           <span
             aria-hidden="true"
-            className="absolute inset-y-0 left-0 w-1/5 rounded-full bg-fill transition-[transform,opacity] duration-[240ms] ease-glide"
+            className="absolute -top-px left-0 flex w-1/5 justify-center transition-[transform,opacity] duration-[240ms] ease-glide"
             // The chat opens from the map and has no tab of its own.
             style={{
               transform: `translate3d(${Math.max(0, activeIndex) * 100}%, 0, 0)`,
               opacity: activeIndex < 0 ? 0 : 1,
             }}
-          />
+          >
+            <span className="h-[3px] w-9 rounded-b-full bg-accent" />
+          </span>
           {DOCK_ITEMS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -67,8 +69,8 @@ function FloatingDockComponent({
               onClick={() => onTabChange(id)}
               aria-current={activeTab === id ? "page" : undefined}
               className={cn(
-                "press relative flex h-[54px] flex-col items-center justify-center gap-1 rounded-full text-[11px] leading-none font-semibold",
-                activeTab === id ? "text-accent-text" : "text-ink",
+                "press relative flex h-14 flex-col items-center justify-center gap-1 text-[11px] leading-none font-semibold",
+                activeTab === id ? "text-ink" : "text-sub",
               )}
             >
               <Icon className="h-[22px] w-[22px]" strokeWidth={2} />

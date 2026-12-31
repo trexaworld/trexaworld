@@ -27,7 +27,7 @@ function CareerCard() {
       <div className="flex items-center gap-3.5">
         <RankMedal level={level} className="h-14 w-[51px]" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[20px] leading-tight font-bold tracking-[-0.02em] text-ink">
+          <span className="block truncate board text-[28px] leading-none text-ink">
             {t(rank.title)}
           </span>
           <span className="block text-[13px] leading-snug text-sub tabular-nums">
@@ -63,7 +63,7 @@ function MissionCard() {
   const [{ progress, done, stars }] = useState(readMissions);
   return (
     <section className="rounded-[24px] bg-cell p-4">
-      <h3 className="flex items-baseline justify-between text-[17px] font-bold tracking-[-0.01em] text-ink">
+      <h3 className="flex items-baseline justify-between board text-[25px] leading-none text-ink">
         {t("Missions for today")}
         <span className="text-[15px] font-semibold text-sub tabular-nums">
           {stars > 0 ? `⭐ ${stars}` : `${done}/${MISSIONS.length}`}
@@ -137,6 +137,7 @@ function ProfileSheetComponent({
       header={
         <SheetTitle
           title={nickname ?? t("You")}
+          isName={nickname !== null}
           subtitle={nickname ? t("Everyone sees this") : t("Pick a nickname to play")}
         />
       }

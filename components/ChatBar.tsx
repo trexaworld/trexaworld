@@ -32,11 +32,11 @@ function ChatBarComponent({
       onClick={onOpen}
       aria-label={t("Open the world chat")}
       className={cn(
-        "press surface pointer-events-auto flex h-12 w-full shrink-0 items-center gap-2.5 rounded-full p-1.5 text-left short:w-12 lg:h-14",
+        "press pointer-events-auto flex h-10 w-full shrink-0 items-center gap-2.5 text-left short:h-12 short:w-12 lg:h-14 lg:rounded-[18px] lg:bg-panel lg:p-1.5 lg:shadow-float",
         className,
       )}
     >
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white lg:h-11 lg:w-11">
+      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-cell text-accent-text short:h-12 short:w-12 lg:h-11 lg:w-11">
         <MessageCircle className="h-5 w-5" strokeWidth={2.4} />
         {hasNew ? (
           <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-live ring-2 ring-panel" />
@@ -61,7 +61,7 @@ function ChatBarComponent({
           )}
         </span>
       </span>
-      <span className="flex h-9 shrink-0 items-center rounded-full bg-fill px-4 text-[15px] font-semibold text-accent-text short:hidden lg:h-10">
+      <span className="flex h-9 shrink-0 items-center rounded-[12px] bg-cell px-3.5 text-[15px] font-semibold text-accent-text short:hidden lg:h-10">
         {t("Join")}
       </span>
     </button>

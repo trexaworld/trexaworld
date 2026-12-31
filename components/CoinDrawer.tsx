@@ -86,7 +86,7 @@ function CoinDrawerComponent({
             <BrandLogo size={46} className="rounded-full" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-[24px] leading-tight font-bold tracking-[-0.025em] text-ink">
+            <h2 lang="en" className="board truncate text-[34px] leading-[0.95] text-ink">
               {COIN_TICKER}
             </h2>
             <p className="truncate text-[15px] text-sub">
@@ -108,7 +108,7 @@ function CoinDrawerComponent({
           href={COIN_BUY_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="press mt-4 flex min-h-[52px] w-full items-center justify-center attack-button rounded-full text-[17px] font-bold text-white"
+          className="press mt-4 flex min-h-[52px] w-full items-center justify-center attack-button rounded-[18px] board text-[25px] leading-none text-white"
         >
           {t("Buy on {site}", { site: "pump.fun" })}
         </a>

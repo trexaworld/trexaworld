@@ -13,7 +13,7 @@ import { toggleSound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
 const ICON_BUTTON =
-  "press flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-fill";
+  "press pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-panel text-ink";
 
 function TopHudComponent({
   attacksToday,
@@ -40,105 +40,101 @@ function TopHudComponent({
   const t = useT();
   const isLoud = useIsSoundOn();
   return (
-    <header className="chrome pointer-events-none fixed inset-x-0 top-0 z-20 px-4 pt-[calc(var(--safe-top)+0.75rem)] pb-10 lg:px-6 lg:pt-6">
-      <div aria-hidden="true" className="hud-fade absolute inset-0 -z-10 lg:hidden" />
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
-        <BrandLogo size={44} className="rounded-[12px]" />
+    <header className="chrome pointer-events-none fixed inset-x-0 top-0 z-20 px-4 pt-[calc(var(--safe-top)+0.625rem)] pb-10 lg:px-6 lg:pt-6">
+      <div aria-hidden="true" className="hud-fade absolute inset-x-0 top-0 -z-10 h-[calc(var(--safe-top)+6rem)] lg:hidden" />
+      <div className="flex items-center gap-2.5">
+        <BrandLogo size={42} className="rounded-[12px]" />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[24px] leading-[1.15] font-bold tracking-[-0.025em] text-ink max-[350px]:text-[20px]">
+          <h1 lang="en" className="board truncate text-[28px] leading-[0.95] text-ink max-[350px]:text-[24px]">
             {BRAND_NAME}
           </h1>
-          <p className="truncate text-[15px] leading-tight text-sub tabular-nums">
+          <p className="truncate text-[13px] leading-tight text-sub tabular-nums">
             <OnlineCount count={activeUsers} />
             {attacksToday > 0 ? (
-              <span className="max-[350px]:hidden">
+              <span className="max-lg:hidden">
                 {" · "}
-                {t("{n} attack|{n} attacks", { n: attacksToday })}
-                <span className="max-lg:hidden"> {t("in 24h")}</span>
+                {t("{n} attack|{n} attacks", { n: attacksToday })} {t("in 24h")}
               </span>
             ) : null}
           </p>
         </div>
-        {/* The coin has a line of its own on phones, beside the pin. */}
-        <div className="order-last flex w-full items-center gap-2 lg:order-none lg:w-auto">
-          <button
-            type="button"
-            onClick={onCoinClick}
-            aria-label={
-              coinChange === null
-                ? COIN_TICKER
-                : `${COIN_TICKER}, ${t("{change} today", { change: formatChange(coinChange) })}`
-            }
-            className="press surface pointer-events-auto flex h-12 items-center gap-2.5 rounded-full pr-4 pl-1.5 text-left"
-          >
-            <BrandLogo size={36} className="rounded-full ring-2 ring-[#ffb347]" />
-            <span className="text-[15px] leading-tight font-bold tracking-[-0.01em] text-ink">
+        <button
+          type="button"
+          onClick={onCoinClick}
+          aria-label={
+            coinChange === null
+              ? COIN_TICKER
+              : `${COIN_TICKER}, ${t("{change} today", { change: formatChange(coinChange) })}`
+          }
+          className="press pointer-events-auto flex h-11 items-center gap-2 rounded-[14px] bg-panel pr-3 pl-1.5 text-left"
+        >
+          <BrandLogo size={32} className="rounded-full ring-2 ring-[#ffb347]" />
+          <span className="leading-none">
+            <span lang="en" className="board block text-[15px] leading-none text-ink max-[350px]:hidden">
               {COIN_TICKER}
-              <span className="block text-[13px] font-semibold tracking-normal tabular-nums">
-                {coinChange === null ? (
-                  <span className="text-sub">{t("See the coin")}</span>
-                ) : (
-                  <span className={coinChange >= 0 ? "text-up" : "text-down"}>
-                    {t("{change} today", { change: formatChange(coinChange) })}
-                  </span>
-                )}
-              </span>
             </span>
-          </button>
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-label={isLoud ? t("Turn the sound off") : t("Turn the sound on")}
-            aria-pressed={isLoud}
-            className={cn(
-              "press surface pointer-events-auto ml-auto flex h-12 w-12 items-center justify-center rounded-full",
-              isLoud ? "text-accent-text" : "text-sub",
-            )}
-          >
-            {isLoud ? (
-              <Volume2 className="h-5 w-5" strokeWidth={2.2} />
+            {coinChange === null ? (
+              <span className="text-[13px] text-sub">{t("See the coin")}</span>
             ) : (
-              <VolumeX className="h-5 w-5" strokeWidth={2.2} />
+              <span
+                className={cn(
+                  "text-[13px] leading-none font-bold tabular-nums",
+                  coinChange >= 0 ? "text-up" : "text-down",
+                )}
+              >
+                {formatChange(coinChange)}
+              </span>
             )}
-          </button>
-          <button
-            type="button"
-            onClick={onTogglePin}
-            aria-label={isPinned ? t("Unpin the menu") : t("Pin the menu")}
-            aria-pressed={isPinned}
-            className={cn(
-              "press surface pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full lg:hidden",
-              isPinned ? "text-accent-text" : "text-sub",
-            )}
-          >
-            <Pin
-              className={cn("h-5 w-5", isPinned ? "fill-current" : "rotate-45")}
-              strokeWidth={2.2}
-            />
-          </button>
-        </div>
-        <div className="surface pointer-events-auto flex shrink-0 rounded-full p-0.5">
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={isDark ? t("Switch to light") : t("Switch to dark")}
-            className={ICON_BUTTON}
-          >
-            {isDark ? (
-              <Sun className="h-5 w-5" strokeWidth={2} />
-            ) : (
-              <Moon className="h-5 w-5" strokeWidth={2} />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={onSearchClick}
-            aria-label={t("Search countries")}
-            className={ICON_BUTTON}
-          >
-            <Search className="h-5 w-5" strokeWidth={2.2} />
-          </button>
-        </div>
+          </span>
+        </button>
+      </div>
+      {/* Used now and then: down the side, clear of the globe. */}
+      <div className="mt-2 flex flex-col items-end gap-2 lg:absolute lg:top-6 lg:right-6 lg:mt-14">
+        <button
+          type="button"
+          onClick={onSearchClick}
+          aria-label={t("Search countries")}
+          className={ICON_BUTTON}
+        >
+          <Search className="h-5 w-5" strokeWidth={2.4} />
+        </button>
+        <button
+          type="button"
+          onClick={toggleSound}
+          aria-label={isLoud ? t("Turn the sound off") : t("Turn the sound on")}
+          aria-pressed={isLoud}
+          className={cn(ICON_BUTTON, isLoud ? "text-accent-text" : "text-sub")}
+        >
+          {isLoud ? (
+            <Volume2 className="h-5 w-5" strokeWidth={2.2} />
+          ) : (
+            <VolumeX className="h-5 w-5" strokeWidth={2.2} />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={onTogglePin}
+          aria-label={isPinned ? t("Unpin the menu") : t("Pin the menu")}
+          aria-pressed={isPinned}
+          className={cn(ICON_BUTTON, "lg:hidden", isPinned ? "text-accent-text" : "text-sub")}
+        >
+          <Pin
+            className={cn("h-5 w-5", isPinned ? "fill-current" : "rotate-45")}
+            strokeWidth={2.2}
+          />
+        </button>
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={isDark ? t("Switch to light") : t("Switch to dark")}
+          className={cn(ICON_BUTTON, "text-sub max-lg:hidden flat:hidden")}
+        >
+          {isDark ? (
+            <Sun className="h-5 w-5" strokeWidth={2.2} />
+          ) : (
+            <Moon className="h-5 w-5" strokeWidth={2.2} />
+          )}
+        </button>
       </div>
     </header>
   );

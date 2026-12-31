@@ -84,9 +84,9 @@ export function PlayerRanking({
                   />
                 </span>
               </span>
-              <span className="w-14 shrink-0 text-right text-[20px] leading-none font-bold text-ink tabular-nums">
+              <span className="w-14 shrink-0 text-right text-ink board text-[28px] leading-none">
                 {attacks}
-                <span className="mt-1 block text-[13px] leading-none font-normal text-sub">
+                <span className="mt-0.5 block font-sans text-[13px] leading-none font-normal normal-case text-sub">
                   {t("attack|attacks", { n: attacks })}
                 </span>
               </span>
