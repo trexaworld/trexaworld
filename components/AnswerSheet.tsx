@@ -18,7 +18,7 @@ function Speed() {
     <div
       aria-hidden="true"
       dir="ltr"
-      className="flex h-[76px] items-center justify-center gap-4 rounded-[18px] bg-cell"
+      className="flex flat:hidden h-[76px] items-center justify-center gap-4 rounded-[18px] bg-cell"
     >
       <span className="board text-[44px] leading-none text-sub line-through decoration-[4px]">
         {COOLDOWN_SECONDS}
