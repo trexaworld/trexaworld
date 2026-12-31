@@ -17,6 +17,7 @@ import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import { X_HANDLE } from "@/lib/brand";
 import {
+  getWeek,
   getWeekNumber,
   hoursWon,
   LAST_CALL_MS,
@@ -222,12 +223,13 @@ const WEEK_LEADERS_SHOWN = 5;
 /** Who won the most hours of one week. */
 function WeekRanking({
   number,
-  isRunning = false,
+  endsAt,
   standings,
   onSelectCountry,
 }: {
   number: number;
-  isRunning?: boolean;
+  /** Only for the week that is still being fought. */
+  endsAt?: string;
   /** Best first. */
   standings: readonly WeekStanding[];
   onSelectCountry: (country: CountryDefinition) => void;
@@ -240,8 +242,16 @@ function WeekRanking({
         <span className="board text-[27px] leading-none text-ink">
           {t("Week {n}", { n: number })}
         </span>
-        {isRunning ? (
-          <span className="text-[15px] text-sub">{t("Still going")}</span>
+        {endsAt ? (
+          <span className="ps-3 text-end text-[13px] text-sub tabular-nums">
+            {t("Ends: {when}", {
+              when: new Intl.DateTimeFormat(t.language, {
+                weekday: "long",
+                hour: "numeric",
+                minute: "2-digit",
+              }).format(Date.parse(endsAt)),
+            })}
+          </span>
         ) : null}
       </h3>
       <ol className="group-list">
@@ -356,6 +366,7 @@ function LeaderboardDrawerComponent({
 
   // The last moment of this round, so a week changes together with its hours.
   const thisWeek = roundEndsAt ? getWeekNumber(Date.parse(roundEndsAt) - 1) : 1;
+  const weekEndsAt = roundEndsAt ? getWeek(Date.parse(roundEndsAt) - 1).endsAt : undefined;
 
   const roundAttacks = useMemo(() => {
     const startsAtMs = roundEndsAt ? Date.parse(roundEndsAt) - ROUND_MS : 0;
@@ -485,7 +496,7 @@ function LeaderboardDrawerComponent({
             {week.length > 0 ? (
               <WeekRanking
                 number={thisWeek}
-                isRunning
+                endsAt={weekEndsAt}
                 standings={week}
                 onSelectCountry={onSelectCountry}
               />

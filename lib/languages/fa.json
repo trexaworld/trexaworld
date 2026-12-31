@@ -372,7 +372,7 @@
   "Limits": "محدودیت‌ها",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "هر چقدر خواستی بازی کن. هر کشور {pace} حمله در دقیقه دارد، پس ربات‌ها به جایی نمی‌رسند.",
   "Week {n}": "هفتهٔ {n}",
-  "Still going": "ادامه دارد",
+  "Ends: {when}": "پایان: {when}",
   "Show all": "نمایش همه",
   "Show less": "نمایش کمتر",
   "Turn the sound off": "قطع صدا",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "ربات‌ها را بیشتر از آدم‌ها دوست دارد",
   "One question and my limit was gone": "یک سؤال پرسیدم و سهمیه‌ام تمام شد",
   "The name says it all": "اسمش همه چیز را می‌گوید",
-  "New missions": "مأموریت‌های جدید"
+  "New missions": "مأموریت‌های جدید",
+  "Every time shown is your local time.": "زمان‌ها به وقت محلی توست."
 }

@@ -372,7 +372,7 @@
   "Limits": "সীমা",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "যতক্ষণ খুশি খেলো। এক দেশ মিনিটে {pace}টি আক্রমণ পায়, তাই বট কোথাও পৌঁছায় না।",
   "Week {n}": "সপ্তাহ {n}",
-  "Still going": "চলছে",
+  "Ends: {when}": "শেষ: {when}",
   "Show all": "সব দেখান",
   "Show less": "কম দেখান",
   "Turn the sound off": "শব্দ বন্ধ করুন",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "মানুষের চেয়ে রোবট বেশি পছন্দ করে",
   "One question and my limit was gone": "একটা প্রশ্নেই আমার লিমিট শেষ",
   "The name says it all": "নামটাই সব বলে দেয়",
-  "New missions": "নতুন মিশন"
+  "New missions": "নতুন মিশন",
+  "Every time shown is your local time.": "সব সময় আপনার স্থানীয় সময় অনুযায়ী।"
 }

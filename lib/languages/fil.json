@@ -372,7 +372,7 @@
   "Limits": "Mga limitasyon",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Maglaro hangga't gusto mo. {pace} atake kada minuto ang bawat bansa, kaya walang mararating ang mga bot.",
   "Week {n}": "Linggo {n}",
-  "Still going": "Tuloy pa",
+  "Ends: {when}": "Tapos: {when}",
   "Show all": "Ipakita lahat",
   "Show less": "Bawasan ang ipinapakita",
   "Turn the sound off": "I-off ang tunog",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "Mas gusto nito ang robot kaysa tao",
   "One question and my limit was gone": "Isang tanong lang, ubos na ang limit ko",
   "The name says it all": "Nasa pangalan na ang lahat",
-  "New missions": "Mga bagong misyon"
+  "New missions": "Mga bagong misyon",
+  "Every time shown is your local time.": "Lokal na oras mo ang lahat ng oras dito."
 }

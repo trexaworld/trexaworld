@@ -372,7 +372,7 @@
   "Limits": "Limieten",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Speel zo lang je wilt. Een land krijgt {pace} aanvallen per minuut, dus bots komen nergens.",
   "Week {n}": "Week {n}",
-  "Still going": "Nog bezig",
+  "Ends: {when}": "Einde: {when}",
   "Show all": "Toon alles",
   "Show less": "Toon minder",
   "Turn the sound off": "Geluid uitzetten",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "Het houdt meer van robots dan van mensen",
   "One question and my limit was gone": "Eén vraag en mijn limiet was op",
   "The name says it all": "De naam zegt genoeg",
-  "New missions": "Nieuwe missies"
+  "New missions": "Nieuwe missies",
+  "Every time shown is your local time.": "Alle tijden zijn in jouw lokale tijd."
 }

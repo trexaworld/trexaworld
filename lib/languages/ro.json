@@ -372,7 +372,7 @@
   "Limits": "Limite",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Joacă oricât vrei. O țară are {pace} atacuri pe minut, așa că boții n-ajung nicăieri.",
   "Week {n}": "Săptămâna {n}",
-  "Still going": "În curs",
+  "Ends: {when}": "Final: {when}",
   "Show all": "Arată tot",
   "Show less": "Arată mai puțin",
   "Turn the sound off": "Oprește sunetul",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "Îi plac roboții mai mult decât oamenii",
   "One question and my limit was gone": "O întrebare și mi s-a terminat limita",
   "The name says it all": "Numele spune totul",
-  "New missions": "Misiuni noi"
+  "New missions": "Misiuni noi",
+  "Every time shown is your local time.": "Orele sunt în ora ta locală."
 }

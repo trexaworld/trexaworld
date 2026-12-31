@@ -372,7 +372,7 @@
   "Limits": "限制",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "想玩多久就玩多久。每个国家每分钟 {pace} 次进攻，用机器人也没用。",
   "Week {n}": "第{n}周",
-  "Still going": "进行中",
+  "Ends: {when}": "结束：{when}",
   "Show all": "显示全部",
   "Show less": "收起",
   "Turn the sound off": "关闭声音",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "比起人类它更喜欢机器人",
   "One question and my limit was gone": "问了一个问题额度就没了",
   "The name says it all": "名字已经说明了一切",
-  "New missions": "新任务"
+  "New missions": "新任务",
+  "Every time shown is your local time.": "所有时间均为你的当地时间。"
 }

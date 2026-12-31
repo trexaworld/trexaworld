@@ -372,7 +372,7 @@
   "Limits": "Batas",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Main selama yang kamu mau. Satu negara dapat {pace} serangan per menit, jadi bot percuma saja.",
   "Week {n}": "Minggu {n}",
-  "Still going": "Masih berjalan",
+  "Ends: {when}": "Berakhir: {when}",
   "Show all": "Tampilkan semua",
   "Show less": "Tampilkan sedikit",
   "Turn the sound off": "Matikan suara",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "Dia lebih suka robot daripada manusia",
   "One question and my limit was gone": "Satu pertanyaan dan limitku habis",
   "The name says it all": "Namanya sudah menjelaskan semuanya",
-  "New missions": "Misi baru"
+  "New missions": "Misi baru",
+  "Every time shown is your local time.": "Semua jam memakai waktu setempatmu."
 }

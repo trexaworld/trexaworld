@@ -372,7 +372,7 @@
   "Limits": "Limiti",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Gioca quanto vuoi. Un paese ha {pace} attacchi al minuto, quindi i bot non vanno lontano.",
   "Week {n}": "Settimana {n}",
-  "Still going": "In corso",
+  "Ends: {when}": "Fine: {when}",
   "Show all": "Mostra tutto",
   "Show less": "Mostra meno",
   "Turn the sound off": "Disattiva l'audio",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "Preferisce i robot alle persone",
   "One question and my limit was gone": "Una domanda e il mio limite era finito",
   "The name says it all": "Il nome dice già tutto",
-  "New missions": "Nuove missioni"
+  "New missions": "Nuove missioni",
+  "Every time shown is your local time.": "Gli orari sono nella tua ora locale."
 }

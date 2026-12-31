@@ -372,7 +372,7 @@
   "Limits": "上限",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "好きなだけ遊べます。1つの国の攻撃は1分間に{pace}回までなので、ボットは役に立ちません。",
   "Week {n}": "第{n}週",
-  "Still going": "進行中",
+  "Ends: {when}": "終了：{when}",
   "Show all": "すべて表示",
   "Show less": "少なく表示",
   "Turn the sound off": "音を消す",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "人間よりロボットが好きだから",
   "One question and my limit was gone": "質問ひとつで上限に達した",
   "The name says it all": "名前がすべてを物語っている",
-  "New missions": "新しいミッション"
+  "New missions": "新しいミッション",
+  "Every time shown is your local time.": "時刻はすべて現地時間です。"
 }

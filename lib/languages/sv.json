@@ -372,7 +372,7 @@
   "Limits": "Gränser",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Spela så länge du vill. Ett land får {pace} anfall i minuten, så bottar kommer ingenvart.",
   "Week {n}": "Vecka {n}",
-  "Still going": "Pågår",
+  "Ends: {when}": "Slut: {when}",
   "Show all": "Visa alla",
   "Show less": "Visa färre",
   "Turn the sound off": "Stäng av ljudet",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "Den gillar robotar mer än människor",
   "One question and my limit was gone": "En fråga och min gräns var nådd",
   "The name says it all": "Namnet säger allt",
-  "New missions": "Nya uppdrag"
+  "New missions": "Nya uppdrag",
+  "Every time shown is your local time.": "Alla tider är i din lokala tid."
 }

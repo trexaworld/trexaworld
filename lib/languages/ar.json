@@ -372,7 +372,7 @@
   "Limits": "الحدود",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "العب قدر ما تشاء. لكل دولة {pace} هجمات في الدقيقة، فلا مكان للروبوتات.",
   "Week {n}": "الأسبوع {n}",
-  "Still going": "مستمر",
+  "Ends: {when}": "النهاية: {when}",
   "Show all": "عرض الكل",
   "Show less": "عرض أقل",
   "Turn the sound off": "أوقف الصوت",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "يحب الروبوتات أكثر من البشر",
   "One question and my limit was gone": "سؤال واحد وانتهى حدّي",
   "The name says it all": "الاسم يقول كل شيء",
-  "New missions": "مهام جديدة"
+  "New missions": "مهام جديدة",
+  "Every time shown is your local time.": "الأوقات حسب توقيتك المحلي."
 }

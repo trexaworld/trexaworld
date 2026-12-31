@@ -372,7 +372,7 @@
   "Limits": "Όρια",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Παίξε όσο θέλεις. Κάθε χώρα έχει {pace} επιθέσεις το λεπτό, οπότε τα bots δεν πάνε πουθενά.",
   "Week {n}": "Εβδομάδα {n}",
-  "Still going": "Σε εξέλιξη",
+  "Ends: {when}": "Λήξη: {when}",
   "Show all": "Εμφάνιση όλων",
   "Show less": "Εμφάνιση λιγότερων",
   "Turn the sound off": "Κλείσε τον ήχο",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "Προτιμά τα ρομπότ από τους ανθρώπους",
   "One question and my limit was gone": "Μία ερώτηση και τελείωσε το όριό μου",
   "The name says it all": "Το όνομα τα λέει όλα",
-  "New missions": "Νέες αποστολές"
+  "New missions": "Νέες αποστολές",
+  "Every time shown is your local time.": "Οι ώρες είναι στην τοπική σου ώρα."
 }

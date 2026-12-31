@@ -372,7 +372,7 @@
   "Limits": "Korlátok",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Játssz, ameddig csak akarsz. Egy ország percenként {pace} támadást kap, így a botok semmire sem mennek.",
   "Week {n}": "{n}. hét",
-  "Still going": "Folyamatban",
+  "Ends: {when}": "Vége: {when}",
   "Show all": "Összes mutatása",
   "Show less": "Kevesebb mutatása",
   "Turn the sound off": "Hang kikapcsolása",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "Jobban szereti a robotokat, mint az embereket",
   "One question and my limit was gone": "Egy kérdés, és elfogyott a keretem",
   "The name says it all": "A neve mindent elmond",
-  "New missions": "Új küldetések"
+  "New missions": "Új küldetések",
+  "Every time shown is your local time.": "Az időpontok a te helyi idődben vannak."
 }

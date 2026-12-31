@@ -68,6 +68,9 @@ export function RoundWinners({
           </span>
         </span>
       </button>
+      <p className="px-4 pt-2 text-[13px] leading-snug text-sub">
+        {t("Every time shown is your local time.")}
+      </p>
       {before.length > 0 ? (
         <>
           <h3 className="board px-4 pt-5 pb-2.5 text-[27px] leading-none text-ink">

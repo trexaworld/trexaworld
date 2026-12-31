@@ -372,7 +372,7 @@
   "Limits": "ขีดจำกัด",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "เล่นได้นานเท่าที่อยากเล่น แต่ละประเทศโจมตีได้ {pace} ครั้งต่อนาที บอตจึงไปไม่ถึงไหน",
   "Week {n}": "สัปดาห์ที่ {n}",
-  "Still going": "ยังดำเนินอยู่",
+  "Ends: {when}": "สิ้นสุด: {when}",
   "Show all": "แสดงทั้งหมด",
   "Show less": "แสดงน้อยลง",
   "Turn the sound off": "ปิดเสียง",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "มันชอบหุ่นยนต์มากกว่าคน",
   "One question and my limit was gone": "ถามคำถามเดียว ลิมิตก็หมดแล้ว",
   "The name says it all": "ชื่อก็บอกทุกอย่างแล้ว",
-  "New missions": "ภารกิจใหม่"
+  "New missions": "ภารกิจใหม่",
+  "Every time shown is your local time.": "เวลาทั้งหมดเป็นเวลาท้องถิ่นของคุณ"
 }

@@ -372,7 +372,7 @@
   "Limits": "Лимиты",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Играй сколько хочешь. У страны {pace} атак в минуту, так что боты не помогут.",
   "Week {n}": "Неделя {n}",
-  "Still going": "Ещё идёт",
+  "Ends: {when}": "Конец: {when}",
   "Show all": "Показать всех",
   "Show less": "Свернуть",
   "Turn the sound off": "Выключить звук",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "Роботы ему нравятся больше людей",
   "One question and my limit was gone": "Один вопрос, и мой лимит кончился",
   "The name says it all": "Название говорит само за себя",
-  "New missions": "Новые задания"
+  "New missions": "Новые задания",
+  "Every time shown is your local time.": "Время указано по вашему часовому поясу."
 }

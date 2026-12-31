@@ -372,7 +372,7 @@
   "Limits": "Sınırlar",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "İstediğin kadar oyna. Bir ülke dakikada {pace} saldırı yapabilir, bot işe yaramaz.",
   "Week {n}": "{n}. hafta",
-  "Still going": "Sürüyor",
+  "Ends: {when}": "Bitiş: {when}",
   "Show all": "Hepsini göster",
   "Show less": "Daha az göster",
   "Turn the sound off": "Sesi kapat",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "Robotları insanlardan çok seviyor",
   "One question and my limit was gone": "Bir soru sordum, limitim bitti",
   "The name says it all": "Adı zaten her şeyi söylüyor",
-  "New missions": "Yeni görevler"
+  "New missions": "Yeni görevler",
+  "Every time shown is your local time.": "Saatler senin yerel saatine göre."
 }

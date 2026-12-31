@@ -372,7 +372,7 @@
   "Limits": "सीमाएँ",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "जितना चाहो खेलो। एक देश को मिनट में {pace} हमले मिलते हैं, इसलिए बॉट कहीं नहीं पहुँचते।",
   "Week {n}": "हफ़्ता {n}",
-  "Still going": "जारी है",
+  "Ends: {when}": "समाप्ति: {when}",
   "Show all": "सब दिखाएँ",
   "Show less": "कम दिखाएँ",
   "Turn the sound off": "आवाज़ बंद करें",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "इसे इंसानों से ज़्यादा रोबोट पसंद हैं",
   "One question and my limit was gone": "एक सवाल और मेरी लिमिट खत्म",
   "The name says it all": "नाम ही सब कुछ बता देता है",
-  "New missions": "नए मिशन"
+  "New missions": "नए मिशन",
+  "Every time shown is your local time.": "सभी समय आपके स्थानीय समय में हैं।"
 }

@@ -372,7 +372,7 @@
   "Limits": "Giới hạn",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Chơi bao lâu tùy thích. Mỗi nước có {pace} đòn một phút, nên bot chẳng đi đến đâu.",
   "Week {n}": "Tuần {n}",
-  "Still going": "Đang diễn ra",
+  "Ends: {when}": "Kết thúc: {when}",
   "Show all": "Hiện tất cả",
   "Show less": "Thu gọn",
   "Turn the sound off": "Tắt âm thanh",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "Nó thích robot hơn con người",
   "One question and my limit was gone": "Hỏi một câu là hết giới hạn",
   "The name says it all": "Cái tên đã nói lên tất cả",
-  "New missions": "Nhiệm vụ mới"
+  "New missions": "Nhiệm vụ mới",
+  "Every time shown is your local time.": "Mọi giờ đều theo giờ địa phương của bạn."
 }

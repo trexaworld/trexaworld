@@ -886,6 +886,12 @@ a {
 body:has(.moment-pop) .chat-peek {
   visibility: hidden;
 }
+/* On a phone an open sheet covers the globe, and the news about it. */
+@media (width < 64rem) {
+  body:has(.sheet[data-open="true"]) .moment-pop {
+    visibility: hidden;
+  }
+}
 .chat-bubble {
   transform-origin: bottom left;
   animation: bubble-in 420ms cubic-bezier(0.2, 1.3, 0.4, 1) both;

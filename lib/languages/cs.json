@@ -372,7 +372,7 @@
   "Limits": "Limity",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Hraj, jak dlouho chceš. Země má {pace} útoků za minutu, takže boti se nikam nedostanou.",
   "Week {n}": "{n}. týden",
-  "Still going": "Probíhá",
+  "Ends: {when}": "Konec: {when}",
   "Show all": "Zobrazit vše",
   "Show less": "Zobrazit méně",
   "Turn the sound off": "Vypnout zvuk",
@@ -444,5 +444,6 @@
   "It likes robots more than people": "Má radši roboty než lidi",
   "One question and my limit was gone": "Jedna otázka a můj limit byl pryč",
   "The name says it all": "Jméno mluví za vše",
-  "New missions": "Nové mise"
+  "New missions": "Nové mise",
+  "Every time shown is your local time.": "Časy jsou v tvém místním čase."
 }
