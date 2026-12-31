@@ -49,7 +49,6 @@
   "Win the hour": "赢下这一小时",
   "The most points wins, then everyone starts from zero. The most hours won takes the week.": "积分最多者获胜，然后全部清零。赢得小时最多的国家拿下这一周。",
   "Colors": "颜色",
-  "Red countries attack. Gray ones only get hit.": "红色国家在进攻，灰色国家只会挨打。",
   "Holders": "持币者",
   "Hold ${usd} of the coin and attack every {seconds} seconds. Set it up under Coin.": "持有 ${usd} 的代币，每 {seconds} 秒就能攻击一次。在“代币”里设置。",
   "Chat": "聊天",
@@ -414,5 +413,7 @@
   "Target": "目标",
   "Press your own flag, above the Attack button.": "点攻击按钮上方你自己的旗帜。",
   "Press the flag on the right, or any country on the globe.": "点右边的旗帜，或地球上的任意国家。",
-  "One per internet connection. Press your own flag to change it.": "每个网络一个。点自己的旗帜即可修改。"
+  "One per internet connection. Press your own flag to change it.": "每个网络一个。点自己的旗帜即可修改。",
+  "Another suggestion": "换一个",
+  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "红色国家在进攻，灰色国家只会挨打。戴王冠的领先，没有分数的国家会着火。"
 }

@@ -49,7 +49,6 @@
   "Win the hour": "Gagne l’heure",
   "The most points wins, then everyone starts from zero. The most hours won takes the week.": "Le plus de points gagne, puis tout le monde repart à zéro. Le plus d’heures gagnées remporte la semaine.",
   "Colors": "Couleurs",
-  "Red countries attack. Gray ones only get hit.": "Les pays rouges attaquent. Les gris encaissent.",
   "Holders": "Holders",
   "Hold ${usd} of the coin and attack every {seconds} seconds. Set it up under Coin.": "Détiens ${usd} du coin et attaque toutes les {seconds} secondes. À activer dans Coin.",
   "Chat": "Chat",
@@ -414,5 +413,7 @@
   "Target": "Cible",
   "Press your own flag, above the Attack button.": "Touche ton drapeau, au-dessus du bouton d’attaque.",
   "Press the flag on the right, or any country on the globe.": "Touche le drapeau de droite, ou un pays sur le globe.",
-  "One per internet connection. Press your own flag to change it.": "Un par connexion internet. Touche ton drapeau pour le changer."
+  "One per internet connection. Press your own flag to change it.": "Un par connexion internet. Touche ton drapeau pour le changer.",
+  "Another suggestion": "Autre suggestion",
+  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "Les pays rouges attaquent. Les gris encaissent. La couronne mène, et un pays sans points brûle."
 }

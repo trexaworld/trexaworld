@@ -49,7 +49,6 @@
   "Win the hour": "Vença a hora",
   "The most points wins, then everyone starts from zero. The most hours won takes the week.": "Quem tem mais pontos vence, e todos voltam ao zero. Quem vence mais horas leva a semana.",
   "Colors": "Cores",
-  "Red countries attack. Gray ones only get hit.": "Países vermelhos atacam. Os cinza só apanham.",
   "Holders": "Holders",
   "Hold ${usd} of the coin and attack every {seconds} seconds. Set it up under Coin.": "Tenha ${usd} da moeda e ataque a cada {seconds} segundos. Ative em Moeda.",
   "Chat": "Chat",
@@ -414,5 +413,7 @@
   "Target": "Alvo",
   "Press your own flag, above the Attack button.": "Toque na sua bandeira, acima do botão de ataque.",
   "Press the flag on the right, or any country on the globe.": "Toque na bandeira da direita ou em qualquer país do globo.",
-  "One per internet connection. Press your own flag to change it.": "Um por conexão de internet. Toque na sua bandeira para mudar."
+  "One per internet connection. Press your own flag to change it.": "Um por conexão de internet. Toque na sua bandeira para mudar.",
+  "Another suggestion": "Outra sugestão",
+  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "Países vermelhos atacam. Os cinza só apanham. A coroa lidera, e um país sem pontos pega fogo."
 }

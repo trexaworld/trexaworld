@@ -15,7 +15,7 @@ import {
 import { useT } from "@/components/LanguageProvider";
 
 export const PRIMARY =
-  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-accent px-5 text-[17px] font-semibold text-white hover:bg-accent-hover disabled:bg-fill-strong disabled:text-sub";
+  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 attack-button rounded-full px-5 text-[17px] font-bold text-white";
 export const SECONDARY =
   "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-fill px-5 text-[17px] font-semibold text-ink hover:bg-fill-strong";
 

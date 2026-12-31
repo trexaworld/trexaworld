@@ -49,7 +49,6 @@
   "Win the hour": "한 시간 이기기",
   "The most points wins, then everyone starts from zero. The most hours won takes the week.": "점수가 가장 높으면 승리, 그 뒤 모두 0점부터. 가장 많은 시간을 이기면 그 주를 차지해요.",
   "Colors": "색깔",
-  "Red countries attack. Gray ones only get hit.": "빨간 나라는 공격 중. 회색은 맞기만 해요.",
   "Holders": "홀더",
   "Hold ${usd} of the coin and attack every {seconds} seconds. Set it up under Coin.": "코인을 ${usd}어치 보유하면 {seconds}초마다 공격해요. ‘코인’에서 설정하세요.",
   "Chat": "채팅",
@@ -414,5 +413,7 @@
   "Target": "목표",
   "Press your own flag, above the Attack button.": "공격 버튼 위의 내 국기를 누르세요.",
   "Press the flag on the right, or any country on the globe.": "오른쪽 국기나 지구본의 나라를 누르세요.",
-  "One per internet connection. Press your own flag to change it.": "인터넷 연결당 하나. 내 국기를 눌러 바꾸세요."
+  "One per internet connection. Press your own flag to change it.": "인터넷 연결당 하나. 내 국기를 눌러 바꾸세요.",
+  "Another suggestion": "다른 추천",
+  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "빨간 나라는 공격 중. 회색은 맞기만 해요. 왕관은 1위, 점수 없이 맞은 나라는 불탑니다."
 }

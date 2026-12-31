@@ -46,8 +46,8 @@ export interface WorldGlobeProps {
 const CONTROL =
   "flex h-11 w-11 cursor-pointer items-center justify-center text-ink transition-colors hover:bg-fill active:bg-fill-strong";
 
-/** Attacks taken this hour before a country burns, and how many may. */
-const FIRE_HITS = 4;
+/** Attacks taken this hour before a country without points burns, and how many may. */
+const FIRE_HITS = 2;
 const MAX_FIRES = 6;
 
 const TWO_PANES_PX = 700;
@@ -183,22 +183,29 @@ function WorldGlobeComponent({
     globeRef.current?.setHeat(heat);
   }, [countryVisuals]);
 
-  // The few that took the most this hour burn until the next one starts.
-  const fires = useMemo(
-    () =>
-      JSON.stringify(
-        Object.entries(countryVisuals)
-          .filter(([, { hits }]) => hits >= FIRE_HITS)
-          .sort(([, a], [, b]) => b.hits - a.hits)
-          .slice(0, MAX_FIRES)
-          .flatMap(([code, { hits }]) => {
-            const country = getCountryByCode(code);
-            return country ? [[...country.coordinates, Math.min(1, hits / 40)]] : [];
-          }),
-      ),
-    [countryVisuals],
-  );
-  useEffect(() => globeRef.current?.setFires(JSON.parse(fires)), [fires]);
+  // Beaten and without a point: that burns. Whoever leads is hit the most of
+  // all, so hits alone would set the winner on fire.
+  const marks = useMemo(() => {
+    const entries = Object.entries(countryVisuals);
+    const placeOf = (code: string) => getCountryByCode(code)?.coordinates ?? null;
+    const fires = entries
+      .filter(([, { hits, votes }]) => votes === 0 && hits >= FIRE_HITS)
+      .sort(([, a], [, b]) => b.hits - a.hits)
+      .slice(0, MAX_FIRES)
+      .flatMap(([code, { hits }]) => {
+        const place = placeOf(code);
+        return place ? [[...place, Math.min(1, hits / 20)]] : [];
+      });
+    const best = Math.max(0, ...entries.map(([, { votes }]) => votes));
+    const leaders = entries.filter(([, { votes }]) => best > 0 && votes === best);
+    // Nobody wears it while two share the lead.
+    const leader = leaders.length === 1 ? placeOf(leaders[0]?.[0] ?? "") : null;
+    return JSON.stringify([fires, leader]);
+  }, [countryVisuals]);
+  useEffect(() => {
+    const [fires, leader] = JSON.parse(marks);
+    globeRef.current?.setFires(fires, leader);
+  }, [marks]);
 
   const hasSelection = selectedCountry !== null;
   useEffect(() => {

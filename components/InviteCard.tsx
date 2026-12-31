@@ -88,7 +88,7 @@ export function InviteSteps({ nickname, path, onPickNickname }: InviteProps) {
           <button
             type="button"
             onClick={onPickNickname}
-            className={`${BUTTON} bg-accent text-white hover:bg-accent-hover`}
+            className={`${BUTTON} attack-button text-white`}
           >
             {t("Pick a nickname first")}
           </button>

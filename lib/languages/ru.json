@@ -49,7 +49,6 @@
   "Win the hour": "Выиграй час",
   "The most points wins, then everyone starts from zero. The most hours won takes the week.": "Побеждает тот, у кого больше очков, потом все начинают с нуля. Больше всего часов — и неделя твоя.",
   "Colors": "Цвета",
-  "Red countries attack. Gray ones only get hit.": "Красные страны атакуют. Серые только получают.",
   "Holders": "Холдеры",
   "Hold ${usd} of the coin and attack every {seconds} seconds. Set it up under Coin.": "Держи ${usd} в монете и атакуй каждые {seconds} секунд. Включается в разделе «Монета».",
   "Chat": "Чат",
@@ -414,5 +413,7 @@
   "Target": "Цель",
   "Press your own flag, above the Attack button.": "Нажми на свой флаг над кнопкой атаки.",
   "Press the flag on the right, or any country on the globe.": "Нажми на флаг справа или на любую страну на глобусе.",
-  "One per internet connection. Press your own flag to change it.": "Один на интернет-подключение. Нажми на свой флаг, чтобы сменить."
+  "One per internet connection. Press your own flag to change it.": "Один на интернет-подключение. Нажми на свой флаг, чтобы сменить.",
+  "Another suggestion": "Другой вариант",
+  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "Красные страны атакуют. Серые только получают. Корона у лидера, а страна без очков горит."
 }

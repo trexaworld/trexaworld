@@ -49,7 +49,6 @@
   "Win the hour": "1時間を制する",
   "The most points wins, then everyone starts from zero. The most hours won takes the week.": "最多ポイントの国が勝ち、全員ゼロから再開。勝った時間が一番多い国が週を制します。",
   "Colors": "色",
-  "Red countries attack. Gray ones only get hit.": "赤い国は攻撃中。灰色の国は殴られるだけ。",
   "Holders": "ホルダー",
   "Hold ${usd} of the coin and attack every {seconds} seconds. Set it up under Coin.": "コインを${usd}分持つと{seconds}秒ごとに攻撃できます。設定は「コイン」で。",
   "Chat": "チャット",
@@ -414,5 +413,7 @@
   "Target": "標的",
   "Press your own flag, above the Attack button.": "攻撃ボタンの上にある自分の旗を押します。",
   "Press the flag on the right, or any country on the globe.": "右の旗か、地球儀の国を押します。",
-  "One per internet connection. Press your own flag to change it.": "1回線に1つ。自分の旗を押すと変更できます。"
+  "One per internet connection. Press your own flag to change it.": "1回線に1つ。自分の旗を押すと変更できます。",
+  "Another suggestion": "別の候補",
+  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "赤い国は攻撃中。灰色の国は殴られるだけ。王冠は首位、ポイントのない国は燃えます。"
 }

@@ -502,7 +502,9 @@ void main() {
     vec3 spot = vec3(random(cell), random(cell + 31.0), random(cell + 67.0)) * 0.6 + 0.2;
     float away = length(at - cell - spot) / GRID * u_view.z;
     float crowd = random(floor(v_place * 9.0) + 5.0);
-    float lamp = (1.0 - smoothstep(0.2, 1.7, away)) * step(0.35, random(cell + 101.0)) * (0.3 + 0.7 * crowd);
+    // Up close they would only be specks on the map.
+    float near = 1.0 - smoothstep(260.0, 620.0, u_view.z) * 0.8;
+    float lamp = (1.0 - smoothstep(0.2, 1.7, away)) * step(0.55, random(cell + 101.0)) * (0.1 + 0.9 * crowd * crowd) * near;
     color += vec3(1.0, 0.72, 0.38) * lamp * (1.0 - day) * u_night;
   }
   o = vec4(color, 1.0);
@@ -632,7 +634,7 @@ void main() {
 }`,
     `#version 300 es
 precision highp float;
-uniform float u_kind; // 0 = missile, 1 = explosion, 2 = firework, 3 = burning
+uniform float u_kind; // 0 = missile, 1 = explosion, 2 = firework, 3 = burning, 4 = crown
 uniform float u_time; // 0 to 1, or seconds while it burns
 uniform float u_seed;
 uniform vec3 u_color;
@@ -647,6 +649,25 @@ void main() {
     float core = exp(-r * r * 60.0);
     float halo = exp(-r * r * 9.0) * 0.55 * edge;
     o = vec4(vec3(1.0) * core + u_color * halo, core + halo * 0.4);
+    return;
+  }
+  if (u_kind > 3.5) {
+    // Three points with a ball on each, over a soft shine.
+    vec2 p = v_uv * 1.5;
+    float zig = abs(mod(p.x + 0.275, 0.55) - 0.275) / 0.275;
+    float top = mix(-0.42, 0.02, zig);
+    float soft = 0.05;
+    float body = smoothstep(top - soft, top + soft, p.y) * (1.0 - smoothstep(0.38 - soft, 0.38, p.y)) * (1.0 - smoothstep(0.55 - soft, 0.55, abs(p.x)));
+    float balls = 0.0;
+    for (int i = -1; i <= 1; i++) {
+      balls = max(balls, 1.0 - smoothstep(0.08, 0.13, length(p - vec2(float(i) * 0.53, -0.47))));
+    }
+    float crown = max(body, balls);
+    vec3 gold = mix(vec3(1.0, 0.9, 0.5), vec3(0.93, 0.6, 0.1), smoothstep(-0.4, 0.4, p.y));
+    gold *= 1.0 - 0.35 * smoothstep(0.17, 0.2, p.y) * (1.0 - smoothstep(0.23, 0.26, p.y));
+    float shade = exp(-dot(p, p) * 1.9) * 0.6 * edge;
+    float shine = exp(-dot(p, p) * 1.6) * (0.28 + 0.12 * sin(u_time * 2.4)) * edge;
+    o = vec4(gold * crown + vec3(1.0, 0.72, 0.2) * shine * (1.0 - crown), max(crown, shade));
     return;
   }
   if (u_kind > 2.5) {
@@ -902,6 +923,7 @@ export class Globe {
   private maxStrikes = MAX_STRIKES;
   private shakeStart = -SHAKE_MS;
   /** Countries under heavy attack. */
+  private crown: Float32Array | null = null;
   private fires: Array<{ point: Float32Array; size: number; seed: number }> = [];
   /** Fireworks over the country that won. */
   private party: { point: Float32Array; endsAt: number; nextAt: number } | null = null;
@@ -1111,9 +1133,16 @@ export class Globe {
     if (isFollowed && !this.reducedMotion) this.shakeStart = performance.now();
   }
 
-  /** Sets countries alight: longitude, latitude, and how badly from 0 to 1. */
-  setFires(fires: ReadonlyArray<readonly [number, number, number]>) {
+  /**
+   * Sets beaten countries alight: longitude, latitude, and how badly from 0 to
+   * 1. Whoever leads wears the crown.
+   */
+  setFires(
+    fires: ReadonlyArray<readonly [number, number, number]>,
+    leader: readonly [number, number] | null,
+  ) {
     if (this.reducedMotion) return;
+    this.crown = leader && Float32Array.of(...toVec3(leader[0], leader[1]), 0);
     this.fires = fires.map(([lon, lat, heat]) => ({
       point: Float32Array.of(...toVec3(lon, lat), 0),
       size: 15 + heat * 13,
@@ -1929,7 +1958,7 @@ export class Globe {
     this.stepParty(now);
     if (this.party || this.pulses.length > 0 || this.strikes.length > 0) moving = true;
 
-    const isBurning = this.fires.length > 0;
+    const isBurning = this.fires.length > 0 || this.crown !== null;
     this.isCalm = (isTurning || isBurning) && !moving;
     this.draw(now);
     if ((moving || isTurning || isBurning) && this.frame === 0) this.schedule();
@@ -2111,7 +2140,7 @@ export class Globe {
     this.pulses = this.pulses.filter(({ start }) => now - start < PULSE_MS);
     if (
       !gpu ||
-      (this.pulses.length === 0 && this.strikes.length === 0 && this.fires.length === 0)
+      (this.pulses.length === 0 && this.strikes.length === 0 && this.fires.length === 0 && !this.crown)
     ) {
       return;
     }
@@ -2138,6 +2167,11 @@ export class Globe {
       // A constant, not a buffer: phones stall on uploads between draws.
       gl.vertexAttrib4fv(0, point);
       drawAt(3, (now / 1_000) % 600, size * near, FIRE_COLOR, seed, [0, -size * near * 0.4]);
+    }
+    if (this.crown) {
+      const seconds = (now / 1_000) % 600;
+      gl.vertexAttrib4fv(0, this.crown);
+      drawAt(4, seconds, 17 * near, FIRE_COLOR, 0, [0, (Math.sin(seconds * 1.8) * 1.5 - 9) * near]);
     }
     for (const { from, to, start, color, isFollowed } of this.strikes) {
       const progress = Math.max(0, (now - start) / STRIKE_MS);

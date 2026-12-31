@@ -68,7 +68,7 @@ const NOTES = [
     what: "Limits",
     how: "{most} attacks an hour per player, {pace} a minute per country. Bots get nowhere.",
   },
-  { what: "Colors", how: "Red countries attack. Gray ones only get hit." },
+  { what: "Colors", how: "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns." },
   {
     what: "Attack twice as fast",
     how: "Share your link. When a new player comes and attacks {hits} times, you attack every {seconds} seconds for {minutes} minutes.",

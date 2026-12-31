@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Loader2 } from "lucide-react";
+import { Dices, Loader2 } from "lucide-react";
 
 import { CHAT_NAME_MAX_LENGTH, CHAT_NAME_MIN_LENGTH } from "@/lib/chatLimits";
 import { useT } from "@/components/LanguageProvider";
+import { suggestName } from "@/lib/suggestName";
 
 /** Used by the chat and by the first complaint. */
 export function NicknameForm({
@@ -21,7 +22,7 @@ export function NicknameForm({
   onDone: () => void;
 }) {
   const t = useT();
-  const [draft, setDraft] = useState(current ?? "");
+  const [draft, setDraft] = useState(() => current ?? suggestName());
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const isReady = draft.trim().length >= CHAT_NAME_MIN_LENGTH && !isSaving;
@@ -42,6 +43,10 @@ export function NicknameForm({
         <input
           id={id}
           value={draft}
+          // One tap and typing replaces the suggestion.
+          onFocus={(event) => {
+            if (!current) event.target.select();
+          }}
           onChange={(event) => {
             setDraft(event.target.value);
             setError(null);
@@ -54,6 +59,19 @@ export function NicknameForm({
           enterKeyHint="done"
           className="min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-sub"
         />
+        {current ? null : (
+          <button
+            type="button"
+            onClick={() => {
+              setDraft(suggestName());
+              setError(null);
+            }}
+            aria-label={t("Another suggestion")}
+            className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sub"
+          >
+            <Dices className="h-[22px] w-[22px]" strokeWidth={2} />
+          </button>
+        )}
         <button
           type="submit"
           disabled={!isReady}
