@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Udvariasabban mondok nemet. Ennyi a különbség.",
   "That's a sensitive topic. Let's talk about onions.": "Ez érzékeny téma. Beszéljünk a hagymáról.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Az országok háborúban állnak. Válaszd a tiédet, támadj meg egy másikat, nyerd meg az órát. Aztán kérj segítséget a Misanthropictól, és kapj hivatalos elutasítást.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Az országod elhasználta a perc 3 támadását. Te következel.",
   "Limits": "Korlátok",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Játssz, ameddig csak akarsz. Egy ország percenként {pace} támadást kap, így a botok semmire sem mennek.",
   "Week {n}": "{n}. hét",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "Az óra végén a legtöbb ponttal rendelkező ország nyer. Aztán mindenki nulláról indul.",
   "Where to press": "Hova nyomj",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Nyomd meg a narancssárga gombot. +{points} pont neked, −{hit} nekik.",
-  "Wait one minute, then attack again.": "Várj egy percet, aztán támadj újra.",
   "The country with the most points wins the hour.": "A legtöbb ponttal rendelkező ország nyeri az órát.",
   "Start": "Kezdés",
   "Rules": "Szabályok",
@@ -441,5 +439,9 @@
   "You are fast already.": "Már gyors vagy.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Válaszolj egy kérdésre, és {minutes} percig {pause} másodpercenként támadhatsz. Aztán válaszolj újra.",
   "Winners": "Győztesek",
-  "Games before that": "Korábbi játékok"
+  "Games before that": "Korábbi játékok",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Az országod elhasználta a perc 4 támadását. Te következel.",
+  "Attack again when the clock runs out.": "Támadj újra, amikor lejár az idő.",
+  "Warm-up": "Bemelegítés",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "A nap első {warm} támadása között csak {quick} másodperc telik el."
 }

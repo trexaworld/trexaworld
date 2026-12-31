@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "من مؤدبانه‌تر نه می‌گویم. همهٔ فرقش همین است.",
   "That's a sensitive topic. Let's talk about onions.": "موضوع حساسی است. از پیاز حرف بزنیم.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "کشورها در جنگ‌اند. مال خودت را انتخاب کن، به یکی حمله کن، ساعت را ببر. بعد از Misanthropic کمک بخواه و رسماً رد شو.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "کشورت 3 حملهٔ این دقیقه را استفاده کرد. نوبت بعدی توست.",
   "Limits": "محدودیت‌ها",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "هر چقدر خواستی بازی کن. هر کشور {pace} حمله در دقیقه دارد، پس ربات‌ها به جایی نمی‌رسند.",
   "Week {n}": "هفتهٔ {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "در پایان ساعت کشوری با بیشترین امتیاز می‌برد. بعد همه از صفر شروع می‌کنند.",
   "Where to press": "کجا را بزنی",
   "Press the orange button. +{points} points for you, −{hit} for them.": "دکمهٔ نارنجی را بزن. تو ⁦+{points}⁩ امتیاز، حریف ⁦−{hit}⁩.",
-  "Wait one minute, then attack again.": "یک دقیقه صبر کن، بعد دوباره حمله کن.",
   "The country with the most points wins the hour.": "کشوری با بیشترین امتیاز ساعت را می‌برد.",
   "Start": "شروع",
   "Rules": "قوانین",
@@ -441,5 +439,9 @@
   "You are fast already.": "همین حالا هم سریعی.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "به یک سؤال جواب بده و {minutes} دقیقه هر {pause} ثانیه حمله کن. بعد دوباره جواب بده.",
   "Winners": "برنده‌ها",
-  "Games before that": "بازی‌های قبلی"
+  "Games before that": "بازی‌های قبلی",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "کشورت 4 حملهٔ این دقیقه را استفاده کرد. نوبت بعدی توست.",
+  "Attack again when the clock runs out.": "وقتی زمان تمام شد دوباره حمله کن.",
+  "Warm-up": "گرم کردن",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "فاصلهٔ {warm} حملهٔ اول روز فقط {quick} ثانیه است."
 }

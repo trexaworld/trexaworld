@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Λέω όχι πιο ευγενικά. Αυτή είναι όλη η διαφορά.",
   "That's a sensitive topic. Let's talk about onions.": "Είναι ευαίσθητο θέμα. Ας μιλήσουμε για κρεμμύδια.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Οι χώρες είναι σε πόλεμο. Διάλεξε τη δική σου, κάνε επίθεση σε άλλη, κέρδισε την ώρα. Μετά ζήτα βοήθεια από το Misanthropic και πάρε επίσημη άρνηση.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Η χώρα σου χρησιμοποίησε τις 3 επιθέσεις αυτού του λεπτού. Σειρά σου μετά.",
   "Limits": "Όρια",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Παίξε όσο θέλεις. Κάθε χώρα έχει {pace} επιθέσεις το λεπτό, οπότε τα bots δεν πάνε πουθενά.",
   "Week {n}": "Εβδομάδα {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "Κερδίζει η χώρα με τους περισσότερους πόντους στο τέλος της ώρας. Μετά όλοι ξεκινούν από το μηδέν.",
   "Where to press": "Πού να πατήσεις",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Πάτα το πορτοκαλί κουμπί. +{points} πόντοι για σένα, −{hit} γι' αυτούς.",
-  "Wait one minute, then attack again.": "Περίμενε ένα λεπτό και κάνε ξανά επίθεση.",
   "The country with the most points wins the hour.": "Η χώρα με τους περισσότερους πόντους κερδίζει την ώρα.",
   "Start": "Έναρξη",
   "Rules": "Κανόνες",
@@ -441,5 +439,9 @@
   "You are fast already.": "Είσαι ήδη γρήγορα.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Απάντησε σε μια ερώτηση και επιτέσου κάθε {pause} δευτερόλεπτα για {minutes} λεπτά. Μετά απάντησε ξανά.",
   "Winners": "Νικητές",
-  "Games before that": "Προηγούμενα παιχνίδια"
+  "Games before that": "Προηγούμενα παιχνίδια",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Η χώρα σου χρησιμοποίησε τις 4 επιθέσεις αυτού του λεπτού. Σειρά σου μετά.",
+  "Attack again when the clock runs out.": "Επιτέσου ξανά όταν τελειώσει ο χρόνος.",
+  "Warm-up": "Ζέσταμα",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Οι πρώτες {warm} επιθέσεις της ημέρας απέχουν μόνο {quick} δευτερόλεπτα."
 }

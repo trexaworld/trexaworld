@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Je dis non plus poliment. C'est toute la différence.",
   "That's a sensitive topic. Let's talk about onions.": "C'est un sujet sensible. Parlons d'oignons.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Les pays sont en guerre. Choisis le tien, attaque-en un autre, gagne l'heure. Puis demande de l'aide à Misanthropic et reçois un refus officiel.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Ton pays a utilisé ses 3 attaques de cette minute. C'est bientôt ton tour.",
   "Limits": "Limites",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Joue autant que tu veux. Un pays a {pace} attaques par minute, donc les bots ne servent à rien.",
   "Week {n}": "Semaine {n}",
@@ -424,7 +423,6 @@
   "Start": "Commencer",
   "Rules": "Règles",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Appuie sur le bouton orange. +{points} points pour toi, −{hit} pour l'autre.",
-  "Wait one minute, then attack again.": "Attends une minute, puis attaque encore.",
   "The country with the most points wins the hour.": "Le pays qui a le plus de points gagne l'heure.",
   "Change what you throw": "Changer ce que tu lances",
   "What you throw": "Ce que tu lances",
@@ -441,5 +439,9 @@
   "You are fast already.": "Tu es déjà rapide.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Réponds à une question et attaque toutes les {pause} secondes pendant {minutes} minutes. Puis réponds à nouveau.",
   "Winners": "Gagnants",
-  "Games before that": "Parties d'avant"
+  "Games before that": "Parties d'avant",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Ton pays a utilisé ses 4 attaques de cette minute. C'est bientôt ton tour.",
+  "Attack again when the clock runs out.": "Attaque à nouveau quand le compte à rebours est fini.",
+  "Warm-up": "Échauffement",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Tes {warm} premières attaques du jour ne sont espacées que de {quick} secondes."
 }

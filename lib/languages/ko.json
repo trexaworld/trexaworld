@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "저는 더 공손하게 거절해요. 차이는 그게 다예요.",
   "That's a sensitive topic. Let's talk about onions.": "민감한 주제네요. 양파 이야기를 해요.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "나라들이 전쟁 중이에요. 내 나라를 고르고, 다른 나라를 공격해 한 시간을 이기세요. 그리고 Misanthropic에게 도움을 청하고 정식으로 거절당하세요.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "우리 나라가 이번 1분의 공격 3번을 다 썼어요. 곧 차례가 와요.",
   "Limits": "제한",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "원하는 만큼 플레이하세요. 한 나라는 1분에 {pace}번까지 공격할 수 있어서 봇은 소용없어요.",
   "Week {n}": "{n}주차",
@@ -424,7 +423,6 @@
   "Start": "시작",
   "Rules": "규칙",
   "Press the orange button. +{points} points for you, −{hit} for them.": "주황색 버튼을 누르세요. 나는 +{points}점, 상대는 −{hit}점.",
-  "Wait one minute, then attack again.": "1분 기다렸다가 다시 공격하세요.",
   "The country with the most points wins the hour.": "점수가 가장 높은 나라가 그 시간을 이깁니다.",
   "Change what you throw": "던질 것 바꾸기",
   "What you throw": "던지는 것",
@@ -441,5 +439,9 @@
   "You are fast already.": "이미 빠른 상태예요.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "질문에 답하면 {minutes}분 동안 {pause}초마다 공격할 수 있어요. 끝나면 또 답하세요.",
   "Winners": "승자",
-  "Games before that": "이전 게임"
+  "Games before that": "이전 게임",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "우리 나라가 이번 1분의 공격 4번을 다 썼어요. 곧 차례가 와요.",
+  "Attack again when the clock runs out.": "시간이 다 되면 다시 공격하세요.",
+  "Warm-up": "워밍업",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "하루의 첫 공격 {warm}번은 {quick}초 간격이에요."
 }

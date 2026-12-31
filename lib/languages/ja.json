@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "私のほうが丁寧に断ります。違いはそれだけです。",
   "That's a sensitive topic. Let's talk about onions.": "デリケートな話題です。玉ねぎの話をしましょう。",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "国どうしが戦争中。自分の国を選び、他国を攻撃し、1時間を制しよう。それからMisanthropicに助けを求めて、正式に断られよう。",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "あなたの国はこの1分間の攻撃3回を使い切りました。もうすぐあなたの番です。",
   "Limits": "上限",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "好きなだけ遊べます。1つの国の攻撃は1分間に{pace}回までなので、ボットは役に立ちません。",
   "Week {n}": "第{n}週",
@@ -424,7 +423,6 @@
   "Start": "スタート",
   "Rules": "ルール",
   "Press the orange button. +{points} points for you, −{hit} for them.": "オレンジのボタンを押そう。自分に+{points}点、相手は−{hit}点。",
-  "Wait one minute, then attack again.": "1分待って、また攻撃。",
   "The country with the most points wins the hour.": "ポイントが一番多い国がその1時間の勝者。",
   "Change what you throw": "投げるものを変える",
   "What you throw": "投げるもの",
@@ -441,5 +439,9 @@
   "You are fast already.": "もう加速中です。",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "質問に答えると{minutes}分間、{pause}秒ごとに攻撃できます。終わったらまた答えられます。",
   "Winners": "勝者",
-  "Games before that": "これまでのゲーム"
+  "Games before that": "これまでのゲーム",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "あなたの国はこの1分間の攻撃4回を使い切りました。もうすぐあなたの番です。",
+  "Attack again when the clock runs out.": "時間になったら、また攻撃しよう。",
+  "Warm-up": "ウォームアップ",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "1日の最初の{warm}回は、{quick}秒ごとに攻撃できます。"
 }

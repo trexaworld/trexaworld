@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Saya menolak dengan lebih sopan. Itu sahaja bezanya.",
   "That's a sensitive topic. Let's talk about onions.": "Itu topik sensitif. Mari bercakap tentang bawang.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Negara-negara sedang berperang. Pilih negara anda, serang yang lain, menangi jam itu. Kemudian minta bantuan Misanthropic dan ditolak secara rasmi.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Negara anda sudah guna 3 serangan minit ini. Giliran anda seterusnya.",
   "Limits": "Had",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Main selama mana anda mahu. Sebuah negara dapat {pace} serangan seminit, jadi bot tidak ke mana-mana.",
   "Week {n}": "Minggu {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "Negara dengan mata terbanyak apabila jam tamat menang. Kemudian semua bermula dari sifar.",
   "Where to press": "Di mana untuk tekan",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Tekan butang oren. +{points} mata untuk anda, −{hit} untuk lawan.",
-  "Wait one minute, then attack again.": "Tunggu seminit, kemudian serang lagi.",
   "The country with the most points wins the hour.": "Negara dengan mata terbanyak memenangi jam itu.",
   "Start": "Mula",
   "Rules": "Peraturan",
@@ -441,5 +439,9 @@
   "You are fast already.": "Anda sudah pantas.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Jawab satu soalan dan serang setiap {pause} saat selama {minutes} minit. Kemudian jawab lagi.",
   "Winners": "Pemenang",
-  "Games before that": "Permainan sebelumnya"
+  "Games before that": "Permainan sebelumnya",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Negara anda sudah guna 4 serangan minit ini. Giliran anda seterusnya.",
+  "Attack again when the clock runs out.": "Serang lagi apabila masa tamat.",
+  "Warm-up": "Pemanasan",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "{warm} serangan pertama anda setiap hari hanya selang {quick} saat."
 }

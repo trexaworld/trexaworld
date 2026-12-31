@@ -576,7 +576,7 @@ export default function HomePage() {
           // Their very first: what to do next, before ranks, missions and posts.
           window.setTimeout(
             () =>
-              toast(t("Wait one minute, then attack again."), {
+              toast(t("Attack again when the clock runs out."), {
                 icon: <Flag country={home} />,
                 description: t("The country with the most points wins the hour."),
                 duration: 9_000,
@@ -1004,6 +1004,7 @@ export default function HomePage() {
           open={activeTab === "about"}
           instant={isTabSwap}
           onClose={backToMap}
+          onHolderClick={openHolder}
         />
       ) : null}
 

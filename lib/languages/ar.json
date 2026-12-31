@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "أنا أقول لا بأدب أكبر. هذا هو الفرق كله.",
   "That's a sensitive topic. Let's talk about onions.": "هذا موضوع حساس. لنتحدث عن البصل.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "الدول في حرب. اختر دولتك، هاجم أخرى، اربح الساعة. ثم اطلب المساعدة من Misanthropic واحصل على رفض رسمي.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "استخدمت دولتك هجماتها الثلاث لهذه الدقيقة. دورك التالي.",
   "Limits": "الحدود",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "العب قدر ما تشاء. لكل دولة {pace} هجمات في الدقيقة، فلا مكان للروبوتات.",
   "Week {n}": "الأسبوع {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "تفوز الدولة صاحبة أكثر النقاط عند انتهاء الساعة. ثم يبدأ الجميع من الصفر.",
   "Where to press": "أين تضغط",
   "Press the orange button. +{points} points for you, −{hit} for them.": "اضغط الزر البرتقالي. ⁦+{points}⁩ لك، ⁦−{hit}⁩ للخصم.",
-  "Wait one minute, then attack again.": "انتظر دقيقة، ثم هاجم مجددًا.",
   "The country with the most points wins the hour.": "الدولة صاحبة أكثر النقاط تفوز بالساعة.",
   "Start": "ابدأ",
   "Rules": "القواعد",
@@ -441,5 +439,9 @@
   "You are fast already.": "أنت سريع بالفعل.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "أجب عن سؤال وهاجم كل {pause} ثانية لمدة {minutes} دقائق. ثم أجب من جديد.",
   "Winners": "الفائزون",
-  "Games before that": "الألعاب السابقة"
+  "Games before that": "الألعاب السابقة",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "استخدمت دولتك هجماتها الأربع لهذه الدقيقة. دورك التالي.",
+  "Attack again when the clock runs out.": "هاجم من جديد عندما ينتهي الوقت.",
+  "Warm-up": "الإحماء",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "لا يفصل بين أول {warm} هجمات في اليوم سوى {quick} ثانية."
 }

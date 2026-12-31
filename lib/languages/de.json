@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Ich sage höflicher nein. Das ist der ganze Unterschied.",
   "That's a sensitive topic. Let's talk about onions.": "Das ist ein heikles Thema. Reden wir über Zwiebeln.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Länder sind im Krieg. Wähle deins, greif ein anderes an, gewinne die Stunde. Dann bitte Misanthropic um Hilfe und werde offiziell abgelehnt.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Dein Land hat seine 3 Angriffe dieser Minute verbraucht. Gleich bist du dran.",
   "Limits": "Grenzen",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Spiel, so lange du willst. Ein Land hat {pace} Angriffe pro Minute, also bringen Bots nichts.",
   "Week {n}": "Woche {n}",
@@ -424,7 +423,6 @@
   "Start": "Los",
   "Rules": "Regeln",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Drück den orangen Knopf. +{points} Punkte für dich, −{hit} für den Gegner.",
-  "Wait one minute, then attack again.": "Warte eine Minute, dann greif wieder an.",
   "The country with the most points wins the hour.": "Das Land mit den meisten Punkten gewinnt die Stunde.",
   "Change what you throw": "Ändern, was du wirfst",
   "What you throw": "Was du wirfst",
@@ -441,5 +439,9 @@
   "You are fast already.": "Du bist schon schnell.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Beantworte eine Frage und greif {minutes} Minuten lang alle {pause} Sekunden an. Danach antworte wieder.",
   "Winners": "Sieger",
-  "Games before that": "Spiele davor"
+  "Games before that": "Spiele davor",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Dein Land hat seine 4 Angriffe dieser Minute verbraucht. Gleich bist du dran.",
+  "Attack again when the clock runs out.": "Greif wieder an, sobald die Uhr abgelaufen ist.",
+  "Warm-up": "Aufwärmen",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Zwischen deinen ersten {warm} Angriffen am Tag liegen nur {quick} Sekunden."
 }

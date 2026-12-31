@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Eu digo não com mais educação. Essa é toda a diferença.",
   "That's a sensitive topic. Let's talk about onions.": "É um assunto delicado. Vamos falar de cebolas.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Os países estão em guerra. Escolha o seu, ataque outro e vença a hora. Depois peça ajuda ao Misanthropic e seja oficialmente recusado.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Seu país já usou os 3 ataques deste minuto. Logo é a sua vez.",
   "Limits": "Limites",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Jogue o quanto quiser. Cada país tem {pace} ataques por minuto, então bots não adiantam nada.",
   "Week {n}": "Semana {n}",
@@ -424,7 +423,6 @@
   "Start": "Começar",
   "Rules": "Regras",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Aperte o botão laranja. +{points} pontos para você, −{hit} para o rival.",
-  "Wait one minute, then attack again.": "Espere um minuto e ataque de novo.",
   "The country with the most points wins the hour.": "O país com mais pontos vence a hora.",
   "Change what you throw": "Mude o que você lança",
   "What you throw": "O que você lança",
@@ -441,5 +439,9 @@
   "You are fast already.": "Você já está rápido.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Responda a uma pergunta e ataque a cada {pause} segundos por {minutes} minutos. Depois responda de novo.",
   "Winners": "Vencedores",
-  "Games before that": "Partidas anteriores"
+  "Games before that": "Partidas anteriores",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Seu país já usou os 4 ataques deste minuto. Logo é a sua vez.",
+  "Attack again when the clock runs out.": "Ataque de novo quando o tempo acabar.",
+  "Warm-up": "Aquecimento",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Seus primeiros {warm} ataques do dia têm só {quick} segundos de intervalo."
 }

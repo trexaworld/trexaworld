@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Tôi nói không lịch sự hơn. Khác nhau chỉ có vậy.",
   "That's a sensitive topic. Let's talk about onions.": "Chủ đề nhạy cảm đấy. Nói về hành đi.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Các nước đang chiến tranh. Chọn nước của bạn, tấn công nước khác, thắng giờ này. Rồi nhờ Misanthropic giúp và bị từ chối chính thức.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Nước bạn đã dùng 3 đòn của phút này. Lượt sau là của bạn.",
   "Limits": "Giới hạn",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Chơi bao lâu tùy thích. Mỗi nước có {pace} đòn một phút, nên bot chẳng đi đến đâu.",
   "Week {n}": "Tuần {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "Nước nhiều điểm nhất khi hết giờ sẽ thắng. Sau đó tất cả bắt đầu lại từ 0.",
   "Where to press": "Nhấn ở đâu",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Nhấn nút màu cam. Bạn +{points} điểm, đối thủ −{hit}.",
-  "Wait one minute, then attack again.": "Chờ một phút, rồi tấn công tiếp.",
   "The country with the most points wins the hour.": "Nước nhiều điểm nhất thắng giờ đó.",
   "Start": "Bắt đầu",
   "Rules": "Luật chơi",
@@ -441,5 +439,9 @@
   "You are fast already.": "Bạn đang nhanh rồi.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Trả lời một câu hỏi và tấn công mỗi {pause} giây trong {minutes} phút. Rồi lại trả lời tiếp.",
   "Winners": "Thắng",
-  "Games before that": "Các ván trước"
+  "Games before that": "Các ván trước",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Nước bạn đã dùng 4 đòn của phút này. Lượt sau là của bạn.",
+  "Attack again when the clock runs out.": "Hết giờ thì tấn công tiếp.",
+  "Warm-up": "Khởi động",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "{warm} đòn đầu tiên trong ngày chỉ cách nhau {quick} giây."
 }

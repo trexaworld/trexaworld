@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Я отказываю вежливее. Вот и вся разница.",
   "That's a sensitive topic. Let's talk about onions.": "Это деликатная тема. Поговорим о луке.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Страны воюют. Выбери свою, атакуй другую, выиграй час. А потом попроси помощи у Misanthropic и получи официальный отказ.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Твоя страна уже провела 3 атаки за эту минуту. Скоро твоя очередь.",
   "Limits": "Лимиты",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Играй сколько хочешь. У страны {pace} атаки в минуту, так что боты не помогут.",
   "Week {n}": "Неделя {n}",
@@ -424,7 +423,6 @@
   "Start": "Начать",
   "Rules": "Правила",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Нажми оранжевую кнопку. +{points} очка тебе, −{hit} сопернику.",
-  "Wait one minute, then attack again.": "Подожди минуту и атакуй снова.",
   "The country with the most points wins the hour.": "Страна с наибольшим числом очков выигрывает час.",
   "Change what you throw": "Сменить то, что бросаешь",
   "What you throw": "Что ты бросаешь",
@@ -441,5 +439,9 @@
   "You are fast already.": "Ты и так быстрее всех.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Ответь на вопрос и атакуй каждые {pause} секунд в течение {minutes} минут. Потом отвечай снова.",
   "Winners": "Победы",
-  "Games before that": "Прошлые игры"
+  "Games before that": "Прошлые игры",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Твоя страна уже провела 4 атаки за эту минуту. Скоро твоя очередь.",
+  "Attack again when the clock runs out.": "Атакуй снова, когда время выйдет.",
+  "Warm-up": "Разминка",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Между первыми {warm} атаками за день всего {quick} секунд."
 }

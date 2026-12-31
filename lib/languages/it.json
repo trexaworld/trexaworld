@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Io dico di no con più educazione. È tutta qui la differenza.",
   "That's a sensitive topic. Let's talk about onions.": "È un tema delicato. Parliamo di cipolle.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "I paesi sono in guerra. Scegli il tuo, attaccane un altro, vinci l'ora. Poi chiedi aiuto a Misanthropic e fatti rifiutare ufficialmente.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Il tuo paese ha usato i suoi 3 attacchi di questo minuto. Poi tocca a te.",
   "Limits": "Limiti",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Gioca quanto vuoi. Un paese ha {pace} attacchi al minuto, quindi i bot non vanno lontano.",
   "Week {n}": "Settimana {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "Allo scadere dell'ora vince il paese con più punti. Poi tutti ripartono da zero.",
   "Where to press": "Dove premere",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Premi il pulsante arancione. +{points} punti per te, −{hit} per l'altro.",
-  "Wait one minute, then attack again.": "Aspetta un minuto, poi attacca di nuovo.",
   "The country with the most points wins the hour.": "Il paese con più punti vince l'ora.",
   "Start": "Inizia",
   "Rules": "Regole",
@@ -441,5 +439,9 @@
   "You are fast already.": "Sei già veloce.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Rispondi a una domanda e attacca ogni {pause} secondi per {minutes} minuti. Poi rispondi di nuovo.",
   "Winners": "Vincitori",
-  "Games before that": "Partite precedenti"
+  "Games before that": "Partite precedenti",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Il tuo paese ha usato i suoi 4 attacchi di questo minuto. Poi tocca a te.",
+  "Attack again when the clock runs out.": "Attacca di nuovo quando scade il tempo.",
+  "Warm-up": "Riscaldamento",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "I tuoi primi {warm} attacchi del giorno sono a soli {quick} secondi l'uno dall'altro."
 }

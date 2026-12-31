@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Spun nu mai politicos. Asta e toată diferența.",
   "That's a sensitive topic. Let's talk about onions.": "E un subiect sensibil. Hai să vorbim despre ceapă.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Țările sunt în război. Alege-o pe a ta, atacă alta, câștigă ora. Apoi cere-i ajutor lui Misanthropic și fii refuzat oficial.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Țara ta și-a folosit cele 3 atacuri din minutul ăsta. Urmezi tu.",
   "Limits": "Limite",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Joacă oricât vrei. O țară are {pace} atacuri pe minut, așa că boții n-ajung nicăieri.",
   "Week {n}": "Săptămâna {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "Câștigă țara cu cele mai multe puncte la finalul orei. Apoi toți încep de la zero.",
   "Where to press": "Unde apeși",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Apasă butonul portocaliu. +{points} puncte pentru tine, −{hit} pentru ei.",
-  "Wait one minute, then attack again.": "Așteaptă un minut, apoi atacă iar.",
   "The country with the most points wins the hour.": "Țara cu cele mai multe puncte câștigă ora.",
   "Start": "Start",
   "Rules": "Reguli",
@@ -441,5 +439,9 @@
   "You are fast already.": "Ești deja rapid.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Răspunde la o întrebare și atacă la fiecare {pause} de secunde timp de {minutes} minute. Apoi răspunde din nou.",
   "Winners": "Câștigători",
-  "Games before that": "Jocurile dinainte"
+  "Games before that": "Jocurile dinainte",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Țara ta și-a folosit cele 4 atacuri din minutul ăsta. Urmezi tu.",
+  "Attack again when the clock runs out.": "Atacă din nou când expiră timpul.",
+  "Warm-up": "Încălzire",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Între primele {warm} atacuri ale zilei sunt doar {quick} secunde."
 }

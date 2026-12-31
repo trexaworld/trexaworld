@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Mən daha nəzakətlə yox deyirəm. Bütün fərq budur.",
   "That's a sensitive topic. Let's talk about onions.": "Həssas mövzudur. Gəl soğandan danışaq.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Ölkələr müharibədədir. Öz ölkəni seç, başqasına hücum et, saatı qazan. Sonra Misanthropic-dən kömək istə və rəsmən rədd edil.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Ölkən bu dəqiqənin 3 hücumunu işlətdi. Növbə səndədir.",
   "Limits": "Limitlər",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "İstədiyin qədər oyna. Bir ölkə dəqiqədə {pace} hücum edə bilər, botlar heç nə qazanmır.",
   "Week {n}": "Həftə {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "Saat bitəndə ən çox xalı olan ölkə qazanır. Sonra hamı sıfırdan başlayır.",
   "Where to press": "Hara basmalı",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Narıncı düyməyə bas. Sənə +{points} xal, rəqibə −{hit}.",
-  "Wait one minute, then attack again.": "Bir dəqiqə gözlə, sonra yenə hücum et.",
   "The country with the most points wins the hour.": "Ən çox xalı olan ölkə saatı qazanır.",
   "Start": "Başla",
   "Rules": "Qaydalar",
@@ -441,5 +439,9 @@
   "You are fast already.": "Onsuz da sürətlisən.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Bir suala cavab ver, {minutes} dəqiqə ərzində {pause} saniyədən bir hücum et. Sonra yenə cavab ver.",
   "Winners": "Qaliblər",
-  "Games before that": "Əvvəlki oyunlar"
+  "Games before that": "Əvvəlki oyunlar",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Ölkən bu dəqiqənin 4 hücumunu işlətdi. Növbə səndədir.",
+  "Attack again when the clock runs out.": "Vaxt bitəndə yenə hücum et.",
+  "Warm-up": "Isınma",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Günün ilk {warm} hücumunun arası cəmi {quick} saniyədir."
 }

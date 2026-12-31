@@ -8,7 +8,6 @@ import {
   type ComplaintReasonId,
   type ResolvedComplaint,
 } from "@/lib/complaints";
-import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
 import { countLocalVisitors, ONLINE_SECONDS } from "@/lib/presenceStore";
 import {
   getRound,
@@ -800,11 +799,9 @@ export async function shortenWait(voterKey: string, seconds: number): Promise<st
 }
 
 export async function attackCountry(
-  input: Player & { targetCode: string; isHolder: boolean; boostPace: number | null },
+  input: Player & { targetCode: string; isHolder: boolean; waitSeconds: number },
 ): Promise<AttackResult> {
-  const { countryCode, originCode, targetCode, isHolder } = input;
-  const waitSeconds =
-    isHolder ? HOLDER_COOLDOWN_SECONDS : (input.boostPace ?? COOLDOWN_SECONDS);
+  const { countryCode, originCode, targetCode, isHolder, waitSeconds } = input;
   const name = maskName(input.name);
   const describe = (number: number, at: string): Attack => ({
     number,

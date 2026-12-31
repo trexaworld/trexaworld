@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Mas magalang akong tumanggi. Iyon lang ang pagkakaiba.",
   "That's a sensitive topic. Let's talk about onions.": "Sensitibong paksa iyan. Sibuyas na lang ang pag-usapan natin.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Naglalaban ang mga bansa. Piliin ang sa iyo, atakihin ang iba, panalunin ang oras. Tapos humingi ng tulong kay Misanthropic at opisyal na matanggihan.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Nagamit na ng bansa mo ang 3 atake nito ngayong minuto. Ikaw na ang susunod.",
   "Limits": "Mga limitasyon",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Maglaro hangga't gusto mo. {pace} atake kada minuto ang bawat bansa, kaya walang mararating ang mga bot.",
   "Week {n}": "Linggo {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "Panalo ang bansang may pinakamaraming puntos pagtapos ng oras. Tapos magsisimula ang lahat sa zero.",
   "Where to press": "Saan pipindot",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Pindutin ang orange na button. +{points} puntos sa iyo, −{hit} sa kalaban.",
-  "Wait one minute, then attack again.": "Maghintay ng isang minuto, tapos umatake ulit.",
   "The country with the most points wins the hour.": "Ang bansang may pinakamaraming puntos ang panalo sa oras.",
   "Start": "Simulan",
   "Rules": "Tuntunin",
@@ -441,5 +439,9 @@
   "You are fast already.": "Mabilis ka na.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Sumagot ng isang tanong at umatake bawat {pause} segundo sa loob ng {minutes} minuto. Tapos sumagot ulit.",
   "Winners": "Nanalo",
-  "Games before that": "Mga nakaraang laro"
+  "Games before that": "Mga nakaraang laro",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Nagamit na ng bansa mo ang 4 atake nito ngayong minuto. Ikaw na ang susunod.",
+  "Attack again when the clock runs out.": "Umatake ulit kapag naubos ang oras.",
+  "Warm-up": "Warm-up",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "{quick} segundo lang ang pagitan ng unang {warm} atake mo sa araw."
 }

@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Odmítám zdvořileji. To je celý rozdíl.",
   "That's a sensitive topic. Let's talk about onions.": "To je citlivé téma. Pojďme mluvit o cibuli.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Země jsou ve válce. Vyber si svou, zaútoč na jinou, vyhraj hodinu. Pak požádej Misanthropic o pomoc a buď oficiálně odmítnut.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Tvoje země už použila 3 útoky v této minutě. Další jsi ty.",
   "Limits": "Limity",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Hraj, jak dlouho chceš. Země má {pace} útoky za minutu, takže boti se nikam nedostanou.",
   "Week {n}": "{n}. týden",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "Vyhrává země s nejvíc body na konci hodiny. Pak všichni začínají od nuly.",
   "Where to press": "Kam mačkat",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Stiskni oranžové tlačítko. +{points} body tobě, −{hit} soupeři.",
-  "Wait one minute, then attack again.": "Počkej minutu a zaútoč znovu.",
   "The country with the most points wins the hour.": "Země s nejvíc body vyhrává hodinu.",
   "Start": "Začít",
   "Rules": "Pravidla",
@@ -441,5 +439,9 @@
   "You are fast already.": "Už útočíš rychleji.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Odpověz na otázku a útoč každých {pause} sekund po dobu {minutes} minut. Pak odpověz znovu.",
   "Winners": "Vítězové",
-  "Games before that": "Předchozí hry"
+  "Games before that": "Předchozí hry",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Tvoje země už použila 4 útoky v této minutě. Další jsi ty.",
+  "Attack again when the clock runs out.": "Až čas vyprší, zaútoč znovu.",
+  "Warm-up": "Rozcvička",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Mezi prvními {warm} útoky dne je jen {quick} sekund."
 }

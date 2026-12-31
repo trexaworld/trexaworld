@@ -10,7 +10,7 @@ import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
 
 const RULES = [
   { icon: Crosshair, text: "Press the orange button. +{points} points for you, −{hit} for them." },
-  { icon: Timer, text: "Wait one minute, then attack again." },
+  { icon: Timer, text: "Attack again when the clock runs out." },
   { icon: Crown, text: "The country with the most points wins the hour." },
 ] as const;
 

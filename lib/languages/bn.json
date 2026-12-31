@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "আমি আরও ভদ্রভাবে না বলি। পার্থক্য এটুকুই।",
   "That's a sensitive topic. Let's talk about onions.": "বিষয়টি সংবেদনশীল। পেঁয়াজ নিয়ে কথা বলি।",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "দেশে দেশে যুদ্ধ। নিজেরটি বেছে নিন, অন্যকে আক্রমণ করুন, ঘণ্টা জিতুন। তারপর Misanthropic-এর কাছে সাহায্য চেয়ে আনুষ্ঠানিক প্রত্যাখ্যান পান।",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "আপনার দেশ এই মিনিটের ৩টি আক্রমণ শেষ করেছে। পরের পালা আপনার।",
   "Limits": "সীমা",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "যতক্ষণ খুশি খেলো। এক দেশ মিনিটে {pace}টি আক্রমণ পায়, তাই বট কোথাও পৌঁছায় না।",
   "Week {n}": "সপ্তাহ {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "ঘণ্টা শেষে সবচেয়ে বেশি পয়েন্টের দেশ জেতে। তারপর সবাই শূন্য থেকে শুরু করে।",
   "Where to press": "কোথায় চাপবেন",
   "Press the orange button. +{points} points for you, −{hit} for them.": "কমলা বোতাম চাপুন। আপনার +{points} পয়েন্ট, প্রতিপক্ষের −{hit}।",
-  "Wait one minute, then attack again.": "এক মিনিট অপেক্ষা করে আবার আক্রমণ করুন।",
   "The country with the most points wins the hour.": "সবচেয়ে বেশি পয়েন্টের দেশ ঘণ্টা জেতে।",
   "Start": "শুরু",
   "Rules": "নিয়ম",
@@ -441,5 +439,9 @@
   "You are fast already.": "তুমি আগে থেকেই দ্রুত।",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "একটি প্রশ্নের উত্তর দাও, {minutes} মিনিট ধরে প্রতি {pause} সেকেন্ডে আক্রমণ করো। তারপর আবার উত্তর দাও।",
   "Winners": "বিজয়ী",
-  "Games before that": "আগের খেলা"
+  "Games before that": "আগের খেলা",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "আপনার দেশ এই মিনিটের ৪টি আক্রমণ শেষ করেছে। পরের পালা আপনার।",
+  "Attack again when the clock runs out.": "সময় শেষ হলে আবার আক্রমণ করো।",
+  "Warm-up": "ওয়ার্ম-আপ",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "দিনের প্রথম {warm}টি আক্রমণের মাঝে মাত্র {quick} সেকেন্ড।"
 }

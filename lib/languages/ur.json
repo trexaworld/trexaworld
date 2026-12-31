@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "میں زیادہ ادب سے انکار کرتا ہوں۔ بس یہی فرق ہے۔",
   "That's a sensitive topic. Let's talk about onions.": "یہ حساس موضوع ہے۔ پیاز کی بات کرتے ہیں۔",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "ملکوں میں جنگ ہے۔ اپنا چنیں، دوسرے پر حملہ کریں، گھنٹہ جیتیں۔ پھر Misanthropic سے مدد مانگیں اور باقاعدہ انکار پائیں۔",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "آپ کے ملک نے اس منٹ کے 3 حملے کر لیے۔ اگلی باری آپ کی ہے۔",
   "Limits": "حدیں",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "جتنا چاہیں کھیلیں۔ ایک ملک کو منٹ میں {pace} حملے ملتے ہیں، اس لیے بوٹ کہیں نہیں پہنچتے۔",
   "Week {n}": "ہفتہ {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "گھنٹہ ختم ہونے پر سب سے زیادہ پوائنٹس والا ملک جیتتا ہے۔ پھر سب صفر سے شروع کرتے ہیں۔",
   "Where to press": "کہاں دبائیں",
   "Press the orange button. +{points} points for you, −{hit} for them.": "نارنجی بٹن دبائیں۔ آپ کو ⁦+{points}⁩ پوائنٹس، حریف کو ⁦−{hit}⁩۔",
-  "Wait one minute, then attack again.": "ایک منٹ رکیں، پھر حملہ کریں۔",
   "The country with the most points wins the hour.": "سب سے زیادہ پوائنٹس والا ملک گھنٹہ جیتتا ہے۔",
   "Start": "شروع کریں",
   "Rules": "اصول",
@@ -441,5 +439,9 @@
   "You are fast already.": "آپ پہلے ہی تیز ہیں۔",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "ایک سوال کا جواب دیں اور {minutes} منٹ تک ہر {pause} سیکنڈ حملہ کریں۔ پھر دوبارہ جواب دیں۔",
   "Winners": "فاتحین",
-  "Games before that": "پچھلے کھیل"
+  "Games before that": "پچھلے کھیل",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "آپ کے ملک نے اس منٹ کے 4 حملے کر لیے۔ اگلی باری آپ کی ہے۔",
+  "Attack again when the clock runs out.": "وقت ختم ہوتے ہی دوبارہ حملہ کریں۔",
+  "Warm-up": "وارم اپ",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "دن کے پہلے {warm} حملوں کے درمیان صرف {quick} سیکنڈ ہوتے ہیں۔"
 }

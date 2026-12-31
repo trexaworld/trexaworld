@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import { useT } from "@/components/LanguageProvider";
-import { ArrowRight, ChevronDown, ChevronsUpDown, Crown } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, ChevronsUpDown, Crown, Zap } from "lucide-react";
 
 import { AmmoIcon } from "@/components/AmmoIcon";
 import { Flag } from "@/components/Flag";
@@ -20,6 +20,8 @@ import {
 import {
   ATTACK_POINTS,
   COUNTRY_ATTACKS_PER_MINUTE,
+  WARM_UP_ATTACKS,
+  WARM_UP_SECONDS,
   HIT_POINTS,
 } from "@/lib/war";
 import { cn } from "@/lib/utils";
@@ -116,6 +118,8 @@ const NUMBERS = {
   minutes: ANSWER_MINUTES,
   pause: ANSWER_PACE_SECONDS,
   pace: COUNTRY_ATTACKS_PER_MINUTE,
+  warm: WARM_UP_ATTACKS,
+  quick: WARM_UP_SECONDS,
   usd: HOLDER_MIN_USD,
   seconds: HOLDER_COOLDOWN_SECONDS,
 };
@@ -124,6 +128,10 @@ const NOTES = [
   {
     what: "What you throw",
     how: "Pick it above the attack button. They all hit the same, and everyone sees what you threw.",
+  },
+  {
+    what: "Warm-up",
+    how: "Your first {warm} attacks of the day are only {quick} seconds apart.",
   },
   {
     what: "Limits",
@@ -147,10 +155,12 @@ function AboutDrawerComponent({
   open,
   instant,
   onClose,
+  onHolderClick,
 }: {
   open: boolean;
   instant: boolean;
   onClose: () => void;
+  onHolderClick: () => void;
 }) {
   const t = useT();
   return (
@@ -218,6 +228,17 @@ function AboutDrawerComponent({
                 </p>
               ) : null}
               <p className="px-4 pb-3.5 text-[15px] leading-snug text-pretty text-sub">{t(how, NUMBERS)}</p>
+              {what === "Holders" ? (
+                <button
+                  type="button"
+                  onClick={onHolderClick}
+                  className="press mx-4 mb-4 flex min-h-[48px] w-[calc(100%-2rem)] items-center gap-2.5 rounded-[14px] bg-fill-strong px-3.5 py-2 text-start text-[16px] font-semibold text-ink"
+                >
+                  <Zap className="h-5 w-5 shrink-0 text-gold-text" strokeWidth={2.2} />
+                  <span className="min-w-0 flex-1">{t("Attack every {seconds} seconds", NUMBERS)}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-sub rtl:rotate-180" strokeWidth={2.6} />
+                </button>
+              ) : null}
             </details>
           ))}
         </div>

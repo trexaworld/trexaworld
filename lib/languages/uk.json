@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Я відмовляю ввічливіше. Оце й уся різниця.",
   "That's a sensitive topic. Let's talk about onions.": "Це делікатна тема. Поговорімо про цибулю.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Країни воюють. Обери свою, атакуй іншу, виграй годину. Потім попроси Misanthropic про допомогу й отримай офіційну відмову.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Твоя країна використала 3 атаки цієї хвилини. Ти наступний.",
   "Limits": "Обмеження",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Грай скільки хочеш. Країна має {pace} атаки на хвилину, тож боти нічого не доб'ються.",
   "Week {n}": "Тиждень {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "Перемагає країна з найбільшою кількістю очок наприкінці години. Потім усі починають з нуля.",
   "Where to press": "Куди натискати",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Натисни помаранчеву кнопку. +{points} очки тобі, −{hit} суперникові.",
-  "Wait one minute, then attack again.": "Зачекай хвилину й атакуй знову.",
   "The country with the most points wins the hour.": "Країна з найбільшою кількістю очок виграє годину.",
   "Start": "Почати",
   "Rules": "Правила",
@@ -441,5 +439,9 @@
   "You are fast already.": "Ти вже швидко атакуєш.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Дай відповідь на питання й атакуй кожні {pause} секунд протягом {minutes} хвилин. Потім відповідай знову.",
   "Winners": "Перемоги",
-  "Games before that": "Попередні ігри"
+  "Games before that": "Попередні ігри",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Твоя країна використала 4 атаки цієї хвилини. Ти наступний.",
+  "Attack again when the clock runs out.": "Атакуй знову, коли час вийде.",
+  "Warm-up": "Розминка",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Між першими {warm} атаками за день лише {quick} секунд."
 }

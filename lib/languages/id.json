@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Aku menolak dengan lebih sopan. Cuma itu bedanya.",
   "That's a sensitive topic. Let's talk about onions.": "Itu topik sensitif. Mari bahas bawang.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Negara-negara berperang. Pilih negaramu, serang yang lain, menangkan jamnya. Lalu minta bantuan Misanthropic dan ditolak secara resmi.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Negaramu sudah memakai 3 serangannya menit ini. Giliranmu berikutnya.",
   "Limits": "Batas",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Main selama yang kamu mau. Satu negara dapat {pace} serangan per menit, jadi bot percuma saja.",
   "Week {n}": "Minggu {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "Negara dengan poin terbanyak saat jam berakhir menang. Lalu semua mulai dari nol.",
   "Where to press": "Di mana menekan",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Tekan tombol oranye. +{points} poin untukmu, −{hit} untuk lawan.",
-  "Wait one minute, then attack again.": "Tunggu satu menit, lalu serang lagi.",
   "The country with the most points wins the hour.": "Negara dengan poin terbanyak memenangkan jam ini.",
   "Start": "Mulai",
   "Rules": "Aturan",
@@ -441,5 +439,9 @@
   "You are fast already.": "Kamu sudah cepat.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Jawab satu pertanyaan dan serang setiap {pause} detik selama {minutes} menit. Lalu jawab lagi.",
   "Winners": "Pemenang",
-  "Games before that": "Permainan sebelumnya"
+  "Games before that": "Permainan sebelumnya",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Negaramu sudah memakai 4 serangannya menit ini. Giliranmu berikutnya.",
+  "Attack again when the clock runs out.": "Serang lagi saat waktunya habis.",
+  "Warm-up": "Pemanasan",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "{warm} serangan pertamamu hari itu hanya berjarak {quick} detik."
 }

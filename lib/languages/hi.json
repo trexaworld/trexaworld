@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "मैं ज़्यादा अदब से मना करता हूँ। बस यही फ़र्क है।",
   "That's a sensitive topic. Let's talk about onions.": "यह संवेदनशील विषय है। प्याज़ की बात करते हैं।",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "देशों में जंग है। अपना चुनें, दूसरे पर हमला करें, घंटा जीतें। फिर Misanthropic से मदद माँगें और बाकायदा इनकार पाएँ।",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "आपके देश ने इस मिनट के 3 हमले कर लिए। अगली बारी आपकी है।",
   "Limits": "सीमाएँ",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "जितना चाहो खेलो। एक देश को मिनट में {pace} हमले मिलते हैं, इसलिए बॉट कहीं नहीं पहुँचते।",
   "Week {n}": "हफ़्ता {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "घंटा खत्म होने पर सबसे ज़्यादा अंक वाला देश जीतता है। फिर सब शून्य से शुरू करते हैं।",
   "Where to press": "कहाँ दबाएँ",
   "Press the orange button. +{points} points for you, −{hit} for them.": "नारंगी बटन दबाएँ। आपको +{points} अंक, सामने वाले को −{hit}।",
-  "Wait one minute, then attack again.": "एक मिनट रुकें, फिर हमला करें।",
   "The country with the most points wins the hour.": "सबसे ज़्यादा अंक वाला देश घंटा जीतता है।",
   "Start": "शुरू करें",
   "Rules": "नियम",
@@ -441,5 +439,9 @@
   "You are fast already.": "तुम पहले से तेज़ हो।",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "एक सवाल का जवाब दो और {minutes} मिनट तक हर {pause} सेकंड हमला करो। फिर दोबारा जवाब दो।",
   "Winners": "विजेता",
-  "Games before that": "पिछले खेल"
+  "Games before that": "पिछले खेल",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "आपके देश ने इस मिनट के 4 हमले कर लिए। अगली बारी आपकी है।",
+  "Attack again when the clock runs out.": "समय खत्म होते ही फिर हमला करो।",
+  "Warm-up": "वार्म-अप",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "दिन के पहले {warm} हमलों के बीच सिर्फ़ {quick} सेकंड होते हैं।"
 }

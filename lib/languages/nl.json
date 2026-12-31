@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Ik zeg beleefder nee. Dat is het hele verschil.",
   "That's a sensitive topic. Let's talk about onions.": "Dat ligt gevoelig. Laten we het over uien hebben.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Landen zijn in oorlog. Kies het jouwe, val een ander aan, win het uur. Vraag daarna Misanthropic om hulp en word officieel geweigerd.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Je land heeft zijn 3 aanvallen van deze minuut gebruikt. Jij bent hierna.",
   "Limits": "Limieten",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "Speel zo lang je wilt. Een land krijgt {pace} aanvallen per minuut, dus bots komen nergens.",
   "Week {n}": "Week {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "Het land met de meeste punten aan het einde van het uur wint. Daarna begint iedereen bij nul.",
   "Where to press": "Waar je drukt",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Druk op de oranje knop. +{points} punten voor jou, −{hit} voor de ander.",
-  "Wait one minute, then attack again.": "Wacht een minuut en val dan weer aan.",
   "The country with the most points wins the hour.": "Het land met de meeste punten wint het uur.",
   "Start": "Start",
   "Rules": "Regels",
@@ -441,5 +439,9 @@
   "You are fast already.": "Je bent al snel.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Beantwoord een vraag en val {minutes} minuten lang elke {pause} seconden aan. Antwoord daarna opnieuw.",
   "Winners": "Winnaars",
-  "Games before that": "Eerdere spellen"
+  "Games before that": "Eerdere spellen",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Je land heeft zijn 4 aanvallen van deze minuut gebruikt. Jij bent hierna.",
+  "Attack again when the clock runs out.": "Val weer aan als de tijd om is.",
+  "Warm-up": "Opwarmen",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Tussen je eerste {warm} aanvallen van de dag zit maar {quick} seconden."
 }

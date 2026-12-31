@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "ผมปฏิเสธอย่างสุภาพกว่า ต่างกันแค่นั้น",
   "That's a sensitive topic. Let's talk about onions.": "เรื่องนี้ละเอียดอ่อน มาคุยเรื่องหัวหอมกัน",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "ประเทศต่างๆ กำลังทำสงคราม เลือกประเทศของคุณ โจมตีประเทศอื่น ชนะชั่วโมงนี้ แล้วขอความช่วยเหลือจาก Misanthropic เพื่อถูกปฏิเสธอย่างเป็นทางการ",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "ประเทศของคุณใช้ 3 การโจมตีของนาทีนี้แล้ว ตาต่อไปเป็นของคุณ",
   "Limits": "ขีดจำกัด",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "เล่นได้นานเท่าที่อยากเล่น แต่ละประเทศโจมตีได้ {pace} ครั้งต่อนาที บอตจึงไปไม่ถึงไหน",
   "Week {n}": "สัปดาห์ที่ {n}",
@@ -422,7 +421,6 @@
   "The country with the most points when the hour ends wins. Then everyone starts from zero.": "ประเทศที่คะแนนมากที่สุดเมื่อหมดชั่วโมงชนะ แล้วทุกคนเริ่มจากศูนย์",
   "Where to press": "กดตรงไหน",
   "Press the orange button. +{points} points for you, −{hit} for them.": "กดปุ่มสีส้ม คุณได้ +{points} คะแนน อีกฝ่าย −{hit}",
-  "Wait one minute, then attack again.": "รอหนึ่งนาที แล้วโจมตีอีก",
   "The country with the most points wins the hour.": "ประเทศที่คะแนนมากที่สุดชนะชั่วโมงนั้น",
   "Start": "เริ่ม",
   "Rules": "กติกา",
@@ -441,5 +439,9 @@
   "You are fast already.": "คุณเร็วอยู่แล้ว",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "ตอบคำถามหนึ่งข้อ แล้วโจมตีได้ทุก {pause} วินาทีนาน {minutes} นาที จากนั้นตอบใหม่ได้อีก",
   "Winners": "ผู้ชนะ",
-  "Games before that": "เกมก่อนหน้า"
+  "Games before that": "เกมก่อนหน้า",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "ประเทศของคุณใช้ 4 การโจมตีของนาทีนี้แล้ว ตาต่อไปเป็นของคุณ",
+  "Attack again when the clock runs out.": "หมดเวลาแล้วโจมตีอีกครั้ง",
+  "Warm-up": "วอร์มอัป",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "การโจมตี {warm} ครั้งแรกของวันห่างกันแค่ {quick} วินาที"
 }

@@ -378,7 +378,6 @@
   "I say no more politely. That's the whole difference.": "Ben daha kibar reddediyorum. Bütün fark bu.",
   "That's a sensitive topic. Let's talk about onions.": "Bu hassas bir konu. Soğanlardan konuşalım.",
   "Countries are at war. Pick yours, attack another, win the hour. Then ask Misanthropic for help and get officially refused.": "Ülkeler savaşta. Ülkeni seç, birine saldır, saati kazan. Sonra Misanthropic'ten yardım iste ve resmen reddedil.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Ülken bu dakikaki 3 saldırısını yaptı. Birazdan sıra sende.",
   "Limits": "Sınırlar",
   "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.": "İstediğin kadar oyna. Bir ülke dakikada {pace} saldırı yapabilir, bot işe yaramaz.",
   "Week {n}": "{n}. hafta",
@@ -424,7 +423,6 @@
   "Start": "Başla",
   "Rules": "Kurallar",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Turuncu düğmeye bas. Sana +{points} puan, karşı tarafa −{hit}.",
-  "Wait one minute, then attack again.": "Bir dakika bekle, sonra yine saldır.",
   "The country with the most points wins the hour.": "Saat bitince en çok puanı olan ülke kazanır.",
   "Change what you throw": "Attığın şeyi değiştir",
   "What you throw": "Neler atabilirsin",
@@ -441,5 +439,9 @@
   "You are fast already.": "Zaten hızlısın.",
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Bir soruyu cevapla, {minutes} dakika boyunca {pause} saniyede bir saldır. Sonra yine cevapla.",
   "Winners": "Kazananlar",
-  "Games before that": "Önceki oyunlar"
+  "Games before that": "Önceki oyunlar",
+  "Your country has used its 4 attacks this minute. Your turn is next.": "Ülken bu dakikaki 4 saldırısını yaptı. Birazdan sıra sende.",
+  "Attack again when the clock runs out.": "Süre bitince yine saldır.",
+  "Warm-up": "Isınma",
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Günün ilk {warm} saldırısının arası sadece {quick} saniye."
 }
