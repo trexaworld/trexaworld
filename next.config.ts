@@ -120,7 +120,7 @@ const nextConfig: NextConfig = {
       },
       // Long-lived browser and CDN cache for the globe data and the flags
       {
-        source: "/:file(globe.bin|flags.webp|flags/.*)",
+        source: "/:file(globe.bin|flags.webp|flags-soft.webp|flags/.*)",
         headers: [
           {
             key: "Cache-Control",

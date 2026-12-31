@@ -617,10 +617,14 @@ a {
   overflow: hidden;
   container-type: inline-size;
 }
-.banner .duel-flag {
-  font-size: 100cqw;
-  filter: blur(22px) saturate(1.25);
-  animation: none;
+/* The same flags, blurred beforehand and tiny: a live blur would be worked out
+   again for every frame the globe draws. The outer tenth is left outside, where
+   the neighbours on the sheet begin. */
+.soft-flag {
+  position: absolute;
+  inset: -12%;
+  background: url("/flags-soft.webp") no-repeat;
+  background-size: 1400% 1300%;
 }
 .banner .duel-shade {
   background: linear-gradient(to top, rgb(8 8 12 / 0.8), rgb(8 8 12 / 0.38));

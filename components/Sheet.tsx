@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { Flag } from "@/components/Flag";
+import { Flag, flagPosition } from "@/components/Flag";
 import { useT } from "@/components/LanguageProvider";
 import type { CountryDefinition } from "@/data/countries";
 
@@ -251,7 +251,7 @@ export function Sheet({
         <div className={cn("relative shrink-0 px-5 pt-2 pb-3 lg:pt-5", banner && "mb-3 pb-4 text-white")}>
           {banner ? (
             <div aria-hidden="true" className="banner">
-              <span className="duel-flag"><Flag country={banner} /></span>
+              <span className="soft-flag" style={{ backgroundPosition: flagPosition(banner) }} />
               <span className="duel-shade" />
             </div>
           ) : null}
