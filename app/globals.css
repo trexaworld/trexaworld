@@ -131,6 +131,8 @@ html.dark {
 .board:lang(vi) {
   font-family: -apple-system, "Roboto", sans-serif;
   font-size-adjust: 0.43;
+  /* How wide a letter is, for titles that must fit. */
+  --letter: 0.58;
   letter-spacing: -0.02em;
 }
 .board:lang(en) {

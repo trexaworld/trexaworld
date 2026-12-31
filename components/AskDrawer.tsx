@@ -116,14 +116,14 @@ function AskDrawerComponent({
               type="button"
               onClick={() => ask(question)}
               className={cn(
-                "press flex min-h-[64px] items-center gap-2.5 rounded-[16px] px-3.5 py-2.5 text-start",
+                "press flex min-h-[64px] items-center gap-2.5 rounded-[16px] px-3.5 py-2.5 text-start max-[359px]:gap-2 max-[359px]:px-2.5",
                 said?.question.id === question.id ? "bg-ink text-page" : "bg-cell text-ink",
               )}
             >
               <span className="text-[22px] leading-none" aria-hidden="true">
                 {question.emoji}
               </span>
-              <span className="min-w-0 text-[15px] leading-tight font-semibold [overflow-wrap:anywhere]">
+              <span className="min-w-0 text-[15px] leading-tight font-semibold [overflow-wrap:anywhere] max-[359px]:text-[13px]">
                 {t(question.ask)}
               </span>
             </button>

@@ -313,6 +313,17 @@ export function SheetBody({
   );
 }
 
+/** Where a line may end: these scripts wrap between any two letters. */
+const BREAKS = /[\s\p{Script=Thai}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/u;
+
+/** As big as titles get, or as big as the longest word fits on one line. */
+function titleSize(title: string): string {
+  const longest = Math.max(
+    ...title.split(BREAKS).map((word) => word.replace(/\p{M}/gu, "").length),
+  );
+  return `clamp(20px, calc(100cqw / (${Math.max(longest, 1)} * var(--letter, 0.5))), var(--title))`;
+}
+
 export function SheetTitle({
   title,
   isName = false,
@@ -324,9 +335,11 @@ export function SheetTitle({
   subtitle: ReactNode;
 }) {
   return (
-    <div className="min-w-0">
-      <h2 className={cn(
-          "board text-[46px] leading-[0.88] text-balance break-words text-ink lg:text-[38px]",
+    <div className="@container min-w-0 flex-1">
+      <h2
+        style={{ fontSize: titleSize(title) }}
+        className={cn(
+          "board [--title:46px] leading-[0.88] text-balance break-words text-ink lg:[--title:38px]",
           isName && "normal-case",
         )}
       >
