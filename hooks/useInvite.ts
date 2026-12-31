@@ -66,12 +66,14 @@ export function useBoostOver(boostPace: number | null, isHolder: boolean, onSpee
 }
 
 const SPEED_HINT_KEY = "ms_speed_hint_v1";
+/** Whoever keeps playing at the usual pace hears of it again, but not at every attack. */
+const SPEED_HINT_AGAIN_MS = 3_600_000;
 /** Right after the first hit has landed: most who leave do so in this wait. */
 const SPEED_HINT_MS = 4_000;
 /** Less than this left is not worth a message. */
 const WORTH_IT_MS = 8_000;
 
-/** Once per device, early in a first wait: how to make it shorter. */
+/** Once an hour at most, early in a wait: how to make it shorter. */
 export function useSpeedHint(nextAttackAt: string | null, canSpeedUp: boolean, onSpeedUp: () => void) {
   const t = useT();
   useEffect(() => {
@@ -80,8 +82,9 @@ export function useSpeedHint(nextAttackAt: string | null, canSpeedUp: boolean, o
       if (document.visibilityState !== "visible") return;
       if (Date.parse(nextAttackAt) - Date.now() < WORTH_IT_MS) return;
       try {
-        if (window.localStorage.getItem(SPEED_HINT_KEY)) return;
-        window.localStorage.setItem(SPEED_HINT_KEY, "1");
+        const shownAt = Number(window.localStorage.getItem(SPEED_HINT_KEY)) || 0;
+        if (Date.now() - shownAt < SPEED_HINT_AGAIN_MS) return;
+        window.localStorage.setItem(SPEED_HINT_KEY, String(Date.now()));
       } catch {
         return;
       }
