@@ -422,5 +422,9 @@
   "Happy new year!": "Feliz ano novo!",
   "The fireworks show where.": "Os fogos mostram onde.",
   "Just in {year}: {flags}": "Agora em {year}: {flags}",
-  "{n} country is already in {year}|{n} countries are already in {year}": "{n} país já está em {year}|{n} países já estão em {year}"
+  "{n} country is already in {year}|{n} countries are already in {year}": "{n} país já está em {year}|{n} países já estão em {year}",
+  "Players": "Jogadores",
+  "Most attacks in the last 24 hours": "Mais ataques em 24 horas",
+  "Nobody attacked today. Be the first.": "Ninguém atacou hoje. Comece você.",
+  "attack|attacks": "ataque|ataques"
 }

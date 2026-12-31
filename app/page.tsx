@@ -823,6 +823,7 @@ export default function HomePage() {
           open={activeTab === "leaderboard"}
           period={rankingPeriod}
           onPeriodChange={setRankingPeriod}
+          nickname={nickname}
           instant={isTabSwap}
           onClose={backToMap}
           entries={rankedCountries}

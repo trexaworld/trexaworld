@@ -6,6 +6,7 @@ import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { AttackList } from "@/components/AttackFeed";
 import type { ShownPlayer } from "@/components/PlayerSheet";
+import { PlayerRanking } from "@/components/PlayerRanking";
 import { CooldownText } from "@/components/CooldownText";
 import { Segments } from "@/components/Segments";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
@@ -29,6 +30,7 @@ import {
 
 const PERIODS = [
   { id: "hour", label: "Hour" },
+  { id: "players", label: "Players" },
   { id: "winners", label: "Winners" },
 ] as const;
 export type RankingPeriod = (typeof PERIODS)[number]["id"];
@@ -236,6 +238,7 @@ function LeaderboardDrawerComponent({
   instant,
   onClose,
   entries,
+  nickname,
   week,
   pastWeeks,
   attacks,
@@ -251,6 +254,7 @@ function LeaderboardDrawerComponent({
   instant: boolean;
   onClose: () => void;
   entries: readonly RankedCountryItem[];
+  nickname: string | null;
   /** Hours won since Monday, best first. */
   week: readonly WeekStanding[];
   /** Newest first. */
@@ -305,6 +309,8 @@ function LeaderboardDrawerComponent({
             subtitle={
               period === "winners" ? (
                 t("Most hours won takes the week")
+              ) : period === "players" ? (
+                t("Most attacks in the last 24 hours")
               ) : (
                 <>
                   {t("Ends in")}{" "}
@@ -377,6 +383,8 @@ function LeaderboardDrawerComponent({
           </button>
         ) : null}
           </>
+        ) : period === "players" ? (
+          <PlayerRanking nickname={nickname} onShowPlayer={onShowPlayer} />
         ) : week.length > 0 || pastWeeks.length > 0 ? (
           <>
             {week.length > 0 ? (

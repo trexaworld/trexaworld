@@ -422,5 +422,9 @@
   "Happy new year!": "新年快乐！",
   "The fireworks show where.": "烟花就在那里绽放。",
   "Just in {year}: {flags}": "刚进入{year}年：{flags}",
-  "{n} country is already in {year}|{n} countries are already in {year}": "{n}个国家已进入{year}年"
+  "{n} country is already in {year}|{n} countries are already in {year}": "{n}个国家已进入{year}年",
+  "Players": "玩家",
+  "Most attacks in the last 24 hours": "24小时内攻击最多",
+  "Nobody attacked today. Be the first.": "今天还没有人攻击。来打第一枪吧。",
+  "attack|attacks": "次"
 }

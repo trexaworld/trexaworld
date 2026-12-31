@@ -422,5 +422,9 @@
   "Happy new year!": "새해 복 많이 받으세요!",
   "The fireworks show where.": "불꽃놀이가 터지는 곳이에요.",
   "Just in {year}: {flags}": "{year}년을 맞은 나라: {flags}",
-  "{n} country is already in {year}|{n} countries are already in {year}": "{n}개국이 벌써 {year}년"
+  "{n} country is already in {year}|{n} countries are already in {year}": "{n}개국이 벌써 {year}년",
+  "Players": "플레이어",
+  "Most attacks in the last 24 hours": "최근 24시간 최다 공격",
+  "Nobody attacked today. Be the first.": "오늘은 아직 공격이 없어요. 먼저 시작하세요.",
+  "attack|attacks": "회"
 }

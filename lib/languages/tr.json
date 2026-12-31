@@ -422,5 +422,9 @@
   "Happy new year!": "Mutlu yıllar!",
   "The fireworks show where.": "Havai fişekler yerlerini gösteriyor.",
   "Just in {year}: {flags}": "{year} yılına girdi: {flags}",
-  "{n} country is already in {year}|{n} countries are already in {year}": "{n} ülke {year} yılına girdi bile"
+  "{n} country is already in {year}|{n} countries are already in {year}": "{n} ülke {year} yılına girdi bile",
+  "Players": "Oyuncular",
+  "Most attacks in the last 24 hours": "Son 24 saatte en çok saldıranlar",
+  "Nobody attacked today. Be the first.": "Bugün kimse saldırmadı. İlk sen ol.",
+  "attack|attacks": "saldırı"
 }

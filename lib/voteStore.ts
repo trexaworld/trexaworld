@@ -622,6 +622,64 @@ export async function getTopAttackers(
     .map(([name, attacks]) => ({ name: maskName(name), attacks }));
 }
 
+export interface TopPlayer extends TopAttacker {
+  countryCode: string;
+  originCode: string | null;
+}
+const TOP_PLAYERS = 25;
+/** The database hands out this many rows at a time. */
+const PAGE = 1_000;
+const PAGES = 4;
+
+/** Who attacked most in the last day. Null when nobody can tell. */
+export async function getTopPlayers(): Promise<TopPlayer[] | null> {
+  const since = new Date(Date.now() - DAY_MS).toISOString();
+  const supabase = getSupabaseAdmin();
+  let attacks: Array<{ name: string | null; countryCode: string; originCode: string | null; at: string }>;
+  if (supabase) {
+    attacks = [];
+    // One after the other: a quiet day needs only the first.
+    for (let page = 0; page < PAGES; page += 1) {
+      const { data, error } = await supabase
+        .from("war_attacks")
+        .select("author_name, country_code, origin_code, created_at")
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .range(page * PAGE, (page + 1) * PAGE - 1);
+      if (error) {
+        console.error("[world] Top players failed:", error.message);
+        return null;
+      }
+      attacks.push(
+        ...data.map((row) => ({
+          name: row.author_name as string | null,
+          countryCode: row.country_code as string,
+          originCode: row.origin_code as string | null,
+          at: new Date(row.created_at as string).toISOString(),
+        })),
+      );
+      if (data.length < PAGE) break;
+    }
+  } else {
+    attacks = (await getLocalState()).attacks
+      .filter(({ at }) => at >= since)
+      .map(({ name, countryCode, originCode, at }) => ({ name, countryCode, originCode, at }))
+      .sort((a, b) => b.at.localeCompare(a.at));
+  }
+  const players = new Map<string, TopPlayer>();
+  for (const { name, countryCode, originCode, at } of attacks) {
+    if (!name || isVoided({ countryCode, name, at })) continue;
+    const player = players.get(name);
+    if (player) player.attacks += 1;
+    // Newest first, so this is the country they fight for now.
+    else players.set(name, { name, countryCode, originCode, attacks: 1 });
+  }
+  return [...players.values()]
+    .sort((a, b) => b.attacks - a.attacks)
+    .slice(0, TOP_PLAYERS)
+    .map((player) => ({ ...player, name: maskName(player.name) }));
+}
+
 /** When the country may attack again, or null when it may right now. */
 export async function getCountryWait(countryCode: string): Promise<string | null> {
   const since = new Date(Date.now() - PACE_MS).toISOString();

@@ -422,5 +422,9 @@
   "Happy new year!": "С Новым годом!",
   "The fireworks show where.": "Салют показывает, где.",
   "Just in {year}: {flags}": "Уже в {year}: {flags}",
-  "{n} country is already in {year}|{n} countries are already in {year}": "{n} страна уже в {year}|{n} страны уже в {year}|{n} стран уже в {year}"
+  "{n} country is already in {year}|{n} countries are already in {year}": "{n} страна уже в {year}|{n} страны уже в {year}|{n} стран уже в {year}",
+  "Players": "Игроки",
+  "Most attacks in the last 24 hours": "Больше всех атак за 24 часа",
+  "Nobody attacked today. Be the first.": "Сегодня никто не атаковал. Начните первым.",
+  "attack|attacks": "атака|атаки|атак"
 }

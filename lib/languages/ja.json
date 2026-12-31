@@ -422,5 +422,9 @@
   "Happy new year!": "あけましておめでとう！",
   "The fireworks show where.": "花火が上がっている国です。",
   "Just in {year}: {flags}": "{year}年になった国：{flags}",
-  "{n} country is already in {year}|{n} countries are already in {year}": "{n}か国がもう{year}年"
+  "{n} country is already in {year}|{n} countries are already in {year}": "{n}か国がもう{year}年",
+  "Players": "プレイヤー",
+  "Most attacks in the last 24 hours": "24時間の攻撃数ランキング",
+  "Nobody attacked today. Be the first.": "今日はまだ誰も攻撃していません。一番乗りしよう。",
+  "attack|attacks": "回"
 }
