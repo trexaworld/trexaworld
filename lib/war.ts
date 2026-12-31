@@ -3,7 +3,7 @@ import type { Ammo } from "@/lib/ammo";
 /**
  * One hour of war for one country. The score only adds and subtracts totals, so
  * it comes out the same whatever order a crowd's attacks arrive in. `war_totals`
- * in supabase/schema.sql crowns winners with the same formula.
+ * in supabase/schema.sql crowns winners with the same formula, from zero up.
  */
 export interface WarTally {
   attacks: number;
@@ -36,8 +36,9 @@ export const PLAYER_ATTACKS_PER_ROUND = 15;
 /** Every country that attacked or was hit this hour. */
 export type WarTallies = Readonly<Record<string, WarTally>>;
 
+/** Below zero for whoever is hit more than they strike. Only points above it win. */
 export function warScore({ attacks, hits }: WarTally): number {
-  return Math.max(0, attacks * ATTACK_POINTS - hits * HIT_POINTS);
+  return attacks * ATTACK_POINTS - hits * HIT_POINTS;
 }
 
 /** Adds one attack to the totals, without touching the original. */

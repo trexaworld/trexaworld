@@ -149,13 +149,15 @@ function describeStanding(
 ): string {
   const score = ranked.find((entry) => entry.country.code === code)?.votes ?? 0;
   if (score === 0) return t("No points this hour");
-  const rival = ranked.findLast((entry) => entry.votes > score);
+  // Below zero, the next one up is a country that is not even playing.
+  const rival = ranked.findLast((entry) => entry.votes > Math.max(0, score));
   if (rival) {
     return t("{n} point behind {country}|{n} points behind {country}", {
       n: rival.votes - score,
       country: rival.country.name,
     });
   }
+  if (score < 0) return t("No points this hour");
   const runnerUp = ranked.find((entry) => entry.country.code !== code);
   const lead = score - (runnerUp?.votes ?? 0);
   return lead > 0

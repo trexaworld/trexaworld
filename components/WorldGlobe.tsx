@@ -209,7 +209,7 @@ function WorldGlobeComponent({
     const entries = Object.entries(countryVisuals);
     const placeOf = (code: string) => getCountryByCode(code)?.coordinates ?? null;
     const fires = entries
-      .filter(([, { hits, votes }]) => votes === 0 && hits >= FIRE_HITS)
+      .filter(([, { hits, votes }]) => votes <= 0 && hits >= FIRE_HITS)
       .sort(([, a], [, b]) => b.hits - a.hits)
       .slice(0, MAX_FIRES)
       .flatMap(([code, { hits }]) => {

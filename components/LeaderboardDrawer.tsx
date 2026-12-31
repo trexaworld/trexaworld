@@ -93,7 +93,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
           </span>
         </span>
         <span className="w-14 shrink-0 text-end text-ink">
-          <span className="board block text-[28px] leading-none">{formatCompactNumber(votes)}</span>
+          <span className={cn("board block text-[28px] leading-none", votes < 0 && "text-accent-text")}>{formatCompactNumber(votes)}</span>
           <span className="mt-0.5 block text-[13px] leading-none font-normal text-sub">
             {t("point|points", { n: votes })}
           </span>
@@ -455,7 +455,7 @@ function LeaderboardDrawerComponent({
               attacks={war[entry.country.code]?.attacks ?? 0}
               hits={war[entry.country.code]?.hits ?? 0}
               rank={entry.rank}
-              share={topScore > 0 ? entry.votes / topScore : 0}
+              share={topScore > 0 ? Math.max(0, entry.votes) / topScore : 0}
               onSelectCountry={onSelectCountry}
             />
           ))}

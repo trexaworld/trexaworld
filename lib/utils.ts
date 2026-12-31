@@ -15,7 +15,7 @@ export function cn(...inputs: ClassValue[]): string {
  */
 export function formatCompactNumber(num: number): string {
   if (!Number.isFinite(num)) return "0";
-  const sign = num < 0 ? "-" : "";
+  const sign = num < 0 ? "−" : "";
   const abs = Math.abs(num);
 
   const trimDecimal = (value: number, suffix: string) => {

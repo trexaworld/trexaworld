@@ -34,7 +34,7 @@ function TopCountriesComponent({
   onOpenWinners: () => void;
 }) {
   const t = useT();
-  const topScore = entries[0]?.votes || 1;
+  const topScore = Math.max(1, entries[0]?.votes ?? 1);
 
   const timer = <CooldownText endsAt={endsAt} urgentMs={LAST_CALL_MS} />;
 
@@ -79,7 +79,7 @@ function TopCountriesComponent({
                     )}
                   >
                     <span className="text-[22px] leading-none"><Flag country={country} /></span>
-                    <span className={cn("board text-[25px] leading-none", votes === 0 && "text-sub")}>
+                    <span className={cn("board text-[25px] leading-none", votes === 0 && "text-sub", votes < 0 && "text-accent-text")}>
                       {formatCompactNumber(votes)}
                     </span>
                   </span>
@@ -121,14 +121,14 @@ function TopCountriesComponent({
               <span
                 aria-hidden="true"
                 className="absolute inset-y-0.5 left-0 w-full origin-left rtl:origin-right rounded-[10px] bg-ink/8 transition-transform duration-500 ease-glide"
-                style={{ transform: `translate3d(${(votes / topScore - 1) * 100}%, 0, 0)` }}
+                style={{ transform: `translate3d(${(Math.max(0, votes) / topScore - 1) * 100}%, 0, 0)` }}
               />
               <span className={cn("board relative w-3 text-[20px]", rank === 1 ? "text-gold-text" : "text-sub")}>
                 {rank || "–"}
               </span>
               <span className="relative text-[20px]"><Flag country={country} /></span>
               <span className="relative min-w-0 flex-1 truncate py-1 font-semibold">{country.name}</span>
-              <span className="board relative text-[22px]">{formatCompactNumber(votes)}</span>
+              <span className={cn("board relative text-[22px]", votes < 0 && "text-accent-text")}>{formatCompactNumber(votes)}</span>
             </span>
           ))}
         </button>
