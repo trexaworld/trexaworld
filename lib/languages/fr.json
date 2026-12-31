@@ -42,9 +42,7 @@
   "{country} needs backup.": "{country} a besoin de renforts.",
   "One tap to attack, a new winner every hour.": "Un clic pour attaquer, un nouveau gagnant chaque heure.",
   "Pick your country": "Choisis ton pays",
-  "Press “You fight for”.": "Touche « Tu te bats pour ».",
   "Pick who to attack": "Choisis qui attaquer",
-  "Press the arrow on the Attack button, or any country on the globe.": "Touche la flèche du bouton d’attaque, ou un pays sur le globe.",
   "Press Attack": "Touche Attaquer",
   "+{points} points for you, −{hit} for them.": "+{points} points pour toi, −{hit} pour eux.",
   "Wait one minute": "Attends une minute",
@@ -57,7 +55,6 @@
   "Chat": "Chat",
   "Talk to everyone. Swearing gets starred out.": "Parle à tout le monde. Les gros mots deviennent des étoiles.",
   "Nickname": "Pseudo",
-  "One per internet connection. Change it under the Attack button.": "Un par connexion internet. Change-le sous le bouton d’attaque.",
   "About": "Infos",
   "How to play": "Comment jouer",
   "One attack a minute. That's it.": "Une attaque par minute. C’est tout.",
@@ -206,8 +203,6 @@
   "Period": "Période",
   "World peace, apparently": "La paix mondiale, apparemment",
   "The first attack takes first place.": "La première attaque prend la tête.",
-  "Tied for first with {n} point|Tied for first with {n} points": "À égalité en tête avec {n} point|À égalité en tête avec {n} points",
-  "Winning with {n} point|Winning with {n} points": "Mène avec {n} point|Mène avec {n} points",
   "Hide countries without points": "Masquer les pays sans points",
   "Show every country": "Voir tous les pays",
   "{n} point|{n} points": "{n} point|{n} points",
@@ -416,5 +411,8 @@
   "Show less": "Afficher moins",
   "Turn the sound off": "Couper le son",
   "Turn the sound on": "Activer le son",
-  "Target": "Cible"
+  "Target": "Cible",
+  "Press your own flag, above the Attack button.": "Touche ton drapeau, au-dessus du bouton d’attaque.",
+  "Press the flag on the right, or any country on the globe.": "Touche le drapeau de droite, ou un pays sur le globe.",
+  "One per internet connection. Press your own flag to change it.": "Un par connexion internet. Touche ton drapeau pour le changer."
 }

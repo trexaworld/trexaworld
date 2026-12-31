@@ -187,6 +187,47 @@ input:focus-visible {
   opacity: 0.75;
 }
 
+/* Points jump out of the blast, hang there, and rise away. */
+.hit-pop {
+  animation: hit-away 380ms ease 1920ms both;
+}
+.hit-points {
+  text-shadow:
+    0 2px 18px rgb(229 67 27 / 0.9),
+    0 1px 3px rgb(0 0 0 / 0.7);
+  animation: hit-in 460ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.hit-bar {
+  animation: hit-fill 700ms var(--glide) 250ms backwards;
+}
+@keyframes hit-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes hit-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes hit-away {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -36px, 0);
+  }
+}
+
+.podium-step {
+  transform-origin: bottom;
+  animation: podium 520ms var(--glide) backwards;
+}
+@keyframes podium {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 /* No double-tap zoom, so quick taps on buttons all count. */
 button,
 a {

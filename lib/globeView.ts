@@ -17,6 +17,8 @@ type Controls = Pick<
   | "goHome"
   | "zoomBy"
   | "strike"
+  | "arrive"
+  | "setFires"
   | "celebrate"
   | "endCelebration"
   | "input"
@@ -43,6 +45,7 @@ const broken = new WeakSet<Worker>();
 const LASTING = new Set<ToGlobe["name"]>([
   "setTheme",
   "setHeat",
+  "setFires",
   "setPadding",
   "select",
   "goHome",
@@ -136,6 +139,12 @@ export class GlobeView {
   }
   strike(...args: Parameters<Globe["strike"]>) {
     this.send({ name: "strike", args });
+  }
+  setFires(...args: Parameters<Globe["setFires"]>) {
+    this.send({ name: "setFires", args });
+  }
+  arrive() {
+    this.send({ name: "arrive", args: [] });
   }
   celebrate(...args: Parameters<Globe["celebrate"]>) {
     this.send({ name: "celebrate", args });

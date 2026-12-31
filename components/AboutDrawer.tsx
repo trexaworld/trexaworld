@@ -22,10 +22,10 @@ import {
 
 /** In the words of the buttons themselves, so each one is easy to find. */
 const STEPS = [
-  { what: "Pick your country", how: "Press “You fight for”." },
+  { what: "Pick your country", how: "Press your own flag, above the Attack button." },
   {
     what: "Pick who to attack",
-    how: "Press the arrow on the Attack button, or any country on the globe.",
+    how: "Press the flag on the right, or any country on the globe.",
   },
   {
     what: "Press Attack",
@@ -79,7 +79,7 @@ const NOTES = [
   },
   { what: "Ask Misanthropic", how: "Claude's grumpy twin. Post its answers on X." },
   { what: "Chat", how: "Talk to everyone. Swearing gets starred out." },
-  { what: "Nickname", how: "One per internet connection. Change it under the Attack button." },
+  { what: "Nickname", how: "One per internet connection. Press your own flag to change it." },
 ] as const;
 
 function AboutDrawerComponent({

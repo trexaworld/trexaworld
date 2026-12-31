@@ -42,9 +42,7 @@
   "{country} needs backup.": "{country} braucht Verstärkung.",
   "One tap to attack, a new winner every hour.": "Ein Tipp zum Angreifen, jede Stunde ein neuer Sieger.",
   "Pick your country": "Wähl dein Land",
-  "Press “You fight for”.": "Tippe auf „Du kämpfst für“.",
   "Pick who to attack": "Wähl dein Ziel",
-  "Press the arrow on the Attack button, or any country on the globe.": "Tippe auf den Pfeil am Angriffsknopf oder auf ein Land auf dem Globus.",
   "Press Attack": "Greif an",
   "+{points} points for you, −{hit} for them.": "+{points} Punkte für dich, −{hit} für die anderen.",
   "Wait one minute": "Warte eine Minute",
@@ -57,7 +55,6 @@
   "Chat": "Chat",
   "Talk to everyone. Swearing gets starred out.": "Red mit allen. Schimpfwörter werden zensiert.",
   "Nickname": "Nickname",
-  "One per internet connection. Change it under the Attack button.": "Einer pro Internetanschluss. Ändern kannst du ihn unter dem Angriffsknopf.",
   "About": "Info",
   "How to play": "So wird gespielt",
   "One attack a minute. That's it.": "Ein Angriff pro Minute. Das war’s.",
@@ -206,8 +203,6 @@
   "Period": "Zeitraum",
   "World peace, apparently": "Weltfrieden, offenbar",
   "The first attack takes first place.": "Der erste Angriff holt Platz eins.",
-  "Tied for first with {n} point|Tied for first with {n} points": "Gleichauf vorn mit {n} Punkt|Gleichauf vorn mit {n} Punkten",
-  "Winning with {n} point|Winning with {n} points": "Führt mit {n} Punkt|Führt mit {n} Punkten",
   "Hide countries without points": "Länder ohne Punkte ausblenden",
   "Show every country": "Alle Länder zeigen",
   "{n} point|{n} points": "{n} Punkt|{n} Punkte",
@@ -416,5 +411,8 @@
   "Show less": "Weniger zeigen",
   "Turn the sound off": "Ton ausschalten",
   "Turn the sound on": "Ton einschalten",
-  "Target": "Ziel"
+  "Target": "Ziel",
+  "Press your own flag, above the Attack button.": "Tippe auf deine eigene Flagge über dem Angriffsknopf.",
+  "Press the flag on the right, or any country on the globe.": "Tippe auf die Flagge rechts oder auf ein Land auf dem Globus.",
+  "One per internet connection. Press your own flag to change it.": "Einer pro Internetanschluss. Tippe auf deine Flagge, um ihn zu ändern."
 }

@@ -17,6 +17,7 @@ import { FloatingDock, type DockTabId } from "@/components/FloatingDock";
 import type { ShownPlayer } from "@/components/PlayerSheet";
 import { ChatBar } from "@/components/ChatBar";
 import { ChatPeek } from "@/components/ChatPeek";
+import { HitPop } from "@/components/HitPop";
 import { TopHud } from "@/components/TopHud";
 import { VictoryMoment } from "@/components/VictoryMoment";
 import { WarBar } from "@/components/WarBar";
@@ -531,17 +532,13 @@ export default function HomePage() {
           );
           return;
         }
-        toast(t("Direct hit on {country}", { country: target.name }), {
-          icon: <Flag country={target} />,
-          description: promotion
-            ? t("You are now {rank}", { rank: t(promotion.title) })
-            : t("+{points} for {country}, −1 for {target}", {
-                points: ATTACK_POINTS,
-                country: home.name,
-                target: target.name,
-              }),
-          duration: promotion ? 5_000 : 3_000,
-        });
+        // The points themselves jump out of the blast, see HitPop.
+        if (promotion) {
+          toast(t("You are now {rank}", { rank: t(promotion.title) }), {
+            icon: <Flag country={home} />,
+            duration: 5_000,
+          });
+        }
       };
       await launch();
     },
@@ -709,6 +706,7 @@ export default function HomePage() {
         attackStream={attackStream}
         champion={victory?.country ?? null}
         homeSignal={homeSignal}
+        isWelcoming={isWelcoming}
         homeLongitude={home?.coordinates[0] ?? null}
         isCovered={activeTab !== "map"}
         theme={theme}
@@ -944,6 +942,7 @@ export default function HomePage() {
         />
       ) : null}
 
+      <HitPop attackStream={attackStream} />
       {victory ? (
         <VictoryMoment
           key={victory.country.code}

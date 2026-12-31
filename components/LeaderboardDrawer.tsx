@@ -96,6 +96,62 @@ const LeaderboardRow = memo(function LeaderboardRow({
   );
 });
 
+const PODIUM = 3;
+/** Second, first, third, as they stand on one. */
+const STEPS = [
+  { place: 1, height: "h-[74px]", look: "from-[#c9d0d8] to-[#8b949e]" },
+  { place: 0, height: "h-[104px]", look: "from-[#ffd76a] to-[#e39a12]" },
+  { place: 2, height: "h-[54px]", look: "from-[#e8a06a] to-[#a8602c]" },
+] as const;
+
+/** The best three of this hour. */
+function Podium({
+  entries,
+  onSelectCountry,
+}: {
+  /** Best first, only countries with points. */
+  entries: readonly RankedCountryItem[];
+  onSelectCountry: (country: CountryDefinition) => void;
+}) {
+  const t = useT();
+  return (
+    <div className="mb-5 grid grid-cols-3 items-end gap-2 pt-1">
+      {STEPS.map(({ place, height, look }) => {
+        const entry = entries[place];
+        if (!entry) return <span key={place} />;
+        const { country, votes, rank } = entry;
+        return (
+          <button
+            key={place}
+            type="button"
+            onClick={() => onSelectCountry(country)}
+            className="press flex min-w-0 flex-col items-center text-center"
+          >
+            <span className={cn("leading-none", place === 0 ? "text-[60px]" : "text-[42px]")}>
+              <Flag country={country} isLarge />
+            </span>
+            <span className="mt-2 line-clamp-2 max-w-full text-[15px] leading-tight font-semibold text-balance text-ink">
+              {country.name}
+            </span>
+            <span className="mb-2 text-[13px] text-sub tabular-nums">
+              {t("{n} point|{n} points", { n: votes })}
+            </span>
+            <span
+              className={cn(
+                "podium-step flex w-full items-start justify-center rounded-t-[16px] bg-linear-to-b pt-2.5 text-[26px] leading-none font-black text-black/65 tabular-nums",
+                height,
+                look,
+              )}
+            >
+              {rank}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 const WEEK_LEADERS_SHOWN = 5;
 
 /** Who won the most hours of one week. */
@@ -292,28 +348,10 @@ function LeaderboardDrawerComponent({
           </div>
         ) : null}
 
-        {leader ? (
-          <button
-            type="button"
-            onClick={() => onSelectCountry(leader.country)}
-            className="press mb-5 flex w-full flex-col items-center pt-2 text-center"
-          >
-            <span className="text-[84px] leading-none">
-              <Flag country={leader.country} isLarge />
-            </span>
-            <span className="mt-4 max-w-full truncate text-[28px] leading-tight font-bold tracking-[-0.028em] text-ink">
-              {leader.country.name}
-            </span>
-            <span className="text-[17px] text-sub tabular-nums">
-              {scoring[1]?.votes === leader.votes
-                ? t("Tied for first with {n} point|Tied for first with {n} points", { n: leader.votes })
-                : t("Winning with {n} point|Winning with {n} points", { n: leader.votes })}
-            </span>
-          </button>
-        ) : null}
+        {leader ? <Podium entries={scoring} onSelectCountry={onSelectCountry} /> : null}
 
         <ol className="group-list">
-          {(showCalm ? entries : scoring).slice(leader ? 1 : 0).map((entry) => (
+          {(showCalm ? entries : scoring).slice(Math.min(PODIUM, scoring.length)).map((entry) => (
             <LeaderboardRow
               key={entry.country.code}
               country={entry.country}

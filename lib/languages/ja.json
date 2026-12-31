@@ -42,9 +42,7 @@
   "{country} needs backup.": "{country}に援軍を。",
   "One tap to attack, a new winner every hour.": "ワンタップで攻撃、1時間ごとに新しい勝者。",
   "Pick your country": "国を選ぶ",
-  "Press “You fight for”.": "「味方する国」を押します。",
   "Pick who to attack": "攻撃する国を選ぶ",
-  "Press the arrow on the Attack button, or any country on the globe.": "攻撃ボタンの矢印か、地球儀の国を押します。",
   "Press Attack": "攻撃を押す",
   "+{points} points for you, −{hit} for them.": "自分に+{points}ポイント、相手は−{hit}。",
   "Wait one minute": "1分待つ",
@@ -57,7 +55,6 @@
   "Chat": "チャット",
   "Talk to everyone. Swearing gets starred out.": "みんなと話せます。汚い言葉は伏せ字になります。",
   "Nickname": "ニックネーム",
-  "One per internet connection. Change it under the Attack button.": "1回線に1つ。攻撃ボタンの下で変更できます。",
   "About": "情報",
   "How to play": "遊び方",
   "One attack a minute. That's it.": "攻撃は1分に1回。それだけ。",
@@ -206,8 +203,6 @@
   "Period": "期間",
   "World peace, apparently": "どうやら世界平和です",
   "The first attack takes first place.": "最初の攻撃で首位に立てます。",
-  "Tied for first with {n} point|Tied for first with {n} points": "{n}ポイントで同点首位",
-  "Winning with {n} point|Winning with {n} points": "{n}ポイントで首位",
   "Hide countries without points": "0ポイントの国を隠す",
   "Show every country": "すべての国を表示",
   "{n} point|{n} points": "{n}ポイント",
@@ -416,5 +411,8 @@
   "Show less": "少なく表示",
   "Turn the sound off": "音を消す",
   "Turn the sound on": "音を出す",
-  "Target": "標的"
+  "Target": "標的",
+  "Press your own flag, above the Attack button.": "攻撃ボタンの上にある自分の旗を押します。",
+  "Press the flag on the right, or any country on the globe.": "右の旗か、地球儀の国を押します。",
+  "One per internet connection. Press your own flag to change it.": "1回線に1つ。自分の旗を押すと変更できます。"
 }

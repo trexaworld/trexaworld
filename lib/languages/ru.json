@@ -42,9 +42,7 @@
   "{country} needs backup.": "{country}: нужна подмога.",
   "One tap to attack, a new winner every hour.": "Одно касание — атака, каждый час новый победитель.",
   "Pick your country": "Выбери страну",
-  "Press “You fight for”.": "Нажми «Ты воюешь за».",
   "Pick who to attack": "Выбери, кого атаковать",
-  "Press the arrow on the Attack button, or any country on the globe.": "Нажми стрелку на кнопке атаки или любую страну на глобусе.",
   "Press Attack": "Нажми «Атаковать»",
   "+{points} points for you, −{hit} for them.": "+{points} очка тебе, −{hit} им.",
   "Wait one minute": "Подожди минуту",
@@ -57,7 +55,6 @@
   "Chat": "Чат",
   "Talk to everyone. Swearing gets starred out.": "Говори со всеми. Мат закрывают звёздочки.",
   "Nickname": "Ник",
-  "One per internet connection. Change it under the Attack button.": "Один на интернет-подключение. Сменить можно под кнопкой атаки.",
   "About": "Инфо",
   "How to play": "Как играть",
   "One attack a minute. That's it.": "Одна атака в минуту. И всё.",
@@ -206,8 +203,6 @@
   "Period": "Период",
   "World peace, apparently": "Похоже, мир во всём мире",
   "The first attack takes first place.": "Первая атака выводит на первое место.",
-  "Tied for first with {n} point|Tied for first with {n} points": "Делит первое место, {n} очко|Делит первое место, {n} очка|Делит первое место, {n} очков",
-  "Winning with {n} point|Winning with {n} points": "Впереди, {n} очко|Впереди, {n} очка|Впереди, {n} очков",
   "Hide countries without points": "Скрыть страны без очков",
   "Show every country": "Показать все страны",
   "{n} point|{n} points": "{n} очко|{n} очка|{n} очков",
@@ -416,5 +411,8 @@
   "Show less": "Свернуть",
   "Turn the sound off": "Выключить звук",
   "Turn the sound on": "Включить звук",
-  "Target": "Цель"
+  "Target": "Цель",
+  "Press your own flag, above the Attack button.": "Нажми на свой флаг над кнопкой атаки.",
+  "Press the flag on the right, or any country on the globe.": "Нажми на флаг справа или на любую страну на глобусе.",
+  "One per internet connection. Press your own flag to change it.": "Один на интернет-подключение. Нажми на свой флаг, чтобы сменить."
 }

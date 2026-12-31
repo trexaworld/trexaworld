@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useEffectEvent, useRef } from "react";
+import { memo, useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { Globe as GlobeIcon, Minus, Plus } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
@@ -27,6 +27,8 @@ export interface WorldGlobeProps {
   attackStream: AttackStream;
   /** The country that just won, while everybody looks at it. */
   champion: CountryDefinition | null;
+  /** The welcome covers it; the planet arrives once that is gone. */
+  isWelcoming: boolean;
   /** Bump to send the camera back to the whole planet. */
   homeSignal: number;
   /** The visitor's own country, which the globe turns to. */
@@ -43,6 +45,10 @@ export interface WorldGlobeProps {
 
 const CONTROL =
   "flex h-11 w-11 cursor-pointer items-center justify-center text-ink transition-colors hover:bg-fill active:bg-fill-strong";
+
+/** Attacks taken this hour before a country burns, and how many may. */
+const FIRE_HITS = 4;
+const MAX_FIRES = 6;
 
 const TWO_PANES_PX = 700;
 /** Lets a page slide away before the globe starts drawing again. */
@@ -90,6 +96,7 @@ function WorldGlobeComponent({
   countryVisuals,
   attackStream,
   champion,
+  isWelcoming,
   homeSignal,
   homeLongitude,
   isCovered,
@@ -176,6 +183,23 @@ function WorldGlobeComponent({
     globeRef.current?.setHeat(heat);
   }, [countryVisuals]);
 
+  // The few that took the most this hour burn until the next one starts.
+  const fires = useMemo(
+    () =>
+      JSON.stringify(
+        Object.entries(countryVisuals)
+          .filter(([, { hits }]) => hits >= FIRE_HITS)
+          .sort(([, a], [, b]) => b.hits - a.hits)
+          .slice(0, MAX_FIRES)
+          .flatMap(([code, { hits }]) => {
+            const country = getCountryByCode(code);
+            return country ? [[...country.coordinates, Math.min(1, hits / 40)]] : [];
+          }),
+      ),
+    [countryVisuals],
+  );
+  useEffect(() => globeRef.current?.setFires(JSON.parse(fires)), [fires]);
+
   const hasSelection = selectedCountry !== null;
   useEffect(() => {
     const apply = () => {
@@ -234,6 +258,12 @@ function WorldGlobeComponent({
     if (isFirst && homeSignal === 0 && globe.isTouched) return;
     globe.goHome(homeLongitude);
   }, [homeSignal, homeLongitude]);
+
+  const wasWelcomingRef = useRef(false);
+  useEffect(() => {
+    if (wasWelcomingRef.current && !isWelcoming) globeRef.current?.arrive();
+    wasWelcomingRef.current = isWelcoming;
+  }, [isWelcoming]);
 
   const endCelebration = useEffectEvent(() =>
     globeRef.current?.endCelebration(homeLongitude),

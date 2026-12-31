@@ -42,9 +42,7 @@
   "{country} needs backup.": "{country}에 지원군이 필요해요.",
   "One tap to attack, a new winner every hour.": "한 번 탭하면 공격, 매시간 새로운 승자.",
   "Pick your country": "나라 고르기",
-  "Press “You fight for”.": "“내 편”을 누르세요.",
   "Pick who to attack": "공격할 나라 고르기",
-  "Press the arrow on the Attack button, or any country on the globe.": "공격 버튼의 화살표나 지구본의 나라를 누르세요.",
   "Press Attack": "공격 누르기",
   "+{points} points for you, −{hit} for them.": "나는 +{points}점, 상대는 −{hit}점.",
   "Wait one minute": "1분 기다리기",
@@ -57,7 +55,6 @@
   "Chat": "채팅",
   "Talk to everyone. Swearing gets starred out.": "모두와 이야기하세요. 욕은 별표로 바뀌어요.",
   "Nickname": "닉네임",
-  "One per internet connection. Change it under the Attack button.": "인터넷 연결당 하나. 공격 버튼 아래에서 바꾸세요.",
   "About": "정보",
   "How to play": "게임 방법",
   "One attack a minute. That's it.": "공격은 1분에 한 번. 그게 다예요.",
@@ -206,8 +203,6 @@
   "Period": "기간",
   "World peace, apparently": "세계 평화인가 봐요",
   "The first attack takes first place.": "첫 공격이면 바로 1위.",
-  "Tied for first with {n} point|Tied for first with {n} points": "{n}점으로 공동 1위",
-  "Winning with {n} point|Winning with {n} points": "{n}점으로 선두",
   "Hide countries without points": "점수 없는 나라 숨기기",
   "Show every country": "모든 나라 보기",
   "{n} point|{n} points": "{n}점",
@@ -416,5 +411,8 @@
   "Show less": "간단히 보기",
   "Turn the sound off": "소리 끄기",
   "Turn the sound on": "소리 켜기",
-  "Target": "목표"
+  "Target": "목표",
+  "Press your own flag, above the Attack button.": "공격 버튼 위의 내 국기를 누르세요.",
+  "Press the flag on the right, or any country on the globe.": "오른쪽 국기나 지구본의 나라를 누르세요.",
+  "One per internet connection. Press your own flag to change it.": "인터넷 연결당 하나. 내 국기를 눌러 바꾸세요."
 }

@@ -159,6 +159,7 @@ const ARRIVAL_MS = 1_600;
 const ARRIVAL_RESPONSE = 1.5;
 const ARRIVAL_ZOOM = 0.42;
 const ARRIVAL_TURN = 75;
+const FIRE_COLOR: Rgb = [1, 0.42, 0.12];
 const PARTY_MS = 5_200;
 const PARTY_COLORS = ["#FFC24B", "#FF5A2A", "#FFE9C7", "#FF8A5B"] as const;
 /** A country that takes a hit lights up and cools down again. */
@@ -631,8 +632,8 @@ void main() {
 }`,
     `#version 300 es
 precision highp float;
-uniform float u_kind; // 0 = missile, 1 = explosion, 2 = firework
-uniform float u_time; // 0 to 1
+uniform float u_kind; // 0 = missile, 1 = explosion, 2 = firework, 3 = burning
+uniform float u_time; // 0 to 1, or seconds while it burns
 uniform float u_seed;
 uniform vec3 u_color;
 in vec2 v_uv;
@@ -646,6 +647,26 @@ void main() {
     float core = exp(-r * r * 60.0);
     float halo = exp(-r * r * 9.0) * 0.55 * edge;
     o = vec4(vec3(1.0) * core + u_color * halo, core + halo * 0.4);
+    return;
+  }
+  if (u_kind > 2.5) {
+    // Flames at the foot, two puffs of smoke on their way up.
+    float up = 0.45 - v_uv.y;
+    float sway = sin(up * 7.0 - u_time * 6.0 + u_seed) * 0.07 * up + sin(up * 13.0 - u_time * 11.0) * 0.03 * up;
+    float x = v_uv.x + sway;
+    float width = 0.2 * smoothstep(-0.12, 0.1, up) * (1.0 - smoothstep(0.1, 0.62 + 0.1 * sin(u_time * 9.0 + u_seed * 3.0), up));
+    float flame = 1.0 - smoothstep(width * 0.35, width + 0.02, abs(x));
+    flame *= step(0.001, width);
+    vec3 hot = mix(u_color, vec3(1.0, 0.88, 0.5), clamp(1.0 - up * 2.4, 0.0, 1.0));
+    float glow = exp(-dot(v_uv - vec2(0.0, 0.35), v_uv - vec2(0.0, 0.35)) * 9.0) * 0.4 * edge;
+    float smoke = 0.0;
+    for (int i = 0; i < 2; i++) {
+      float age = fract(u_time * 0.42 + u_seed + float(i) * 0.5);
+      vec2 puff = vec2(sin(u_seed * 5.0 + age * 3.0) * 0.14 + age * 0.12, 0.2 - age * 0.95);
+      smoke += (1.0 - smoothstep(0.0, 0.12 + age * 0.2, length(v_uv - puff))) * (1.0 - age) * 0.5;
+    }
+    smoke = min(smoke, 0.55) * edge * (1.0 - flame);
+    o = vec4(hot * flame + u_color * glow + vec3(0.2, 0.18, 0.18) * smoke, clamp(flame + smoke + glow * 0.4, 0.0, 1.0));
     return;
   }
   float left = 1.0 - u_time;
@@ -880,6 +901,8 @@ export class Globe {
   private strikes: Strike[] = [];
   private maxStrikes = MAX_STRIKES;
   private shakeStart = -SHAKE_MS;
+  /** Countries under heavy attack. */
+  private fires: Array<{ point: Float32Array; size: number; seed: number }> = [];
   /** Fireworks over the country that won. */
   private party: { point: Float32Array; endsAt: number; nextAt: number } | null = null;
   /** Nobody has touched the globe since the party began. */
@@ -951,15 +974,19 @@ export class Globe {
     this.refreshColors(true);
     this.lon.target = HOME.lon;
     this.zoom.target = 0;
-    this.response = ARRIVAL_RESPONSE;
-    if (!this.reducedMotion) {
-      // In from far away, turning as it comes.
-      this.zoom.set(Math.log(ARRIVAL_ZOOM));
-      this.zoom.target = 0;
-      this.lon.value = this.lon.target - ARRIVAL_TURN;
-      this.arrivalEndsAt = performance.now() + ARRIVAL_MS;
-    }
+    this.arrive();
     this.handlers.onReady();
+    this.wake();
+  }
+
+  /** In from far away, turning as it comes. */
+  arrive() {
+    if (this.reducedMotion || !this.mesh) return;
+    this.response = ARRIVAL_RESPONSE;
+    this.zoom.set(Math.log(ARRIVAL_ZOOM));
+    this.zoom.target = 0;
+    this.lon.value = this.lon.target - ARRIVAL_TURN;
+    this.arrivalEndsAt = performance.now() + ARRIVAL_MS;
     this.wake();
   }
 
@@ -1082,6 +1109,17 @@ export class Globe {
       offset: [0, 0],
     });
     if (isFollowed && !this.reducedMotion) this.shakeStart = performance.now();
+  }
+
+  /** Sets countries alight: longitude, latitude, and how badly from 0 to 1. */
+  setFires(fires: ReadonlyArray<readonly [number, number, number]>) {
+    if (this.reducedMotion) return;
+    this.fires = fires.map(([lon, lat, heat]) => ({
+      point: Float32Array.of(...toVec3(lon, lat), 0),
+      size: 15 + heat * 13,
+      seed: Math.abs(lon * 7.3 + lat * 3.1) % 10,
+    }));
+    this.wake();
   }
 
   /** Turns to the country that won and lights fireworks over it. */
@@ -1891,9 +1929,10 @@ export class Globe {
     this.stepParty(now);
     if (this.party || this.pulses.length > 0 || this.strikes.length > 0) moving = true;
 
-    this.isCalm = isTurning && !moving;
+    const isBurning = this.fires.length > 0;
+    this.isCalm = (isTurning || isBurning) && !moving;
     this.draw(now);
-    if ((moving || isTurning) && this.frame === 0) this.schedule();
+    if ((moving || isTurning || isBurning) && this.frame === 0) this.schedule();
   };
 
   /**
@@ -2070,7 +2109,12 @@ export class Globe {
   private drawFire(now: number, bind: (name: ProgramName) => Program) {
     const { gl, gpu } = this;
     this.pulses = this.pulses.filter(({ start }) => now - start < PULSE_MS);
-    if (!gpu || (this.pulses.length === 0 && this.strikes.length === 0)) return;
+    if (
+      !gpu ||
+      (this.pulses.length === 0 && this.strikes.length === 0 && this.fires.length === 0)
+    ) {
+      return;
+    }
     const blast = bind("blast");
     gl.bindVertexArray(gpu.empty);
     const drawAt = (
@@ -2089,11 +2133,16 @@ export class Globe {
       gl.uniform2f(blast.uniform("u_offset"), x, y);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
+    const near = clamp(Math.exp(this.zoom.value * 0.5), 0.8, 1.7);
+    for (const { point, size, seed } of this.fires) {
+      // A constant, not a buffer: phones stall on uploads between draws.
+      gl.vertexAttrib4fv(0, point);
+      drawAt(3, (now / 1_000) % 600, size * near, FIRE_COLOR, seed, [0, -size * near * 0.4]);
+    }
     for (const { from, to, start, color, isFollowed } of this.strikes) {
       const progress = Math.max(0, (now - start) / STRIKE_MS);
       if (progress >= 1) continue;
       const head = flightPoint(from, to, progress * progress * (3 - 2 * progress));
-      // A constant, not a buffer: phones stall on uploads between draws.
       gl.vertexAttrib4f(0, ...head, 0);
       drawAt(0, 0, isFollowed ? 34 : 20, hexToRgb(color), 0, [0, 0]);
     }

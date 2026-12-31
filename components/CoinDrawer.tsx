@@ -108,7 +108,7 @@ function CoinDrawerComponent({
           href={COIN_BUY_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="press mt-4 flex min-h-[52px] w-full items-center justify-center rounded-full bg-accent text-[17px] font-semibold text-white hover:bg-accent-hover"
+          className="press mt-4 flex min-h-[52px] w-full items-center justify-center attack-button rounded-full text-[17px] font-bold text-white"
         >
           {t("Buy on {site}", { site: "pump.fun" })}
         </a>

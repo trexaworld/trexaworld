@@ -1,0 +1,72 @@
+"use client";
+
+import { memo, useEffect, useState } from "react";
+
+import { useT } from "@/components/LanguageProvider";
+import { Flag } from "@/components/Flag";
+import type { AttackStream, Strike } from "@/lib/attackStream";
+import { nextRankOf, rankOf, readCareer } from "@/lib/career";
+import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
+
+/** As long as the missile flies, see lib/globe.ts. */
+const FLIGHT_MS = 1_000;
+const SHOWN_MS = 2_300;
+
+/** What the visitor's own attack was worth, right where it lands. */
+function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
+  const t = useT();
+  const [hit, setHit] = useState<(Strike & { id: number; attacks: number }) | null>(null);
+
+  useEffect(() => {
+    let landing = 0;
+    let leaving = 0;
+    const stop = attackStream.onStrike((strike) => {
+      if (!strike.isOwn) return;
+      window.clearTimeout(landing);
+      window.clearTimeout(leaving);
+      landing = window.setTimeout(() => {
+        navigator.vibrate?.(30);
+        setHit({ ...strike, id: Date.now(), attacks: readCareer().attacks });
+        leaving = window.setTimeout(() => setHit(null), SHOWN_MS);
+      }, FLIGHT_MS);
+    });
+    return () => {
+      stop();
+      window.clearTimeout(landing);
+      window.clearTimeout(leaving);
+    };
+  }, [attackStream]);
+
+  if (!hit) return null;
+  const rank = rankOf(hit.attacks);
+  const next = nextRankOf(hit.attacks);
+  const part = next ? (hit.attacks - rank.from) / (next.from - rank.from) : 1;
+  return (
+    <div
+      key={hit.id}
+      role="status"
+      className="hit-pop pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+20vh)] z-30 flex flex-col items-center lg:left-[392px]"
+    >
+      <p className="hit-points flex items-center gap-3 text-[68px] leading-none font-black tracking-[-0.05em] text-white">
+        <span className="text-[48px]"><Flag country={hit.from} /></span>+{ATTACK_POINTS}
+      </p>
+      <p className="hit-points mt-2 text-[19px] leading-none font-bold text-white">
+        <Flag country={hit.to} /> −{Math.abs(HIT_POINTS)}
+      </p>
+      <div className="surface mt-4 w-52 rounded-[20px] px-4 py-3">
+        <p className="flex justify-between gap-2 text-[13px] leading-none font-semibold text-ink">
+          <span className="truncate">{t(rank.title)}</span>
+          {next ? <span className="truncate text-sub">{t(next.title)}</span> : null}
+        </p>
+        <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-fill-strong">
+          <span
+            className="hit-bar block h-full w-full origin-left rounded-full bg-accent"
+            style={{ transform: `scaleX(${Math.max(0.04, part)})` }}
+          />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export const HitPop = memo(HitPopComponent);

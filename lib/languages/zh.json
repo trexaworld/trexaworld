@@ -42,9 +42,7 @@
   "{country} needs backup.": "{country}需要支援。",
   "One tap to attack, a new winner every hour.": "点一下就能攻击，每小时产生新赢家。",
   "Pick your country": "选择你的国家",
-  "Press “You fight for”.": "点“你为谁而战”。",
   "Pick who to attack": "选择攻击目标",
-  "Press the arrow on the Attack button, or any country on the globe.": "点攻击按钮上的箭头，或地球上的任意国家。",
   "Press Attack": "点攻击",
   "+{points} points for you, −{hit} for them.": "你得 +{points} 分，对方 −{hit} 分。",
   "Wait one minute": "等一分钟",
@@ -57,7 +55,6 @@
   "Chat": "聊天",
   "Talk to everyone. Swearing gets starred out.": "和所有人聊天。脏话会变成星号。",
   "Nickname": "昵称",
-  "One per internet connection. Change it under the Attack button.": "每个网络一个。在攻击按钮下方修改。",
   "About": "关于",
   "How to play": "怎么玩",
   "One attack a minute. That's it.": "一分钟攻击一次。就这么简单。",
@@ -206,8 +203,6 @@
   "Period": "时段",
   "World peace, apparently": "看来世界和平了",
   "The first attack takes first place.": "第一个攻击就是第一名。",
-  "Tied for first with {n} point|Tied for first with {n} points": "以 {n} 分并列第一",
-  "Winning with {n} point|Winning with {n} points": "以 {n} 分领先",
   "Hide countries without points": "隐藏没有积分的国家",
   "Show every country": "显示所有国家",
   "{n} point|{n} points": "{n} 分",
@@ -416,5 +411,8 @@
   "Show less": "收起",
   "Turn the sound off": "关闭声音",
   "Turn the sound on": "打开声音",
-  "Target": "目标"
+  "Target": "目标",
+  "Press your own flag, above the Attack button.": "点攻击按钮上方你自己的旗帜。",
+  "Press the flag on the right, or any country on the globe.": "点右边的旗帜，或地球上的任意国家。",
+  "One per internet connection. Press your own flag to change it.": "每个网络一个。点自己的旗帜即可修改。"
 }

@@ -18,7 +18,7 @@ import { formatCompactNumber } from "@/lib/utils";
 import { ATTACK_POINTS } from "@/lib/war";
 
 const PRIMARY =
-  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-accent px-5 text-[17px] font-semibold text-white hover:bg-accent-hover";
+  "press flex min-h-[52px] w-full items-center justify-center gap-2.5 attack-button rounded-full px-5 text-[17px] font-bold text-white";
 const SECONDARY =
   "press flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-fill px-5 text-[17px] font-semibold text-ink hover:bg-fill-strong";
 

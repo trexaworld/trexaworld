@@ -97,7 +97,7 @@ function InstallSheetComponent({
         <button
           type="button"
           onClick={onClose}
-          className="press min-h-[52px] w-full rounded-full bg-accent text-[17px] font-semibold text-white hover:bg-accent-hover"
+          className="press min-h-[52px] w-full attack-button rounded-full text-[17px] font-bold text-white"
         >
           {t("Got it")}
         </button>

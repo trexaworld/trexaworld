@@ -42,9 +42,7 @@
   "{country} needs backup.": "{country} necesita refuerzos.",
   "One tap to attack, a new winner every hour.": "Un toque para atacar, un ganador nuevo cada hora.",
   "Pick your country": "Elige tu país",
-  "Press “You fight for”.": "Pulsa «Luchas por».",
   "Pick who to attack": "Elige a quién atacar",
-  "Press the arrow on the Attack button, or any country on the globe.": "Pulsa la flecha del botón de ataque o cualquier país del globo.",
   "Press Attack": "Pulsa Atacar",
   "+{points} points for you, −{hit} for them.": "+{points} puntos para ti, −{hit} para ellos.",
   "Wait one minute": "Espera un minuto",
@@ -57,7 +55,6 @@
   "Chat": "Chat",
   "Talk to everyone. Swearing gets starred out.": "Habla con todos. Los insultos salen con asteriscos.",
   "Nickname": "Apodo",
-  "One per internet connection. Change it under the Attack button.": "Uno por conexión a internet. Cámbialo bajo el botón de ataque.",
   "About": "Info",
   "How to play": "Cómo se juega",
   "One attack a minute. That's it.": "Un ataque por minuto. Eso es todo.",
@@ -206,8 +203,6 @@
   "Period": "Periodo",
   "World peace, apparently": "Paz mundial, al parecer",
   "The first attack takes first place.": "El primer ataque se pone primero.",
-  "Tied for first with {n} point|Tied for first with {n} points": "Empate en cabeza con {n} punto|Empate en cabeza con {n} puntos",
-  "Winning with {n} point|Winning with {n} points": "Gana con {n} punto|Gana con {n} puntos",
   "Hide countries without points": "Ocultar países sin puntos",
   "Show every country": "Ver todos los países",
   "{n} point|{n} points": "{n} punto|{n} puntos",
@@ -416,5 +411,8 @@
   "Show less": "Ver menos",
   "Turn the sound off": "Quitar el sonido",
   "Turn the sound on": "Activar el sonido",
-  "Target": "Objetivo"
+  "Target": "Objetivo",
+  "Press your own flag, above the Attack button.": "Pulsa tu bandera, encima del botón de ataque.",
+  "Press the flag on the right, or any country on the globe.": "Pulsa la bandera de la derecha o cualquier país del globo.",
+  "One per internet connection. Press your own flag to change it.": "Uno por conexión a internet. Pulsa tu bandera para cambiarlo."
 }

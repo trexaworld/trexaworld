@@ -42,9 +42,7 @@
   "{country} needs backup.": "{country} destek bekliyor.",
   "One tap to attack, a new winner every hour.": "Tek dokunuşla saldır, her saat yeni kazanan.",
   "Pick your country": "Ülkeni seç",
-  "Press “You fight for”.": "“Tarafın” düğmesine bas.",
   "Pick who to attack": "Kime saldıracağını seç",
-  "Press the arrow on the Attack button, or any country on the globe.": "Saldırı düğmesindeki oka ya da küredeki bir ülkeye bas.",
   "Press Attack": "Saldır’a bas",
   "+{points} points for you, −{hit} for them.": "Sana +{points} puan, onlara −{hit}.",
   "Wait one minute": "Bir dakika bekle",
@@ -57,7 +55,6 @@
   "Chat": "Sohbet",
   "Talk to everyone. Swearing gets starred out.": "Herkesle konuş. Küfürler yıldızlanır.",
   "Nickname": "Takma ad",
-  "One per internet connection. Change it under the Attack button.": "İnternet bağlantısı başına bir tane. Saldırı düğmesinin altından değişir.",
   "About": "Bilgi",
   "How to play": "Nasıl oynanır",
   "One attack a minute. That's it.": "Dakikada bir saldırı. Hepsi bu.",
@@ -206,8 +203,6 @@
   "Period": "Dönem",
   "World peace, apparently": "Dünya barışı gelmiş galiba",
   "The first attack takes first place.": "İlk saldıran zirveye oturur.",
-  "Tied for first with {n} point|Tied for first with {n} points": "{n} puanla zirvede berabere",
-  "Winning with {n} point|Winning with {n} points": "{n} puanla önde",
   "Hide countries without points": "Puansız ülkeleri gizle",
   "Show every country": "Bütün ülkeleri göster",
   "{n} point|{n} points": "{n} puan",
@@ -416,5 +411,8 @@
   "Show less": "Daha az göster",
   "Turn the sound off": "Sesi kapat",
   "Turn the sound on": "Sesi aç",
-  "Target": "Hedef"
+  "Target": "Hedef",
+  "Press your own flag, above the Attack button.": "Saldır düğmesinin üstündeki kendi bayrağına bas.",
+  "Press the flag on the right, or any country on the globe.": "Sağdaki bayrağa ya da küredeki bir ülkeye bas.",
+  "One per internet connection. Press your own flag to change it.": "İnternet bağlantısı başına bir tane. Değiştirmek için kendi bayrağına bas."
 }
