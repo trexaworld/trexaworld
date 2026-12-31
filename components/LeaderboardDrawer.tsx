@@ -18,6 +18,7 @@ import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import { X_HANDLE } from "@/lib/brand";
 import {
   getWeekNumber,
+  hoursWon,
   LAST_CALL_MS,
   ROUND_MS,
   type PastWeek,
@@ -268,11 +269,11 @@ function WeekRanking({
                       {country.name}
                     </span>
                     <span className="block text-[13px] text-sub tabular-nums">
-                      {t("{n} point|{n} points", { n: score })}
+                      {hoursWon(t, wins)} · {t("{n} point|{n} points", { n: score })}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[17px] font-semibold text-ink tabular-nums">
-                    {t("{n} hour won|{n} hours won", { n: wins })}
+                  <span aria-hidden="true" className="board shrink-0 text-[28px] leading-none text-ink">
+                    {wins}
                   </span>
                 </button>
               </li>

@@ -269,7 +269,7 @@ function AttackConsoleComponent({
             <button
               type="button"
               onClick={onSpeedUp}
-              className="press relative flex h-12 max-w-[46%] shrink-0 items-center gap-1.5 rounded-[14px] bg-ink px-3 text-[15px] font-semibold text-panel min-[390px]:px-4"
+              className="press relative flex h-12 max-w-[60%] shrink-0 items-center gap-1.5 rounded-[14px] bg-ink px-3 text-[15px] max-[350px]:text-[14px] font-semibold text-panel min-[390px]:px-4"
             >
               <Zap aria-hidden="true" className="h-4 w-4 shrink-0 fill-current" strokeWidth={2} />
               <span className="truncate">{t("Speed up")}</span>
