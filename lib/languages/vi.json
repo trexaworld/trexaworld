@@ -435,5 +435,6 @@
   "Every {seconds} seconds instead of 30": "Mỗi {seconds} giây thay vì 30",
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "Mỗi {seconds} giây thay vì 30, trong {minutes} phút",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Cần thêm {coins} coin để đạt ${usd}. Đến lúc đó bạn chờ 30 giây.",
-  "Your country has used its 8 attacks this minute. Your turn is next.": "Nước bạn đã dùng 8 đòn của phút này. Lượt sau là của bạn."
+  "Your country has used its 8 attacks this minute. Your turn is next.": "Nước bạn đã dùng 8 đòn của phút này. Lượt sau là của bạn.",
+  "Quick bot check. Tap the box and your attack goes off.": "Kiểm tra bot nhanh. Chạm vào ô và đòn của bạn sẽ bay đi."
 }

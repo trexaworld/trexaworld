@@ -435,5 +435,6 @@
   "Every {seconds} seconds instead of 30": "Var {seconds}:e sekund i stället för var 30:e",
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "Var {seconds}:e sekund i stället för var 30:e, i {minutes} minuter",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "{coins} mynt till för att nå ${usd}. Tills dess väntar du 30 sekunder.",
-  "Your country has used its 8 attacks this minute. Your turn is next.": "Ditt land har använt sina 8 anfall den här minuten. Du står på tur."
+  "Your country has used its 8 attacks this minute. Your turn is next.": "Ditt land har använt sina 8 anfall den här minuten. Du står på tur.",
+  "Quick bot check. Tap the box and your attack goes off.": "Snabb botkoll. Tryck på rutan så går ditt anfall iväg."
 }

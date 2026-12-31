@@ -24,6 +24,12 @@ declare global {
   }
 }
 
+let note = "";
+/** What to say above the box, in the visitor's language. */
+export function explainCheck(text: string) {
+  note = text;
+}
+
 let loading: Promise<Turnstile> | null = null;
 
 function loadTurnstile(): Promise<Turnstile> {
@@ -82,6 +88,12 @@ function askCloudflare(
     cover.addEventListener("click", (event) => {
       if (event.target === cover) finish(null);
     });
+    const ask = () => {
+      cover.dataset.asking = "";
+      const text = document.createElement("p");
+      text.textContent = note;
+      cover.prepend(text);
+    };
     const start = (isShown: boolean) => {
       if (isDone) return;
       clear();
@@ -96,7 +108,7 @@ function askCloudflare(
         else start(true);
       };
       timer = window.setTimeout(fail, isQuiet ? SILENT_MS : isShown ? SHOWN_MS : PATIENCE_MS);
-      if (isShown) cover.dataset.asking = "";
+      if (isShown) ask();
       id = turnstile.render(box, {
         sitekey: TURNSTILE_SITE_KEY,
         appearance: isShown ? "always" : "interaction-only",
@@ -113,7 +125,7 @@ function askCloudflare(
           if (isQuiet) return finish(null);
           window.clearTimeout(timer);
           timer = window.setTimeout(() => finish(null), SHOWN_MS);
-          cover.dataset.asking = "";
+          if (!isShown) ask();
         },
       });
     };

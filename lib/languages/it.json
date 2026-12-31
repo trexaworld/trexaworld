@@ -435,5 +435,6 @@
   "Every {seconds} seconds instead of 30": "Ogni {seconds} secondi invece di 30",
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "Ogni {seconds} secondi invece di 30, per {minutes} minuti",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Ancora {coins} monete per arrivare a {usd} $. Fino ad allora aspetti 30 secondi.",
-  "Your country has used its 8 attacks this minute. Your turn is next.": "Il tuo paese ha usato i suoi 8 attacchi di questo minuto. Poi tocca a te."
+  "Your country has used its 8 attacks this minute. Your turn is next.": "Il tuo paese ha usato i suoi 8 attacchi di questo minuto. Poi tocca a te.",
+  "Quick bot check. Tap the box and your attack goes off.": "Controllo anti-bot veloce. Tocca la casella e il tuo attacco parte."
 }

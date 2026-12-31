@@ -435,5 +435,6 @@
   "Every {seconds} seconds instead of 30": "30 की जगह हर {seconds} सेकंड में",
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "{minutes} मिनट तक 30 की जगह हर {seconds} सेकंड",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "${usd} तक पहुँचने के लिए {coins} कॉइन और चाहिए। तब तक 30 सेकंड रुकना होगा।",
-  "Your country has used its 8 attacks this minute. Your turn is next.": "आपके देश ने इस मिनट के 8 हमले कर लिए। अगली बारी आपकी है।"
+  "Your country has used its 8 attacks this minute. Your turn is next.": "आपके देश ने इस मिनट के 8 हमले कर लिए। अगली बारी आपकी है।",
+  "Quick bot check. Tap the box and your attack goes off.": "छोटी सी बॉट जाँच। बॉक्स पर टैप करें और आपका हमला निकल पड़ेगा।"
 }

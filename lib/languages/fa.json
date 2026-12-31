@@ -435,5 +435,6 @@
   "Every {seconds} seconds instead of 30": "هر {seconds} ثانیه به جای 30",
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "هر {seconds} ثانیه به‌جای ۳۰، به مدت {minutes} دقیقه",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "{coins} کوین دیگر تا ${usd}. تا آن وقت 30 ثانیه صبر می‌کنی.",
-  "Your country has used its 8 attacks this minute. Your turn is next.": "کشورت 8 حملهٔ این دقیقه را استفاده کرد. نوبت بعدی توست."
+  "Your country has used its 8 attacks this minute. Your turn is next.": "کشورت 8 حملهٔ این دقیقه را استفاده کرد. نوبت بعدی توست.",
+  "Quick bot check. Tap the box and your attack goes off.": "بررسی سریع ربات. روی کادر بزن تا حمله‌ات شروع شود."
 }

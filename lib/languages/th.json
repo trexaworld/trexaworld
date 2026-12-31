@@ -435,5 +435,6 @@
   "Every {seconds} seconds instead of 30": "ทุก {seconds} วินาที แทน 30",
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "ทุก {seconds} วินาทีแทน 30 นาน {minutes} นาที",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "ต้องการอีก {coins} เหรียญเพื่อให้ถึง ${usd} ระหว่างนี้รอ 30 วินาที",
-  "Your country has used its 8 attacks this minute. Your turn is next.": "ประเทศของคุณใช้ 8 การโจมตีของนาทีนี้แล้ว ตาต่อไปเป็นของคุณ"
+  "Your country has used its 8 attacks this minute. Your turn is next.": "ประเทศของคุณใช้ 8 การโจมตีของนาทีนี้แล้ว ตาต่อไปเป็นของคุณ",
+  "Quick bot check. Tap the box and your attack goes off.": "ตรวจบอตสั้นๆ แตะที่ช่อง แล้วการโจมตีของคุณจะเริ่มทันที"
 }

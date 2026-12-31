@@ -435,5 +435,6 @@
   "Every {seconds} seconds instead of 30": "La {seconds} de secunde în loc de 30",
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "La fiecare {seconds} de secunde în loc de 30, timp de {minutes} minute",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Încă {coins} monede până la ${usd}. Până atunci aștepți 30 de secunde.",
-  "Your country has used its 8 attacks this minute. Your turn is next.": "Țara ta și-a folosit cele 8 atacuri din minutul ăsta. Urmezi tu."
+  "Your country has used its 8 attacks this minute. Your turn is next.": "Țara ta și-a folosit cele 8 atacuri din minutul ăsta. Urmezi tu.",
+  "Quick bot check. Tap the box and your attack goes off.": "Verificare rapidă anti-bot. Atinge căsuța și atacul tău pornește."
 }

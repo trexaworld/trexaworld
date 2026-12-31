@@ -24,7 +24,7 @@ import type { Ammo } from "@/lib/ammo";
 import { readAmmo } from "@/hooks/useAmmo";
 import { AttackStream } from "@/lib/attackStream";
 import { HUMAN_NEEDED, NICKNAME_NEEDED } from "@/lib/chatLimits";
-import { proveHuman } from "@/lib/humanCheck";
+import { explainCheck, proveHuman } from "@/lib/humanCheck";
 import type { Boost } from "@/lib/boost";
 import { forgetInviter, getInviter } from "@/lib/invite";
 import {
@@ -486,6 +486,7 @@ export function useVoteWorld(
       if (isBusy) return null;
       setIsBusy(true);
       toast.dismiss();
+      explainCheck(t("Quick bot check. Tap the box and your attack goes off."));
       const invitedBy = getInviter();
       const { attack: made, boost, error, code, nextAt } = await post<{
         attack: Attack;

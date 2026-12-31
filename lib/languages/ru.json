@@ -435,5 +435,6 @@
   "Every {seconds} seconds instead of 30": "Каждые {seconds} секунд вместо 30",
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "Каждые {seconds} секунд вместо 30, в течение {minutes} минут",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Ещё {coins} монет до ${usd}. А пока ждёшь 30 секунд.",
-  "Your country has used its 8 attacks this minute. Your turn is next.": "Твоя страна уже провела 8 атак за эту минуту. Скоро твоя очередь."
+  "Your country has used its 8 attacks this minute. Your turn is next.": "Твоя страна уже провела 8 атак за эту минуту. Скоро твоя очередь.",
+  "Quick bot check. Tap the box and your attack goes off.": "Быстрая проверка на бота. Нажми на квадратик, и атака начнётся."
 }

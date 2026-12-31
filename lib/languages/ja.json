@@ -435,5 +435,6 @@
   "Every {seconds} seconds instead of 30": "30秒ではなく{seconds}秒ごと",
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "{minutes}分間、30秒ではなく{seconds}秒ごと",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "${usd}まであと{coins}コイン。それまでは30秒待ちです。",
-  "Your country has used its 8 attacks this minute. Your turn is next.": "あなたの国はこの1分間の攻撃8回を使い切りました。もうすぐあなたの番です。"
+  "Your country has used its 8 attacks this minute. Your turn is next.": "あなたの国はこの1分間の攻撃8回を使い切りました。もうすぐあなたの番です。",
+  "Quick bot check. Tap the box and your attack goes off.": "かんたんなボット確認です。枠をタップすると攻撃が始まります。"
 }
