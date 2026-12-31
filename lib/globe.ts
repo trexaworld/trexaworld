@@ -43,9 +43,13 @@ export interface GlobeSetup {
   isStill: boolean;
   /** Keeps its own time instead of the browser's, see `schedule`. */
   isSelfPaced: boolean;
+  /** What this phone could keep up with last time, or null. */
+  sharpness: number | null;
 }
 
 export interface GlobeHandlers {
+  /** Fewer pixels from here on: this phone was too slow for more. */
+  onSharpness: (ratio: number) => void;
   onTap: (code: string | null) => void;
   onHover: (code: string | null, x: number, y: number) => void;
   onReady: () => void;
@@ -958,6 +962,7 @@ export class Globe {
   private crownLeftAt = -Infinity;
   /** Only flames and the crown move. */
   private isStill = false;
+  private hidden = 0;
   private fires: Array<{ point: Float32Array; size: number; seed: number }> = [];
   /** Fireworks over the country that won. */
   private party: { point: Float32Array; endsAt: number; nextAt: number } | null = null;
@@ -994,7 +999,7 @@ export class Globe {
   constructor(
     private readonly canvas: HTMLCanvasElement | OffscreenCanvas,
     private readonly handlers: GlobeHandlers,
-    { width, height, pixelRatio, isPhone, isStill, isSelfPaced }: GlobeSetup,
+    { width, height, pixelRatio, isPhone, isStill, isSelfPaced, sharpness }: GlobeSetup,
   ) {
     // Phones have pixels fine enough, and every coast has a smooth line on it.
     const gl = canvas.getContext("webgl2", {
@@ -1015,6 +1020,7 @@ export class Globe {
       this.maxPixelRatio = 2;
       this.maxStrikes = MAX_STRIKES / 2;
     }
+    if (sharpness) this.maxPixelRatio = Math.min(this.maxPixelRatio, sharpness);
 
     canvas.addEventListener("webglcontextlost", (event) => {
       event.preventDefault();
@@ -1935,6 +1941,13 @@ export class Globe {
     this.wake();
   }
 
+  /** How much of the bottom the menu covers (css px): nothing is drawn there. */
+  setHidden(height: number) {
+    if (height === this.hidden) return;
+    this.hidden = height;
+    this.wake();
+  }
+
   private wake() {
     this.isCalm = false;
     this.isStill = false;
@@ -2023,6 +2036,7 @@ export class Globe {
 
     if (this.nextPixelRatio !== null && !moving && this.pointers.size === 0) {
       this.maxPixelRatio = this.nextPixelRatio;
+      this.handlers.onSharpness(this.nextPixelRatio);
       this.nextPixelRatio = null;
       this.setSize(this.width, this.height, this.screenRatio);
     }
@@ -2108,6 +2122,11 @@ export class Globe {
     const { gl, gpu, mesh, palette, tones, rotation } = this;
     if (gl.isContextLost()) return;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    const rows = Math.floor(this.hidden * this.pixelRatio);
+    if (rows > 0) {
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, rows, this.canvas.width, Math.max(0, this.canvas.height - rows));
+    } else gl.disable(gl.SCISSOR_TEST);
     if (!gpu || !mesh) {
       gl.clearColor(...this.tones.space, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);

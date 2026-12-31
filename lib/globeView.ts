@@ -10,6 +10,7 @@ type Controls = Pick<
   | "setTheme"
   | "setHeat"
   | "setPadding"
+  | "setHidden"
   | "setPaused"
   | "setSize"
   | "select"
@@ -38,6 +39,28 @@ export type FromGlobe =
   | Message<GlobeHandlers>
   | { name: "started" | "failed"; args: [] };
 
+const SHARPNESS_KEY = "ms_sharpness_v1";
+/** Then it may try again: maybe the phone was only hot that day. */
+const SHARPNESS_KEPT_MS = 3 * 86_400_000;
+
+/** A slow phone starts out smooth the next time, not only after stuttering. */
+function readSharpness(): number | null {
+  try {
+    const [ratio, at] = (window.localStorage.getItem(SHARPNESS_KEY) ?? "").split(" ").map(Number);
+    return ratio && at && Date.now() - at < SHARPNESS_KEPT_MS ? Math.max(1, ratio) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSharpness(ratio: number) {
+  try {
+    window.localStorage.setItem(SHARPNESS_KEY, `${ratio} ${Date.now()}`);
+  } catch {
+    // Private mode: it finds out again.
+  }
+}
+
 /** A worker that has not answered by then never will. */
 const START_MS = 5_000;
 /** Those that broke, maybe before anybody was there to listen. */
@@ -49,6 +72,7 @@ const LASTING = new Set<ToGlobe["name"]>([
   "setFires",
   "setRevellers",
   "setPadding",
+  "setHidden",
   "select",
   "goHome",
 ]);
@@ -94,7 +118,7 @@ export class GlobeView {
 
   constructor(
     private readonly host: HTMLElement,
-    private readonly handlers: GlobeHandlers,
+    private readonly handlers: Omit<GlobeHandlers, "onSharpness">,
     private readonly dataUrl: string,
   ) {
     this.addCanvas();
@@ -126,6 +150,9 @@ export class GlobeView {
   }
   setPadding(...args: Parameters<Globe["setPadding"]>) {
     this.send({ name: "setPadding", args });
+  }
+  setHidden(...args: Parameters<Globe["setHidden"]>) {
+    this.send({ name: "setHidden", args });
   }
   select(...args: Parameters<Globe["select"]>) {
     this.send({ name: "select", args });
@@ -206,6 +233,7 @@ export class GlobeView {
           onReady: (...args) => this.receive({ name: "onReady", args }),
           onExplore: (...args) => this.receive({ name: "onExplore", args }),
           onCatch: (...args) => this.receive({ name: "onCatch", args }),
+          onSharpness: (...args) => this.receive({ name: "onSharpness", args }),
         },
         this.setup(false),
       );
@@ -232,6 +260,7 @@ export class GlobeView {
       isPhone: window.matchMedia("(pointer: coarse)").matches,
       isStill: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       isSelfPaced,
+      sharpness: readSharpness(),
     };
   }
 
@@ -256,6 +285,10 @@ export class GlobeView {
 
   private receive({ name, args }: Message<GlobeHandlers>) {
     if (this.abort.signal.aborted) return;
+    if (name === "onSharpness") {
+      saveSharpness(args[0]);
+      return;
+    }
     if (name === "onHover") this.canvas.style.cursor = args[0] ? "pointer" : "";
     this.handlers[name](...(args as [never, never, never]));
   }

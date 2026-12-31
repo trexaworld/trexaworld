@@ -745,6 +745,9 @@ export default function HomePage() {
         isWelcoming={isWelcoming}
         homeLongitude={home?.coordinates[0] ?? null}
         isCovered={activeTab !== "map"}
+        isMenuFixed={
+          isPinned && activeTab === "map" && !selectedCountry && !victory && !isWelcoming
+        }
         theme={theme}
         onSelectCountry={selectCountry}
         onClearSelection={clearSelection}

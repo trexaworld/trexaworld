@@ -37,6 +37,8 @@ export interface WorldGlobeProps {
   homeLongitude: number | null;
   /** True while a panel hides the globe on phones. */
   isCovered: boolean;
+  /** The menu lies over the lower part and will not step aside. */
+  isMenuFixed: boolean;
   theme: ThemeMode;
   onSelectCountry: (country: CountryDefinition) => void;
   onClearSelection: () => void;
@@ -51,6 +53,9 @@ const CONTROL =
 /** Attacks taken this hour before a country without points burns, and how many may. */
 const FIRE_HITS = 2;
 const MAX_FIRES = 6;
+
+/** The upper part of .war-fade that still lets the globe through, see globals.css. */
+const FADE_PART = 0.18;
 
 const TWO_PANES_PX = 700;
 /** Lets a page slide away before the globe starts drawing again. */
@@ -103,6 +108,7 @@ function WorldGlobeComponent({
   homeSignal,
   homeLongitude,
   isCovered,
+  isMenuFixed,
   theme,
   onSelectCountry,
   onClearSelection,
@@ -251,6 +257,26 @@ function WorldGlobeComponent({
     window.addEventListener("resize", apply);
     return () => window.removeEventListener("resize", apply);
   }, [hasSelection]);
+
+  // On a phone the menu hides almost half of it; no need to draw that every frame.
+  useEffect(() => {
+    const fade = document.querySelector(".war-fade");
+    if (!isMenuFixed || !fade) return;
+    const measure = () => {
+      const { top, height } = fade.getBoundingClientRect();
+      const from = top + height * FADE_PART + 4;
+      const whole = hostRef.current?.clientHeight ?? 0;
+      globeRef.current?.setHidden(height > 0 ? Math.max(0, Math.floor(whole - from)) : 0);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(fade);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      globeRef.current?.setHidden(0);
+    };
+  }, [isMenuFixed]);
 
   const hadSelectionRef = useRef(false);
   useEffect(() => {

@@ -92,12 +92,13 @@ function WarBarComponent({
         isCovered && "invisible opacity-0",
       )}
     >
-      <div
-        aria-hidden="true"
-        className="war-fade absolute -inset-x-[50vw] -top-8 -bottom-40 -z-10 lg:hidden"
-      />
       <div className="short:absolute short:top-0 short:left-4 lg:relative lg:order-last flat:hidden">{chat}</div>
-      <div className="flex min-h-0 flex-col gap-2 lg:flex-1 flat:mt-auto flat:flex-none lg:rounded-[24px] lg:bg-panel lg:p-2 lg:shadow-(--float)">
+      <div className="relative flex min-h-0 flex-col gap-2 lg:static lg:flex-1 flat:mt-auto flat:flex-none lg:rounded-[24px] lg:bg-panel lg:p-2 lg:shadow-(--float)">
+        {/* Behind the chat's line too, but not behind what pops up above it. */}
+        <div
+          aria-hidden="true"
+          className="war-fade absolute -inset-x-[50vw] -top-[4.5rem] -bottom-40 -z-10 short:-top-8 lg:hidden"
+        />
         <div className="flat:hidden">
           <TopCountries
             entries={top}

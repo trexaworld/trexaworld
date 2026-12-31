@@ -106,7 +106,7 @@ function CountryDrawerComponent({
             <Flag country={country} isLarge />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate board text-[36px] leading-[0.95] text-ink">
+            <h2 className="board line-clamp-2 text-[30px] leading-[0.92] break-words text-ink">
               {country.name}
             </h2>
             <p className="truncate text-[15px] text-sub tabular-nums">

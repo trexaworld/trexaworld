@@ -187,12 +187,12 @@ function AttackConsoleComponent({
           <Side
             isRight
             country={target}
-            name={target?.name ?? t("Pick who to attack")}
+            name={target?.name ?? t("Target")}
             label={t("Attack another country")}
             onClick={onPickTarget}
             note={
               <>
-                <span className="truncate">{t("Target")}</span>
+                <span className="truncate">{target ? t("Target") : t("Pick who to attack")}</span>
                 <ChevronDown className="h-3.5 w-3.5 shrink-0" strokeWidth={2.6} />
               </>
             }

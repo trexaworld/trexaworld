@@ -23,6 +23,7 @@ port.onmessage = ({ data }) => {
         onReady: (...args) => port.postMessage({ name: "onReady", args }),
         onExplore: (...args) => port.postMessage({ name: "onExplore", args }),
         onCatch: (...args) => port.postMessage({ name: "onCatch", args }),
+        onSharpness: (...args) => port.postMessage({ name: "onSharpness", args }),
       },
       setup,
     );
