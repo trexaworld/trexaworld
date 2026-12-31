@@ -517,6 +517,19 @@ export default function HomePage() {
           target.code,
           first !== undefined && first.votes > 0 && first.country.code === target.code,
         );
+        if (readCareer().attacks === 1) {
+          // Their very first: what to do next, before ranks, missions and posts.
+          window.setTimeout(
+            () =>
+              toast(t("Wait one minute, then attack again."), {
+                icon: <Flag country={home} />,
+                description: t("The country with the most points wins the hour."),
+                duration: 9_000,
+              }),
+            3_300,
+          );
+          return;
+        }
         const [mission] = finished;
         if (mission) {
           const isAll = done === MISSIONS.length;
