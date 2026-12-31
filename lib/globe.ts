@@ -146,6 +146,10 @@ const FLICK_MS = 50;
 /** A finger that rested this long before it left did not flick. */
 const REST_MS = 90;
 const ZOOM_GLIDE_SECONDS = 0.11;
+/** A wheel turns in notches. The globe takes this long to follow each of them. */
+const WHEEL_SECONDS = 0.075;
+/** So much of a hurried wheel is kept for the next frames. */
+const MAX_WHEEL = 1.4;
 /** Degrees: where a flick stops by itself, and what it may always go. */
 const GLIDE_MAX_LAT = 62;
 const GLIDE_MIN_ROOM = 6;
@@ -907,6 +911,8 @@ const CALM_FRAME_MS = 28;
 /** Left alone this long, a globe draws even less, so it never warms up a phone. */
 const RESTING_AFTER_MS = 20_000;
 const RESTING_FRAME_MS = 45;
+/** On a big screen half the frames look like stutter, so that waits for much longer. */
+const DESKTOP_RESTING_AFTER_MS = 180_000;
 /** After the screen's own beat: a timer that is a little off still makes that frame. */
 const BEAT_OFFSET_MS = 4;
 /** Moves further apart than this are a finger that rested, not a slow phone. */
@@ -951,6 +957,7 @@ export class Globe {
   private width = 1;
   private height = 1;
   private screenRatio: number;
+  private readonly isPhone: boolean;
   private pixelRatio = 1;
   private maxPixelRatio: number = PIXEL_RATIOS[0];
   private isSharpnessSettled = false;
@@ -978,6 +985,8 @@ export class Globe {
   private glideLatSeconds = GLIDE_SECONDS;
   /** Zooming on after a pinch: how fast, and around which point. */
   private zoomGlide = { speed: 0, x: 0, y: 0 };
+  /** What the wheel asked for and the globe has not done yet. */
+  private wheel = { left: 0, x: 0, y: 0 };
 
   private palette: Palette = PALETTES.dark;
   private heat: Readonly<Record<string, string>> = {};
@@ -1054,10 +1063,11 @@ export class Globe {
     private readonly handlers: GlobeHandlers,
     { width, height, pixelRatio, isPhone, isStill, isSelfPaced, sharpness }: GlobeSetup,
   ) {
-    // Phones have pixels fine enough, and every coast has a smooth line on it.
+    // Fine pixels need no smoothing on top, and it is what a laptop's chip
+    // struggles with most: every coast has a smooth line on it.
     const gl = canvas.getContext("webgl2", {
       alpha: false,
-      antialias: !isPhone,
+      antialias: !isPhone && pixelRatio < 1.5,
       depth: false,
       stencil: false,
       powerPreference: "high-performance",
@@ -1065,6 +1075,7 @@ export class Globe {
     if (!gl) throw new Error("WebGL is unavailable");
     this.gl = gl;
     this.screenRatio = pixelRatio;
+    this.isPhone = isPhone;
     this.isSelfPaced = isSelfPaced;
     this.reducedMotion = isStill;
     if (isStill) this.isSpinning = false;
@@ -1438,6 +1449,7 @@ export class Globe {
   private settle() {
     this.isGliding = false;
     this.zoomGlide.speed = 0;
+    this.wheel.left = 0;
     this.lon.set(this.lon.value);
     this.lat.set(this.lat.value);
   }
@@ -1586,7 +1598,8 @@ export class Globe {
       this.fingers.clear();
       this.fingerLag = performance.now() - event.timeStamp;
     }
-    if (event.pointerType === "touch") this.fingers.set(event.pointerId, [{ ...event }]);
+    // A mouse as well: its reports and the frames never quite fall together.
+    if (event.pointerType !== "pen") this.fingers.set(event.pointerId, [{ ...event }]);
     this.isPartyUntouched = false;
     this.pointers.set(event.pointerId, point);
     // Catching a fast spin over land only stops it; on a slow one it is a tap.
@@ -1675,7 +1688,7 @@ export class Globe {
         (point.y - previous.y) / 2,
       );
     }
-    if (isMouse || !this.fingers.has(event.pointerId)) {
+    if (!this.fingers.has(event.pointerId)) {
       this.trail.push({ time: event.timeStamp, x: point.x, y: point.y });
       if (this.trail.length > 8) this.trail.shift();
     }
@@ -1749,9 +1762,16 @@ export class Globe {
     const { clientX: x, clientY: y } = event;
     const lines = event.deltaMode === 1 ? 16 : 1;
     const speed = event.ctrlKey ? 0.011 : 0.0022;
+    const { left } = this.wheel;
     this.settle();
     this.isSpinning = false;
-    this.zoomAt(x, y, clamp(-event.deltaY * lines * speed, -0.35, 0.35));
+    const asked = clamp(-event.deltaY * lines * speed, -0.35, 0.35);
+    if (this.reducedMotion) this.zoomAt(x, y, asked);
+    // Turned the other way, it answers at once.
+    else {
+      const kept = left * asked > 0 ? left : 0;
+      this.wheel = { left: clamp(kept + asked, -MAX_WHEEL, MAX_WHEEL), x, y };
+    }
     this.setHover(null, 0, 0);
     this.wake();
   }
@@ -2071,7 +2091,15 @@ export class Globe {
   }
 
   private isResting(now: number) {
-    return this.isCalm && now - this.calmSince > RESTING_AFTER_MS;
+    const after = this.isPhone ? RESTING_AFTER_MS : DESKTOP_RESTING_AFTER_MS;
+    return this.isCalm && now - this.calmSince > after;
+  }
+
+  /** How many sixtieths of a second a frame may take while nothing much happens. */
+  private pace(now: number): 1 | 2 | 3 {
+    if (!this.isCalm) return 1;
+    if (this.isPhone) return this.isResting(now) ? 3 : 2;
+    return this.isResting(now) ? 2 : 1;
   }
 
   private wake() {
@@ -2092,7 +2120,7 @@ export class Globe {
       return;
     }
     const now = performance.now();
-    const step = this.isResting(now) ? FRAME_MS * 3 : this.isCalm ? FRAME_MS * 2 : FRAME_MS;
+    const step = FRAME_MS * this.pace(now);
     this.nextFrameAt += step;
     // Too late for that one, or the first in a while.
     if (this.nextFrameAt < now || this.nextFrameAt > now + step * 2) {
@@ -2128,7 +2156,12 @@ export class Globe {
   private readonly tick = (now: number) => {
     this.frame = 0;
     if (this.isPaused) return;
-    if (this.isCalm && this.lastTime !== 0 && now - this.lastTime < (this.isResting(now) ? RESTING_FRAME_MS : CALM_FRAME_MS)) {
+    const pace = this.pace(now);
+    if (
+      pace > 1 &&
+      this.lastTime !== 0 &&
+      now - this.lastTime < (pace === 3 ? RESTING_FRAME_MS : CALM_FRAME_MS)
+    ) {
       this.schedule();
       return;
     }
@@ -2171,6 +2204,16 @@ export class Globe {
       this.zoomAt(x, y, speed * seconds);
       this.zoomGlide.speed =
         Math.abs(speed) < 0.05 ? 0 : speed * Math.exp(-seconds / ZOOM_GLIDE_SECONDS);
+      moving = true;
+    }
+    if (this.wheel.left !== 0) {
+      const { left, x, y } = this.wheel;
+      const isLast = Math.abs(left) < 0.001;
+      const part = isLast ? left : left * (1 - Math.exp(-seconds / WHEEL_SECONDS));
+      const before = this.zoom.value;
+      this.zoomAt(x, y, part);
+      // As close or as far as it goes: the rest would only hold up the way back.
+      this.wheel.left = isLast || this.zoom.value === before ? 0 : left - part;
       moving = true;
     }
     moving = this.zoom.step(seconds, this.response, 0.0005) || moving;
