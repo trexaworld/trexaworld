@@ -106,7 +106,7 @@ function TopCountriesComponent({
           {entries.map(({ country, votes, rank }) => (
             <span
               key={country.code}
-              className="relative flex h-9 items-center gap-2.5 overflow-hidden rounded-[10px] px-3 text-[15px] leading-none text-ink"
+              className="relative flex h-9 items-center gap-2.5 overflow-hidden rounded-[10px] px-3 text-[15px] leading-none text-ink low:nth-[n+4]:hidden"
             >
               <span
                 aria-hidden="true"
@@ -122,7 +122,7 @@ function TopCountriesComponent({
             </span>
           ))}
         </button>
-        <PastWinners winners={winners} onOpen={onOpenWinners} className="w-full px-3" />
+        <PastWinners winners={winners} onOpen={onOpenWinners} className="w-full px-3 [@media(max-height:830px)]:hidden" />
       </div>
     </>
   );

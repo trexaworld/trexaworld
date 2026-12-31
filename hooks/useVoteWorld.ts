@@ -20,7 +20,7 @@ import {
 import type { ThemeMode } from "@/hooks/useTheme";
 import { fetchEarly } from "@/lib/early";
 import { ROUND_MS } from "@/lib/rounds";
-import { keepAmmo, readAmmo } from "@/hooks/useAmmo";
+import { readAmmo } from "@/hooks/useAmmo";
 import { AttackStream } from "@/lib/attackStream";
 import { HUMAN_NEEDED, NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { proveHuman } from "@/lib/humanCheck";
@@ -485,7 +485,6 @@ export function useVoteWorld(
         return null;
       }
       if (invitedBy) forgetInviter();
-      keepAmmo();
       onBoost(boost);
       if (isSpent) {
         toast(t("You've made your 15 attacks this hour. Come back for the next round."), { duration: 8_000 });

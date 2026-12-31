@@ -259,70 +259,46 @@ input:focus-visible {
 
 /* Two flags fill the card and meet at a slash. */
 .duel {
-  --slash: 30px;
+  --slash: 26px;
   position: relative;
-  height: 104px;
+  height: 88px;
 }
-/* What flies, right between who throws it and who gets it. */
-.ammo-button {
-  position: absolute;
-  z-index: 2;
-  top: 8px;
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  margin-left: -25px;
-  border-radius: 50%;
-  background: var(--panel, #0b0f16);
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.92), 0 6px 16px rgb(0 0 0 / 0.45);
+/* What to throw: one row like a switch, the chosen one lit. */
+.ammo-row {
+  gap: 2px;
+  height: 46px;
+  margin-bottom: 8px;
+  padding: 3px;
+  border-radius: 16px;
+  background: var(--cell);
+}
+.ammo-row button {
+  flex: 1;
+  min-width: 0;
+  border-radius: 13px;
+  font-size: 24px;
+  line-height: 1;
   cursor: pointer;
   touch-action: manipulation;
-  transition: scale 90ms ease-out;
 }
-.ammo-button:active {
-  scale: 0.88;
+.ammo-row button > span {
+  opacity: 0.72;
+  transition:
+    scale 160ms var(--glide),
+    opacity 160ms ease;
 }
-/* Room for a finger beyond what is drawn. */
-.ammo-button::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
+.ammo-row button:active > span {
+  scale: 0.85;
 }
-.ammo-hint {
-  position: absolute;
-  z-index: 3;
-  bottom: calc(100% + var(--hint-gap, 1px));
-  left: 50%;
-  width: max-content;
-  max-width: 260px;
-  padding: 7px 12px;
-  border-radius: 12px;
-  background: #fff;
-  color: #11151c;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.25;
-  text-align: center;
-  pointer-events: none;
-  translate: -50% 0;
-  animation: ammo-hint 1.1s ease-in-out infinite alternate;
+.ammo-row [aria-checked="true"] {
+  background: var(--ammo-lit, rgb(255 255 255 / 0.16));
 }
-.ammo-hint::after {
-  content: "";
-  position: absolute;
-  top: calc(100% - 5px);
-  left: calc(50% - 5px);
-  width: 10px;
-  height: 10px;
-  background: inherit;
-  rotate: 45deg;
+.ammo-row [aria-checked="true"] > span {
+  opacity: 1;
+  scale: 1.15;
 }
-@keyframes ammo-hint {
-  to {
-    transform: translateY(-4px);
-  }
+html:not(.dark) .ammo-row [aria-checked="true"] {
+  --ammo-lit: #fff;
 }
 .duel-side {
   position: absolute;
@@ -386,14 +362,14 @@ input:focus-visible {
 }
 @container room (height < 600px) {
   .duel {
-    height: 76px;
-    --hint-gap: 20px;
+    height: 64px;
   }
-  .ammo-button {
-    top: -14px;
-    width: 40px;
+  .ammo-row {
     height: 40px;
-    margin-left: -20px;
+    margin-bottom: 6px;
+  }
+  .ammo-row button {
+    font-size: 21px;
   }
 }
 

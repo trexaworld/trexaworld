@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Crosshair, Pencil, RefreshCw, Zap } from "lucide-react";
+import { ChevronDown, Crosshair, Pencil, Zap } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
 import { AmmoIcon } from "@/components/AmmoIcon";
@@ -9,8 +9,9 @@ import { CooldownText } from "@/components/CooldownText";
 import { Flag } from "@/components/Flag";
 import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
-import { changeAmmo, useAmmo, useIsAmmoNew } from "@/hooks/useAmmo";
+import { chooseAmmo, useAmmo } from "@/hooks/useAmmo";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
+import { AMMO, AMMO_EMOJI } from "@/lib/ammo";
 import type { Translate } from "@/lib/languages/translate";
 import { cn } from "@/lib/utils";
 import { ATTACK_POINTS } from "@/lib/war";
@@ -100,7 +101,7 @@ function Side({
       <span
         className={cn(
           "absolute inset-x-0 bottom-0 pb-2.5 short:pb-1.5",
-          isRight ? "pe-3.5 ps-9 short:ps-3" : "pe-10 ps-3.5 short:pe-7",
+          isRight ? "pe-3.5 ps-3" : "pe-7 ps-3.5",
         )}
       >
         <span className="board line-clamp-2 text-[27px] leading-[0.88] break-words short:text-[20px]">
@@ -119,32 +120,25 @@ function Side({
   );
 }
 
-/** What flies from one flag to the other. Every tap brings the next one. */
-function AmmoButton() {
+/** Everything there is to throw, in one row, so nobody has to look for it. */
+function AmmoRow() {
   const t = useT();
-  const ammo = useAmmo();
-  const isNew = useIsAmmoNew();
+  const chosen = useAmmo();
   return (
-    <>
-      <button
-        type="button"
-        onClick={changeAmmo}
-        aria-label={t("Change what you throw")}
-        className="ammo-button"
-      >
-        <span key={ammo} className="ready-in block text-[27px] leading-none short:text-[22px]">
+    <div role="radiogroup" aria-label={t("Change what you throw")} className="ammo-row flex flat:hidden">
+      {AMMO.map((ammo) => (
+        <button
+          key={ammo}
+          type="button"
+          role="radio"
+          aria-checked={ammo === chosen}
+          aria-label={AMMO_EMOJI[ammo] ?? ammo}
+          onClick={() => chooseAmmo(ammo)}
+        >
           <AmmoIcon ammo={ammo} />
-        </span>
-        <span className="absolute -right-1 -bottom-1 grid h-[18px] w-[18px] place-items-center rounded-full bg-accent text-white">
-          <RefreshCw aria-hidden="true" className="h-2.5 w-2.5" strokeWidth={3.2} />
-        </span>
-      </button>
-      {isNew ? (
-        <span aria-hidden="true" dir="auto" className="ammo-hint">
-          {t("Change what you throw")}
-        </span>
-      ) : null}
-    </>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -210,7 +204,6 @@ function AttackConsoleComponent({
               </>
             }
           />
-          {target ? <AmmoButton /> : null}
           <Side
             isRight
             country={target}
@@ -232,6 +225,7 @@ function AttackConsoleComponent({
           <span className="duel-side" />
         </div>
       ) : null}
+      {home ? <AmmoRow /> : null}
       {home && nextAttackAt ? (
         // The countdown stays where the button was, and pressing it does
         // nothing: whoever wants to attack must never land somewhere else.
