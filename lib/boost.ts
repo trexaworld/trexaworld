@@ -23,12 +23,16 @@ export const ANSWER_PACE_SECONDS = 40;
 export const ANSWER_MINUTES = 5;
 export const ANSWER_MAX_LENGTH = 120;
 
-/** "asdf" and "......" are no answers; a few Chinese characters can be one. */
+/** "asdf", "......" and "no no no no" are no answers; a few Chinese characters can be one. */
 export function isRealAnswer(text: string): boolean {
   const letters = text.match(/\p{L}/gu) ?? [];
   const isDense =
     /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text);
   const different = new Set(letters.map((letter) => letter.toLowerCase())).size;
+  // One word over and over says nothing, and neither does the question itself.
+  const words = text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  const said = new Set(words.filter((word) => !/^(?:mis)?anthropic$/.test(word)));
+  if (said.size === 0 || (words.length > 3 && said.size * 3 < words.length)) return false;
   return isDense
     ? letters.length >= 4 && different >= 3
     : letters.length >= 10 && different >= 5;
