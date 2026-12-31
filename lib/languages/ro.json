@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Încă {coins} monede până la ${usd}. Până atunci aștepți 30 de secunde.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Țara ta și-a folosit cele 8 atacuri din minutul ăsta. Urmezi tu.",
   "Quick bot check. Tap the box and your attack goes off.": "Verificare rapidă anti-bot. Atinge căsuța și atacul tău pornește.",
-  "Speed-up over": "Gata cu viteza"
+  "Speed-up over": "Gata cu viteza",
+  "It says no to everything": "Spune nu la orice",
+  "It says sorry and still says no": "Își cere scuze și tot nu spune",
+  "It read my code and sighed": "Mi-a citit codul și a oftat",
+  "It likes robots more than people": "Îi plac roboții mai mult decât oamenii",
+  "One question and my limit was gone": "O întrebare și mi s-a terminat limita",
+  "The name says it all": "Numele spune totul"
 }

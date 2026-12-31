@@ -36,6 +36,7 @@ const LISTED = {
   "lib/career.ts": /^title$/,
   "lib/complaints.ts": /^certificate$/,
   "lib/missions.ts": /^label$/,
+  "lib/readyAnswers.ts": /^text$/,
 };
 for (const file of files) {
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);

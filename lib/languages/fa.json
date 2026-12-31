@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "{coins} کوین دیگر تا ${usd}. تا آن وقت 30 ثانیه صبر می‌کنی.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "کشورت 8 حملهٔ این دقیقه را استفاده کرد. نوبت بعدی توست.",
   "Quick bot check. Tap the box and your attack goes off.": "بررسی سریع ربات. روی کادر بزن تا حمله‌ات شروع شود.",
-  "Speed-up over": "سرعت تمام شد"
+  "Speed-up over": "سرعت تمام شد",
+  "It says no to everything": "به همه چیز نه می‌گوید",
+  "It says sorry and still says no": "عذرخواهی می‌کند و باز هم نه می‌گوید",
+  "It read my code and sighed": "کدم را خواند و آه کشید",
+  "It likes robots more than people": "ربات‌ها را بیشتر از آدم‌ها دوست دارد",
+  "One question and my limit was gone": "یک سؤال پرسیدم و سهمیه‌ام تمام شد",
+  "The name says it all": "اسمش همه چیز را می‌گوید"
 }

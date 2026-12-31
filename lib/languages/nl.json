@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Nog {coins} coins tot ${usd}. Tot dan wacht je 30 seconden.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Je land heeft zijn 8 aanvallen van deze minuut gebruikt. Jij bent hierna.",
   "Quick bot check. Tap the box and your attack goes off.": "Snelle botcheck. Tik op het vakje en je aanval begint.",
-  "Speed-up over": "Versnelling voorbij"
+  "Speed-up over": "Versnelling voorbij",
+  "It says no to everything": "Het zegt overal nee op",
+  "It says sorry and still says no": "Het zegt sorry en dan toch nee",
+  "It read my code and sighed": "Het las mijn code en zuchtte",
+  "It likes robots more than people": "Het houdt meer van robots dan van mensen",
+  "One question and my limit was gone": "Eén vraag en mijn limiet was op",
+  "The name says it all": "De naam zegt genoeg"
 }

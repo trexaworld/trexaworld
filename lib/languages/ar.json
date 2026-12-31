@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "تحتاج {coins} عملة أخرى لبلوغ ${usd}. حتى ذلك الحين تنتظر 30 ثانية.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "استخدمت دولتك هجماتها الثماني لهذه الدقيقة. دورك التالي.",
   "Quick bot check. Tap the box and your attack goes off.": "فحص سريع للروبوتات. المس المربع وينطلق هجومك.",
-  "Speed-up over": "انتهى التسريع"
+  "Speed-up over": "انتهى التسريع",
+  "It says no to everything": "يقول لا لكل شيء",
+  "It says sorry and still says no": "يعتذر ثم يقول لا أيضًا",
+  "It read my code and sighed": "قرأ الكود الخاص بي وتنهّد",
+  "It likes robots more than people": "يحب الروبوتات أكثر من البشر",
+  "One question and my limit was gone": "سؤال واحد وانتهى حدّي",
+  "The name says it all": "الاسم يقول كل شيء"
 }

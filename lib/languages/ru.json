@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Ещё {coins} монет до ${usd}. А пока ждёшь 30 секунд.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Твоя страна уже провела 8 атак за эту минуту. Скоро твоя очередь.",
   "Quick bot check. Tap the box and your attack goes off.": "Быстрая проверка на бота. Нажми на квадратик, и атака начнётся.",
-  "Speed-up over": "Ускорение кончилось"
+  "Speed-up over": "Ускорение кончилось",
+  "It says no to everything": "Он на всё отвечает «нет»",
+  "It says sorry and still says no": "Он извиняется и всё равно отказывает",
+  "It read my code and sighed": "Он прочитал мой код и вздохнул",
+  "It likes robots more than people": "Роботы ему нравятся больше людей",
+  "One question and my limit was gone": "Один вопрос, и мой лимит кончился",
+  "The name says it all": "Название говорит само за себя"
 }

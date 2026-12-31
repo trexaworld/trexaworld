@@ -10,6 +10,7 @@ import { ANSWER_MAX_LENGTH, ANSWER_MINUTES, ANSWER_PACE_SECONDS, isRealAnswer } 
 import { COIN_TICKER } from "@/lib/brand";
 import { COOLDOWN_SECONDS } from "@/lib/complaints";
 import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
+import { markReadyAnswer, pickReadyAnswers, type ReadyAnswer } from "@/lib/readyAnswers";
 
 /** What it is worth, without a word: the wait, before and after. */
 function Speed() {
@@ -52,7 +53,15 @@ export function AnswerSheet({
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const [ready, setReady] = useState(pickReadyAnswers);
 
+  const post = async (text: string) => {
+    setIsSending(true);
+    const problem = await onAnswer(text);
+    setIsSending(false);
+    setError(problem);
+    return problem;
+  };
   const send = async (event: FormEvent) => {
     event.preventDefault();
     if (isSending || !draft.trim()) return;
@@ -60,11 +69,14 @@ export function AnswerSheet({
       setError("Write a little more.");
       return;
     }
-    setIsSending(true);
-    const problem = await onAnswer(draft.trim());
-    setIsSending(false);
-    setError(problem);
-    if (!problem) setDraft("");
+    if (!(await post(draft.trim()))) setDraft("");
+  };
+  const sendReady = async (answer: ReadyAnswer) => {
+    if (isSending) return;
+    const problem = await post(t(answer));
+    if (problem && problem !== "You said that before. Think of something new.") return;
+    markReadyAnswer(answer);
+    setReady(pickReadyAnswers());
   };
 
   return (
@@ -88,6 +100,22 @@ export function AnswerSheet({
           <label htmlFor="answer" className="block board text-[32px] leading-[0.95] text-balance text-ink normal-case">
             {t("Why is Anthropic Misanthropic?")}
           </label>
+          {ready.length ? (
+            <div className="mt-3 flex flex-col gap-2">
+              {ready.map((answer) => (
+                <button
+                  key={answer}
+                  type="button"
+                  disabled={isSending}
+                  onClick={() => void sendReady(answer)}
+                  className="ready-answer press flex min-h-[48px] w-full items-center gap-2.5 rounded-[14px] bg-fill-strong px-4 py-2 text-start text-[16px] leading-snug font-semibold text-ink disabled:opacity-55"
+                >
+                  <Zap aria-hidden="true" className="h-4 w-4 shrink-0 fill-current text-gold" strokeWidth={2} />
+                  {t(answer)}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <input
             id="answer"
             value={draft}

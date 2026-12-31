@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "还差 {coins} 枚代币到 ${usd}。在那之前要等 30 秒。",
   "Your country has used its 8 attacks this minute. Your turn is next.": "你的国家这一分钟的 8 次进攻已用完。马上轮到你。",
   "Quick bot check. Tap the box and your attack goes off.": "快速机器人检测。点一下方框，进攻马上开始。",
-  "Speed-up over": "加速结束"
+  "Speed-up over": "加速结束",
+  "It says no to everything": "它对什么都说不",
+  "It says sorry and still says no": "它先道歉，然后还是说不",
+  "It read my code and sighed": "它读了我的代码，叹了口气",
+  "It likes robots more than people": "比起人类它更喜欢机器人",
+  "One question and my limit was gone": "问了一个问题额度就没了",
+  "The name says it all": "名字已经说明了一切"
 }

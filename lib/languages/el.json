@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Ακόμα {coins} νομίσματα για ${usd}. Ως τότε περιμένεις 30 δευτερόλεπτα.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Η χώρα σου χρησιμοποίησε τις 8 επιθέσεις αυτού του λεπτού. Σειρά σου μετά.",
   "Quick bot check. Tap the box and your attack goes off.": "Γρήγορος έλεγχος για bots. Πάτα το κουτάκι και η επίθεσή σου ξεκινά.",
-  "Speed-up over": "Τέλος η επιτάχυνση"
+  "Speed-up over": "Τέλος η επιτάχυνση",
+  "It says no to everything": "Λέει όχι σε όλα",
+  "It says sorry and still says no": "Ζητάει συγγνώμη και πάλι λέει όχι",
+  "It read my code and sighed": "Διάβασε τον κώδικά μου και αναστέναξε",
+  "It likes robots more than people": "Προτιμά τα ρομπότ από τους ανθρώπους",
+  "One question and my limit was gone": "Μία ερώτηση και τελείωσε το όριό μου",
+  "The name says it all": "Το όνομα τα λέει όλα"
 }

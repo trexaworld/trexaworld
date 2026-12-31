@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Még {coins} érme kell a ${usd} eléréséhez. Addig 30 másodpercet vársz.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Az országod elhasználta a perc 8 támadását. Te következel.",
   "Quick bot check. Tap the box and your attack goes off.": "Gyors botellenőrzés. Koppints a négyzetre, és indul a támadásod.",
-  "Speed-up over": "Vége a gyorsításnak"
+  "Speed-up over": "Vége a gyorsításnak",
+  "It says no to everything": "Mindenre nemet mond",
+  "It says sorry and still says no": "Bocsánatot kér, és mégis nemet mond",
+  "It read my code and sighed": "Elolvasta a kódomat, és sóhajtott",
+  "It likes robots more than people": "Jobban szereti a robotokat, mint az embereket",
+  "One question and my limit was gone": "Egy kérdés, és elfogyott a keretem",
+  "The name says it all": "A neve mindent elmond"
 }

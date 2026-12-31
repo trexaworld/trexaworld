@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Ještě {coins} mincí do ${usd}. Do té doby čekáš 30 sekund.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Tvoje země už použila 8 útoků v této minutě. Další jsi ty.",
   "Quick bot check. Tap the box and your attack goes off.": "Rychlá kontrola proti botům. Ťukni na políčko a útok vyrazí.",
-  "Speed-up over": "Zrychlení skončilo"
+  "Speed-up over": "Zrychlení skončilo",
+  "It says no to everything": "Na všechno říká ne",
+  "It says sorry and still says no": "Omluví se a stejně řekne ne",
+  "It read my code and sighed": "Přečetl si můj kód a povzdechl si",
+  "It likes robots more than people": "Má radši roboty než lidi",
+  "One question and my limit was gone": "Jedna otázka a můj limit byl pryč",
+  "The name says it all": "Jméno mluví za vše"
 }

@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "${usd} تک پہنچنے کے لیے {coins} کوائن اور چاہییں۔ تب تک 30 سیکنڈ انتظار ہے۔",
   "Your country has used its 8 attacks this minute. Your turn is next.": "آپ کے ملک نے اس منٹ کے 8 حملے کر لیے۔ اگلی باری آپ کی ہے۔",
   "Quick bot check. Tap the box and your attack goes off.": "بوٹ کی فوری جانچ۔ خانے پر ٹیپ کریں اور آپ کا حملہ روانہ۔",
-  "Speed-up over": "تیز رفتاری ختم"
+  "Speed-up over": "تیز رفتاری ختم",
+  "It says no to everything": "یہ ہر بات پر نہیں کہتا ہے",
+  "It says sorry and still says no": "معذرت کرتا ہے اور پھر بھی نہیں کہتا ہے",
+  "It read my code and sighed": "اس نے میرا کوڈ پڑھا اور آہ بھری",
+  "It likes robots more than people": "اسے انسانوں سے زیادہ روبوٹ پسند ہیں",
+  "One question and my limit was gone": "ایک سوال اور میری حد ختم",
+  "The name says it all": "نام ہی سب کچھ بتا دیتا ہے"
 }

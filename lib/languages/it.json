@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Ancora {coins} monete per arrivare a {usd} $. Fino ad allora aspetti 30 secondi.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Il tuo paese ha usato i suoi 8 attacchi di questo minuto. Poi tocca a te.",
   "Quick bot check. Tap the box and your attack goes off.": "Controllo anti-bot veloce. Tocca la casella e il tuo attacco parte.",
-  "Speed-up over": "Velocità finita"
+  "Speed-up over": "Velocità finita",
+  "It says no to everything": "Dice di no a tutto",
+  "It says sorry and still says no": "Chiede scusa e dice comunque di no",
+  "It read my code and sighed": "Ha letto il mio codice e ha sospirato",
+  "It likes robots more than people": "Preferisce i robot alle persone",
+  "One question and my limit was gone": "Una domanda e il mio limite era finito",
+  "The name says it all": "Il nome dice già tutto"
 }

@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "${usd}까지 코인 {coins}개 남았어요. 그때까지는 30초를 기다려요.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "우리 나라가 이번 1분의 공격 8번을 다 썼어요. 곧 차례가 와요.",
   "Quick bot check. Tap the box and your attack goes off.": "간단한 봇 확인이에요. 상자를 누르면 바로 공격해요.",
-  "Speed-up over": "가속 끝"
+  "Speed-up over": "가속 끝",
+  "It says no to everything": "뭐든지 안 된다고 해요",
+  "It says sorry and still says no": "사과하고 나서도 안 된다고 해요",
+  "It read my code and sighed": "내 코드를 읽고 한숨을 쉬었어요",
+  "It likes robots more than people": "사람보다 로봇을 더 좋아해요",
+  "One question and my limit was gone": "질문 하나에 한도가 끝났어요",
+  "The name says it all": "이름이 모든 걸 말해 줘요"
 }

@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "${usd} üçün daha {coins} koin lazımdır. O vaxta qədər 30 saniyə gözləyirsən.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Ölkən bu dəqiqənin 8 hücumunu işlətdi. Növbə səndədir.",
   "Quick bot check. Tap the box and your attack goes off.": "Qısa bot yoxlaması. Qutuya toxun, hücumun dərhal getsin.",
-  "Speed-up over": "Sürətlənmə bitdi"
+  "Speed-up over": "Sürətlənmə bitdi",
+  "It says no to everything": "Hər şeyə yox deyir",
+  "It says sorry and still says no": "Üzr istəyir, yenə də yox deyir",
+  "It read my code and sighed": "Kodumu oxudu və köks ötürdü",
+  "It likes robots more than people": "Robotları insanlardan çox sevir",
+  "One question and my limit was gone": "Bir sual verdim, limitim bitdi",
+  "The name says it all": "Adı hər şeyi deyir"
 }

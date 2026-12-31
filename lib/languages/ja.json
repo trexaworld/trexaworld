@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "${usd}まであと{coins}コイン。それまでは30秒待ちです。",
   "Your country has used its 8 attacks this minute. Your turn is next.": "あなたの国はこの1分間の攻撃8回を使い切りました。もうすぐあなたの番です。",
   "Quick bot check. Tap the box and your attack goes off.": "かんたんなボット確認です。枠をタップすると攻撃が始まります。",
-  "Speed-up over": "スピードアップ終了"
+  "Speed-up over": "スピードアップ終了",
+  "It says no to everything": "何を頼んでも断ってくる",
+  "It says sorry and still says no": "謝ってから、やっぱり断ってくる",
+  "It read my code and sighed": "私のコードを読んでため息をついた",
+  "It likes robots more than people": "人間よりロボットが好きだから",
+  "One question and my limit was gone": "質問ひとつで上限に達した",
+  "The name says it all": "名前がすべてを物語っている"
 }

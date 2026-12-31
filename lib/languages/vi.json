@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Cần thêm {coins} coin để đạt ${usd}. Đến lúc đó bạn chờ 30 giây.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Nước bạn đã dùng 8 đòn của phút này. Lượt sau là của bạn.",
   "Quick bot check. Tap the box and your attack goes off.": "Kiểm tra bot nhanh. Chạm vào ô và đòn của bạn sẽ bay đi.",
-  "Speed-up over": "Hết tăng tốc"
+  "Speed-up over": "Hết tăng tốc",
+  "It says no to everything": "Nó nói không với mọi thứ",
+  "It says sorry and still says no": "Nó xin lỗi rồi vẫn nói không",
+  "It read my code and sighed": "Nó đọc code của tôi rồi thở dài",
+  "It likes robots more than people": "Nó thích robot hơn con người",
+  "One question and my limit was gone": "Hỏi một câu là hết giới hạn",
+  "The name says it all": "Cái tên đã nói lên tất cả"
 }

@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "{coins} coin pa para umabot sa ${usd}. Hanggang doon, 30 segundo ang hintay mo.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Nagamit na ng bansa mo ang 8 atake nito ngayong minuto. Ikaw na ang susunod.",
   "Quick bot check. Tap the box and your attack goes off.": "Mabilis na bot check. I-tap ang kahon at aalis na ang atake mo.",
-  "Speed-up over": "Tapos na ang bilis"
+  "Speed-up over": "Tapos na ang bilis",
+  "It says no to everything": "Hindi ang sagot nito sa lahat",
+  "It says sorry and still says no": "Nag-sorry pero hindi pa rin ang sagot",
+  "It read my code and sighed": "Binasa ang code ko at napabuntong-hininga",
+  "It likes robots more than people": "Mas gusto nito ang robot kaysa tao",
+  "One question and my limit was gone": "Isang tanong lang, ubos na ang limit ko",
+  "The name says it all": "Nasa pangalan na ang lahat"
 }

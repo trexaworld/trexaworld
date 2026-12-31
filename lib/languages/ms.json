@@ -437,5 +437,11 @@
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "{coins} syiling lagi untuk mencapai ${usd}. Sehingga itu anda tunggu 30 saat.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Negara anda sudah guna 8 serangan minit ini. Giliran anda seterusnya.",
   "Quick bot check. Tap the box and your attack goes off.": "Semakan bot ringkas. Ketik kotak itu dan serangan anda bermula.",
-  "Speed-up over": "Kelajuan tamat"
+  "Speed-up over": "Kelajuan tamat",
+  "It says no to everything": "Ia kata tidak pada semua perkara",
+  "It says sorry and still says no": "Ia minta maaf dan tetap kata tidak",
+  "It read my code and sighed": "Ia baca kod saya lalu mengeluh",
+  "It likes robots more than people": "Ia lebih suka robot daripada manusia",
+  "One question and my limit was gone": "Satu soalan dan had saya habis",
+  "The name says it all": "Namanya sudah menjelaskan segalanya"
 }
