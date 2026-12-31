@@ -99,7 +99,7 @@ function CoinDrawerComponent({
       <SheetBody isTab>
         <section
           aria-label={t("Price")}
-          className="overflow-hidden rounded-[24px] bg-cell px-5 pt-5 pb-4"
+          className="overflow-hidden rounded-[18px] bg-cell px-5 pt-5 pb-4"
         >
           <CoinChart charts={charts} stats={stats} />
         </section>
@@ -116,7 +116,7 @@ function CoinDrawerComponent({
         <button
           type="button"
           onClick={onHolderClick}
-          className="press mt-2.5 flex w-full items-center gap-3.5 rounded-[24px] bg-cell px-4 py-3.5 text-left"
+          className="press mt-2.5 flex w-full items-center gap-3.5 rounded-[18px] bg-cell px-4 py-3.5 text-left"
         >
           <Zap className="h-6 w-6 shrink-0 text-accent-text" strokeWidth={2.2} />
           <span className="min-w-0 flex-1">
@@ -136,7 +136,7 @@ function CoinDrawerComponent({
           type="button"
           onClick={handleCopy}
           aria-label={t("Copy contract address")}
-          className="press mt-2.5 flex w-full items-center gap-3 rounded-[24px] bg-cell px-4 py-3 text-left"
+          className="press mt-2.5 flex w-full items-center gap-3 rounded-[18px] bg-cell px-4 py-3 text-left"
         >
           <span className="min-w-0 flex-1">
             <span className="block text-[13px] text-sub">{t("Contract address (CA)")}</span>

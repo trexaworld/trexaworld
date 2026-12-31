@@ -89,7 +89,7 @@ function AskDrawerComponent({
       }
     >
       <SheetBody isTab>
-        <div ref={cardRef} className="scroll-mt-4 rounded-[24px] bg-cell p-4">
+        <div ref={cardRef} className="scroll-mt-4 rounded-[18px] bg-cell p-4">
           <div className="flex items-start gap-3" aria-live="polite">
             <BrandLogo size={40} className="shrink-0 rounded-full" />
             <div className="flex min-h-[72px] min-w-0 flex-1 flex-col justify-center">
@@ -98,7 +98,7 @@ function AskDrawerComponent({
               ) : null}
               <p
                 className={cn(
-                  "text-[19px] leading-snug font-semibold text-pretty",
+                  "text-[21px] leading-[1.2] font-bold text-pretty",
                   isThinking ? "animate-pulse text-sub" : "text-ink",
                 )}
               >
@@ -111,7 +111,7 @@ function AskDrawerComponent({
               type="button"
               disabled={isThinking}
               onClick={share}
-              className="press mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-ink px-5 text-[17px] font-semibold text-panel disabled:opacity-40"
+              className="press mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[14px] bg-ink px-5 text-[17px] font-semibold text-panel disabled:opacity-40"
             >
               <XLogo className="h-[18px] w-[18px]" />
               {t("Post this answer")}
@@ -125,7 +125,7 @@ function AskDrawerComponent({
               type="button"
               onClick={() => ask(question)}
               className={cn(
-                "press flex min-h-[64px] items-center gap-2.5 rounded-[22px] px-3.5 py-2.5 text-left",
+                "press flex min-h-[64px] items-center gap-2.5 rounded-[16px] px-3.5 py-2.5 text-left",
                 said?.question.id === question.id ? "bg-accent text-white" : "bg-cell text-ink",
               )}
             >
@@ -143,7 +143,7 @@ function AskDrawerComponent({
             <h3 className="px-1 pb-2.5 board text-[27px] leading-none text-ink">
               {t("Attack twice as fast")}
             </h3>
-            <div className="rounded-[24px] bg-cell p-4">
+            <div className="rounded-[18px] bg-cell p-4">
               <InviteSteps
                 nickname={nickname}
                 path={invitePath}

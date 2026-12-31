@@ -24,7 +24,7 @@ export function OldNames({ url, note }: { url: string; note?: string }) {
   const loaded = names && names !== "failed" ? names : null;
 
   return (
-    <section aria-live="polite" className="rounded-[24px] bg-cell px-4 py-3.5">
+    <section aria-live="polite" className="rounded-[18px] bg-cell px-4 py-3.5">
       {loaded?.current ? (
         <p className="pb-2 text-[17px] text-ink">
           {t.rich("Now called {name}", {

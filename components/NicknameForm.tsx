@@ -39,7 +39,7 @@ export function NicknameForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="flex h-[52px] items-center rounded-full bg-cell pr-1 pl-5">
+      <div className="flex h-14 items-center rounded-[18px] bg-cell pr-1.5 pl-5">
         <input
           id={id}
           value={draft}
@@ -75,7 +75,7 @@ export function NicknameForm({
         <button
           type="submit"
           disabled={!isReady}
-          className="press flex h-11 min-w-20 shrink-0 items-center justify-center rounded-full bg-accent px-5 text-[15px] font-semibold text-white disabled:bg-fill-strong disabled:text-sub"
+          className="press flex h-11 min-w-20 shrink-0 items-center justify-center rounded-[13px] bg-accent px-5 text-[16px] font-bold text-white disabled:bg-fill-strong disabled:text-sub"
         >
           {isSaving ? (
             <Loader2 className="h-5 w-5 animate-spin" aria-label={t("Saving")} />

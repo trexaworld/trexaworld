@@ -23,7 +23,7 @@ function CareerCard() {
   const part = next ? (attacks - rank.from) / (next.from - rank.from) : 1;
   const level = levelOf(rank.title);
   return (
-    <div className="rounded-[24px] bg-cell p-4">
+    <div className="rounded-[18px] bg-cell p-4">
       <div className="flex items-center gap-3.5">
         <RankMedal level={level} className="h-14 w-[51px]" />
         <span className="min-w-0 flex-1">
@@ -62,7 +62,7 @@ function MissionCard() {
   const t = useT();
   const [{ progress, done, stars }] = useState(readMissions);
   return (
-    <section className="rounded-[24px] bg-cell p-4">
+    <section className="rounded-[18px] bg-cell p-4">
       <h3 className="flex items-baseline justify-between board text-[25px] leading-none text-ink">
         {t("Missions for today")}
         <span className="text-[15px] font-semibold text-sub tabular-nums">
@@ -160,7 +160,7 @@ function ProfileSheetComponent({
             note={t("Everyone can see these.")}
           />
         ) : null}
-        <div className="rounded-[24px] bg-cell p-4">
+        <div className="rounded-[18px] bg-cell p-4">
           <div className="flex items-center gap-3.5">
             <span className="text-[38px] leading-none">
               <Flag country={home} isLarge />
@@ -202,7 +202,7 @@ function ProfileSheetComponent({
           role="switch"
           aria-checked={isDark}
           onClick={onToggleTheme}
-          className="flex h-14 w-full cursor-pointer items-center justify-between rounded-[24px] bg-cell px-4 text-[17px] text-ink"
+          className="flex h-14 w-full cursor-pointer items-center justify-between rounded-[18px] bg-cell px-4 text-[17px] text-ink"
         >
           {t("Dark mode")}
           <span

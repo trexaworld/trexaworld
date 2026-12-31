@@ -166,7 +166,7 @@ function HolderSheetComponent({
           </div>
         ) : holding ? (
           <>
-            <div className="rounded-[24px] bg-cell p-4">
+            <div className="rounded-[18px] bg-cell p-4">
               <p className="text-[13px] text-sub">Wallet {holding.wallet}</p>
               <p className="mt-0.5 board text-[40px] leading-none text-ink tabular-nums">
                 {dollars(holding.usd)}

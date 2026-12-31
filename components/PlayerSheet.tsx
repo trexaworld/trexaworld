@@ -36,7 +36,7 @@ function DayRow({ name }: { name: string }) {
   }, [name]);
   if (!found) return null;
   return (
-    <p className="rise-in flex items-center justify-between gap-3 rounded-[24px] bg-cell px-4 py-3.5 text-[15px] text-sub tabular-nums">
+    <p className="rise-in flex items-center justify-between gap-3 rounded-[18px] bg-cell px-4 py-3.5 text-[15px] text-sub tabular-nums">
       <span>
         <span className="font-semibold text-ink">
           {t("{n} attack|{n} attacks", { n: found.attacks })}
@@ -97,7 +97,7 @@ function PlayerSheetComponent({
     >
       <SheetBody className="space-y-2.5 pt-1 pb-6">
         {origin ? (
-          <p className="rounded-[24px] bg-cell px-4 py-3.5 text-[15px] text-ink">
+          <p className="rounded-[18px] bg-cell px-4 py-3.5 text-[15px] text-ink">
             <Flag country={origin} /> {t("Really in {country}", { country: origin.name })}
           </p>
         ) : null}

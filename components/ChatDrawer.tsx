@@ -224,7 +224,7 @@ function Composer({
                 setBody(cry);
                 inputRef.current?.focus();
               }}
-              className="press h-9 shrink-0 rounded-full bg-cell px-3.5 text-[15px] font-semibold text-ink"
+              className="press h-9 shrink-0 rounded-[12px] bg-cell px-3.5 text-[15px] font-semibold text-ink"
             >
               {cry}
             </button>
@@ -232,7 +232,7 @@ function Composer({
         </div>
       )}
       <div className="flex items-center gap-2">
-        <label className="press relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cell text-[24px] leading-none hover:bg-fill-strong">
+        <label className="press relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-cell text-[24px] leading-none hover:bg-fill-strong">
           <Flag country={country} />
           <select
             aria-label={t("Your country")}
@@ -251,7 +251,7 @@ function Composer({
             ))}
           </select>
         </label>
-        <div className="flex h-11 min-w-0 flex-1 items-center rounded-full bg-cell pr-1 pl-4">
+        <div className="flex h-11 min-w-0 flex-1 items-center rounded-[14px] bg-cell pr-1 pl-4">
           <input
             ref={inputRef}
             value={body}
@@ -272,7 +272,7 @@ function Composer({
             // Keeps the keyboard up, so the next message can follow at once.
             onMouseDown={(event) => event.preventDefault()}
             aria-label={seconds > 0 ? t("Wait {seconds} seconds", { seconds }) : t("Send")}
-            className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-semibold text-white tabular-nums disabled:bg-fill-strong disabled:text-sub"
+            className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-accent text-[13px] font-semibold text-white tabular-nums disabled:bg-fill-strong disabled:text-sub"
           >
             {seconds > 0 ? (
               seconds

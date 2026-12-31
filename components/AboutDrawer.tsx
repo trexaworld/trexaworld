@@ -107,7 +107,7 @@ function AboutDrawerComponent({
         <ol className="group-list">
           {STEPS.map(({ what, how }, index) => (
             <li key={what} className="flex items-center gap-3.5 px-4 py-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-[15px] font-bold text-white tabular-nums">
+              <span className="flex board h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-accent text-[24px] leading-none text-white">
                 {index + 1}
               </span>
               <span className="min-w-0 flex-1">
@@ -124,7 +124,7 @@ function AboutDrawerComponent({
         <h3 className="px-4 pt-6 pb-2 board text-[27px] leading-none text-ink">
           {t("Good to know")}
         </h3>
-        <dl className="divide-y divide-line overflow-hidden rounded-[24px] bg-cell">
+        <dl className="divide-y divide-line overflow-hidden rounded-[18px] bg-cell">
           {NOTES.map(({ what, how }) => (
             <div key={what} className="px-4 py-2.5">
               <dt className="text-[17px] leading-snug font-semibold text-ink">{t(what)}</dt>
@@ -132,7 +132,7 @@ function AboutDrawerComponent({
             </div>
           ))}
         </dl>
-        <label className="relative mt-4 flex min-h-[52px] items-center justify-between gap-3 rounded-[24px] bg-cell px-4 text-[17px]">
+        <label className="relative mt-4 flex min-h-[52px] items-center justify-between gap-3 rounded-[18px] bg-cell px-4 text-[17px]">
           <span className="font-semibold text-ink">{t("Language")}</span>
           <span className="flex items-center gap-1 text-sub">
             {LANGUAGES.find(({ code }) => code === t.language)?.name}
