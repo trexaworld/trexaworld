@@ -416,5 +416,7 @@
   "Still going": "進行中",
   "{n} hour|{n} hours": "{n}時間",
   "Show all": "すべて表示",
-  "Show less": "少なく表示"
+  "Show less": "少なく表示",
+  "Turn the sound off": "音を消す",
+  "Turn the sound on": "音を出す"
 }

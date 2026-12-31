@@ -242,6 +242,15 @@ export function isRudeName(name: string): boolean {
   return findInName(Array.from(name.normalize("NFC"))).length > 0;
 }
 
+/** "I hope they get beaten to death": wishes for people, not moves of the game. */
+const CRUELTY =
+  "enslaved|raped|tortured|slaughtered|genocided|exterminated|lynched|gased|beheaded|beaten to death|burned alive|burnt alive";
+const WISHES = [
+  new RegExp(` (?:hope|wish|want|should|must|deserve|deserves|need|ned)(?: [^ ]+){0,9} (?:${CRUELTY}) `, "u"),
+  / (?:hope|wish) (?:you|u|they|he|she|al|your family|ur family)(?: [^ ]+){0,3} (?:die|dies|dead) /u,
+  / (?:beat|beaten|burn|stone|starve) (?:(?:you|them|him|her|al) )*(?:to death|alive) /u,
+];
+
 /** Hate or a threat, in any of the site's languages: refused, not starred out. */
 export function isHateful(text: string): boolean {
   // "k.i.l.l yourself": spelled out letters are one word again.
@@ -253,6 +262,9 @@ export function isHateful(text: string): boolean {
   const words = tokenize(Array.from(plain)).map(({ letters }) => letters);
   return (
     words.some((word) => HATE_WORD.test(word) || HATE_INSIDE.test(word)) ||
-    HATE_PHRASE.test(` ${words.join(" ")} `)
+    HATE_PHRASE.test(` ${words.join(" ")} `) ||
+    WISHES.some((wish) =>
+      wish.test(` ${words.join(" ")} `.replace(/(\p{L})\1+/gu, "$1")),
+    )
   );
 }

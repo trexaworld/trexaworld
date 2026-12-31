@@ -416,5 +416,7 @@
   "Still going": "Sürüyor",
   "{n} hour|{n} hours": "{n} saat",
   "Show all": "Hepsini göster",
-  "Show less": "Daha az göster"
+  "Show less": "Daha az göster",
+  "Turn the sound off": "Sesi kapat",
+  "Turn the sound on": "Sesi aç"
 }

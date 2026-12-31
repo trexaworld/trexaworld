@@ -79,6 +79,8 @@ interface Palette {
   glow: string;
   glowStrength: number;
   shade: number;
+  /** Stars around it and cities lit on its dark side, 0 by day. */
+  night: number;
 }
 
 const PALETTES: Record<GlobeTheme, Palette> = {
@@ -91,20 +93,22 @@ const PALETTES: Record<GlobeTheme, Palette> = {
     border: "#BFCBD3",
     outline: "#7A1B05",
     glow: "#8CC4F0",
-    glowStrength: 0.5,
-    shade: 0.9,
+    glowStrength: 0.6,
+    shade: 0.88,
+    night: 0,
   },
   dark: {
     space: "#000000",
-    ocean: "#13283F",
-    oceanEdge: "#081422",
-    land: "#525D6A",
+    ocean: "#143459",
+    oceanEdge: "#050D1A",
+    land: "#566476",
     selected: "#7A5348",
     border: "#1B2735",
     outline: "#FFFFFF",
-    glow: "#4C93E0",
-    glowStrength: 0.42,
-    shade: 0.74,
+    glow: "#5AA2F5",
+    glowStrength: 0.72,
+    shade: 0.5,
+    night: 1,
   },
 };
 
@@ -150,6 +154,11 @@ const PULSE_MS = 1_100;
 /** How the whole view trembles when the visitor's own attack lands. */
 const SHAKE_MS = 420;
 const SHAKE_PX = 7;
+/** The first look: the planet comes closer out of the dark. */
+const ARRIVAL_MS = 1_600;
+const ARRIVAL_RESPONSE = 1.5;
+const ARRIVAL_ZOOM = 0.42;
+const ARRIVAL_TURN = 75;
 const PARTY_MS = 5_200;
 const PARTY_COLORS = ["#FFC24B", "#FF5A2A", "#FFE9C7", "#FF8A5B"] as const;
 /** A country that takes a hit lights up and cools down again. */
@@ -424,8 +433,11 @@ precision highp float;
 uniform vec3 u_view;
 uniform vec3 u_ocean, u_edge, u_glow, u_space;
 uniform float u_glowStrength;
+uniform float u_night;
+uniform vec2 u_sky; // how far the stars have turned (css px)
 in vec2 v_px;
 out vec4 o;
+float random(vec2 cell) { return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453); }
 void main() {
   vec2 d = (v_px - u_view.xy) / u_view.z;
   float r = length(d);
@@ -433,9 +445,22 @@ void main() {
   float z = sqrt(max(0.0, 1.0 - r * r));
   float light = clamp(dot(vec3(d.x, -d.y, z), normalize(vec3(-0.45, 0.6, 0.75))), 0.0, 1.0);
   vec3 ball = mix(u_edge, u_ocean, smoothstep(0.0, 0.85, light));
-  ball = mix(ball, u_glow, pow(1.0 - z, 4.0) * 0.45 * u_glowStrength);
-  float halo = exp(-max(0.0, r - 1.0) * 13.0) * (0.55 + 0.45 * clamp(dot(d, vec2(-0.5, -0.7)), 0.0, 1.0));
+  // The sun on the water, and air that thickens towards the edge.
+  ball += u_glow * pow(light, 26.0) * 0.2;
+  float lit = 0.35 + 0.65 * smoothstep(-0.1, 0.7, light);
+  ball = mix(ball, u_glow, pow(1.0 - z, 3.0) * 0.75 * u_glowStrength * lit);
+  float side = clamp(dot(d / max(r, 0.001), vec2(-0.6, -0.8)) * 0.5 + 0.5, 0.0, 1.0);
+  float away = max(0.0, r - 1.0);
+  float halo = (exp(-away * 26.0) * 0.75 + exp(-away * 7.0) * 0.25) * (0.3 + 0.7 * side);
   vec3 outside = mix(u_space, u_glow, halo * u_glowStrength);
+  if (u_night > 0.0 && r > 1.0) {
+    vec2 sky = (v_px + u_sky) / 30.0;
+    vec2 cell = floor(sky);
+    vec2 place = vec2(random(cell), random(cell + 57.0)) * 0.8 + 0.1;
+    float size = random(cell + 113.0);
+    float star = 1.0 - smoothstep(0.0, 0.7 + size * size * 1.1, length(sky - cell - place) * 30.0);
+    outside += star * step(0.45, size) * (0.25 + 0.75 * size * size) * u_night * (1.0 - halo);
+  }
   float noise = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
   o = vec4(mix(ball, outside, smoothstep(1.0 - aa, 1.0 + aa, r)) + noise / 255.0, 1.0);
 }`,
@@ -445,7 +470,9 @@ void main() {
 layout(location = 0) in vec4 a_point;
 out vec3 v_color;
 out vec3 v_normal;
+out vec3 v_place;
 void main() {
+  v_place = a_point.xyz;
   vec3 p = u_rot * a_point.xyz;
   v_normal = p;
   v_color = texelFetch(u_colors, ivec2(int(a_point.w), 0), 0).rgb;
@@ -454,12 +481,30 @@ void main() {
     `#version 300 es
 precision highp float;
 uniform float u_shade; // brightness on the far side of the light
+uniform float u_night, u_glowStrength;
+uniform vec3 u_view, u_glow;
 in vec3 v_color;
 in vec3 v_normal;
+in vec3 v_place;
 out vec4 o;
+float random(vec3 cell) { return fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 void main() {
   float light = clamp(dot(v_normal, normalize(vec3(-0.45, 0.6, 0.75))), 0.0, 1.0);
-  o = vec4(v_color * mix(u_shade, 1.0, smoothstep(0.0, 0.8, light)), 1.0);
+  float day = smoothstep(0.05, 0.85, light);
+  vec3 color = v_color * mix(u_shade, 1.08, day);
+  color = mix(color, u_glow, pow(1.0 - clamp(v_normal.z, 0.0, 1.0), 3.0) * 0.6 * u_glowStrength * (0.35 + 0.65 * day));
+  if (u_night > 0.0 && day < 0.95) {
+    // Only for the look: where the lights stand is chance, not a map of cities.
+    const float GRID = 74.0;
+    vec3 at = v_place * GRID;
+    vec3 cell = floor(at);
+    vec3 spot = vec3(random(cell), random(cell + 31.0), random(cell + 67.0)) * 0.6 + 0.2;
+    float away = length(at - cell - spot) / GRID * u_view.z;
+    float crowd = random(floor(v_place * 9.0) + 5.0);
+    float lamp = (1.0 - smoothstep(0.2, 1.7, away)) * step(0.35, random(cell + 101.0)) * (0.3 + 0.7 * crowd);
+    color += vec3(1.0, 0.72, 0.38) * lamp * (1.0 - day) * u_night;
+  }
+  o = vec4(color, 1.0);
 }`,
   ],
   line: [
@@ -750,8 +795,8 @@ const THEME_SNAP_MS = 60;
 /** An idle turn is so slow that half the frames look the same. */
 const CALM_FRAME_MS = 28;
 interface Tones extends Record<"space" | "ocean" | "oceanEdge" | "glow" | "border", Rgb> {
-  /** Glow strength and shade. */
-  levels: [number, number];
+  /** Glow strength, shade and night. */
+  levels: [number, number, number];
 }
 
 function tonesOf(palette: Palette): Tones {
@@ -761,7 +806,7 @@ function tonesOf(palette: Palette): Tones {
     oceanEdge: hexToRgb(palette.oceanEdge),
     glow: hexToRgb(palette.glow),
     border: hexToRgb(palette.border),
-    levels: [palette.glowStrength, palette.shade],
+    levels: [palette.glowStrength, palette.shade, palette.night],
   };
 }
 
@@ -839,6 +884,7 @@ export class Globe {
   private party: { point: Float32Array; endsAt: number; nextAt: number } | null = null;
   /** Nobody has touched the globe since the party began. */
   private isPartyUntouched = false;
+  private arrivalEndsAt = 0;
 
   private pointers = new Map<number, { x: number; y: number }>();
   private grab: Vec3 | null = null;
@@ -905,7 +951,14 @@ export class Globe {
     this.refreshColors(true);
     this.lon.target = HOME.lon;
     this.zoom.target = 0;
-    this.response = 0.8;
+    this.response = ARRIVAL_RESPONSE;
+    if (!this.reducedMotion) {
+      // In from far away, turning as it comes.
+      this.zoom.set(Math.log(ARRIVAL_ZOOM));
+      this.zoom.target = 0;
+      this.lon.value = this.lon.target - ARRIVAL_TURN;
+      this.arrivalEndsAt = performance.now() + ARRIVAL_MS;
+    }
     this.handlers.onReady();
     this.wake();
   }
@@ -1152,6 +1205,9 @@ export class Globe {
       lat - this.lat.value,
     );
     this.response = response + Math.min(0.35, way / 200);
+    if (performance.now() < this.arrivalEndsAt) {
+      this.response = Math.max(this.response, ARRIVAL_RESPONSE);
+    }
     if (this.reducedMotion) {
       this.lon.set(this.lon.target);
       this.lat.set(this.lat.target);
@@ -1911,12 +1967,18 @@ export class Globe {
     gl.uniform3f(ball.uniform("u_edge"), ...tones.oceanEdge);
     gl.uniform3f(ball.uniform("u_glow"), ...tones.glow);
     gl.uniform1f(ball.uniform("u_glowStrength"), tones.levels[0]);
+    gl.uniform1f(ball.uniform("u_night"), tones.levels[2]);
+    gl.uniform2f(ball.uniform("u_sky"), lon * 90, -lat * 90);
     gl.bindVertexArray(gpu.empty);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     gl.bindTexture(gl.TEXTURE_2D, gpu.colors.at(-1) ?? null);
     gl.enable(gl.CULL_FACE);
-    gl.uniform1f(bind("land").uniform("u_shade"), tones.levels[1]);
+    const land = bind("land");
+    gl.uniform3f(land.uniform("u_glow"), ...tones.glow);
+    gl.uniform1f(land.uniform("u_glowStrength"), tones.levels[0]);
+    gl.uniform1f(land.uniform("u_shade"), tones.levels[1]);
+    gl.uniform1f(land.uniform("u_night"), tones.levels[2]);
     gl.bindVertexArray(gpu.land);
     gl.drawElements(
       gl.TRIANGLES,

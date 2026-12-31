@@ -30,6 +30,7 @@ import { useNickname } from "@/hooks/useNickname";
 import { useAwayNews, type AwayNews } from "@/hooks/useAwayNews";
 import { useBoost, useOwnCode } from "@/hooks/useInvite";
 import { useReadyAlert } from "@/hooks/useReadyAlert";
+import { useWarSounds } from "@/hooks/useSound";
 import { useTheme } from "@/hooks/useTheme";
 import { announceVictory, useWinnerNews, type Victory } from "@/hooks/useWinnerNews";
 import { useVoteWorld, type RankedCountryItem } from "@/hooks/useVoteWorld";
@@ -37,6 +38,7 @@ import { NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { X_HANDLE } from "@/lib/brand";
 import { readCareer, recordAttack } from "@/lib/career";
 import type { Translate } from "@/lib/languages/translate";
+import { playVictory } from "@/lib/sound";
 import { mayAskToShare, postOnX } from "@/lib/share";
 import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
 import { warPath } from "@/lib/warLink";
@@ -602,6 +604,7 @@ export default function HomePage() {
   );
   useAwayNews(home, war, winners, isLoading, showAwayNews);
 
+  useWarSounds(attackStream, activeTab !== "map");
   // Fireworks for whoever is looking at the globe, a line for everybody else.
   const [victory, setVictory] = useState<Victory | null>(null);
   const endVictory = useCallback(() => setVictory(null), []);
@@ -612,7 +615,10 @@ export default function HomePage() {
         document.visibilityState !== "visible" ||
         document.querySelector("aside[data-open=true]") !== null;
       if (isBusyElsewhere) announceVictory(t, won);
-      else setVictory(won);
+      else {
+        setVictory(won);
+        playVictory();
+      }
     },
     [isWelcoming, t],
   );

@@ -1,13 +1,15 @@
 "use client";
 
 import { memo } from "react";
-import { Moon, Pin, Search, Sun } from "lucide-react";
+import { Moon, Pin, Search, Sun, Volume2, VolumeX } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { OnlineCount } from "@/components/OnlineCount";
+import { useIsSoundOn } from "@/hooks/useSound";
 import { BRAND_NAME, COIN_TICKER } from "@/lib/brand";
 import { formatChange } from "@/lib/coin";
+import { toggleSound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
 const ICON_BUTTON =
@@ -36,6 +38,7 @@ function TopHudComponent({
   onCoinClick: () => void;
 }) {
   const t = useT();
+  const isLoud = useIsSoundOn();
   return (
     <header className="chrome pointer-events-none fixed inset-x-0 top-0 z-20 px-4 pt-[calc(var(--safe-top)+0.75rem)] pb-10 lg:px-6 lg:pt-6">
       <div aria-hidden="true" className="hud-fade absolute inset-0 -z-10 lg:hidden" />
@@ -57,7 +60,7 @@ function TopHudComponent({
           </p>
         </div>
         {/* The coin has a line of its own on phones, beside the pin. */}
-        <div className="order-last flex w-full items-center justify-between lg:order-none lg:w-auto">
+        <div className="order-last flex w-full items-center gap-2 lg:order-none lg:w-auto">
           <button
             type="button"
             onClick={onCoinClick}
@@ -81,6 +84,22 @@ function TopHudComponent({
                 )}
               </span>
             </span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={isLoud ? t("Turn the sound off") : t("Turn the sound on")}
+            aria-pressed={isLoud}
+            className={cn(
+              "press surface pointer-events-auto ml-auto flex h-12 w-12 items-center justify-center rounded-full",
+              isLoud ? "text-accent-text" : "text-sub",
+            )}
+          >
+            {isLoud ? (
+              <Volume2 className="h-5 w-5" strokeWidth={2.2} />
+            ) : (
+              <VolumeX className="h-5 w-5" strokeWidth={2.2} />
+            )}
           </button>
           <button
             type="button"

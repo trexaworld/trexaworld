@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { CHAT_GAP_SECONDS } from "@/lib/chatLimits";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import { maskName, maskText } from "@/lib/maskName";
+import { isHateful, maskName, maskText } from "@/lib/maskName";
 
 const VISIBLE_MESSAGES = 60;
 const MODERATION_MESSAGES = 200;
@@ -121,7 +121,7 @@ export async function listChatMessages(): Promise<ChatMessage[]> {
   if (!supabase) {
     const state = await getLocalChat();
     return state.messages
-      .filter((message) => !message.hidden)
+      .filter((message) => !message.hidden && !isHateful(message.body))
       .slice(-VISIBLE_MESSAGES)
       .map(toPublic);
   }
@@ -138,7 +138,11 @@ export async function listChatMessages(): Promise<ChatMessage[]> {
       console.error("[chat] Supabase read failed:", error.message);
       return listCache?.messages ?? [];
     }
-    const messages = (data as ChatRow[]).map(chatRowToMessage).reverse();
+    const messages = (data as ChatRow[])
+      // Written before the filter knew better.
+      .filter(({ body }) => !isHateful(body))
+      .map(chatRowToMessage)
+      .reverse();
     listCache = { messages, expiresAt: Date.now() + LIST_CACHE_MS };
     return messages;
   })().finally(() => {

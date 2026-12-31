@@ -162,4 +162,10 @@ export const HATE_PHRASES = [
   "suicide toi", "tue toi", "pends toi", "sale arabe", "sale juif", "sale noir",
   "убей себя", "убей себе", "повесься",
   "kendini oldur*", "kendini as", "intihar et",
+  // Wishing people dead. "Destroy them" and "nuke them" are only the game.
+  "geberin", "gebersin*", "geberesice*", "kokunuz kurusun", "soykirim yapilmali",
+  "verreckt", "verrecke", "sollen sterben", "sollen alle sterben",
+  "ojala se mueran", "ojala te mueras", "muerte a los", "tomara que morram", "espero que morram", "morte aos",
+  "mort aux", "crevez tous", "qu ils crevent",
+  "сдохни", "сдохните", "чтоб вы сдохли", "чтоб ты сдох", "смерть хохлам", "смерть москалям",
 ];

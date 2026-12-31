@@ -416,5 +416,7 @@
   "Still going": "进行中",
   "{n} hour|{n} hours": "{n}小时",
   "Show all": "显示全部",
-  "Show less": "收起"
+  "Show less": "收起",
+  "Turn the sound off": "关闭声音",
+  "Turn the sound on": "打开声音"
 }

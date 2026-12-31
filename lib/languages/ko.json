@@ -416,5 +416,7 @@
   "Still going": "진행 중",
   "{n} hour|{n} hours": "{n}시간",
   "Show all": "모두 보기",
-  "Show less": "간단히 보기"
+  "Show less": "간단히 보기",
+  "Turn the sound off": "소리 끄기",
+  "Turn the sound on": "소리 켜기"
 }

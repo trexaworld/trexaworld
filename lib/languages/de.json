@@ -416,5 +416,7 @@
   "Still going": "Läuft noch",
   "{n} hour|{n} hours": "{n} Stunde|{n} Stunden",
   "Show all": "Alle zeigen",
-  "Show less": "Weniger zeigen"
+  "Show less": "Weniger zeigen",
+  "Turn the sound off": "Ton ausschalten",
+  "Turn the sound on": "Ton einschalten"
 }

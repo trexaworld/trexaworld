@@ -416,5 +416,7 @@
   "Still going": "Ещё идёт",
   "{n} hour|{n} hours": "{n} час|{n} часа|{n} часов",
   "Show all": "Показать всех",
-  "Show less": "Свернуть"
+  "Show less": "Свернуть",
+  "Turn the sound off": "Выключить звук",
+  "Turn the sound on": "Включить звук"
 }
