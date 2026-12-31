@@ -120,10 +120,11 @@ export const PHRASES = [
 /** Fine to say, but not to be called. */
 export const NAME_WORDS = split(`
   sex sexy seks anal boob boobs nude nudes rape rapist nazi fag pedo hentai dildo
-  penis vagina porn porno horny
+  penis vagina porn porno horny nmd nmsl cnm wdnmd
 `);
 export const NAME_ANYWHERE = split(`
   pornhub porno porn hentai xnxx xvideos dildo penis vagina hitler
+  艹 脑残 腦殘 尼玛 尼瑪 白左
 `);
 
 /** Ordinary words and places that contain, or start like, one of the above. */

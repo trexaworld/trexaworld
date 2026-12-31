@@ -59,7 +59,7 @@ function JoinSheetComponent({
         <button
           type="button"
           onClick={() => onJoin(shown)}
-          className="press min-h-[52px] w-full rounded-full bg-accent px-5 text-[17px] font-semibold text-white hover:bg-accent-hover"
+          className="press min-h-[52px] attack-button w-full rounded-full px-5 text-[17px] font-bold text-white"
         >
           {t("Fight for {country}", { country: shown.name })}
         </button>

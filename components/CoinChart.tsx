@@ -114,7 +114,7 @@ function CoinChartComponent({
         <span className="font-normal text-sub">
           {index !== null && points
             ? formatMoment(t.language, points[index]![0], range)
-            : RANGE_LABEL[range]}
+            : t(RANGE_LABEL[range])}
         </span>
       </p>
 
