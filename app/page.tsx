@@ -762,7 +762,7 @@ export default function HomePage() {
   );
 
   const topCountries = useMemo(
-    () => rankedCountries.slice(0, 5).filter(({ votes }) => votes > 0),
+    () => rankedCountries.slice(0, 10).filter(({ votes }) => votes > 0),
     [rankedCountries],
   );
   /** Everybody who attacked or was hit, also with no points left. */

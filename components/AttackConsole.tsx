@@ -15,7 +15,10 @@ import type { Translate } from "@/lib/languages/translate";
 import { cn } from "@/lib/utils";
 import { COOLDOWN_SECONDS } from "@/lib/complaints";
 import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
-import { ATTACK_POINTS } from "@/lib/war";
+import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
+
+/** Further than this from the lead, the next country up is the better goal. */
+const NEAR_LEAD = 5 * (ATTACK_POINTS + HIT_POINTS);
 
 /** What pressing the button is good for, as the race stands. */
 export function goalFor(
@@ -30,6 +33,16 @@ export function goalFor(
   }
   if (points > rival) {
     return t("{country} is winning. Keep it there.", { country: home.name });
+  }
+  // "82 points to go" only tells a newcomer to give up.
+  if (rival - points > NEAR_LEAD) {
+    const next = top.findLast(({ votes }) => votes > Math.max(0, points));
+    return next && next.votes - points <= NEAR_LEAD
+      ? t("{n} point behind {country}|{n} points behind {country}", {
+          n: next.votes - points,
+          country: next.country.name,
+        })
+      : t("+{points} points for {country}", { points: ATTACK_POINTS, country: home.name });
   }
   return t("{n} point to take the lead|{n} points to take the lead", {
     n: rival - points + 1,
@@ -267,7 +280,7 @@ function AttackConsoleComponent({
               </span>
             </span>
             {/* The smallest phones only have room for the clock. */}
-            <span data-goal className="hidden truncate text-[12px] font-semibold text-ink min-[360px]:block min-[390px]:text-[13px]">
+            <span data-goal className="hidden text-[12px] leading-[1.1] font-semibold text-ink min-[360px]:line-clamp-2 [&:lang(th)]:line-clamp-1 min-[390px]:text-[13px]">
               {waitingFor(t, home, homePoints, top)}
             </span>
           </span>
