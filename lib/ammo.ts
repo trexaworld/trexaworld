@@ -16,6 +16,13 @@ export const AMMO_EMOJI: Partial<Record<Ammo, string>> = {
   chicken: "🐔",
 };
 
+/** The drawn ones have no character of their own to post. */
+const POSTED: Partial<Record<Ammo, string>> = { ...AMMO_EMOJI, boss: "🤓", logo: "🌼" };
+
+/** Who threw what at whom, readable in every language. */
+export const strikeLine = (from: string, ammo: Ammo, to: string) =>
+  `${from} ${POSTED[ammo] ?? "🚀"} ➡️ ${to}`;
+
 /** The rocket is the fire the globe draws by itself, so it needs no picture. */
 const PICTURES = AMMO.filter((ammo) => ammo !== "rocket");
 /** Which picture to throw, or -1 for plain fire. */

@@ -2,6 +2,8 @@
  * The sounds of the war, made on the spot instead of downloaded. Nothing plays
  * until somebody turns them on.
  */
+import type { Ammo } from "@/lib/ammo";
+
 type Listener = () => void;
 
 const KEY = "ms_sound_v1";
@@ -130,8 +132,27 @@ function playBoom(delay: number, loudness: number) {
   playTone(at, 0.6, "sine", [150, 38], loudness);
 }
 
-/** A missile leaves now and lands when the globe shows it. */
-export function playStrike(isOwn: boolean) {
+/** Something soft: a slap, and what is left of it running down. */
+function playSplat(delay: number, loudness: number) {
+  if (!context) return;
+  const at = context.currentTime + delay;
+  playNoise(at, 0.09, "bandpass", [1_600, 500], [loudness * 0.7, loudness]);
+  playTone(at, 0.16, "sine", [210, 60], loudness * 0.9);
+  playNoise(at + 0.07, 0.38, "lowpass", [900, 160], [loudness * 0.3, loudness * 0.7]);
+  playTone(at + 0.13, 0.2, "triangle", [120, 330], loudness * 0.3);
+}
+
+function playCluck(delay: number, loudness: number) {
+  if (!context) return;
+  const at = context.currentTime + delay;
+  [0, 0.13, 0.26].forEach((later) => {
+    playTone(at + later, 0.08, "sawtooth", [620, 420], loudness * 0.3);
+  });
+  playTone(at + 0.4, 0.3, "sawtooth", [520, 980], loudness * 0.35);
+}
+
+/** Whatever was thrown leaves now and lands when the globe shows it. */
+export function playStrike(isOwn: boolean, ammo: Ammo = "rocket") {
   if (!canPlay() || !context) return;
   const loudness = isOwn ? 1 : FAR;
   if (!isOwn) {
@@ -141,7 +162,12 @@ export function playStrike(isOwn: boolean) {
   } else {
     playNoise(context.currentTime, FLIGHT_S, "bandpass", [350, 2_600], [0.05, 0.35]);
   }
-  playBoom(FLIGHT_S, loudness);
+  if (ammo === "rocket") {
+    playBoom(FLIGHT_S, loudness);
+    return;
+  }
+  playSplat(FLIGHT_S, loudness);
+  if (ammo === "chicken") playCluck(FLIGHT_S + 0.12, loudness);
 }
 
 /** Two bright notes when the crown is won, two falling ones when it is lost. */

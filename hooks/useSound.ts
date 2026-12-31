@@ -15,8 +15,8 @@ export function useIsSoundOn() {
 export function useWarSounds(attackStream: AttackStream, isCovered: boolean) {
   useEffect(
     () =>
-      attackStream.onStrike(({ isOwn }) => {
-        if (isOwn || !isCovered) playStrike(isOwn);
+      attackStream.onStrike(({ isOwn, ammo }) => {
+        if (isOwn || !isCovered) playStrike(isOwn, ammo);
       }),
     [attackStream, isCovered],
   );

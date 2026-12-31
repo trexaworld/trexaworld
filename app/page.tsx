@@ -30,6 +30,7 @@ import { useChatPeek } from "@/hooks/useChatPeek";
 import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
+import { strikeLine } from "@/lib/ammo";
 import { MISSIONS, recordMissions } from "@/lib/missions";
 import { useCountriesInNewYear } from "@/lib/newYear";
 import { useNewYearNews } from "@/hooks/useNewYearNews";
@@ -556,7 +557,7 @@ export default function HomePage() {
                 label: t("Post"),
                 onClick: () =>
                   postOnX(
-                    `${home.flag} ${
+                    `${strikeLine(home.flag, made.ammo ?? "rocket", target.flag)}\n${
                       isLead
                         ? t("I put {country} in first place.", { country: home.name })
                         : t("{country} needs backup.", { country: home.name })
