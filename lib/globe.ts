@@ -438,31 +438,45 @@ uniform float u_night;
 uniform vec2 u_sky; // how far the stars have turned (css px)
 in vec2 v_px;
 out vec4 o;
-float random(vec2 cell) { return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453); }
+// Without a sine: this runs for every pixel of the sky.
+float random(vec2 cell) {
+  vec3 p = fract(vec3(cell.xyx) * 0.1031);
+  p += dot(p, p.yzx + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
 void main() {
   vec2 d = (v_px - u_view.xy) / u_view.z;
   float r = length(d);
   float aa = 1.0 / u_view.z;
   float z = sqrt(max(0.0, 1.0 - r * r));
   float light = clamp(dot(vec3(d.x, -d.y, z), normalize(vec3(-0.45, 0.6, 0.75))), 0.0, 1.0);
-  vec3 ball = mix(u_edge, u_ocean, smoothstep(0.0, 0.85, light));
-  // The sun on the water, and air that thickens towards the edge.
-  ball += u_glow * pow(light, 26.0) * 0.2;
-  float lit = 0.35 + 0.65 * smoothstep(-0.1, 0.7, light);
-  ball = mix(ball, u_glow, pow(1.0 - z, 3.0) * 0.75 * u_glowStrength * lit);
-  float side = clamp(dot(d / max(r, 0.001), vec2(-0.6, -0.8)) * 0.5 + 0.5, 0.0, 1.0);
-  float away = max(0.0, r - 1.0);
-  float halo = (exp(-away * 26.0) * 0.75 + exp(-away * 7.0) * 0.25) * (0.3 + 0.7 * side);
-  vec3 outside = mix(u_space, u_glow, halo * u_glowStrength);
-  if (u_night > 0.0 && r > 1.0) {
-    vec2 sky = (v_px + u_sky) / 30.0;
-    vec2 cell = floor(sky);
-    vec2 place = vec2(random(cell), random(cell + 57.0)) * 0.8 + 0.1;
-    float size = random(cell + 113.0);
-    float star = 1.0 - smoothstep(0.0, 0.7 + size * size * 1.1, length(sky - cell - place) * 30.0);
-    outside += star * step(0.45, size) * (0.25 + 0.75 * size * size) * u_night * (1.0 - halo);
+  vec3 ball = u_space;
+  vec3 outside = u_space;
+  if (r < 1.0 + aa) {
+    ball = mix(u_edge, u_ocean, smoothstep(0.0, 0.85, light));
+    // The sun on the water, and air that thickens towards the edge.
+    ball += u_glow * pow(light, 26.0) * 0.2;
+    float lit = 0.35 + 0.65 * smoothstep(-0.1, 0.7, light);
+    float thin = 1.0 - z;
+    ball = mix(ball, u_glow, thin * thin * thin * 0.75 * u_glowStrength * lit);
   }
-  float noise = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  if (r > 1.0 - aa) {
+    float side = clamp(dot(d / max(r, 0.001), vec2(-0.6, -0.8)) * 0.5 + 0.5, 0.0, 1.0);
+    float away = max(0.0, r - 1.0);
+    float halo = (exp(-away * 26.0) * 0.75 + exp(-away * 7.0) * 0.25) * (0.3 + 0.7 * side);
+    outside = mix(u_space, u_glow, halo * u_glowStrength);
+    if (u_night > 0.0) {
+      vec2 sky = (v_px + u_sky) / 30.0;
+      vec2 cell = floor(sky);
+      float size = random(cell + 113.0);
+      if (size > 0.45) {
+        vec2 place = vec2(random(cell), random(cell + 57.0)) * 0.8 + 0.1;
+        float star = 1.0 - smoothstep(0.0, 0.7 + size * size * 1.1, length(sky - cell - place) * 30.0);
+        outside += star * (0.25 + 0.75 * size * size) * u_night * (1.0 - halo);
+      }
+    }
+  }
+  float noise = random(gl_FragCoord.xy) - 0.5;
   o = vec4(mix(ball, outside, smoothstep(1.0 - aa, 1.0 + aa, r)) + noise / 255.0, 1.0);
 }`,
   ],
@@ -488,24 +502,33 @@ in vec3 v_color;
 in vec3 v_normal;
 in vec3 v_place;
 out vec4 o;
-float random(vec3 cell) { return fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float random(vec3 cell) {
+  vec3 p = fract(cell * 0.1031);
+  p += dot(p, p.zyx + 31.32);
+  return fract((p.x + p.y) * p.z);
+}
 void main() {
   float light = clamp(dot(v_normal, normalize(vec3(-0.45, 0.6, 0.75))), 0.0, 1.0);
   float day = smoothstep(0.05, 0.85, light);
   vec3 color = v_color * mix(u_shade, 1.08, day);
-  color = mix(color, u_glow, pow(1.0 - clamp(v_normal.z, 0.0, 1.0), 3.0) * 0.6 * u_glowStrength * (0.35 + 0.65 * day));
-  if (u_night > 0.0 && day < 0.95) {
+  float thin = 1.0 - clamp(v_normal.z, 0.0, 1.0);
+  color = mix(color, u_glow, thin * thin * thin * 0.6 * u_glowStrength * (0.35 + 0.65 * day));
+  // Up close they would only be specks on the map, and cost the most there.
+  float near = 1.0 - smoothstep(260.0, 560.0, u_view.z);
+  if (u_night > 0.0 && near > 0.0 && day < 0.95) {
     // Only for the look: where the lights stand is chance, not a map of cities.
     const float GRID = 74.0;
     vec3 at = v_place * GRID;
     vec3 cell = floor(at);
-    vec3 spot = vec3(random(cell), random(cell + 31.0), random(cell + 67.0)) * 0.6 + 0.2;
-    float away = length(at - cell - spot) / GRID * u_view.z;
-    float crowd = random(floor(v_place * 9.0) + 5.0);
-    // Up close they would only be specks on the map.
-    float near = 1.0 - smoothstep(260.0, 620.0, u_view.z) * 0.8;
-    float lamp = (1.0 - smoothstep(0.2, 1.7, away)) * step(0.55, random(cell + 101.0)) * (0.1 + 0.9 * crowd * crowd) * near;
-    color += vec3(1.0, 0.72, 0.38) * lamp * (1.0 - day) * u_night;
+    if (random(cell + 101.0) > 0.55) {
+      vec3 spot = vec3(random(cell), random(cell + 31.0), random(cell + 67.0)) * 0.6 + 0.2;
+      float away = length(at - cell - spot) / GRID * u_view.z;
+      if (away < 1.7) {
+        float crowd = random(floor(v_place * 9.0) + 5.0);
+        float lamp = (1.0 - smoothstep(0.2, 1.7, away)) * (0.1 + 0.9 * crowd * crowd) * near;
+        color += vec3(1.0, 0.72, 0.38) * lamp * (1.0 - day) * u_night;
+      }
+    }
   }
   o = vec4(color, 1.0);
 }`,
@@ -884,6 +907,7 @@ export class Globe {
   private nextPixelRatio: number | null = null;
   private slowFrames = 0;
   private cappedFrames = 0;
+  private lateFrames = 0;
   private padding: GlobePadding = { top: 0, right: 0, bottom: 0, left: 0 };
 
   private lon = new Spring(HOME.lon - 40);
@@ -959,6 +983,8 @@ export class Globe {
   private lastTime = 0;
   private readonly reducedMotion: boolean;
   private readonly isSelfPaced: boolean;
+  /** Reached once the graphics chip has finished the last frame. */
+  private fence: WebGLSync | null = null;
 
   constructor(
     private readonly canvas: HTMLCanvasElement | OffscreenCanvas,
@@ -1914,6 +1940,7 @@ export class Globe {
     const elapsed = this.lastTime === 0 ? 16 : now - this.lastTime;
     this.lastTime = now;
     if (!this.isCalm) this.watchFrameRate(elapsed);
+    this.checkFence();
     const seconds = Math.min(elapsed, 64) / 1_000;
     let moving = false;
     let isTurning = false;
@@ -1985,6 +2012,7 @@ export class Globe {
     this.isCalm = (isTurning || isBurning) && !moving;
     this.isStill = this.isCalm && !isTurning;
     this.draw(now);
+    if (moving) this.setFence();
     if ((moving || isTurning || isBurning) && this.frame === 0) this.schedule();
   };
 
@@ -2012,6 +2040,30 @@ export class Globe {
     const lower = PIXEL_RATIOS.find((ratio) => ratio < this.pixelRatio);
     if (isCapped || !lower) this.isSharpnessSettled = true;
     else this.nextPixelRatio = lower;
+  }
+
+  /**
+   * A globe that keeps its own time never sees the graphics chip fall behind: its
+   * frames start on time and pile up unseen. So it asks, one frame later.
+   */
+  private setFence() {
+    if (!this.isSelfPaced || this.isSharpnessSettled || this.fence) return;
+    this.fence = this.gl.fenceSync(this.gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    this.gl.flush();
+  }
+
+  private checkFence() {
+    const { fence, gl } = this;
+    if (!fence) return;
+    this.fence = null;
+    const isLate = gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.UNSIGNALED;
+    gl.deleteSync(fence);
+    this.lateFrames = Math.max(0, this.lateFrames + (isLate ? 1 : -0.5));
+    if (this.lateFrames < 8) return;
+    this.lateFrames = 0;
+    const lower = PIXEL_RATIOS.find((ratio) => ratio < this.pixelRatio);
+    if (lower) this.nextPixelRatio = lower;
+    else this.isSharpnessSettled = true;
   }
 
   private draw(now: number) {

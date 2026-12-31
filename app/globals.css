@@ -2,6 +2,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 /* Too few rows of screen for a list: the site inside another app, mostly. */
 @custom-variant low (@media (max-height: 700px));
+/* A phone on its side: room for the button and little else. */
+@custom-variant flat (@media (min-width: 43.75rem) and (max-height: 31rem));
 /* A phone with little room between its bars: a small one, or the site opened
    inside another app with a post still showing underneath. */
 @custom-variant short {

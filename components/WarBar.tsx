@@ -96,17 +96,19 @@ function WarBarComponent({
         aria-hidden="true"
         className="war-fade absolute -inset-x-[50vw] -top-8 -bottom-40 -z-10 lg:hidden"
       />
-      <div className="short:absolute short:top-0 short:left-4 lg:relative lg:order-last">{chat}</div>
-      <div className="flex min-h-0 flex-col gap-2 lg:flex-1 lg:rounded-[30px] lg:bg-panel lg:p-2 lg:shadow-(--float)">
-        <TopCountries
-          entries={top}
-          winners={winners}
-          endsAt={roundEndsAt}
-          isLoading={isLoading}
-          onOpen={onOpenRanking}
-          onOpenWinners={onOpenWinners}
-        />
-        <div className="h-[22px] shrink-0 px-4 short:hidden lg:h-auto lg:min-h-0 lg:flex-1 lg:border-t lg:border-line lg:pt-2">
+      <div className="short:absolute short:top-0 short:left-4 lg:relative lg:order-last flat:hidden">{chat}</div>
+      <div className="flex min-h-0 flex-col gap-2 lg:flex-1 flat:mt-auto flat:flex-none lg:rounded-[30px] lg:bg-panel lg:p-2 lg:shadow-(--float)">
+        <div className="flat:hidden">
+          <TopCountries
+            entries={top}
+            winners={winners}
+            endsAt={roundEndsAt}
+            isLoading={isLoading}
+            onOpen={onOpenRanking}
+            onOpenWinners={onOpenWinners}
+          />
+        </div>
+        <div className="h-[22px] shrink-0 px-4 short:hidden lg:h-auto lg:min-h-0 lg:flex-1 lg:border-t lg:border-line lg:pt-2 flat:hidden">
           <AttackTicker
             attacks={attacks}
             winners={winners}
