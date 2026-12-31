@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
     );
   }
   return NextResponse.json(
-    { ...result, attack, boost },
+    { ...result, attack, boost, isWarmUpOver: warmUp.isLast && usual === COOLDOWN_SECONDS },
     { headers: NO_STORE },
   );
 }

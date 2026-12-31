@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "Твоя страна уже провела 4 атаки за эту минуту. Скоро твоя очередь.",
   "Attack again when the clock runs out.": "Атакуй снова, когда время выйдет.",
   "Warm-up": "Разминка",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Между первыми {warm} атаками за день всего {quick} секунд."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Между первыми {warm} атаками за день всего {quick} секунд.",
+  "Warm-up over": "Разминка окончена"
 }

@@ -482,14 +482,16 @@ export function useVoteWorld(
     async (
       country: CountryDefinition,
       target: CountryDefinition,
-    ): Promise<Attack | typeof NICKNAME_NEEDED | null> => {
+    ): Promise<(Attack & { isWarmUpOver: boolean }) | typeof NICKNAME_NEEDED | null> => {
       if (isBusy) return null;
       setIsBusy(true);
       toast.dismiss();
       const invitedBy = getInviter();
-      const { attack: made, boost, error, code, nextAt } = await post<{
+      const { attack: made, boost, isWarmUpOver, error, code, nextAt } = await post<{
         attack: Attack;
         boost: Boost | null;
+        /** From here on the wait is the usual one. */
+        isWarmUpOver: boolean;
       }>("/api/war", {
         countryCode: country.code,
         targetCode: target.code,
@@ -508,7 +510,7 @@ export function useVoteWorld(
       addNews({ attacks: [made] });
       lastNumberRef.current = Math.max(lastNumberRef.current ?? 0, made.number);
       launch(made, true, true);
-      return made;
+      return { ...made, isWarmUpOver: isWarmUpOver === true };
     },
     [addNews, isBusy, launch, onBoost, waitToAttack, t],
   );

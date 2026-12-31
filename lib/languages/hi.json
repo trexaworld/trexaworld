@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "आपके देश ने इस मिनट के 4 हमले कर लिए। अगली बारी आपकी है।",
   "Attack again when the clock runs out.": "समय खत्म होते ही फिर हमला करो।",
   "Warm-up": "वार्म-अप",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "दिन के पहले {warm} हमलों के बीच सिर्फ़ {quick} सेकंड होते हैं।"
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "दिन के पहले {warm} हमलों के बीच सिर्फ़ {quick} सेकंड होते हैं।",
+  "Warm-up over": "वार्म-अप खत्म"
 }

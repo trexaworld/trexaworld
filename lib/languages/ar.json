@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "استخدمت دولتك هجماتها الأربع لهذه الدقيقة. دورك التالي.",
   "Attack again when the clock runs out.": "هاجم من جديد عندما ينتهي الوقت.",
   "Warm-up": "الإحماء",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "لا يفصل بين أول {warm} هجمات في اليوم سوى {quick} ثانية."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "لا يفصل بين أول {warm} هجمات في اليوم سوى {quick} ثانية.",
+  "Warm-up over": "انتهى الإحماء"
 }

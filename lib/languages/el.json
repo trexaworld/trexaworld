@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "Η χώρα σου χρησιμοποίησε τις 4 επιθέσεις αυτού του λεπτού. Σειρά σου μετά.",
   "Attack again when the clock runs out.": "Επιτέσου ξανά όταν τελειώσει ο χρόνος.",
   "Warm-up": "Ζέσταμα",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Οι πρώτες {warm} επιθέσεις της ημέρας απέχουν μόνο {quick} δευτερόλεπτα."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Οι πρώτες {warm} επιθέσεις της ημέρας απέχουν μόνο {quick} δευτερόλεπτα.",
+  "Warm-up over": "Τέλος το ζέσταμα"
 }

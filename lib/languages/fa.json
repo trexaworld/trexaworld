@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "کشورت 4 حملهٔ این دقیقه را استفاده کرد. نوبت بعدی توست.",
   "Attack again when the clock runs out.": "وقتی زمان تمام شد دوباره حمله کن.",
   "Warm-up": "گرم کردن",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "فاصلهٔ {warm} حملهٔ اول روز فقط {quick} ثانیه است."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "فاصلهٔ {warm} حملهٔ اول روز فقط {quick} ثانیه است.",
+  "Warm-up over": "گرم کردن تمام شد"
 }

@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "Twój kraj wykorzystał 4 ataki w tej minucie. Teraz twoja kolej.",
   "Attack again when the clock runs out.": "Zaatakuj znowu, gdy skończy się czas.",
   "Warm-up": "Rozgrzewka",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Pierwsze {warm} ataki dnia dzieli tylko {quick} sekund."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Pierwsze {warm} ataki dnia dzieli tylko {quick} sekund.",
+  "Warm-up over": "Koniec rozgrzewki"
 }

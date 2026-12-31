@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "Negaramu sudah memakai 4 serangannya menit ini. Giliranmu berikutnya.",
   "Attack again when the clock runs out.": "Serang lagi saat waktunya habis.",
   "Warm-up": "Pemanasan",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "{warm} serangan pertamamu hari itu hanya berjarak {quick} detik."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "{warm} serangan pertamamu hari itu hanya berjarak {quick} detik.",
+  "Warm-up over": "Pemanasan selesai"
 }

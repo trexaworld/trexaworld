@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "Az országod elhasználta a perc 4 támadását. Te következel.",
   "Attack again when the clock runs out.": "Támadj újra, amikor lejár az idő.",
   "Warm-up": "Bemelegítés",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "A nap első {warm} támadása között csak {quick} másodperc telik el."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "A nap első {warm} támadása között csak {quick} másodperc telik el.",
+  "Warm-up over": "Vége a bemelegítésnek"
 }

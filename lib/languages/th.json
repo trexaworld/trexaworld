@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "ประเทศของคุณใช้ 4 การโจมตีของนาทีนี้แล้ว ตาต่อไปเป็นของคุณ",
   "Attack again when the clock runs out.": "หมดเวลาแล้วโจมตีอีกครั้ง",
   "Warm-up": "วอร์มอัป",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "การโจมตี {warm} ครั้งแรกของวันห่างกันแค่ {quick} วินาที"
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "การโจมตี {warm} ครั้งแรกของวันห่างกันแค่ {quick} วินาที",
+  "Warm-up over": "จบวอร์มอัปแล้ว"
 }

@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "你的国家这一分钟的 4 次进攻已用完。马上轮到你。",
   "Attack again when the clock runs out.": "倒计时结束后再次进攻。",
   "Warm-up": "热身",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "每天前 {warm} 次进攻只需间隔 {quick} 秒。"
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "每天前 {warm} 次进攻只需间隔 {quick} 秒。",
+  "Warm-up over": "热身结束"
 }

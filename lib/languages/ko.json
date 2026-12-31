@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "우리 나라가 이번 1분의 공격 4번을 다 썼어요. 곧 차례가 와요.",
   "Attack again when the clock runs out.": "시간이 다 되면 다시 공격하세요.",
   "Warm-up": "워밍업",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "하루의 첫 공격 {warm}번은 {quick}초 간격이에요."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "하루의 첫 공격 {warm}번은 {quick}초 간격이에요.",
+  "Warm-up over": "워밍업 끝"
 }

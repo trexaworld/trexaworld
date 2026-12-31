@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "Nước bạn đã dùng 4 đòn của phút này. Lượt sau là của bạn.",
   "Attack again when the clock runs out.": "Hết giờ thì tấn công tiếp.",
   "Warm-up": "Khởi động",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "{warm} đòn đầu tiên trong ngày chỉ cách nhau {quick} giây."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "{warm} đòn đầu tiên trong ngày chỉ cách nhau {quick} giây.",
+  "Warm-up over": "Hết khởi động"
 }

@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "Ditt land har använt sina 4 anfall den här minuten. Du står på tur.",
   "Attack again when the clock runs out.": "Anfall igen när tiden är ute.",
   "Warm-up": "Uppvärmning",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Mellan dagens första {warm} anfall går det bara {quick} sekunder."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Mellan dagens första {warm} anfall går det bara {quick} sekunder.",
+  "Warm-up over": "Uppvärmningen är slut"
 }

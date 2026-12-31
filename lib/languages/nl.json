@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "Je land heeft zijn 4 aanvallen van deze minuut gebruikt. Jij bent hierna.",
   "Attack again when the clock runs out.": "Val weer aan als de tijd om is.",
   "Warm-up": "Opwarmen",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Tussen je eerste {warm} aanvallen van de dag zit maar {quick} seconden."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Tussen je eerste {warm} aanvallen van de dag zit maar {quick} seconden.",
+  "Warm-up over": "Opwarmen voorbij"
 }

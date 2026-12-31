@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "Ülken bu dakikaki 4 saldırısını yaptı. Birazdan sıra sende.",
   "Attack again when the clock runs out.": "Süre bitince yine saldır.",
   "Warm-up": "Isınma",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Günün ilk {warm} saldırısının arası sadece {quick} saniye."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Günün ilk {warm} saldırısının arası sadece {quick} saniye.",
+  "Warm-up over": "Isınma bitti"
 }

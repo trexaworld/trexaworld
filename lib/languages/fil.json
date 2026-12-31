@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "Nagamit na ng bansa mo ang 4 atake nito ngayong minuto. Ikaw na ang susunod.",
   "Attack again when the clock runs out.": "Umatake ulit kapag naubos ang oras.",
   "Warm-up": "Warm-up",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "{quick} segundo lang ang pagitan ng unang {warm} atake mo sa araw."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "{quick} segundo lang ang pagitan ng unang {warm} atake mo sa araw.",
+  "Warm-up over": "Tapos na ang warm-up"
 }

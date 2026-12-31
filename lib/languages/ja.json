@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "あなたの国はこの1分間の攻撃4回を使い切りました。もうすぐあなたの番です。",
   "Attack again when the clock runs out.": "時間になったら、また攻撃しよう。",
   "Warm-up": "ウォームアップ",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "1日の最初の{warm}回は、{quick}秒ごとに攻撃できます。"
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "1日の最初の{warm}回は、{quick}秒ごとに攻撃できます。",
+  "Warm-up over": "ウォームアップ終了"
 }

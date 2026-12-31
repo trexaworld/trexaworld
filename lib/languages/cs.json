@@ -443,5 +443,6 @@
   "Your country has used its 4 attacks this minute. Your turn is next.": "Tvoje země už použila 4 útoky v této minutě. Další jsi ty.",
   "Attack again when the clock runs out.": "Až čas vyprší, zaútoč znovu.",
   "Warm-up": "Rozcvička",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Mezi prvními {warm} útoky dne je jen {quick} sekund."
+  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Mezi prvními {warm} útoky dne je jen {quick} sekund.",
+  "Warm-up over": "Konec rozcvičky"
 }

@@ -4,7 +4,7 @@ import { WARM_UP_ATTACKS } from "@/lib/war";
 const DAY_MS = 24 * 60 * 60 * 1_000;
 
 const keysOf = (turnKey: string) =>
-  Array.from({ length: WARM_UP_ATTACKS - 1 }, (_, index) => `warm:${turnKey}:${index}`);
+  Array.from({ length: WARM_UP_ATTACKS }, (_, index) => `warm:${turnKey}:${index}`);
 
 /**
  * The first few attacks of a day follow each other quickly, so whoever just
@@ -18,8 +18,11 @@ export async function readWarmUp(turnKey: string) {
     return null;
   });
   const next = used && keys.find((key) => !used.has(key));
+  // After the last one the usual wait begins.
+  const isLast = next === keys[keys.length - 1];
   return {
-    isWarm: Boolean(next),
+    isWarm: Boolean(next) && !isLast,
+    isLast,
     /** Only once the attack is made: a refused one takes nothing. */
     use: async () => {
       if (next) await writeNote(next, "", DAY_MS);
