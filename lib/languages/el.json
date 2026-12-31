@@ -436,5 +436,6 @@
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "Κάθε {seconds} δευτερόλεπτα αντί για 30, για {minutes} λεπτά",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Ακόμα {coins} νομίσματα για ${usd}. Ως τότε περιμένεις 30 δευτερόλεπτα.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Η χώρα σου χρησιμοποίησε τις 8 επιθέσεις αυτού του λεπτού. Σειρά σου μετά.",
-  "Quick bot check. Tap the box and your attack goes off.": "Γρήγορος έλεγχος για bots. Πάτα το κουτάκι και η επίθεσή σου ξεκινά."
+  "Quick bot check. Tap the box and your attack goes off.": "Γρήγορος έλεγχος για bots. Πάτα το κουτάκι και η επίθεσή σου ξεκινά.",
+  "Speed-up over": "Τέλος η επιτάχυνση"
 }

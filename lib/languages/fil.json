@@ -436,5 +436,6 @@
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "Bawat {seconds} segundo imbes na 30, sa loob ng {minutes} minuto",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "{coins} coin pa para umabot sa ${usd}. Hanggang doon, 30 segundo ang hintay mo.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Nagamit na ng bansa mo ang 8 atake nito ngayong minuto. Ikaw na ang susunod.",
-  "Quick bot check. Tap the box and your attack goes off.": "Mabilis na bot check. I-tap ang kahon at aalis na ang atake mo."
+  "Quick bot check. Tap the box and your attack goes off.": "Mabilis na bot check. I-tap ang kahon at aalis na ang atake mo.",
+  "Speed-up over": "Tapos na ang bilis"
 }

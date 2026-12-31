@@ -436,5 +436,6 @@
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "Každých {seconds} sekund místo 30, po dobu {minutes} minut",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Ještě {coins} mincí do ${usd}. Do té doby čekáš 30 sekund.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Tvoje země už použila 8 útoků v této minutě. Další jsi ty.",
-  "Quick bot check. Tap the box and your attack goes off.": "Rychlá kontrola proti botům. Ťukni na políčko a útok vyrazí."
+  "Quick bot check. Tap the box and your attack goes off.": "Rychlá kontrola proti botům. Ťukni na políčko a útok vyrazí.",
+  "Speed-up over": "Zrychlení skončilo"
 }

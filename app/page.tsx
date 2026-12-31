@@ -39,7 +39,7 @@ import { useCountriesInNewYear } from "@/lib/newYear";
 import { useNewYearNews } from "@/hooks/useNewYearNews";
 import { useWarMoments } from "@/hooks/useWarMoments";
 import { useAwayNews, type AwayNews } from "@/hooks/useAwayNews";
-import { useBoost, useOwnCode } from "@/hooks/useInvite";
+import { useBoost, useBoostOver, useOwnCode } from "@/hooks/useInvite";
 import { useReadyAlert } from "@/hooks/useReadyAlert";
 import { useWarSounds } from "@/hooks/useSound";
 import { useTheme } from "@/hooks/useTheme";
@@ -187,7 +187,7 @@ function takesLead(
 export default function HomePage() {
   const t = useT();
   const confirmNickname = useCallback(() => void toast(t("Nickname saved")), [t]);
-  const { boostPace, receiveBoost } = useBoost();
+  const { boostPace, boostEndsAt, receiveBoost } = useBoost();
   const { theme, isDark, toggleTheme } = useTheme();
   const {
     war,
@@ -411,6 +411,7 @@ export default function HomePage() {
     if (nickname) show();
     else askNickname(show);
   }, [askNickname, mountPanel, nickname]);
+  useBoostOver(boostPace, isHolder, openAnswer);
   const sendAnswer = useCallback(
     async (text: string) => {
       if (!home) return "Pick your country";
@@ -870,6 +871,7 @@ export default function HomePage() {
           isLoading={isLoading}
           nextAttackAt={nextAttackAt}
           boostPace={boostPace}
+          boostEndsAt={boostEndsAt}
           blocked={isBlockedNoMore ? null : blocked}
           nickname={nickname}
           home={home}

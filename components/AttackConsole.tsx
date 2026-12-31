@@ -169,6 +169,7 @@ function AttackConsoleComponent({
   isBusy,
   isHolder,
   boostPace,
+  boostEndsAt,
   blocked,
   onShowProfile,
   onPickCountry,
@@ -191,6 +192,8 @@ function AttackConsoleComponent({
   isHolder: boolean;
   /** Seconds between two attacks while they are fast. */
   boostPace: number | null;
+  /** When the usual wait is back. */
+  boostEndsAt: string | null;
   /** Why this connection may only watch. A press asks again. */
   blocked: string | null;
   onShowProfile: () => void;
@@ -269,15 +272,21 @@ function AttackConsoleComponent({
             </span>
           </span>
           {boostPace || isHolder ? (
-            <span
-              dir="ltr"
-              className="relative flex shrink-0 items-center gap-1.5 pe-2 board text-[30px] leading-none text-ink"
-            >
-              <Zap aria-hidden="true" className="h-5 w-5 fill-current text-gold" strokeWidth={2} />
-              <span aria-label={t("Attack every {seconds} seconds", { seconds: boostPace ?? HOLDER_COOLDOWN_SECONDS })}>
-                {boostPace ?? HOLDER_COOLDOWN_SECONDS}
-                <span className="normal-case">s</span>
+            <span dir="ltr" className="relative flex shrink-0 flex-col items-end gap-1 pe-2">
+              <span
+                className="flex items-center gap-1.5 board text-[30px] leading-none text-ink"
+              >
+                <Zap aria-hidden="true" className="h-5 w-5 fill-current text-gold" strokeWidth={2} />
+                <span aria-label={t("Attack every {seconds} seconds", { seconds: boostPace ?? HOLDER_COOLDOWN_SECONDS })}>
+                  {boostPace ?? HOLDER_COOLDOWN_SECONDS}
+                  <span className="normal-case">s</span>
+                </span>
               </span>
+              {boostPace ? (
+                <span className="text-[12px] leading-none font-semibold text-sub tabular-nums">
+                  <CooldownText endsAt={boostEndsAt} />
+                </span>
+              ) : null}
             </span>
           ) : (
             <button

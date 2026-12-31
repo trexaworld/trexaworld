@@ -436,5 +436,6 @@
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "30 helyett {seconds} másodpercenként, {minutes} percig",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Még {coins} érme kell a ${usd} eléréséhez. Addig 30 másodpercet vársz.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Az országod elhasználta a perc 8 támadását. Te következel.",
-  "Quick bot check. Tap the box and your attack goes off.": "Gyors botellenőrzés. Koppints a négyzetre, és indul a támadásod."
+  "Quick bot check. Tap the box and your attack goes off.": "Gyors botellenőrzés. Koppints a négyzetre, és indul a támadásod.",
+  "Speed-up over": "Vége a gyorsításnak"
 }

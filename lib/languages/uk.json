@@ -436,5 +436,6 @@
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "Кожні {seconds} секунд замість 30, протягом {minutes} хвилин",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Ще {coins} монет до ${usd}. До того часу чекаєш 30 секунд.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Твоя країна використала 8 атак цієї хвилини. Ти наступний.",
-  "Quick bot check. Tap the box and your attack goes off.": "Швидка перевірка на бота. Торкнися квадратика, і атака почнеться."
+  "Quick bot check. Tap the box and your attack goes off.": "Швидка перевірка на бота. Торкнися квадратика, і атака почнеться.",
+  "Speed-up over": "Прискорення скінчилося"
 }

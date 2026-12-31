@@ -436,5 +436,6 @@
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "Elke {seconds} seconden in plaats van 30, {minutes} minuten lang",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "Nog {coins} coins tot ${usd}. Tot dan wacht je 30 seconden.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Je land heeft zijn 8 aanvallen van deze minuut gebruikt. Jij bent hierna.",
-  "Quick bot check. Tap the box and your attack goes off.": "Snelle botcheck. Tik op het vakje en je aanval begint."
+  "Quick bot check. Tap the box and your attack goes off.": "Snelle botcheck. Tik op het vakje en je aanval begint.",
+  "Speed-up over": "Versnelling voorbij"
 }

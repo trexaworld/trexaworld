@@ -436,5 +436,6 @@
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "Setiap {seconds} detik, bukan 30, selama {minutes} menit",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "{coins} koin lagi untuk mencapai ${usd}. Sampai saat itu kamu menunggu 30 detik.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Negaramu sudah memakai 8 serangannya menit ini. Giliranmu berikutnya.",
-  "Quick bot check. Tap the box and your attack goes off.": "Cek bot sebentar. Ketuk kotaknya dan seranganmu meluncur."
+  "Quick bot check. Tap the box and your attack goes off.": "Cek bot sebentar. Ketuk kotaknya dan seranganmu meluncur.",
+  "Speed-up over": "Kecepatan habis"
 }

@@ -436,5 +436,6 @@
   "Every {seconds} seconds instead of 30, for {minutes} minutes": "{minutes} dəqiqə ərzində 30 əvəzinə {seconds} saniyədən bir",
   "{coins} more coins to reach ${usd}. Until then you wait 30 seconds.": "${usd} üçün daha {coins} koin lazımdır. O vaxta qədər 30 saniyə gözləyirsən.",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Ölkən bu dəqiqənin 8 hücumunu işlətdi. Növbə səndədir.",
-  "Quick bot check. Tap the box and your attack goes off.": "Qısa bot yoxlaması. Qutuya toxun, hücumun dərhal getsin."
+  "Quick bot check. Tap the box and your attack goes off.": "Qısa bot yoxlaması. Qutuya toxun, hücumun dərhal getsin.",
+  "Speed-up over": "Sürətlənmə bitdi"
 }
