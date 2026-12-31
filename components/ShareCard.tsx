@@ -1,11 +1,47 @@
 import type { ReactNode } from "react";
 
+import { AMMO, AMMO_EMOJI } from "@/lib/ammo";
 import { BRAND_NAME, X_HANDLE } from "@/lib/brand";
 import { mascotDataUri } from "@/lib/mascot";
 import { PLANET_AT_WAR } from "@/lib/shareArt";
+import { BOSS_SVG } from "@/lib/shareBoss";
+import { BOARD_FONT } from "@/lib/shareFont";
 
-/** The one font at hand is a regular one; an outline makes it bold. */
-export const BOLD = { WebkitTextStroke: "3px #FFFFFF" } as const;
+const BOSS = `data:image/svg+xml,${encodeURIComponent(BOSS_SVG)}`;
+
+/** Headlines wear the scoreboard font of the site. */
+export const BOARD = {
+  fontFamily: "Board",
+  textTransform: "uppercase",
+  lineHeight: 0.92,
+} as const;
+
+/** For the pictures with a ShareCard in them. */
+export const SHARE_CARD = {
+  width: 1200,
+  height: 630,
+  fonts: [
+    { name: "Board", data: Buffer.from(BOARD_FONT, "base64"), weight: 900 as const, style: "normal" as const },
+  ],
+};
+
+/** What there is to throw, as in the row above the attack button. */
+function Ammo() {
+  return (
+    <div style={{ display: "flex", alignItems: "center", fontSize: 62, lineHeight: 1 }}>
+      {AMMO.filter((ammo) => ammo !== "logo").map((ammo) => (
+        <div key={ammo} style={{ display: "flex", marginRight: 22 }}>
+          {ammo === "boss" ? (
+            // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+            <img src={BOSS} width={70} height={70} />
+          ) : (
+            AMMO_EMOJI[ammo]
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** What a link looks like on X: the planet at war, with words beside it. */
 export function ShareCard({ children, note }: { children: ReactNode; note: string }) {
@@ -38,18 +74,19 @@ export function ShareCard({ children, note }: { children: ReactNode; note: strin
           flexDirection: "column",
           justifyContent: "space-between",
           width: 780,
-          padding: "54px 0 54px 64px",
+          padding: "44px 0 44px 64px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", fontSize: 36 }}>
           {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-          <img src={mascotDataUri("#E5431B")} width={72} height={72} />
+          <img src={mascotDataUri("#E5431B")} width={64} height={64} />
           <div style={{ marginLeft: 20 }}>{BRAND_NAME}</div>
         </div>
         {children}
-        <div style={{ display: "flex", flexDirection: "column", fontSize: 27, color: "#C9CDD4" }}>
+        <Ammo />
+        <div style={{ display: "flex", fontSize: 32, lineHeight: 1, color: "#C9CDD4" }}>
           <div>{note}</div>
-          <div style={{ marginTop: 8, color: "#FF7A55" }}>{`@${X_HANDLE}`}</div>
+          <div style={{ marginLeft: 20, color: "#FF7A55" }}>{`@${X_HANDLE}`}</div>
         </div>
       </div>
     </div>
