@@ -59,6 +59,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Written into the page and the server alike, see lib/version.ts.
+  env: { SITE_VERSION: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 8) ?? "" },
   reactStrictMode: true,
   images: {
     formats: ["image/avif", "image/webp"],

@@ -39,6 +39,7 @@ import { useCountriesInNewYear } from "@/lib/newYear";
 import { useNewYearNews } from "@/hooks/useNewYearNews";
 import { useWarMoments } from "@/hooks/useWarMoments";
 import { useAwayNews, type AwayNews } from "@/hooks/useAwayNews";
+import { useFreshPage } from "@/hooks/useFreshPage";
 import { useBoost, useBoostOver, useOwnCode, useSpeedHint } from "@/hooks/useInvite";
 import { useReadyAlert } from "@/hooks/useReadyAlert";
 import { useWarSounds } from "@/hooks/useSound";
@@ -213,6 +214,7 @@ export default function HomePage() {
   } = useVoteWorld(theme, receiveBoost);
 
   useReadyAlert(nextAttackAt);
+  useFreshPage();
   const {
     nickname,
     isHolder,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { toast } from "sonner";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -64,6 +65,11 @@ export function Sheet({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, onClose]);
+
+  // On a phone a message would lie over the title of what was just opened.
+  useEffect(() => {
+    if (open && !isClear && !window.matchMedia("(min-width: 700px)").matches) toast.dismiss();
+  }, [open, isClear]);
 
   // Desktop has no scrim, so a press anywhere else on the page closes it too.
   // Turning the globe does not count, and a place card leaves the globe alone:
