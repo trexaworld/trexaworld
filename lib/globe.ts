@@ -147,6 +147,11 @@ const HOLD_DEPTH = 0.75;
 const MAX_LAT = 88;
 const TOUCH_REACH_PX = [8, 15, 22] as const;
 const PULSE_MS = 1_100;
+/** How the whole view trembles when the visitor's own attack lands. */
+const SHAKE_MS = 420;
+const SHAKE_PX = 7;
+const PARTY_MS = 5_200;
+const PARTY_COLORS = ["#FFC24B", "#FF5A2A", "#FFE9C7", "#FF8A5B"] as const;
 /** A country that takes a hit lights up and cools down again. */
 const FLASH_MS = 1_000;
 const FLASH_ON_LAND: Rgb = [1, 0.23, 0.1];
@@ -566,6 +571,74 @@ void main() {
   o = vec4(color * a, a);
 }`,
   ],
+  // Everything that burns: the head of a missile, where it lands, fireworks.
+  blast: [
+    `${COMMON}
+uniform float u_radius;
+uniform vec2 u_offset;
+layout(location = 0) in vec4 a_point;
+out vec2 v_uv;
+void main() {
+  vec3 p = u_rot * a_point.xyz;
+  v_uv = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;
+  bool hidden = p.z < 0.0 && length(p.xy) < 1.0;
+  gl_Position = hidden ? vec4(2.0, 2.0, 0.0, 1.0) : toClip(toScreen(p) + u_offset + v_uv * u_radius);
+}`,
+    `#version 300 es
+precision highp float;
+uniform float u_kind; // 0 = missile, 1 = explosion, 2 = firework
+uniform float u_time; // 0 to 1
+uniform float u_seed;
+uniform vec3 u_color;
+in vec2 v_uv;
+out vec4 o;
+float random(float n) { return fract(sin(n * 91.345 + u_seed * 17.13) * 43758.5453); }
+void main() {
+  float r = length(v_uv);
+  if (r > 1.0) discard;
+  float edge = 1.0 - smoothstep(0.8, 1.0, r);
+  if (u_kind < 0.5) {
+    float core = exp(-r * r * 60.0);
+    float halo = exp(-r * r * 9.0) * 0.55 * edge;
+    o = vec4(vec3(1.0) * core + u_color * halo, core + halo * 0.4);
+    return;
+  }
+  float left = 1.0 - u_time;
+  float grown = 1.0 - left * left * left;
+  float angle = atan(v_uv.y, v_uv.x) / 6.28318 + 0.5;
+  // Sparks: one in every slice, each as far and as bright as chance has it.
+  float count = u_kind > 1.5 ? 22.0 : 13.0;
+  float slice = angle * count + random(0.5);
+  float id = mod(floor(slice), count);
+  float reach = (u_kind > 1.5 ? 0.62 + 0.3 * random(id) : 0.35 + 0.6 * random(id)) * grown;
+  float across = (fract(slice) - 0.3 - 0.4 * random(id + 40.0)) * 6.28318 * r / count;
+  float behind = reach - r;
+  float tail = (u_kind > 1.5 ? 0.26 : 0.18) * left + 0.02;
+  float along = behind < 0.0 ? smoothstep(-0.025, 0.0, behind) : exp(-behind / tail);
+  float spark = exp(-across * across * 2600.0) * along * left * edge;
+  vec3 light = mix(u_color, vec3(1.0, 0.96, 0.85), 0.55) * spark * 1.5;
+  float solid = spark * 0.5;
+  float flash = exp(-r * r * 14.0) * max(0.0, 1.0 - u_time * (u_kind > 1.5 ? 7.0 : 4.5));
+  light += vec3(1.0, 0.93, 0.8) * flash;
+  solid += flash;
+  if (u_kind < 1.5) {
+    // A ball of fire with a ragged edge, white at first and smoke in the end.
+    float turn = angle * 6.28318;
+    float ragged = sin(turn * 5.0 + u_seed) * 0.09 + sin(turn * 9.0 - u_seed * 2.0 + u_time * 5.0) * 0.06;
+    float size = 0.12 + 0.3 * grown;
+    float heat = 1.0 - smoothstep(size * 0.25, size, r * (1.0 + ragged));
+    float fire = heat * left * left;
+    vec3 flame = mix(u_color, vec3(1.0, 0.86, 0.5), clamp(heat * 1.4 - u_time * 1.6, 0.0, 1.0));
+    flame = mix(flame, vec3(0.16, 0.12, 0.11), smoothstep(0.35, 0.9, u_time));
+    light = light * (1.0 - fire * 0.4) + flame * fire;
+    solid = max(solid, fire);
+    float ring = exp(-pow((r - 0.88 * grown) * 26.0, 2.0)) * left * left * 0.75 * edge;
+    light += mix(u_color, vec3(1.0), 0.3) * ring;
+    solid += ring * 0.6;
+  }
+  o = vec4(light, clamp(solid, 0.0, 1.0));
+}`,
+  ],
 } as const;
 
 type ProgramName = keyof typeof SHADERS;
@@ -627,6 +700,10 @@ interface Pulse {
   color: Rgb;
   size: number;
   start: number;
+  kind: "explosion" | "firework";
+  seed: number;
+  /** From its place on the globe, on the screen. */
+  offset: readonly [number, number];
 }
 
 interface Gpu {
@@ -650,6 +727,20 @@ function endOf<T extends { time: number }>(trail: readonly T[], now: number): T[
   if (!before) return [];
   const from = Math.min(before.time, last.time - FLICK_MS);
   return trail.filter(({ time }) => time >= from);
+}
+
+/** Where a missile is, as the arc shader bends its way. */
+function flightPoint(from: Vec3, to: Vec3, t: number): Vec3 {
+  const dot = from[0] * to[0] + from[1] * to[1] + from[2] * to[2];
+  const angle = Math.max(Math.acos(clamp(dot, -1, 1)), 0.001);
+  const a = Math.sin((1 - t) * angle) / Math.sin(angle);
+  const b = Math.sin(t * angle) / Math.sin(angle);
+  const p: Vec3 = [
+    a * from[0] + b * to[0], a * from[1] + b * to[1], a * from[2] + b * to[2],
+  ];
+  const height =
+    (1 + Math.sin(t * Math.PI) * Math.min(0.32, angle * 0.24)) / Math.hypot(...p);
+  return [p[0] * height, p[1] * height, p[2] * height];
 }
 
 // --------------------------------------------------------------------- globe --
@@ -743,6 +834,11 @@ export class Globe {
   private pulses: Pulse[] = [];
   private strikes: Strike[] = [];
   private maxStrikes = MAX_STRIKES;
+  private shakeStart = -SHAKE_MS;
+  /** Fireworks over the country that won. */
+  private party: { point: Float32Array; endsAt: number; nextAt: number } | null = null;
+  /** Nobody has touched the globe since the party began. */
+  private isPartyUntouched = false;
 
   private pointers = new Map<number, { x: number; y: number }>();
   private grab: Vec3 | null = null;
@@ -926,8 +1022,55 @@ export class Globe {
         slot ?? 0,
       ),
       color: hexToRgb(color),
-      size: isFollowed ? 90 : 34,
+      size: this.reducedMotion ? (isFollowed ? 90 : 34) : isFollowed ? 118 : 48,
       start: performance.now(),
+      kind: "explosion",
+      seed: Math.random() * 10,
+      offset: [0, 0],
+    });
+    if (isFollowed && !this.reducedMotion) this.shakeStart = performance.now();
+  }
+
+  /** Turns to the country that won and lights fireworks over it. */
+  celebrate(code: string, at: readonly [number, number]) {
+    this.flyToCountry(code, at, false);
+    this.isPartyUntouched = true;
+    if (this.reducedMotion) return;
+    const now = performance.now();
+    this.party = {
+      point: Float32Array.of(...toVec3(at[0], at[1]), 0),
+      endsAt: now + PARTY_MS,
+      nextAt: now + 450,
+    };
+    this.wake();
+  }
+
+  /** Back to the whole planet, unless somebody took hold of it meanwhile. */
+  endCelebration(longitude: number | null) {
+    this.party = null;
+    if (this.isPartyUntouched) this.goHome(longitude);
+    this.isPartyUntouched = false;
+  }
+
+  private stepParty(now: number) {
+    const { party } = this;
+    if (!party || now < party.nextAt) return;
+    if (now > party.endsAt) {
+      this.party = null;
+      return;
+    }
+    party.nextAt = now + 170 + Math.random() * 260;
+    const reach = this.baseRadius() * 0.75;
+    this.pulses.push({
+      point: party.point,
+      color: hexToRgb(
+        PARTY_COLORS[Math.floor(Math.random() * PARTY_COLORS.length)] ?? PARTY_COLORS[0],
+      ),
+      size: 55 + Math.random() * 45,
+      start: now,
+      kind: "firework",
+      seed: Math.random() * 10,
+      offset: [(Math.random() * 2 - 1) * reach, (Math.random() * 1.7 - 1.1) * reach],
     });
   }
 
@@ -1118,6 +1261,7 @@ export class Globe {
     // The first finger down: one that got lost on the way (an app's own swipe)
     // would turn this drag into a wild pinch.
     if (event.isPrimary) this.pointers.clear();
+    this.isPartyUntouched = false;
     this.pointers.set(event.pointerId, point);
     // Catching a fast spin over land only stops it; on a slow one it is a tap.
     const wasMoving =
@@ -1546,6 +1690,7 @@ export class Globe {
         land: buildProgram(gl, SHADERS.land),
         line: buildProgram(gl, SHADERS.line),
         arc: buildProgram(gl, SHADERS.arc),
+        blast: buildProgram(gl, SHADERS.blast),
         dot: buildProgram(gl, SHADERS.dot),
       },
       empty: gl.createVertexArray(),
@@ -1687,7 +1832,8 @@ export class Globe {
       this.isColoring = this.stepColors(seconds);
       moving = true;
     }
-    if (this.pulses.length > 0 || this.strikes.length > 0) moving = true;
+    this.stepParty(now);
+    if (this.party || this.pulses.length > 0 || this.strikes.length > 0) moving = true;
 
     this.isCalm = isTurning && !moving;
     this.draw(now);
@@ -1744,13 +1890,15 @@ export class Globe {
 
     const radius = this.radius();
     const zoom = Math.exp(this.zoom.value);
+    const shaken = clamp((now - this.shakeStart) / SHAKE_MS, 0, 1);
+    const shake = SHAKE_PX * (1 - shaken) * (1 - shaken);
+    const centerX = this.centerX.value + Math.sin(shaken * 38) * shake;
+    const centerY = this.centerY.value + Math.cos(shaken * 31) * shake;
     const bind = (name: ProgramName) => {
       const program = gpu.programs[name];
       gl.useProgram(program.handle);
       gl.uniformMatrix3fv(program.uniform("u_rot"), false, rotation);
-      gl.uniform3f(
-        program.uniform("u_view"), this.centerX.value, this.centerY.value, radius,
-      );
+      gl.uniform3f(program.uniform("u_view"), centerX, centerY, radius);
       gl.uniform2f(program.uniform("u_size"), this.width, this.height);
       return program;
     };
@@ -1833,11 +1981,16 @@ export class Globe {
       this.strikes = this.strikes.filter(
         ({ start }) => now - start < STRIKE_MS * (1 + STRIKE_FADE),
       );
-      gl.useProgram(dot.handle);
+    }
+    if (!this.reducedMotion) {
+      this.drawFire(now, bind);
+      gl.bindVertexArray(null);
+      return;
     }
     if (this.pulses.length > 0) {
       this.pulses = this.pulses.filter(({ start }) => now - start < PULSE_MS);
       gl.bindVertexArray(gpu.empty);
+      gl.useProgram(dot.handle);
       gl.uniform1f(dot.uniform("u_ring"), 1);
       for (const { point, color, size, start } of this.pulses) {
         const progress = Math.max(0, (now - start) / PULSE_MS);
@@ -1849,5 +2002,43 @@ export class Globe {
       }
     }
     gl.bindVertexArray(null);
+  }
+
+  /** The heads of missiles in flight, and everything that has gone off. */
+  private drawFire(now: number, bind: (name: ProgramName) => Program) {
+    const { gl, gpu } = this;
+    this.pulses = this.pulses.filter(({ start }) => now - start < PULSE_MS);
+    if (!gpu || (this.pulses.length === 0 && this.strikes.length === 0)) return;
+    const blast = bind("blast");
+    gl.bindVertexArray(gpu.empty);
+    const drawAt = (
+      kind: number,
+      time: number,
+      radius: number,
+      color: Rgb,
+      seed: number,
+      [x, y]: readonly [number, number],
+    ) => {
+      gl.uniform1f(blast.uniform("u_kind"), kind);
+      gl.uniform1f(blast.uniform("u_time"), time);
+      gl.uniform1f(blast.uniform("u_radius"), radius);
+      gl.uniform1f(blast.uniform("u_seed"), seed);
+      gl.uniform3f(blast.uniform("u_color"), ...color);
+      gl.uniform2f(blast.uniform("u_offset"), x, y);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+    for (const { from, to, start, color, isFollowed } of this.strikes) {
+      const progress = Math.max(0, (now - start) / STRIKE_MS);
+      if (progress >= 1) continue;
+      const head = flightPoint(from, to, progress * progress * (3 - 2 * progress));
+      // A constant, not a buffer: phones stall on uploads between draws.
+      gl.vertexAttrib4f(0, ...head, 0);
+      drawAt(0, 0, isFollowed ? 34 : 20, hexToRgb(color), 0, [0, 0]);
+    }
+    for (const { point, color, size, start, kind, seed, offset } of this.pulses) {
+      gl.vertexAttrib4fv(0, point);
+      const time = clamp((now - start) / PULSE_MS, 0, 1);
+      drawAt(kind === "firework" ? 2 : 1, time, size, color, seed, offset);
+    }
   }
 }

@@ -17,6 +17,8 @@ type Controls = Pick<
   | "goHome"
   | "zoomBy"
   | "strike"
+  | "celebrate"
+  | "endCelebration"
   | "input"
   | "load"
 >;
@@ -134,6 +136,12 @@ export class GlobeView {
   }
   strike(...args: Parameters<Globe["strike"]>) {
     this.send({ name: "strike", args });
+  }
+  celebrate(...args: Parameters<Globe["celebrate"]>) {
+    this.send({ name: "celebrate", args });
+  }
+  endCelebration(...args: Parameters<Globe["endCelebration"]>) {
+    this.send({ name: "endCelebration", args });
   }
   /** Stops drawing while a page covers the globe, and leaves the phone to it. */
   setPaused(isCovered: boolean) {

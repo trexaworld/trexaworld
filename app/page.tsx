@@ -18,6 +18,7 @@ import type { ShownPlayer } from "@/components/PlayerSheet";
 import { ChatBar } from "@/components/ChatBar";
 import { ChatPeek } from "@/components/ChatPeek";
 import { TopHud } from "@/components/TopHud";
+import { VictoryMoment } from "@/components/VictoryMoment";
 import { WarBar } from "@/components/WarBar";
 import { WelcomeFlag } from "@/components/WelcomeFlag";
 import { WorldGlobe } from "@/components/WorldGlobe";
@@ -30,7 +31,7 @@ import { useAwayNews, type AwayNews } from "@/hooks/useAwayNews";
 import { useBoost, useOwnCode } from "@/hooks/useInvite";
 import { useReadyAlert } from "@/hooks/useReadyAlert";
 import { useTheme } from "@/hooks/useTheme";
-import { useWinnerNews } from "@/hooks/useWinnerNews";
+import { announceVictory, useWinnerNews, type Victory } from "@/hooks/useWinnerNews";
 import { useVoteWorld, type RankedCountryItem } from "@/hooks/useVoteWorld";
 import { NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { X_HANDLE } from "@/lib/brand";
@@ -198,7 +199,6 @@ export default function HomePage() {
   } = useVoteWorld(theme, receiveBoost);
 
   useReadyAlert(nextAttackAt);
-  useWinnerNews(winners, week, lastWeek, isLoading);
   const {
     nickname,
     isHolder,
@@ -602,6 +602,22 @@ export default function HomePage() {
   );
   useAwayNews(home, war, winners, isLoading, showAwayNews);
 
+  // Fireworks for whoever is looking at the globe, a line for everybody else.
+  const [victory, setVictory] = useState<Victory | null>(null);
+  const endVictory = useCallback(() => setVictory(null), []);
+  const showVictory = useCallback(
+    (won: Victory) => {
+      const isBusyElsewhere =
+        isWelcoming ||
+        document.visibilityState !== "visible" ||
+        document.querySelector("aside[data-open=true]") !== null;
+      if (isBusyElsewhere) announceVictory(t, won);
+      else setVictory(won);
+    },
+    [isWelcoming, t],
+  );
+  useWinnerNews(winners, week, lastWeek, isLoading, showVictory);
+
   const canShowNotice = home !== null && !isWelcoming && !isLoading;
   // Said on every visit, before they try and wonder why nothing works.
   useEffect(() => {
@@ -663,6 +679,7 @@ export default function HomePage() {
     !isWelcoming &&
     activeTab === "map" &&
     selectedCountry === null &&
+    victory === null &&
     hasPeek &&
     peekMessages.length > 0 ? (
       <div className="lg:absolute lg:bottom-0 lg:left-full lg:ml-4 lg:w-80">
@@ -684,6 +701,7 @@ export default function HomePage() {
         selectedCountry={selectedCountry}
         countryVisuals={countryVisuals}
         attackStream={attackStream}
+        champion={victory?.country ?? null}
         homeSignal={homeSignal}
         homeLongitude={home?.coordinates[0] ?? null}
         isCovered={activeTab !== "map"}
@@ -920,6 +938,13 @@ export default function HomePage() {
         />
       ) : null}
 
+      {victory ? (
+        <VictoryMoment
+          key={victory.country.code}
+          victory={victory}
+          onDone={endVictory}
+        />
+      ) : null}
       {isWelcoming && home ? (
         <WelcomeFlag key={home.code} country={home} onDone={endWelcome} />
       ) : null}

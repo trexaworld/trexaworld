@@ -457,6 +457,17 @@ a {
 .welcome-text {
   animation: rise-in 480ms var(--glide) 180ms both;
 }
+/* The globe stays in view above; the board makes way for the winner. */
+.victory {
+  padding-bottom: max(48px, calc(env(safe-area-inset-bottom) + 32px));
+  background: linear-gradient(to bottom, transparent 24%, var(--color-ground) 50%);
+  animation: victory-in 320ms ease both;
+}
+@keyframes victory-in {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes welcome-out {
   to {
     opacity: 0;

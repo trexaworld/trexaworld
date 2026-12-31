@@ -25,6 +25,8 @@ export interface WorldGlobeProps {
   countryVisuals: Readonly<Record<string, CountryVoteVisual>>;
   /** Attacks that fly across the globe. */
   attackStream: AttackStream;
+  /** The country that just won, while everybody looks at it. */
+  champion: CountryDefinition | null;
   /** Bump to send the camera back to the whole planet. */
   homeSignal: number;
   /** The visitor's own country, which the globe turns to. */
@@ -87,6 +89,7 @@ function WorldGlobeComponent({
   selectedCountry,
   countryVisuals,
   attackStream,
+  champion,
   homeSignal,
   homeLongitude,
   isCovered,
@@ -231,6 +234,15 @@ function WorldGlobeComponent({
     if (isFirst && homeSignal === 0 && globe.isTouched) return;
     globe.goHome(homeLongitude);
   }, [homeSignal, homeLongitude]);
+
+  const endCelebration = useEffectEvent(() =>
+    globeRef.current?.endCelebration(homeLongitude),
+  );
+  useEffect(() => {
+    if (!champion) return;
+    globeRef.current?.celebrate(champion.code, champion.coordinates);
+    return () => endCelebration();
+  }, [champion]);
 
   // On a phone a page hides all of it; beside a panel it stays in view.
   useEffect(() => {
