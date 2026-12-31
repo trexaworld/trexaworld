@@ -865,6 +865,9 @@ function flightPoint(from: Vec3, to: Vec3, t: number): Vec3 {
 const THEME_SNAP_MS = 60;
 /** An idle turn is so slow that half the frames look the same. */
 const CALM_FRAME_MS = 28;
+/** Left alone this long, a globe draws even less, so it never warms up a phone. */
+const RESTING_AFTER_MS = 20_000;
+const RESTING_FRAME_MS = 45;
 /** After the screen's own beat: a timer that is a little off still makes that frame. */
 const BEAT_OFFSET_MS = 4;
 /** Moves further apart than this are a finger that rested, not a slow phone. */
@@ -952,6 +955,8 @@ export class Globe {
   private snapUntil = 0;
   /** Only the idle turn is moving. */
   private isCalm = false;
+  /** Since when it has been calm. */
+  private calmSince = 0;
 
   private pulses: Pulse[] = [];
   private strikes: Strike[] = [];
@@ -2014,6 +2019,10 @@ export class Globe {
     this.wake();
   }
 
+  private isResting(now: number) {
+    return this.isCalm && now - this.calmSince > RESTING_AFTER_MS;
+  }
+
   private wake() {
     this.isCalm = false;
     if (this.frame !== 0 || this.isPaused) return;
@@ -2032,7 +2041,7 @@ export class Globe {
       return;
     }
     const now = performance.now();
-    const step = this.isCalm ? FRAME_MS * 2 : FRAME_MS;
+    const step = this.isResting(now) ? FRAME_MS * 3 : this.isCalm ? FRAME_MS * 2 : FRAME_MS;
     this.nextFrameAt += step;
     // Too late for that one, or the first in a while.
     if (this.nextFrameAt < now || this.nextFrameAt > now + step * 2) {
@@ -2068,7 +2077,7 @@ export class Globe {
   private readonly tick = (now: number) => {
     this.frame = 0;
     if (this.isPaused) return;
-    if (this.isCalm && this.lastTime !== 0 && now - this.lastTime < CALM_FRAME_MS) {
+    if (this.isCalm && this.lastTime !== 0 && now - this.lastTime < (this.isResting(now) ? RESTING_FRAME_MS : CALM_FRAME_MS)) {
       this.schedule();
       return;
     }
@@ -2153,7 +2162,9 @@ export class Globe {
 
     const isPartying = this.revellers.length > 0;
     const isBurning = this.fires.length > 0 || this.crown !== null || isPartying;
-    this.isCalm = (isTurning || isBurning) && !moving;
+    const isCalm = (isTurning || isBurning) && !moving;
+    if (!isCalm) this.calmSince = now;
+    this.isCalm = isCalm;
     this.draw(now);
     if (moving) this.setFence();
     if ((moving || isTurning || isBurning) && this.frame === 0) this.schedule();

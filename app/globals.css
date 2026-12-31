@@ -821,3 +821,13 @@ html.switching body * {
   pointer-events: auto;
   background: rgb(0 0 0 / 0.6);
 }
+
+/* A message slides in from above the screen, solid all the way: fading, its
+   words and the ones beneath could be read through each other. */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-y-position="top"]:is([data-mounted="false"], [data-removed="true"]) {
+  --y: translateY(calc(-100% - var(--safe-top) - 24px));
+  opacity: 1;
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-removed="true"] {
+  transition: transform 190ms ease-in;
+}
