@@ -5,7 +5,6 @@ import { getCountryByCode } from "@/data/countries";
 import { ANSWER_MAX_LENGTH, ANSWER_PACE_SECONDS, isRealAnswer } from "@/lib/boost";
 import { CHAT_REJECTION_TEXT, checkChatText, cleanChatText } from "@/lib/chatFilter";
 import { postChatMessage } from "@/lib/chatStore";
-import { COOLDOWN_SECONDS } from "@/lib/complaints";
 import { isHolder } from "@/lib/holderStore";
 import { forgetAnswer, getBoost, rememberAnswer, startAnswerBoost } from "@/lib/inviteStore";
 import { announce } from "@/lib/liveServer";
@@ -58,8 +57,7 @@ export async function POST(request: NextRequest) {
     announce({ chat: [posted.message] });
     const started = await startAnswerBoost(player.ownerKey);
     // Felt at once: the wait they are in gets as short as the next ones.
-    const nextAt =
-      started && (await shortenWait(player.voterKey, COOLDOWN_SECONDS - ANSWER_PACE_SECONDS));
+    const nextAt = started && (await shortenWait(player, ANSWER_PACE_SECONDS));
     return NextResponse.json(
       { boost: started, message: posted.message, nextAt: nextAt ?? undefined },
       { headers: NO_STORE },

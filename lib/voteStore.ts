@@ -767,13 +767,37 @@ async function callTurn(
   return { number: turn.number, nextAt: turn.next_at };
 }
 
+async function getLastAttackAt(name: string): Promise<number | null> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    const masked = maskName(name);
+    const last = (await getLocalState()).attacks.find((attack) => attack.name === masked);
+    return last ? Date.parse(last.at) : null;
+  }
+  const { data, error } = await supabase
+    .from("war_attacks")
+    .select("created_at")
+    .eq("author_name", name)
+    .gt("created_at", new Date(Date.now() - COOLDOWN_SECONDS * 1_000).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1);
+  if (error) throw new Error(`[world] ${error.message}`);
+  return data[0] ? Date.parse(String(data[0].created_at)) : null;
+}
+
 /**
- * Takes some seconds off a wait that is running. Says when it is over now, or
- * null when nobody was waiting.
+ * Makes a running wait as long as the faster pace, counted from their last
+ * attack, so one that was short already gets no shorter. Says when it is over
+ * now, or null when nobody was waiting.
  */
-export async function shortenWait(voterKey: string, seconds: number): Promise<string | null> {
+export async function shortenWait(
+  { voterKey, name }: Pick<Player, "voterKey" | "name">,
+  paceSeconds: number,
+): Promise<string | null> {
   const now = Date.now();
-  const shorter = (until: number) => Math.max(now, until - seconds * 1_000);
+  const attackedAt = await getLastAttackAt(name);
+  const shorter = (until: number) =>
+    attackedAt === null ? until : Math.min(until, Math.max(now, attackedAt + paceSeconds * 1_000));
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     const wait = (await getLocalState()).cooldownsByKey[voterKey];
