@@ -30,6 +30,7 @@ import { useChatPeek } from "@/hooks/useChatPeek";
 import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
+import { MISSIONS, recordMissions } from "@/lib/missions";
 import { useCountriesInNewYear } from "@/lib/newYear";
 import { useNewYearNews } from "@/hooks/useNewYearNews";
 import { useWarMoments } from "@/hooks/useWarMoments";
@@ -505,6 +506,25 @@ export default function HomePage() {
         setAim(target);
         setSelectedCountry(null);
         const promotion = recordAttack();
+        const [first] = rankedCountries;
+        const { finished, done } = recordMissions(
+          target.code,
+          first !== undefined && first.votes > 0 && first.country.code === target.code,
+        );
+        const [mission] = finished;
+        if (mission) {
+          const isAll = done === MISSIONS.length;
+          // After the points have jumped out of the blast.
+          window.setTimeout(
+            () =>
+              toast(isAll ? t("All missions done. Here is your star.") : t("Mission done"), {
+                icon: isAll ? "⭐" : "✅",
+                description: `${t(mission.label, { n: mission.goal })} · ${done}/${MISSIONS.length}`,
+                duration: 5_000,
+              }),
+            3_300,
+          );
+        }
         // Something to be proud of, or every fifth attack: a moment to tell others.
         const isLead = takesLead(rankedCountries, home.code, target.code);
         const { attacks } = readCareer();

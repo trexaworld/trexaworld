@@ -428,5 +428,12 @@
   "Nobody attacked today. Be the first.": "오늘은 아직 공격이 없어요. 먼저 시작하세요.",
   "attack|attacks": "회",
   "Take aim at {flag} {country}": "{flag} {country} 조준하기",
-  "last 24 hours": "최근 24시간"
+  "last 24 hours": "최근 24시간",
+  "Attack {n} times": "{n}번 공격하기",
+  "Hit {n} different countries": "서로 다른 {n}개국 공격하기",
+  "Hit the country with the crown": "왕관을 쓴 나라 공격하기",
+  "Missions for today": "오늘의 임무",
+  "Do all three for a star. They start over every day.": "셋 다 하면 별 하나. 매일 새로 시작해요.",
+  "Mission done": "임무 완료",
+  "All missions done. Here is your star.": "모든 임무 완료. 별을 받으세요."
 }

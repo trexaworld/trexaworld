@@ -428,5 +428,12 @@
   "Nobody attacked today. Be the first.": "今日はまだ誰も攻撃していません。一番乗りしよう。",
   "attack|attacks": "回",
   "Take aim at {flag} {country}": "{flag} {country}を狙う",
-  "last 24 hours": "過去24時間"
+  "last 24 hours": "過去24時間",
+  "Attack {n} times": "{n}回攻撃する",
+  "Hit {n} different countries": "{n}つの国を攻撃する",
+  "Hit the country with the crown": "王冠の国を攻撃する",
+  "Missions for today": "今日のミッション",
+  "Do all three for a star. They start over every day.": "3つ全部で星を1つ獲得。毎日リセットされます。",
+  "Mission done": "ミッション達成",
+  "All missions done. Here is your star.": "全ミッション達成。星を獲得！"
 }

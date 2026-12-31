@@ -428,5 +428,12 @@
   "Nobody attacked today. Be the first.": "今天还没有人攻击。来打第一枪吧。",
   "attack|attacks": "次",
   "Take aim at {flag} {country}": "瞄准{flag} {country}",
-  "last 24 hours": "最近24小时"
+  "last 24 hours": "最近24小时",
+  "Attack {n} times": "攻击{n}次",
+  "Hit {n} different countries": "击中{n}个不同国家",
+  "Hit the country with the crown": "击中戴王冠的国家",
+  "Missions for today": "今日任务",
+  "Do all three for a star. They start over every day.": "完成三项得一颗星，每天重新开始。",
+  "Mission done": "任务完成",
+  "All missions done. Here is your star.": "全部完成，星星归你。"
 }

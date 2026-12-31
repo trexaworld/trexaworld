@@ -428,5 +428,12 @@
   "Nobody attacked today. Be the first.": "Heute hat niemand angegriffen. Fang an.",
   "attack|attacks": "Angriff|Angriffe",
   "Take aim at {flag} {country}": "{flag} {country} anvisieren",
-  "last 24 hours": "letzte 24 Stunden"
+  "last 24 hours": "letzte 24 Stunden",
+  "Attack {n} times": "Greif {n}-mal an",
+  "Hit {n} different countries": "Triff {n} verschiedene Länder",
+  "Hit the country with the crown": "Triff das Land mit der Krone",
+  "Missions for today": "Missionen für heute",
+  "Do all three for a star. They start over every day.": "Schaff alle drei für einen Stern. Jeden Tag neu.",
+  "Mission done": "Mission erfüllt",
+  "All missions done. Here is your star.": "Alle Missionen erfüllt. Hier ist dein Stern."
 }

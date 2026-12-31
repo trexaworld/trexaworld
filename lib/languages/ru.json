@@ -428,5 +428,12 @@
   "Nobody attacked today. Be the first.": "Сегодня никто не атаковал. Начните первым.",
   "attack|attacks": "атака|атаки|атак",
   "Take aim at {flag} {country}": "Взять на прицел: {flag} {country}",
-  "last 24 hours": "за 24 часа"
+  "last 24 hours": "за 24 часа",
+  "Attack {n} times": "Атакуйте {n} раз",
+  "Hit {n} different countries": "Ударьте по {n} разным странам",
+  "Hit the country with the crown": "Ударьте по стране с короной",
+  "Missions for today": "Задания на сегодня",
+  "Do all three for a star. They start over every day.": "Выполните все три и получите звезду. Каждый день заново.",
+  "Mission done": "Задание выполнено",
+  "All missions done. Here is your star.": "Все задания выполнены. Ваша звезда."
 }

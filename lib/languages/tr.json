@@ -428,5 +428,12 @@
   "Nobody attacked today. Be the first.": "Bugün kimse saldırmadı. İlk sen ol.",
   "attack|attacks": "saldırı",
   "Take aim at {flag} {country}": "Hedef al: {flag} {country}",
-  "last 24 hours": "son 24 saat"
+  "last 24 hours": "son 24 saat",
+  "Attack {n} times": "{n} kez saldır",
+  "Hit {n} different countries": "{n} farklı ülkeyi vur",
+  "Hit the country with the crown": "Taçlı ülkeyi vur",
+  "Missions for today": "Günün görevleri",
+  "Do all three for a star. They start over every day.": "Üçünü de yapana yıldız. Her gün yeniden başlar.",
+  "Mission done": "Görev tamam",
+  "All missions done. Here is your star.": "Bütün görevler tamam. Yıldızı kaptın."
 }

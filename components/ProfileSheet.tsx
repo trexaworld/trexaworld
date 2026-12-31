@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useState } from "react";
+import { Check } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
@@ -10,6 +11,7 @@ import { levelOf, RankMedal } from "@/components/RankMedal";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import type { CountryDefinition } from "@/data/countries";
 import { nextRankOf, rankOf, RANKS, readCareer } from "@/lib/career";
+import { MISSIONS, readMissions } from "@/lib/missions";
 import { cn } from "@/lib/utils";
 
 /** Their medal, what it takes to the next one, and all there is to earn. */
@@ -52,6 +54,50 @@ function CareerCard() {
         ))}
       </span>
     </div>
+  );
+}
+
+/** What there is to do today. */
+function MissionCard() {
+  const t = useT();
+  const [{ progress, done, stars }] = useState(readMissions);
+  return (
+    <section className="rounded-[24px] bg-cell p-4">
+      <h3 className="flex items-baseline justify-between text-[17px] font-bold tracking-[-0.01em] text-ink">
+        {t("Missions for today")}
+        <span className="text-[15px] font-semibold text-sub tabular-nums">
+          {stars > 0 ? `⭐ ${stars}` : `${done}/${MISSIONS.length}`}
+        </span>
+      </h3>
+      <ul className="mt-2.5 space-y-2.5">
+        {MISSIONS.map(({ id, label, goal }) => {
+          const isDone = progress[id] >= goal;
+          return (
+            <li key={id} className="flex items-center gap-3">
+              <span
+                className={cn(
+                  "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+                  isDone ? "bg-live text-white" : "bg-fill-strong",
+                )}
+              >
+                {isDone ? <Check className="h-4 w-4" strokeWidth={3} aria-label={t("Done")} /> : null}
+              </span>
+              <span className={cn("min-w-0 flex-1 text-[15px] leading-snug", isDone ? "text-sub" : "text-ink")}>
+                {t(label, { n: goal })}
+              </span>
+              {goal > 1 ? (
+                <span className="shrink-0 text-[15px] text-sub tabular-nums">
+                  {Math.min(progress[id], goal)}/{goal}
+                </span>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 text-[13px] leading-snug text-sub">
+        {t("Do all three for a star. They start over every day.")}
+      </p>
+    </section>
   );
 }
 
@@ -105,6 +151,7 @@ function ProfileSheetComponent({
           onDone={onSaved}
         />
         {open && nickname ? <CareerCard /> : null}
+        {open && nickname ? <MissionCard /> : null}
         {open && nickname ? (
           <OldNames
             key={`old-${nickname}`}
