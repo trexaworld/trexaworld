@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useT } from "@/components/LanguageProvider";
+import { playReady } from "@/lib/sound";
 
 const BRAND = "Misanthropic";
 
@@ -22,6 +23,7 @@ export function useReadyAlert(nextAttackAt: string | null) {
     wasWaiting.current = false;
     if (document.visibilityState === "visible") {
       navigator.vibrate?.(40);
+      playReady();
       return;
     }
     const usual = document.title;

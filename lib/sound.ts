@@ -153,6 +153,14 @@ export function playCrown(isGood: boolean) {
   });
 }
 
+/** Loaded: a click and a short rise. */
+export function playReady() {
+  if (!canPlay() || !context) return;
+  const at = context.currentTime;
+  playNoise(at, 0.06, "highpass", [2_400, 1_800], [0.2, 0.25]);
+  playTone(at + 0.05, 0.22, "triangle", [440, 880], 0.22);
+}
+
 /** The last minute of an hour. */
 export function playAlarm() {
   if (!canPlay() || !context) return;

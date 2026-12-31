@@ -214,7 +214,7 @@ function AttackConsoleComponent({
           onClick={
             home ? (target ? () => onAttack(target) : onPickTarget) : onPickCountry
           }
-          className="press attack-button h-[60px] w-full truncate rounded-[22px] px-5 text-white short:h-14"
+          className="press attack-button ready-in h-[60px] w-full truncate rounded-[22px] px-5 text-white short:h-14"
         >
           {home && target ? (
             <>
