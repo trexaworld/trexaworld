@@ -441,5 +441,7 @@
   "Press the orange button. +{points} points for you, −{hit} for them.": "Turuncu düğmeye bas. Sana +{points} puan, karşı tarafa −{hit}.",
   "Wait one minute, then attack again.": "Bir dakika bekle, sonra yine saldır.",
   "The country with the most points wins the hour.": "Saat bitince en çok puanı olan ülke kazanır.",
-  "Change what you throw": "Attığın şeyi değiştir"
+  "Change what you throw": "Attığın şeyi değiştir",
+  "What you throw": "Neler atabilirsin",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "Saldır düğmesinin üstünden seç. Hepsi aynı vurur, ne attığını herkes görür."
 }

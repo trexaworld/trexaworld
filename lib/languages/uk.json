@@ -441,5 +441,7 @@
   "They attack {hits} times. It takes about {hits} minutes.": "Ця людина атакує {hits} разів. Це десь {hits} хвилин.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "Ти атакуєш кожні {seconds} секунд протягом {minutes} хвилин. Про початок скаже повідомлення.",
   "Up to {times} times a day. They need their own internet connection.": "До {times} разів на день. Потрібне власне інтернет-підключення.",
-  "Change what you throw": "Змінити те, що кидаєш"
+  "Change what you throw": "Змінити те, що кидаєш",
+  "What you throw": "Що ти кидаєш",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "Обери над кнопкою атаки. Усе б'є однаково, і всі бачать, що саме прилетіло."
 }

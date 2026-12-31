@@ -441,5 +441,7 @@
   "They attack {hits} times. It takes about {hits} minutes.": "او {hits} بار حمله می‌کند. حدود {hits} دقیقه طول می‌کشد.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "تو {minutes} دقیقه هر {seconds} ثانیه حمله می‌کنی. وقتی شروع شود پیامی می‌آید.",
   "Up to {times} times a day. They need their own internet connection.": "تا {times} بار در روز. او باید اینترنت خودش را داشته باشد.",
-  "Change what you throw": "چیزی را که پرت می‌کنی عوض کن"
+  "Change what you throw": "چیزی را که پرت می‌کنی عوض کن",
+  "What you throw": "چه چیزی پرت می‌کنی",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "از بالای دکمهٔ حمله انتخابش کن. همه یک‌جور ضربه می‌زنند و همه می‌بینند چه پرت کرده‌ای."
 }

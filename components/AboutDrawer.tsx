@@ -4,9 +4,11 @@ import { memo } from "react";
 import { useT } from "@/components/LanguageProvider";
 import { ArrowRight, ChevronDown, ChevronsUpDown, Crown } from "lucide-react";
 
+import { AmmoIcon } from "@/components/AmmoIcon";
 import { Flag } from "@/components/Flag";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import { getCountryByCode } from "@/data/countries";
+import { AMMO } from "@/lib/ammo";
 import { BOOST_MINUTES, GUEST_ATTACKS } from "@/lib/boost";
 import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import {
@@ -122,6 +124,10 @@ const NUMBERS = {
 
 const NOTES = [
   {
+    what: "What you throw",
+    how: "Pick it above the attack button. They all hit the same, and everyone sees what you threw.",
+  },
+  {
     what: "Limits",
     how: "{most} attacks an hour per player, {pace} a minute per country. Bots get nowhere.",
   },
@@ -206,6 +212,13 @@ function AboutDrawerComponent({
                 {t(what)}
                 <ChevronDown className="h-5 w-5 shrink-0 text-sub transition-transform group-open:rotate-180" strokeWidth={2.4} />
               </summary>
+              {what === "What you throw" ? (
+                <p className="flex gap-3 px-4 pb-2 text-[26px] leading-none">
+                  {AMMO.map((ammo) => (
+                    <AmmoIcon key={ammo} ammo={ammo} />
+                  ))}
+                </p>
+              ) : null}
               <p className="px-4 pb-3.5 text-[15px] leading-snug text-pretty text-sub">{t(how, NUMBERS)}</p>
             </details>
           ))}

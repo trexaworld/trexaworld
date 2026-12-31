@@ -441,5 +441,7 @@
   "They attack {hits} times. It takes about {hits} minutes.": "সে {hits} বার আক্রমণ করবে। প্রায় {hits} মিনিট লাগে।",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "আপনি {minutes} মিনিট ধরে প্রতি {seconds} সেকেন্ডে আক্রমণ করবেন। শুরু হলে বার্তা আসবে।",
   "Up to {times} times a day. They need their own internet connection.": "দিনে {times} বার পর্যন্ত। তার নিজের ইন্টারনেট সংযোগ লাগবে।",
-  "Change what you throw": "কী ছুড়বে তা বদলাও"
+  "Change what you throw": "কী ছুড়বে তা বদলাও",
+  "What you throw": "কী ছুড়বে",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "আক্রমণের বোতামের উপর থেকে বেছে নাও। সবগুলোর আঘাত সমান, আর কী ছুড়েছ তা সবাই দেখে।"
 }

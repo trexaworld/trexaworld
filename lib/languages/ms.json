@@ -441,5 +441,7 @@
   "They attack {hits} times. It takes about {hits} minutes.": "Dia menyerang {hits} kali. Ambil masa kira-kira {hits} minit.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "Anda menyerang setiap {seconds} saat selama {minutes} minit. Mesej akan muncul apabila ia bermula.",
   "Up to {times} times a day. They need their own internet connection.": "Sehingga {times} kali sehari. Dia perlukan sambungan internet sendiri.",
-  "Change what you throw": "Tukar apa yang anda baling"
+  "Change what you throw": "Tukar apa yang anda baling",
+  "What you throw": "Apa yang anda baling",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "Pilih di atas butang serang. Semuanya sama kuat, dan semua orang nampak apa yang anda baling."
 }

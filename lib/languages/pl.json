@@ -441,5 +441,7 @@
   "They attack {hits} times. It takes about {hits} minutes.": "Ta osoba atakuje {hits} razy. To około {hits} minut.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "Atakujesz co {seconds} sekund przez {minutes} minut. Wiadomość powie ci, kiedy to się zacznie.",
   "Up to {times} times a day. They need their own internet connection.": "Do {times} razy dziennie. Ta osoba musi mieć własne łącze internetowe.",
-  "Change what you throw": "Zmień to, czym rzucasz"
+  "Change what you throw": "Zmień to, czym rzucasz",
+  "What you throw": "Czym rzucasz",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "Wybierz nad przyciskiem ataku. Wszystko uderza tak samo i każdy widzi, co poleciało."
 }

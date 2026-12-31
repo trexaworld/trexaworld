@@ -441,5 +441,7 @@
   "They attack {hits} times. It takes about {hits} minutes.": "เขาโจมตี {hits} ครั้ง ใช้เวลาราว {hits} นาที",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "คุณโจมตีได้ทุก {seconds} วินาที นาน {minutes} นาที จะมีข้อความบอกเมื่อเริ่ม",
   "Up to {times} times a day. They need their own internet connection.": "สูงสุดวันละ {times} ครั้ง เขาต้องใช้อินเทอร์เน็ตของตัวเอง",
-  "Change what you throw": "เปลี่ยนสิ่งที่ขว้าง"
+  "Change what you throw": "เปลี่ยนสิ่งที่ขว้าง",
+  "What you throw": "สิ่งที่คุณขว้าง",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "เลือกได้เหนือปุ่มโจมตี ทุกอย่างแรงเท่ากัน และทุกคนเห็นว่าคุณขว้างอะไร"
 }

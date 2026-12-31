@@ -441,5 +441,7 @@
   "They attack {hits} times. It takes about {hits} minutes.": "Aatake siya nang {hits} beses. Mga {hits} minuto iyon.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "Umaatake ka kada {seconds} segundo sa loob ng {minutes} minuto. May mensahe kapag nagsimula na.",
   "Up to {times} times a day. They need their own internet connection.": "Hanggang {times} beses kada araw. Kailangan niya ng sariling koneksiyon sa internet.",
-  "Change what you throw": "Palitan ang ibinabato mo"
+  "Change what you throw": "Palitan ang ibinabato mo",
+  "What you throw": "Ang ibinabato mo",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "Pumili sa itaas ng pindutan ng atake. Pare-pareho ang tama, at nakikita ng lahat ang ibinato mo."
 }

@@ -441,5 +441,7 @@
   "They attack {hits} times. It takes about {hits} minutes.": "Họ tấn công {hits} lần. Mất khoảng {hits} phút.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "Bạn tấn công mỗi {seconds} giây trong {minutes} phút. Có thông báo khi bắt đầu.",
   "Up to {times} times a day. They need their own internet connection.": "Tối đa {times} lần mỗi ngày. Họ cần kết nối internet riêng.",
-  "Change what you throw": "Đổi thứ bạn ném"
+  "Change what you throw": "Đổi thứ bạn ném",
+  "What you throw": "Thứ bạn ném",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "Chọn ở phía trên nút tấn công. Tất cả đều gây sát thương như nhau, và ai cũng thấy bạn ném gì."
 }

@@ -441,5 +441,7 @@
   "They attack {hits} times. It takes about {hits} minutes.": "O, {hits} dəfə hücum edir. Təxminən {hits} dəqiqə çəkir.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "Sən {minutes} dəqiqə hər {seconds} saniyədə hücum edirsən. Başlayanda mesaj çıxır.",
   "Up to {times} times a day. They need their own internet connection.": "Gündə {times} dəfəyə qədər. Onun öz internet bağlantısı olmalıdır.",
-  "Change what you throw": "Atdığını dəyiş"
+  "Change what you throw": "Atdığını dəyiş",
+  "What you throw": "Nə atırsan",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "Hücum düyməsinin üstündən seç. Hamısı eyni vurur, nə atdığını hamı görür."
 }

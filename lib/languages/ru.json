@@ -441,5 +441,7 @@
   "Press the orange button. +{points} points for you, −{hit} for them.": "Нажми оранжевую кнопку. +{points} очка тебе, −{hit} сопернику.",
   "Wait one minute, then attack again.": "Подожди минуту и атакуй снова.",
   "The country with the most points wins the hour.": "Страна с наибольшим числом очков выигрывает час.",
-  "Change what you throw": "Сменить то, что бросаешь"
+  "Change what you throw": "Сменить то, что бросаешь",
+  "What you throw": "Что ты бросаешь",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "Выбери над кнопкой атаки. Всё бьёт одинаково, и все видят, что ты бросил."
 }

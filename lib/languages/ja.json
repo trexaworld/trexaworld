@@ -441,5 +441,7 @@
   "Press the orange button. +{points} points for you, −{hit} for them.": "オレンジのボタンを押そう。自分に+{points}点、相手は−{hit}点。",
   "Wait one minute, then attack again.": "1分待って、また攻撃。",
   "The country with the most points wins the hour.": "ポイントが一番多い国がその1時間の勝者。",
-  "Change what you throw": "投げるものを変える"
+  "Change what you throw": "投げるものを変える",
+  "What you throw": "投げるもの",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "攻撃ボタンの上で選べます。威力はどれも同じ。何を投げたかは全員に見えます。"
 }

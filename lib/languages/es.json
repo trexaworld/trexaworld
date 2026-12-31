@@ -441,5 +441,7 @@
   "Press the orange button. +{points} points for you, −{hit} for them.": "Pulsa el botón naranja. +{points} puntos para ti, −{hit} para el rival.",
   "Wait one minute, then attack again.": "Espera un minuto y ataca otra vez.",
   "The country with the most points wins the hour.": "El país con más puntos gana la hora.",
-  "Change what you throw": "Cambia lo que lanzas"
+  "Change what you throw": "Cambia lo que lanzas",
+  "What you throw": "Lo que lanzas",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "Elígelo encima del botón de atacar. Todo golpea igual y todos ven lo que lanzaste."
 }

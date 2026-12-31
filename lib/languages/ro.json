@@ -441,5 +441,7 @@
   "They attack {hits} times. It takes about {hits} minutes.": "Persoana atacă de {hits} ori. Durează cam {hits} minute.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "Ataci la {seconds} de secunde timp de {minutes} minute. Un mesaj îți spune când începe.",
   "Up to {times} times a day. They need their own internet connection.": "De până la {times} ori pe zi. Are nevoie de propria conexiune la internet.",
-  "Change what you throw": "Schimbă ce arunci"
+  "Change what you throw": "Schimbă ce arunci",
+  "What you throw": "Ce arunci",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "Alege deasupra butonului de atac. Toate lovesc la fel și toată lumea vede ce ai aruncat."
 }

@@ -441,5 +441,7 @@
   "They attack {hits} times. It takes about {hits} minutes.": "Κάνει {hits} επιθέσεις. Παίρνει περίπου {hits} λεπτά.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "Επιτίθεσαι κάθε {seconds} δευτερόλεπτα για {minutes} λεπτά. Ένα μήνυμα σου λέει πότε αρχίζει.",
   "Up to {times} times a day. They need their own internet connection.": "Έως {times} φορές τη μέρα. Χρειάζεται δική του σύνδεση internet.",
-  "Change what you throw": "Άλλαξε αυτό που πετάς"
+  "Change what you throw": "Άλλαξε αυτό που πετάς",
+  "What you throw": "Τι πετάς",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "Διάλεξε πάνω από το κουμπί επίθεσης. Όλα χτυπούν το ίδιο και όλοι βλέπουν τι πέταξες."
 }

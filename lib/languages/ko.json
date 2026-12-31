@@ -441,5 +441,7 @@
   "Press the orange button. +{points} points for you, −{hit} for them.": "주황색 버튼을 누르세요. 나는 +{points}점, 상대는 −{hit}점.",
   "Wait one minute, then attack again.": "1분 기다렸다가 다시 공격하세요.",
   "The country with the most points wins the hour.": "점수가 가장 높은 나라가 그 시간을 이깁니다.",
-  "Change what you throw": "던질 것 바꾸기"
+  "Change what you throw": "던질 것 바꾸기",
+  "What you throw": "던지는 것",
+  "Pick it above the attack button. They all hit the same, and everyone sees what you threw.": "공격 버튼 위에서 고르세요. 위력은 모두 같고, 무엇을 던졌는지 모두가 봅니다."
 }
