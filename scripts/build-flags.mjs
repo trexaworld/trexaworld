@@ -1,6 +1,7 @@
 /**
  * Packs every flag into public/flags.webp, so a list of countries costs one
  * request, and copies the vector ones for the few places that show one large.
+ * Caches keep it for a month: change the ?v= in app/layout.tsx and app/globals.css.
  * Run with an unpacked flag-icons package (MIT):
  * `npm run build:flags -- path/to/flag-icons`
  */

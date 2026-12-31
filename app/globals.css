@@ -602,7 +602,7 @@ a {
   flex-shrink: 0;
   vertical-align: -0.1em;
   border-radius: 0.15em;
-  background: url("/flags.webp") no-repeat;
+  background: url("/flags.webp?v=2") no-repeat;
   background-size: 1400% 1300%;
 }
 /* A hairline, so white flags keep their edge on white. */
