@@ -15,13 +15,23 @@ const LOADERS: Record<Exclude<Language, "en">, () => Promise<{ default: Messages
   it: () => import("./it.json"),
   nl: () => import("./nl.json"),
   pl: () => import("./pl.json"),
+  uk: () => import("./uk.json"),
+  ro: () => import("./ro.json"),
+  cs: () => import("./cs.json"),
+  hu: () => import("./hu.json"),
+  el: () => import("./el.json"),
+  sv: () => import("./sv.json"),
+  az: () => import("./az.json"),
   ar: () => import("./ar.json"),
   fa: () => import("./fa.json"),
   ur: () => import("./ur.json"),
   hi: () => import("./hi.json"),
   bn: () => import("./bn.json"),
+  th: () => import("./th.json"),
   vi: () => import("./vi.json"),
   id: () => import("./id.json"),
+  ms: () => import("./ms.json"),
+  fil: () => import("./fil.json"),
 };
 
 export const getMessages = async (language: Exclude<Language, "en">) =>

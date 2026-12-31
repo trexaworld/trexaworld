@@ -13,13 +13,23 @@ export const LANGUAGES = [
   { code: "it", name: "Italiano" },
   { code: "nl", name: "Nederlands" },
   { code: "pl", name: "Polski" },
+  { code: "uk", name: "Українська" },
+  { code: "ro", name: "Română" },
+  { code: "cs", name: "Čeština" },
+  { code: "hu", name: "Magyar" },
+  { code: "el", name: "Ελληνικά" },
+  { code: "sv", name: "Svenska" },
+  { code: "az", name: "Azərbaycanca" },
   { code: "ar", name: "العربية" },
   { code: "fa", name: "فارسی" },
   { code: "ur", name: "اردو" },
   { code: "hi", name: "हिन्दी" },
   { code: "bn", name: "বাংলা" },
+  { code: "th", name: "ไทย" },
   { code: "vi", name: "Tiếng Việt" },
   { code: "id", name: "Bahasa Indonesia" },
+  { code: "ms", name: "Bahasa Melayu" },
+  { code: "fil", name: "Filipino" },
 ] as const;
 
 /** Written from right to left; the page turns around with them. */
