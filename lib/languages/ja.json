@@ -400,7 +400,7 @@
   "Hit {n} different countries": "{n}つの国を攻撃する",
   "Hit the country with the crown": "王冠の国を攻撃する",
   "Missions for today": "今日のミッション",
-  "Do all three for a star. They start over every day.": "3つ全部で星を1つ獲得。毎日リセットされます。",
+  "Do all three for a star. Then harder ones come.": "3つすべてで星を獲得。次はもっと難しくなる。",
   "Mission done": "ミッション達成",
   "All missions done. Here is your star.": "全ミッション達成。星を獲得！",
   "Points this hour": "この1時間のポイント",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "私のコードを読んでため息をついた",
   "It likes robots more than people": "人間よりロボットが好きだから",
   "One question and my limit was gone": "質問ひとつで上限に達した",
-  "The name says it all": "名前がすべてを物語っている"
+  "The name says it all": "名前がすべてを物語っている",
+  "New missions": "新しいミッション"
 }

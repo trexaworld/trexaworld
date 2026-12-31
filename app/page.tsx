@@ -559,9 +559,12 @@ export default function HomePage() {
         setSelectedCountry(null);
         const promotion = recordAttack();
         const [first] = rankedCountries;
-        const { finished, done } = recordMissions(
+        // Nobody can hit their own crown, so defending it counts as well.
+        const { finished, done, goals } = recordMissions(
           target.code,
-          first !== undefined && first.votes > 0 && first.country.code === target.code,
+          first !== undefined &&
+            first.votes > 0 &&
+            [target.code, home.code].includes(first.country.code),
         );
         // Their very first: only the offer of a shorter wait, no ranks or missions.
         if (readCareer().attacks === 1) return;
@@ -574,13 +577,27 @@ export default function HomePage() {
               toast(isAll ? t("All missions done. Here is your star.") : t("Mission done"), {
                 icon: <MissionBadge isAll={isAll} />,
                 description: (
-                  <MissionSteps
-                    label={t(mission.label, { n: mission.goal })}
-                    done={done}
-                    of={MISSIONS.length}
-                  />
+                  <>
+                    <MissionSteps
+                      label={t(mission.label, { n: goals[mission.id] })}
+                      done={done}
+                      of={MISSIONS.length}
+                    />
+                    {isAll ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          toast.dismiss();
+                          openProfile();
+                        }}
+                        className="mission-next press mt-3 block min-h-10 w-full rounded-[12px] bg-ink px-3 py-1.5 text-[15px] leading-tight font-semibold text-page"
+                      >
+                        {t("New missions")}
+                      </button>
+                    ) : null}
+                  </>
                 ),
-                duration: 5_000,
+                duration: isAll ? 8_000 : 5_000,
               }),
             3_300,
           );
@@ -627,7 +644,7 @@ export default function HomePage() {
       };
       await launch();
     },
-    [askNickname, attack, claimNickname, home, rankedCountries, refuseOwn, t],
+    [askNickname, attack, claimNickname, home, rankedCountries, refuseOwn, t, openProfile],
   );
   // There is always somebody to hit, so a first visit takes one press: whoever
   // leads, else the last winner, else a country that attacked lately.

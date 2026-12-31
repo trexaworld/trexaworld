@@ -400,7 +400,7 @@
   "Hit {n} different countries": "Triff {n} verschiedene Länder",
   "Hit the country with the crown": "Triff das Land mit der Krone",
   "Missions for today": "Missionen für heute",
-  "Do all three for a star. They start over every day.": "Schaff alle drei für einen Stern. Jeden Tag neu.",
+  "Do all three for a star. Then harder ones come.": "Schaff alle drei für einen Stern. Dann kommen schwerere.",
   "Mission done": "Mission erfüllt",
   "All missions done. Here is your star.": "Alle Missionen erfüllt. Hier ist dein Stern.",
   "Points this hour": "Punkte diese Stunde",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "Es hat meinen Code gelesen und geseufzt",
   "It likes robots more than people": "Es mag Roboter lieber als Menschen",
   "One question and my limit was gone": "Eine Frage und mein Limit war weg",
-  "The name says it all": "Der Name sagt schon alles"
+  "The name says it all": "Der Name sagt schon alles",
+  "New missions": "Neue Missionen"
 }

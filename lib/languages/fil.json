@@ -400,7 +400,7 @@
   "Hit {n} different countries": "Tamaan ang {n} magkakaibang bansa",
   "Hit the country with the crown": "Tamaan ang bansang may korona",
   "Missions for today": "Mga misyon ngayong araw",
-  "Do all three for a star. They start over every day.": "Gawin ang tatlo para sa isang bituin. Nagsisimula ulit araw-araw.",
+  "Do all three for a star. Then harder ones come.": "Gawin ang tatlo para sa isang bituin. Tapos may mas mahirap pa.",
   "Mission done": "Tapos ang misyon",
   "All missions done. Here is your star.": "Tapos ang lahat ng misyon. Heto ang bituin mo.",
   "Points this hour": "Puntos ngayong oras",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "Binasa ang code ko at napabuntong-hininga",
   "It likes robots more than people": "Mas gusto nito ang robot kaysa tao",
   "One question and my limit was gone": "Isang tanong lang, ubos na ang limit ko",
-  "The name says it all": "Nasa pangalan na ang lahat"
+  "The name says it all": "Nasa pangalan na ang lahat",
+  "New missions": "Mga bagong misyon"
 }

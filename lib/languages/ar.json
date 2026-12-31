@@ -400,7 +400,7 @@
   "Hit {n} different countries": "دول مختلفة تهاجمها: {n}",
   "Hit the country with the crown": "هاجم الدولة صاحبة التاج",
   "Missions for today": "مهام اليوم",
-  "Do all three for a star. They start over every day.": "أنجز الثلاث لتنال نجمة. تتجدد كل يوم.",
+  "Do all three for a star. Then harder ones come.": "أنجز الثلاث لتحصل على نجمة. ثم تأتي مهام أصعب.",
   "Mission done": "أُنجزت المهمة",
   "All missions done. Here is your star.": "أُنجزت كل المهام. إليك نجمتك.",
   "Points this hour": "نقاط هذه الساعة",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "قرأ الكود الخاص بي وتنهّد",
   "It likes robots more than people": "يحب الروبوتات أكثر من البشر",
   "One question and my limit was gone": "سؤال واحد وانتهى حدّي",
-  "The name says it all": "الاسم يقول كل شيء"
+  "The name says it all": "الاسم يقول كل شيء",
+  "New missions": "مهام جديدة"
 }

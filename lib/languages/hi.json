@@ -400,7 +400,7 @@
   "Hit {n} different countries": "{n} अलग देशों पर हमला करें",
   "Hit the country with the crown": "ताज वाले देश पर हमला करें",
   "Missions for today": "आज के मिशन",
-  "Do all three for a star. They start over every day.": "तीनों पूरे करें और एक सितारा पाएँ। हर दिन नए सिरे से।",
+  "Do all three for a star. Then harder ones come.": "तीनों पूरे करें और सितारा पाएँ। फिर और मुश्किल मिशन आएँगे।",
   "Mission done": "मिशन पूरा",
   "All missions done. Here is your star.": "सारे मिशन पूरे। यह रहा आपका सितारा।",
   "Points this hour": "इस घंटे के अंक",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "इसने मेरा कोड पढ़ा और आह भरी",
   "It likes robots more than people": "इसे इंसानों से ज़्यादा रोबोट पसंद हैं",
   "One question and my limit was gone": "एक सवाल और मेरी लिमिट खत्म",
-  "The name says it all": "नाम ही सब कुछ बता देता है"
+  "The name says it all": "नाम ही सब कुछ बता देता है",
+  "New missions": "नए मिशन"
 }

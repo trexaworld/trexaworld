@@ -400,7 +400,7 @@
   "Hit {n} different countries": "击中{n}个不同国家",
   "Hit the country with the crown": "击中戴王冠的国家",
   "Missions for today": "今日任务",
-  "Do all three for a star. They start over every day.": "完成三项得一颗星，每天重新开始。",
+  "Do all three for a star. Then harder ones come.": "三个都完成得一颗星。之后会更难。",
   "Mission done": "任务完成",
   "All missions done. Here is your star.": "全部完成，星星归你。",
   "Points this hour": "本小时积分",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "它读了我的代码，叹了口气",
   "It likes robots more than people": "比起人类它更喜欢机器人",
   "One question and my limit was gone": "问了一个问题额度就没了",
-  "The name says it all": "名字已经说明了一切"
+  "The name says it all": "名字已经说明了一切",
+  "New missions": "新任务"
 }

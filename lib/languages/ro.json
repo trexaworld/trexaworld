@@ -400,7 +400,7 @@
   "Hit {n} different countries": "Lovește {n} țări diferite",
   "Hit the country with the crown": "Lovește țara cu coroană",
   "Missions for today": "Misiunile de azi",
-  "Do all three for a star. They start over every day.": "Fă-le pe toate trei pentru o stea. O iau de la capăt zilnic.",
+  "Do all three for a star. Then harder ones come.": "Fă-le pe toate trei pentru o stea. Apoi vin altele mai grele.",
   "Mission done": "Misiune îndeplinită",
   "All missions done. Here is your star.": "Toate misiunile îndeplinite. Iată steaua ta.",
   "Points this hour": "Punctele orei",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "Mi-a citit codul și a oftat",
   "It likes robots more than people": "Îi plac roboții mai mult decât oamenii",
   "One question and my limit was gone": "O întrebare și mi s-a terminat limita",
-  "The name says it all": "Numele spune totul"
+  "The name says it all": "Numele spune totul",
+  "New missions": "Misiuni noi"
 }

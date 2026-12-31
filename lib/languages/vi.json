@@ -400,7 +400,7 @@
   "Hit {n} different countries": "Đánh {n} nước khác nhau",
   "Hit the country with the crown": "Đánh nước đang giữ vương miện",
   "Missions for today": "Nhiệm vụ hôm nay",
-  "Do all three for a star. They start over every day.": "Làm cả ba để nhận một ngôi sao. Mỗi ngày làm lại từ đầu.",
+  "Do all three for a star. Then harder ones come.": "Làm cả ba để nhận một ngôi sao. Sau đó là nhiệm vụ khó hơn.",
   "Mission done": "Hoàn thành nhiệm vụ",
   "All missions done. Here is your star.": "Xong mọi nhiệm vụ. Ngôi sao của bạn đây.",
   "Points this hour": "Điểm giờ này",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "Nó đọc code của tôi rồi thở dài",
   "It likes robots more than people": "Nó thích robot hơn con người",
   "One question and my limit was gone": "Hỏi một câu là hết giới hạn",
-  "The name says it all": "Cái tên đã nói lên tất cả"
+  "The name says it all": "Cái tên đã nói lên tất cả",
+  "New missions": "Nhiệm vụ mới"
 }

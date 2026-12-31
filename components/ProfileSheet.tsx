@@ -60,7 +60,7 @@ function CareerCard() {
 /** What there is to do today. */
 function MissionCard() {
   const t = useT();
-  const [{ progress, done, stars }] = useState(readMissions);
+  const [{ progress, goals, done, stars }] = useState(readMissions);
   return (
     <section className="rounded-[18px] bg-cell p-4">
       <h3 className="flex items-baseline justify-between board text-[25px] leading-none text-ink">
@@ -70,7 +70,8 @@ function MissionCard() {
         </span>
       </h3>
       <ul className="mt-2.5 space-y-2.5">
-        {MISSIONS.map(({ id, label, goal }) => {
+        {MISSIONS.map(({ id, label }) => {
+          const goal = goals[id];
           const isDone = progress[id] >= goal;
           return (
             <li key={id} className="flex items-center gap-3">
@@ -95,7 +96,7 @@ function MissionCard() {
         })}
       </ul>
       <p className="mt-3 text-[13px] leading-snug text-sub">
-        {t("Do all three for a star. They start over every day.")}
+        {t("Do all three for a star. Then harder ones come.")}
       </p>
     </section>
   );

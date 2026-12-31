@@ -400,7 +400,7 @@
   "Hit {n} different countries": "Влуч у різні країни: {n}",
   "Hit the country with the crown": "Влуч у країну з короною",
   "Missions for today": "Місії на сьогодні",
-  "Do all three for a star. They start over every day.": "Виконай усі три й отримай зірку. Щодня все спочатку.",
+  "Do all three for a star. Then harder ones come.": "За всі три дають зірку. Далі будуть складніші.",
   "Mission done": "Місію виконано",
   "All missions done. Here is your star.": "Усі місії виконано. Ось твоя зірка.",
   "Points this hour": "Очки цієї години",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "Він прочитав мій код і зітхнув",
   "It likes robots more than people": "Роботи йому подобаються більше за людей",
   "One question and my limit was gone": "Одне питання, і мій ліміт скінчився",
-  "The name says it all": "Назва говорить сама за себе"
+  "The name says it all": "Назва говорить сама за себе",
+  "New missions": "Нові місії"
 }

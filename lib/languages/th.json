@@ -400,7 +400,7 @@
   "Hit {n} different countries": "โจมตี {n} ประเทศที่ต่างกัน",
   "Hit the country with the crown": "โจมตีประเทศที่มีมงกุฎ",
   "Missions for today": "ภารกิจวันนี้",
-  "Do all three for a star. They start over every day.": "ทำครบสามอย่างรับหนึ่งดาว เริ่มใหม่ทุกวัน",
+  "Do all three for a star. Then harder ones come.": "ทำครบทั้งสามเพื่อรับดาว แล้วภารกิจที่ยากขึ้นจะตามมา",
   "Mission done": "ภารกิจสำเร็จ",
   "All missions done. Here is your star.": "สำเร็จทุกภารกิจ นี่คือดาวของคุณ",
   "Points this hour": "คะแนนชั่วโมงนี้",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "มันอ่านโค้ดของฉันแล้วถอนหายใจ",
   "It likes robots more than people": "มันชอบหุ่นยนต์มากกว่าคน",
   "One question and my limit was gone": "ถามคำถามเดียว ลิมิตก็หมดแล้ว",
-  "The name says it all": "ชื่อก็บอกทุกอย่างแล้ว"
+  "The name says it all": "ชื่อก็บอกทุกอย่างแล้ว",
+  "New missions": "ภารกิจใหม่"
 }

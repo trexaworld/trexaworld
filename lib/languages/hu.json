@@ -400,7 +400,7 @@
   "Hit {n} different countries": "Találj el {n} különböző országot",
   "Hit the country with the crown": "Találd el a koronás országot",
   "Missions for today": "Mai küldetések",
-  "Do all three for a star. They start over every day.": "Teljesítsd mindhármat egy csillagért. Naponta újraindulnak.",
+  "Do all three for a star. Then harder ones come.": "Teljesítsd mindhármat egy csillagért. Utána nehezebbek jönnek.",
   "Mission done": "Küldetés teljesítve",
   "All missions done. Here is your star.": "Minden küldetés teljesítve. Íme a csillagod.",
   "Points this hour": "Pontok ebben az órában",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "Elolvasta a kódomat, és sóhajtott",
   "It likes robots more than people": "Jobban szereti a robotokat, mint az embereket",
   "One question and my limit was gone": "Egy kérdés, és elfogyott a keretem",
-  "The name says it all": "A neve mindent elmond"
+  "The name says it all": "A neve mindent elmond",
+  "New missions": "Új küldetések"
 }

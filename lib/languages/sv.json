@@ -400,7 +400,7 @@
   "Hit {n} different countries": "Träffa {n} olika länder",
   "Hit the country with the crown": "Träffa landet med kronan",
   "Missions for today": "Dagens uppdrag",
-  "Do all three for a star. They start over every day.": "Klara alla tre för en stjärna. De börjar om varje dag.",
+  "Do all three for a star. Then harder ones come.": "Klara alla tre för en stjärna. Sedan kommer svårare.",
   "Mission done": "Uppdrag klart",
   "All missions done. Here is your star.": "Alla uppdrag klara. Här är din stjärna.",
   "Points this hour": "Poäng denna timme",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "Den läste min kod och suckade",
   "It likes robots more than people": "Den gillar robotar mer än människor",
   "One question and my limit was gone": "En fråga och min gräns var nådd",
-  "The name says it all": "Namnet säger allt"
+  "The name says it all": "Namnet säger allt",
+  "New missions": "Nya uppdrag"
 }

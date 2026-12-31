@@ -400,7 +400,7 @@
   "Hit {n} different countries": "به {n} کشور مختلف بزن",
   "Hit the country with the crown": "به کشور تاج‌دار بزن",
   "Missions for today": "مأموریت‌های امروز",
-  "Do all three for a star. They start over every day.": "هر سه را انجام بده و یک ستاره بگیر. هر روز از نو.",
+  "Do all three for a star. Then harder ones come.": "هر سه را انجام بده و ستاره بگیر. بعد سخت‌ترها می‌آیند.",
   "Mission done": "مأموریت انجام شد",
   "All missions done. Here is your star.": "همهٔ مأموریت‌ها انجام شد. این ستارهٔ توست.",
   "Points this hour": "امتیاز این ساعت",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "کدم را خواند و آه کشید",
   "It likes robots more than people": "ربات‌ها را بیشتر از آدم‌ها دوست دارد",
   "One question and my limit was gone": "یک سؤال پرسیدم و سهمیه‌ام تمام شد",
-  "The name says it all": "اسمش همه چیز را می‌گوید"
+  "The name says it all": "اسمش همه چیز را می‌گوید",
+  "New missions": "مأموریت‌های جدید"
 }

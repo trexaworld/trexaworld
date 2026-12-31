@@ -400,7 +400,7 @@
   "Hit {n} different countries": "서로 다른 {n}개국 공격하기",
   "Hit the country with the crown": "왕관을 쓴 나라 공격하기",
   "Missions for today": "오늘의 임무",
-  "Do all three for a star. They start over every day.": "셋 다 하면 별 하나. 매일 새로 시작해요.",
+  "Do all three for a star. Then harder ones come.": "세 가지를 다 하면 별 하나. 그다음엔 더 어려워져요.",
   "Mission done": "임무 완료",
   "All missions done. Here is your star.": "모든 임무 완료. 별을 받으세요.",
   "Points this hour": "이번 시간 점수",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "내 코드를 읽고 한숨을 쉬었어요",
   "It likes robots more than people": "사람보다 로봇을 더 좋아해요",
   "One question and my limit was gone": "질문 하나에 한도가 끝났어요",
-  "The name says it all": "이름이 모든 걸 말해 줘요"
+  "The name says it all": "이름이 모든 걸 말해 줘요",
+  "New missions": "새 임무"
 }

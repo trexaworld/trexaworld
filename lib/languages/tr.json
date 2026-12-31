@@ -400,7 +400,7 @@
   "Hit {n} different countries": "{n} farklı ülkeyi vur",
   "Hit the country with the crown": "Taçlı ülkeyi vur",
   "Missions for today": "Günün görevleri",
-  "Do all three for a star. They start over every day.": "Üçünü de yapana yıldız. Her gün yeniden başlar.",
+  "Do all three for a star. Then harder ones come.": "Üçünü de yapana yıldız. Sonra daha zorları gelir.",
   "Mission done": "Görev tamam",
   "All missions done. Here is your star.": "Bütün görevler tamam. Yıldızı kaptın.",
   "Points this hour": "Bu saatin puanları",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "Kodumu okudu ve iç çekti",
   "It likes robots more than people": "Robotları insanlardan çok seviyor",
   "One question and my limit was gone": "Bir soru sordum, limitim bitti",
-  "The name says it all": "Adı zaten her şeyi söylüyor"
+  "The name says it all": "Adı zaten her şeyi söylüyor",
+  "New missions": "Yeni görevler"
 }

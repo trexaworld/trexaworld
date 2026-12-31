@@ -400,7 +400,7 @@
   "Hit {n} different countries": "Zasáhni různé země: {n}",
   "Hit the country with the crown": "Zasáhni zemi s korunou",
   "Missions for today": "Dnešní mise",
-  "Do all three for a star. They start over every day.": "Splň všechny tři a získej hvězdu. Každý den začínají znovu.",
+  "Do all three for a star. Then harder ones come.": "Splň všechny tři a máš hvězdu. Pak přijdou těžší.",
   "Mission done": "Mise splněna",
   "All missions done. Here is your star.": "Všechny mise splněny. Tady je tvoje hvězda.",
   "Points this hour": "Body této hodiny",
@@ -443,5 +443,6 @@
   "It read my code and sighed": "Přečetl si můj kód a povzdechl si",
   "It likes robots more than people": "Má radši roboty než lidi",
   "One question and my limit was gone": "Jedna otázka a můj limit byl pryč",
-  "The name says it all": "Jméno mluví za vše"
+  "The name says it all": "Jméno mluví za vše",
+  "New missions": "Nové mise"
 }
