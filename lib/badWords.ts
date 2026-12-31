@@ -142,13 +142,13 @@ export const FINE = split(`
 export const HATE_WORDS = split(`
   nigger nigga faggot fag kike spic chink gook wetback tranny retarded raghead towelhead
   coon dyke paki kys rape rapist nazi hitler pedophile paedophile pedofil pedophil
-  kanake kanaken neger untermensch judensau
+  jeets kanake kanaken neger untermensch judensau
   sudaca bougnoule bougnoul youpin negre
   жид жиды жидов ниггер чурка чурки хохлы москали убейся
 `);
 /** Scripts without spaces, so anywhere in the text. */
 export const HATE_ANYWHERE = split(`
-  pajeet poojeet currymuncher streetshitter chingchong sandmonkey mudslime turkroach
+  pajeet poojeet cryjeet currymuncher streetshitter chingchong sandmonkey mudslime turkroach
   racemix whitepower whitepride whitegenocide siegheil heilhitler gasthejew killalljew
   支那 黑鬼 去自杀 去自殺 自杀吧 自殺吧
   自殺しろ 死ね チョン公 シナ人

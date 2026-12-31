@@ -230,6 +230,7 @@ function isHatefulName(name: string): boolean {
   const apart = name
     .normalize("NFC")
     .replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ")
+    .replace(/(\p{Lu})(?=\p{Lu}\p{Ll})/gu, "$1 ")
     .replace(/\d+$/, "");
   const joined = tokenize(Array.from(name.normalize("NFC")).filter((char) => WORD_CHAR.test(char)));
   return (
