@@ -426,5 +426,7 @@
   "Players": "Игроки",
   "Most attacks in the last 24 hours": "Больше всех атак за 24 часа",
   "Nobody attacked today. Be the first.": "Сегодня никто не атаковал. Начните первым.",
-  "attack|attacks": "атака|атаки|атак"
+  "attack|attacks": "атака|атаки|атак",
+  "Take aim at {flag} {country}": "Взять на прицел: {flag} {country}",
+  "last 24 hours": "за 24 часа"
 }

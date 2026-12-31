@@ -426,5 +426,7 @@
   "Players": "玩家",
   "Most attacks in the last 24 hours": "24小时内攻击最多",
   "Nobody attacked today. Be the first.": "今天还没有人攻击。来打第一枪吧。",
-  "attack|attacks": "次"
+  "attack|attacks": "次",
+  "Take aim at {flag} {country}": "瞄准{flag} {country}",
+  "last 24 hours": "最近24小时"
 }

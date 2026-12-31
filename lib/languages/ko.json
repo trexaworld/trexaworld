@@ -426,5 +426,7 @@
   "Players": "플레이어",
   "Most attacks in the last 24 hours": "최근 24시간 최다 공격",
   "Nobody attacked today. Be the first.": "오늘은 아직 공격이 없어요. 먼저 시작하세요.",
-  "attack|attacks": "회"
+  "attack|attacks": "회",
+  "Take aim at {flag} {country}": "{flag} {country} 조준하기",
+  "last 24 hours": "최근 24시간"
 }

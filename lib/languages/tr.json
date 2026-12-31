@@ -426,5 +426,7 @@
   "Players": "Oyuncular",
   "Most attacks in the last 24 hours": "Son 24 saatte en çok saldıranlar",
   "Nobody attacked today. Be the first.": "Bugün kimse saldırmadı. İlk sen ol.",
-  "attack|attacks": "saldırı"
+  "attack|attacks": "saldırı",
+  "Take aim at {flag} {country}": "Hedef al: {flag} {country}",
+  "last 24 hours": "son 24 saat"
 }

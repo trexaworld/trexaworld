@@ -426,5 +426,7 @@
   "Players": "プレイヤー",
   "Most attacks in the last 24 hours": "24時間の攻撃数ランキング",
   "Nobody attacked today. Be the first.": "今日はまだ誰も攻撃していません。一番乗りしよう。",
-  "attack|attacks": "回"
+  "attack|attacks": "回",
+  "Take aim at {flag} {country}": "{flag} {country}を狙う",
+  "last 24 hours": "過去24時間"
 }

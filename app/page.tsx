@@ -943,7 +943,18 @@ export default function HomePage() {
       ) : null}
 
       {mounted.has("player") ? (
-        <PlayerSheet player={player} onClose={closePlayer} />
+        <PlayerSheet
+          player={player}
+          canAim={(country) => home !== null && canAttack(country)}
+          onAim={(country) => {
+            // Back to the big button, now with this flag above it.
+            setAim(country);
+            closePlayer();
+            setSelectedCountry(null);
+            setActiveTab("map");
+          }}
+          onClose={closePlayer}
+        />
       ) : null}
 
       {mounted.has("search") ? (

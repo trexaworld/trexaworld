@@ -426,5 +426,7 @@
   "Players": "Jogadores",
   "Most attacks in the last 24 hours": "Mais ataques em 24 horas",
   "Nobody attacked today. Be the first.": "Ninguém atacou hoje. Comece você.",
-  "attack|attacks": "ataque|ataques"
+  "attack|attacks": "ataque|ataques",
+  "Take aim at {flag} {country}": "Mirar em {flag} {country}",
+  "last 24 hours": "últimas 24 horas"
 }
