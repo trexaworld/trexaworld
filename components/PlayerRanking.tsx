@@ -79,12 +79,12 @@ export function PlayerRanking({
                 </span>
                 <span className="mt-1 mb-0.5 block h-1 overflow-hidden rounded-full bg-fill">
                   <span
-                    className="block h-full w-full origin-left rounded-full bg-ink/70"
+                    className="block h-full w-full origin-left rtl:origin-right rounded-full bg-ink/70"
                     style={{ transform: `scaleX(${attacks / most})` }}
                   />
                 </span>
               </span>
-              <span className="w-14 shrink-0 text-right text-ink board text-[28px] leading-none">
+              <span className="w-14 shrink-0 text-end text-ink board text-[28px] leading-none">
                 {attacks}
                 <span className="mt-0.5 block font-sans text-[13px] leading-none font-normal normal-case text-sub">
                   {t("attack|attacks", { n: attacks })}

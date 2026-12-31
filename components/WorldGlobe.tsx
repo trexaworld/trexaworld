@@ -360,7 +360,7 @@ function WorldGlobeComponent({
         className="surface pointer-events-none fixed top-0 left-0 z-10 hidden rounded-2xl px-3.5 py-2 opacity-0 transition-opacity duration-150 will-change-transform lg:block"
       >
         <p className="text-[14px] font-semibold whitespace-nowrap text-ink">
-          <span className="flag mr-1.5" />
+          <span className="flag me-1.5" />
           <span />
         </p>
         <p className="text-[13px] whitespace-nowrap text-sub tabular-nums" />

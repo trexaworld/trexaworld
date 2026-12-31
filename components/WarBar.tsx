@@ -43,7 +43,6 @@ function WarBarComponent({
   onCallBackup,
   onOpenRanking,
   onOpenWinners,
-  onHolderClick,
 }: {
   attacks: readonly Attack[];
   attackStream: AttackStream;
@@ -79,7 +78,6 @@ function WarBarComponent({
   onCallBackup: () => void;
   onOpenRanking: () => void;
   onOpenWinners: () => void;
-  onHolderClick: () => void;
 }) {
   const t = useT();
   return (
@@ -136,7 +134,6 @@ function WarBarComponent({
           onAttack={onAttack}
           onInvite={onInvite}
           onCallBackup={onCallBackup}
-          onHolderClick={onHolderClick}
         />
       </div>
     </section>

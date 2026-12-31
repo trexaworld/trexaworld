@@ -62,7 +62,7 @@ function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
         </p>
         <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-fill-strong">
           <span
-            className="hit-bar block h-full w-full origin-left rounded-full bg-accent"
+            className="hit-bar block h-full w-full origin-left rtl:origin-right rounded-full bg-accent"
             style={{ transform: `scaleX(${Math.max(0.04, part)})` }}
           />
         </span>

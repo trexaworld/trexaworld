@@ -25,7 +25,7 @@ const never = () => () => undefined;
 /** The page's language, or the phone's where the address has none. */
 const readLanguage = () => {
   const page = document.documentElement.lang;
-  const own = navigator.language.slice(0, 2).toLowerCase();
+  const own = (navigator.language.split("-")[0] ?? "en").toLowerCase();
   return page !== "en" || !(own in WORDS) ? page : own;
 };
 

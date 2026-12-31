@@ -1,17 +1,14 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Crosshair, Pencil } from "lucide-react";
+import { ChevronDown, Crosshair, Pencil, Zap } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
-import { BrandLogo } from "@/components/BrandLogo";
 import { CooldownText } from "@/components/CooldownText";
 import { Flag } from "@/components/Flag";
 import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
-import { COIN_TICKER } from "@/lib/brand";
-import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import type { Translate } from "@/lib/languages/translate";
 import { cn } from "@/lib/utils";
 import { ATTACK_POINTS } from "@/lib/war";
@@ -57,7 +54,7 @@ function Reload({ endsAt }: { endsAt: string }) {
     <span
       ref={ref}
       aria-hidden="true"
-      className="absolute inset-0 origin-left bg-accent/45"
+      className="absolute inset-0 origin-left rtl:origin-right bg-accent/45"
       style={{ transform: "scaleX(0)" }}
     />
   );
@@ -84,7 +81,7 @@ function Side({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={cn("duel-side cursor-pointer", isRight ? "text-right" : "text-left")}
+      className={cn("duel-side cursor-pointer", isRight ? "text-end" : "text-start")}
     >
       {country ? (
         <span key={country.code} aria-hidden="true" className="duel-flag">
@@ -101,7 +98,7 @@ function Side({
       <span
         className={cn(
           "absolute inset-x-0 bottom-0 pb-2.5 short:pb-1.5",
-          isRight ? "pr-3.5 pl-3" : "pr-7 pl-3.5",
+          isRight ? "pe-3.5 ps-3" : "pe-7 ps-3.5",
         )}
       >
         <span className="board line-clamp-2 text-[27px] leading-[0.88] break-words short:text-[20px]">
@@ -139,7 +136,6 @@ function AttackConsoleComponent({
   onAttack,
   onInvite,
   onCallBackup,
-  onHolderClick,
 }: {
   /** The country this visitor fights for. */
   home: CountryDefinition | null;
@@ -162,13 +158,12 @@ function AttackConsoleComponent({
   onAttack: (target: CountryDefinition) => void;
   onInvite: () => void;
   onCallBackup: () => void;
-  onHolderClick: () => void;
 }) {
   const t = useT();
   return (
     <div className="pointer-events-auto shrink-0">
       {home ? (
-        <div className="duel mb-2" data-hit={isBusy}>
+        <div dir="ltr" className="duel mb-2" data-hit={isBusy}>
           <Side
             country={home}
             name={home.name}
@@ -208,7 +203,7 @@ function AttackConsoleComponent({
       {home && nextAttackAt ? (
         // The countdown stays where the button was, and pressing it does
         // nothing: whoever wants to attack must never land somewhere else.
-        <div className="relative mb-[5px] flex h-16 items-center gap-2 overflow-hidden rounded-[18px] bg-cell pr-2 pl-4 short:h-14">
+        <div className="relative mb-[5px] flex h-16 items-center gap-2 overflow-hidden rounded-[18px] bg-cell pe-2 ps-4 short:h-14">
           <Reload endsAt={nextAttackAt} />
           <span className="relative min-w-0 flex-1 truncate text-[13px] leading-tight text-sub tabular-nums">
             {t("Attack in")}{" "}
@@ -216,17 +211,6 @@ function AttackConsoleComponent({
               <CooldownText endsAt={nextAttackAt} />
             </span>
           </span>
-          {isHolder ? null : (
-            <button
-              type="button"
-              onClick={onHolderClick}
-              aria-label={t("Hold ${usd} of {coin} and attack every {seconds} seconds", { usd: HOLDER_MIN_USD, coin: COIN_TICKER, seconds: HOLDER_COOLDOWN_SECONDS })}
-              className="press relative flex h-12 shrink-0 items-center gap-1.5 rounded-[14px] bg-panel pr-3 pl-1 text-[15px] font-semibold text-ink tabular-nums max-[350px]:pr-1"
-            >
-              <BrandLogo size={36} className="rounded-full" />
-              <span className="max-[350px]:hidden">{HOLDER_COOLDOWN_SECONDS}s</span>
-            </button>
-          )}
           {isBoosted || isHolder ? (
             <button
               type="button"
@@ -242,9 +226,10 @@ function AttackConsoleComponent({
               type="button"
               onClick={onInvite}
               aria-label={t("Attack twice as fast")}
-              className="press relative flex h-12 shrink-0 items-center rounded-[14px] bg-ink px-4 text-[15px] font-semibold text-panel max-[350px]:px-3 max-[350px]:text-[13px]"
+              className="press relative flex h-12 shrink-0 items-center gap-1.5 rounded-[14px] bg-ink px-4 text-[15px] font-semibold text-panel"
             >
-              {t("Go faster")}
+              <Zap aria-hidden="true" className="h-4 w-4 fill-current" strokeWidth={2} />
+              {t("2× speed")}
             </button>
           )}
         </div>

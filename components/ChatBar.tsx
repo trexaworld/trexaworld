@@ -32,7 +32,7 @@ function ChatBarComponent({
       onClick={onOpen}
       aria-label={t("Open the world chat")}
       className={cn(
-        "press pointer-events-auto flex h-10 w-full shrink-0 items-center gap-2.5 text-left short:h-12 short:w-12 lg:h-14 lg:rounded-[18px] lg:bg-panel lg:p-1.5 lg:shadow-float",
+        "press pointer-events-auto flex h-10 w-full shrink-0 items-center gap-2.5 text-start short:h-12 short:w-12 lg:h-14 lg:rounded-[18px] lg:bg-panel lg:p-1.5 lg:shadow-float",
         className,
       )}
     >

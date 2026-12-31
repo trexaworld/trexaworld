@@ -21,7 +21,9 @@ function pickPlural(text: string, n: unknown, rules: Intl.PluralRules): string {
   const forms = text.split("|");
   if (forms.length === 1 || typeof n !== "number") return forms.at(-1) ?? text;
   const kind = rules.select(n);
-  const index = kind === "one" ? 0 : kind === "few" && forms.length > 2 ? 1 : -1;
+  // Arabic has one for two as well; it reads closest to the one for a few.
+  const isFew = kind === "few" || kind === "two";
+  const index = kind === "one" ? 0 : isFew && forms.length > 2 ? 1 : -1;
   return forms.at(index) ?? text;
 }
 

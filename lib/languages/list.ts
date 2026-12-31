@@ -10,7 +10,12 @@ export const LANGUAGES = [
   { code: "zh", name: "简体中文" },
   { code: "ja", name: "日本語" },
   { code: "ko", name: "한국어" },
+  { code: "it", name: "Italiano" },
+  { code: "id", name: "Bahasa Indonesia" },
 ] as const;
+
+/** Written from right to left; the page turns around with them. */
+const RIGHT_TO_LEFT = ["ar", "fa", "ur"];
 
 export type Language = (typeof LANGUAGES)[number]["code"];
 /** English sentence → the same one in another language. */
@@ -35,4 +40,4 @@ export const pathIn = (language: Language, path = "/") =>
  * one their phone speaks. Pages of the game are the same for everyone, so they
  * stay in the cache; only the browser knows the reader.
  */
-export const OPEN_IN_LANGUAGE = `(function(){var a=${JSON.stringify(TRANSLATED)},p=location.pathname,m=p.split("/")[1];if(a.indexOf(m)>=0){document.documentElement.lang=m;return}if(p!=="/"&&m!=="w"&&m!=="a")return;var c=null;try{c=localStorage.getItem("${LANGUAGE_STORAGE_KEY}")}catch(e){}if(!c)c=(navigator.language||"en").slice(0,2).toLowerCase();if(a.indexOf(c)>=0)location.replace("/"+c+location.search+location.hash)})()`;
+export const OPEN_IN_LANGUAGE = `(function(){var a=${JSON.stringify(TRANSLATED)},p=location.pathname,m=p.split("/")[1];if(a.indexOf(m)>=0){var d=document.documentElement;d.lang=m;if(${JSON.stringify(RIGHT_TO_LEFT)}.indexOf(m)>=0)d.dir="rtl";return}if(p!=="/"&&m!=="w"&&m!=="a")return;var c=null;try{c=localStorage.getItem("${LANGUAGE_STORAGE_KEY}")}catch(e){}if(!c)c=(navigator.language||"en").split("-")[0].toLowerCase();if(c==="tl")c="fil";if(a.indexOf(c)>=0)location.replace("/"+c+location.search+location.hash)})()`;

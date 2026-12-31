@@ -142,12 +142,14 @@ export function askPath(
   answer: number,
   rank: number,
 ): string {
-  const base = `/a/${language}-${question.id}-${answer}`;
+  // The picture of the answer has no letters for these.
+  const drawn = ["ar", "fa", "ur", "hi", "bn", "th"].includes(language) ? "en" : language;
+  const base = `/a/${drawn}-${question.id}-${answer}`;
   return question.answers[answer]?.includes(NEEDS_RANK) ? `${base}-${rank}` : base;
 }
 
 export function parseAskSlug(slug: string) {
-  const match = /^([a-z]{2})-([a-z]+)-(\d)(?:-([1-9]\d{0,2}))?$/.exec(slug);
+  const match = /^([a-z]{2,3})-([a-z]+)-(\d)(?:-([1-9]\d{0,2}))?$/.exec(slug);
   const question = match && QUESTIONS.find(({ id }) => id === match[2]);
   const answer = question?.answers[Number(match?.[3])];
   if (!match || !question || !answer) return null;

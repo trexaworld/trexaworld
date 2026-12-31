@@ -147,7 +147,7 @@ export const AttackTicker = memo(function AttackTicker({
               type="button"
               disabled={!attack.name}
               onClick={() => onShowPlayer(playerOf(attack))}
-              className="press flex w-full justify-between gap-2 text-left text-[14px] leading-snug text-sub"
+              className="press flex w-full justify-between gap-2 text-start text-[14px] leading-snug text-sub"
             >
               <AttackLine attack={attack} />
             </button>
@@ -192,7 +192,7 @@ export const AttackList = memo(function AttackList({
               >
               <span className="shrink-0 text-[24px] leading-none">
                 <Flag country={from} />
-                <span className="px-1.5 text-[15px] text-sub">→</span>
+                <span className="inline-block px-1.5 text-[15px] text-sub rtl:-scale-x-100">→</span>
                 <Flag country={to} />
               </span>
               <span className="min-w-0 flex-1">

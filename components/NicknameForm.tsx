@@ -39,7 +39,7 @@ export function NicknameForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="flex h-14 items-center rounded-[18px] bg-cell pr-1.5 pl-5">
+      <div className="flex h-14 items-center rounded-[18px] bg-cell pe-1.5 ps-5">
         <input
           id={id}
           value={draft}

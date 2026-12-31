@@ -18,7 +18,7 @@ export function Segments<Id extends string>({
   const t = useT();
   const index = options.findIndex(({ id }) => id === value);
   return (
-    <div role="tablist" aria-label={label} className="relative mb-4 flex rounded-[16px] bg-cell p-1">
+    <div role="tablist" dir="ltr" aria-label={label} className="relative mb-4 flex rounded-[16px] bg-cell p-1">
       <span
         aria-hidden="true"
         className="absolute inset-y-1 left-1 rounded-[12px] bg-ink transition-transform duration-[240ms] ease-glide"

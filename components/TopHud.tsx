@@ -66,7 +66,7 @@ function TopHudComponent({
               ? COIN_TICKER
               : `${COIN_TICKER}, ${t("{change} today", { change: formatChange(coinChange) })}`
           }
-          className="press pointer-events-auto flex h-11 items-center gap-2 rounded-[14px] bg-panel pr-3 pl-1.5 text-left"
+          className="press pointer-events-auto flex h-11 items-center gap-2 rounded-[14px] bg-panel pe-3 ps-1.5 text-start"
         >
           <BrandLogo size={32} className="rounded-full ring-2 ring-[#ffb347]" />
           <span className="leading-none">

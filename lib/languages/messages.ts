@@ -12,6 +12,8 @@ const LOADERS: Record<Exclude<Language, "en">, () => Promise<{ default: Messages
   zh: () => import("./zh.json"),
   ja: () => import("./ja.json"),
   ko: () => import("./ko.json"),
+  it: () => import("./it.json"),
+  id: () => import("./id.json"),
 };
 
 export const getMessages = async (language: Exclude<Language, "en">) =>

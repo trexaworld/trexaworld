@@ -36,7 +36,7 @@ function CareerCard() {
           </span>
         </span>
         {next ? (
-          <span className="shrink-0 text-right text-[13px] leading-snug text-sub tabular-nums">
+          <span className="shrink-0 text-end text-[13px] leading-snug text-sub tabular-nums">
             {t(next.title)}
             <span className="block">{t("{n} to go", { n: next.from - attacks })}</span>
           </span>
@@ -44,7 +44,7 @@ function CareerCard() {
       </div>
       <span className="mt-3.5 block h-2 overflow-hidden rounded-full bg-fill-strong">
         <span
-          className="hit-bar block h-full w-full origin-left rounded-full bg-gold"
+          className="hit-bar block h-full w-full origin-left rtl:origin-right rounded-full bg-gold"
           style={{ transform: `scaleX(${Math.max(0.03, part)})` }}
         />
       </span>

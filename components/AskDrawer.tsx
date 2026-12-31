@@ -2,7 +2,6 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 
-import { InviteSteps } from "@/components/InviteCard";
 import { useT } from "@/components/LanguageProvider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
@@ -28,20 +27,12 @@ function AskDrawerComponent({
   instant,
   onClose,
   rank,
-  nickname,
-  isHolder,
-  invitePath,
-  onPickNickname,
 }: {
   open: boolean;
   instant: boolean;
   onClose: () => void;
   /** Of the country they fight for; 0 while it has no points. */
   rank: number;
-  nickname: string | null;
-  isHolder: boolean;
-  invitePath: string;
-  onPickNickname: () => void;
 }) {
   const t = useT();
   const [said, setSaid] = useState<Said | null>(null);
@@ -125,7 +116,7 @@ function AskDrawerComponent({
               type="button"
               onClick={() => ask(question)}
               className={cn(
-                "press flex min-h-[64px] items-center gap-2.5 rounded-[16px] px-3.5 py-2.5 text-left",
+                "press flex min-h-[64px] items-center gap-2.5 rounded-[16px] px-3.5 py-2.5 text-start",
                 said?.question.id === question.id ? "bg-ink text-page" : "bg-cell text-ink",
               )}
             >
@@ -138,20 +129,6 @@ function AskDrawerComponent({
             </button>
           ))}
         </div>
-        {isHolder ? null : (
-          <section className="mt-6">
-            <h3 className="px-1 pb-2.5 board text-[27px] leading-none text-ink">
-              {t("Attack twice as fast")}
-            </h3>
-            <div className="rounded-[18px] bg-cell p-4">
-              <InviteSteps
-                nickname={nickname}
-                path={invitePath}
-                onPickNickname={onPickNickname}
-              />
-            </div>
-          </section>
-        )}
       </SheetBody>
     </Sheet>
   );

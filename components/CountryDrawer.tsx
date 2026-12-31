@@ -4,16 +4,12 @@ import { memo, useState } from "react";
 import { Loader2 } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
-import { BrandLogo } from "@/components/BrandLogo";
 import { Flag } from "@/components/Flag";
 import { CooldownText } from "@/components/CooldownText";
 import { Sheet, SheetBody } from "@/components/Sheet";
 import { TopAttackers } from "@/components/TopAttackers";
 import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
-import { COOLDOWN_SECONDS } from "@/lib/complaints";
-import { COIN_TICKER } from "@/lib/brand";
-import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import { formatCompactNumber } from "@/lib/utils";
 import { ATTACK_POINTS } from "@/lib/war";
 
@@ -41,8 +37,6 @@ function CountryDrawerComponent({
   onPickTarget,
   onCallBackup,
   canInvite,
-  isHolder,
-  onHolderClick,
   onInvite,
 }: {
   country: CountryDefinition | null;
@@ -66,8 +60,6 @@ function CountryDrawerComponent({
   onPickTarget: () => void;
   onCallBackup: () => void;
   canInvite: boolean;
-  isHolder: boolean;
-  onHolderClick: () => void;
   onInvite: () => void;
 }) {
   const t = useT();
@@ -111,7 +103,7 @@ function CountryDrawerComponent({
               {shown.standing}
             </p>
           </div>
-          <div className="shrink-0 text-right leading-none tabular-nums">
+          <div className="shrink-0 text-end leading-none tabular-nums">
             <p className="board text-[52px] leading-[0.85]">
               {formatCompactNumber(shown.score)}
             </p>
@@ -135,7 +127,7 @@ function CountryDrawerComponent({
           ].map(({ label, value }) => (
             <div key={label} className="flex justify-between gap-4 py-2.5">
               <dt className="shrink-0 text-sub">{label}</dt>
-              <dd className="line-clamp-2 min-w-0 text-right font-semibold [overflow-wrap:anywhere] text-ink">
+              <dd className="line-clamp-2 min-w-0 text-end font-semibold [overflow-wrap:anywhere] text-ink">
                 {value}
               </dd>
             </div>
@@ -176,21 +168,6 @@ function CountryDrawerComponent({
               </button>
             ) : null}
             <div className="flex gap-2">
-              {isHolder ? null : (
-                <button
-                  type="button"
-                  onClick={onHolderClick}
-                  aria-label={t("Hold ${usd} of {coin} and attack every {seconds} seconds", { usd: HOLDER_MIN_USD, coin: COIN_TICKER, seconds: HOLDER_COOLDOWN_SECONDS })}
-                  className={SECONDARY}
-                >
-                  <BrandLogo size={28} className="-ml-1 shrink-0 rounded-full" />
-                  <span className="whitespace-nowrap">
-                    {t("Drop {seconds}s", {
-                      seconds: COOLDOWN_SECONDS - HOLDER_COOLDOWN_SECONDS,
-                    })}
-                  </span>
-                </button>
-              )}
               <button
                 type="button"
                 onClick={onCallBackup}
@@ -198,7 +175,7 @@ function CountryDrawerComponent({
                 className={SECONDARY}
               >
                 <XLogo className="h-[18px] w-[18px] shrink-0" />
-                {isHolder ? t("Call for backup") : t("Backup")}
+                {t("Call for backup")}
               </button>
             </div>
           </>

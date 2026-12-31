@@ -28,6 +28,7 @@ const LISTED = {
   "components/ChatPeek.tsx": /^(title|action)$/,
   "components/CoinChart.tsx": /^"(1D|1W|1M|6M)"$/,
   "components/InviteCard.tsx": /^text$/,
+  "components/WelcomeFlag.tsx": /^text$/,
   "lib/ask.ts": /^(ask|answers)$/,
   "components/FloatingDock.tsx": /^label$/,
   "components/InstallSheet.tsx": /^text$/,
@@ -72,7 +73,7 @@ const holes = (text) => [...new Set(text.match(/\{\w+\}/g))].filter((hole) => ho
 let problems = 0;
 for (const name of readdirSync("lib/languages").filter((file) => file.endsWith(".json"))) {
   const messages = JSON.parse(readFileSync(`lib/languages/${name}`, "utf8"));
-  const forms = new Intl.PluralRules(name.slice(0, 2)).resolvedOptions().pluralCategories;
+  const forms = new Intl.PluralRules(name.split(".")[0]).resolvedOptions().pluralCategories;
   const most = forms.includes("few") ? 3 : forms.length > 1 ? 2 : 1;
   for (const key of keys) {
     const text = messages[key];

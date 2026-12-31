@@ -1879,10 +1879,17 @@ const UNLISTED_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>>
   CYN: {
     de: "Nordzypern", es: "Chipre del Norte", pt: "Chipre do Norte", fr: "Chypre du Nord",
     ru: "Северный Кипр", tr: "Kuzey Kıbrıs", zh: "北塞浦路斯", ja: "北キプロス", ko: "북키프로스",
+    it: "Cipro del Nord", nl: "Noord-Cyprus", pl: "Cypr Północny", uk: "Північний Кіпр",
+    ro: "Ciprul de Nord", cs: "Severní Kypr", hu: "Észak-Ciprus", el: "Βόρεια Κύπρος",
+    sv: "Nordcypern", az: "Şimali Kipr", ar: "شمال قبرص", fa: "قبرس شمالی", ur: "شمالی قبرص",
+    hi: "उत्तरी साइप्रस", bn: "উত্তর সাইপ্রাস", th: "ไซปรัสเหนือ", vi: "Bắc Síp",
+    id: "Siprus Utara", ms: "Cyprus Utara", fil: "Hilagang Cyprus",
   },
   SOL: {
     es: "Somalilandia", pt: "Somalilândia", ru: "Сомалиленд", zh: "索马里兰",
-    ja: "ソマリランド", ko: "소말릴란드",
+    ja: "ソマリランド", ko: "소말릴란드", uk: "Сомаліленд", el: "Σομαλιλάνδη",
+    az: "Somalilend", ar: "أرض الصومال", fa: "سومالی‌لند", ur: "صومالی لینڈ", hi: "सोमालीलैंड",
+    bn: "সোমালিল্যান্ড", th: "โซมาลีแลนด์",
   },
 };
 

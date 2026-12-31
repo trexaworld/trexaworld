@@ -1,21 +1,26 @@
 "use client";
 
-import { Share } from "lucide-react";
+import { ArrowRight, ChevronRight, Crosshair, Send, Share, Zap } from "lucide-react";
 import { toast } from "sonner";
 
+import { BrandLogo } from "@/components/BrandLogo";
 import { useT } from "@/components/LanguageProvider";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import { XLogo } from "@/components/XLogo";
 import { BOOST_MINUTES, BOOSTS_PER_DAY, GUEST_ATTACKS } from "@/lib/boost";
-import { X_HANDLE } from "@/lib/brand";
-import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
+import { COIN_TICKER, X_HANDLE } from "@/lib/brand";
+import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import { shareUrl } from "@/lib/invite";
 import { postOnX } from "@/lib/share";
+import { COOLDOWN_SECONDS } from "@/lib/complaints";
 
 const STEPS = [
-  { text: "Share your link" },
-  { text: "A new player comes and attacks {hits} times" },
-  { text: "You attack every {seconds} seconds for {minutes} minutes" },
+  { icon: Send, text: "Send your link to somebody who has never played." },
+  { icon: Crosshair, text: "They attack {hits} times. It takes about {hits} minutes." },
+  {
+    icon: Zap,
+    text: "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.",
+  },
 ] as const;
 
 const BUTTON =
@@ -29,7 +34,7 @@ interface InviteProps {
 }
 
 /** The whole deal in three lines, and the two ways to send the link. */
-export function InviteSteps({ nickname, path, onPickNickname }: InviteProps) {
+function InviteSteps({ nickname, path, onPickNickname }: InviteProps) {
   const t = useT();
   const text = t("One tap to attack, a new winner every hour.");
   const send = async () => {
@@ -49,12 +54,12 @@ export function InviteSteps({ nickname, path, onPickNickname }: InviteProps) {
   return (
     <>
       <ol className="flex flex-col gap-3">
-        {STEPS.map(({ text: step }, index) => (
+        {STEPS.map(({ icon: Icon, text: step }) => (
           <li key={step} className="flex items-center gap-3">
-            <span className="flex board h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-fill-strong text-[24px] leading-none text-ink">
-              {index + 1}
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-fill-strong text-ink">
+              <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={2.4} />
             </span>
-            <span className="text-[17px] leading-snug text-pretty text-ink">
+            <span className="text-[16px] leading-snug text-pretty text-ink">
               {t(step, {
                 hits: GUEST_ATTACKS,
                 seconds: HOLDER_COOLDOWN_SECONDS,
@@ -69,19 +74,19 @@ export function InviteSteps({ nickname, path, onPickNickname }: InviteProps) {
           <>
             <button
               type="button"
-              onClick={() => postOnX(`${text} @${X_HANDLE}`, path)}
-              className={`${BUTTON} bg-ink text-panel`}
-            >
-              <XLogo className="h-[18px] w-[18px] shrink-0" />
-              {t("Post")}
-            </button>
-            <button
-              type="button"
               onClick={() => void send()}
-              className={`${BUTTON} bg-fill text-ink hover:bg-fill-strong`}
+              className={`${BUTTON} attack-button text-white`}
             >
               <Share className="h-[18px] w-[18px] shrink-0" strokeWidth={2.4} />
               {t("Send link")}
+            </button>
+            <button
+              type="button"
+              onClick={() => postOnX(`${text} @${X_HANDLE}`, path)}
+              className={`${BUTTON} max-w-[40%] bg-ink text-panel`}
+            >
+              <XLogo className="h-[18px] w-[18px] shrink-0" />
+              {t("Post")}
             </button>
           </>
         ) : (
@@ -95,7 +100,7 @@ export function InviteSteps({ nickname, path, onPickNickname }: InviteProps) {
         )}
       </div>
       <p className="mt-3 text-center text-[13px] text-pretty text-sub">
-        {t("Up to {times} times a day. They must be new and on another connection.", {
+        {t("Up to {times} times a day. They need their own internet connection.", {
           times: BOOSTS_PER_DAY,
         })}
       </p>
@@ -103,11 +108,36 @@ export function InviteSteps({ nickname, path, onPickNickname }: InviteProps) {
   );
 }
 
+/** What it is worth, without a word: the wait, before and after. */
+function Speed() {
+  return (
+    <div
+      aria-hidden="true"
+      dir="ltr"
+      className="flex h-[84px] items-center justify-center gap-4 rounded-[18px] bg-cell"
+    >
+      <span className="board text-[48px] leading-none text-sub line-through decoration-[4px]">
+        {COOLDOWN_SECONDS}<span className="normal-case">s</span>
+      </span>
+      <ArrowRight className="h-7 w-7 text-sub" strokeWidth={3} />
+      <span className="flex items-center gap-1.5 board text-[60px] leading-none text-ink">
+        <Zap className="h-9 w-9 fill-current text-gold" strokeWidth={2} />
+        <span>
+          {HOLDER_COOLDOWN_SECONDS}
+          <span className="normal-case">s</span>
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/** Everything that makes somebody faster, in one place. */
 export function InviteSheet({
   open,
   onClose,
+  onHolderClick,
   ...invite
-}: InviteProps & { open: boolean; onClose: () => void }) {
+}: InviteProps & { open: boolean; onClose: () => void; onHolderClick: () => void }) {
   const t = useT();
   return (
     <Sheet
@@ -117,12 +147,38 @@ export function InviteSheet({
       header={
         <SheetTitle
           title={t("Attack twice as fast")}
-          subtitle={t("One tap to attack, a new winner every hour.")}
+          subtitle={t("Every {seconds} seconds instead of 60", {
+            seconds: HOLDER_COOLDOWN_SECONDS,
+          })}
         />
       }
     >
       <SheetBody className="pt-2 pb-5">
-        <InviteSteps {...invite} />
+        <Speed />
+        <section className="mt-2.5 rounded-[18px] bg-cell p-4">
+          <h3 className="mb-3 board text-[27px] leading-none text-ink">{t("Invite a friend")}</h3>
+          <InviteSteps {...invite} />
+        </section>
+        <button
+          type="button"
+          onClick={onHolderClick}
+          className="press mt-2.5 flex min-h-[64px] w-full items-center gap-3 rounded-[18px] bg-cell px-4 py-2.5 text-start"
+        >
+          <BrandLogo size={40} className="shrink-0 rounded-full" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] leading-snug font-semibold text-ink">
+              {t("Holders attack faster")}
+            </span>
+            <span className="block text-[13px] leading-snug text-sub">
+              {t("Hold ${usd} of {coin} and attack every {seconds} seconds", {
+                usd: HOLDER_MIN_USD,
+                coin: COIN_TICKER,
+                seconds: HOLDER_COOLDOWN_SECONDS,
+              })}
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-sub" strokeWidth={2.6} />
+        </button>
       </SheetBody>
     </Sheet>
   );

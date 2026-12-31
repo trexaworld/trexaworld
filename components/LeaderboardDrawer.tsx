@@ -84,12 +84,12 @@ const LeaderboardRow = memo(function LeaderboardRow({
           </span>
           <span className="mt-1 mb-0.5 block h-1 overflow-hidden rounded-full bg-fill">
             <span
-              className="block h-full w-full origin-left rounded-full bg-ink/70 transition-transform duration-500 ease-glide"
+              className="block h-full w-full origin-left rtl:origin-right rounded-full bg-ink/70 transition-transform duration-500 ease-glide"
               style={{ transform: `scaleX(${share})` }}
             />
           </span>
         </span>
-        <span className="w-14 shrink-0 text-right text-ink">
+        <span className="w-14 shrink-0 text-end text-ink">
           <span className="board block text-[28px] leading-none">{formatCompactNumber(votes)}</span>
           <span className="mt-0.5 block text-[13px] leading-none font-normal text-sub">
             {t("point|points", { n: votes })}
@@ -124,7 +124,7 @@ function OwnCountry({
       type="button"
       onClick={() => onSelectCountry(country)}
       className={cn(
-        "press mb-5 flex w-full items-center gap-3 rounded-[18px] px-3.5 py-3 text-left",
+        "press mb-5 flex w-full items-center gap-3 rounded-[18px] px-3.5 py-3 text-start",
         isFirst ? "bg-gold text-black" : "bg-ink text-page",
       )}
     >
@@ -181,7 +181,7 @@ function Podium({
             key={place}
             type="button"
             onClick={() => onSelectCountry(country)}
-            className="press min-w-0 text-left"
+            className="press min-w-0 text-start"
           >
             <span className={cn("podium-step relative block overflow-hidden rounded-[16px]", height)}>
               <span aria-hidden="true" className="duel-flag">

@@ -78,7 +78,7 @@ const MessageRow = memo(function MessageRow({
             {formatRelativeTime(t, message.createdAt)}
           </span>
         )}
-        <p className="w-fit max-w-[82%] rounded-[20px] rounded-br-[8px] bg-ink px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-page">
+        <p className="w-fit max-w-[82%] rounded-[20px] rounded-ee-[8px] bg-ink px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-page">
           <span className="sr-only">{t("You")}: </span>
           {message.body}
         </p>
@@ -117,7 +117,7 @@ const MessageRow = memo(function MessageRow({
             </span>
           </p>
         )}
-        <p className="w-fit max-w-[92%] rounded-[20px] rounded-bl-[8px] bg-cell px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-ink">
+        <p className="w-fit max-w-[92%] rounded-[20px] rounded-es-[8px] bg-cell px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-ink">
           {message.body}
         </p>
       </div>
@@ -251,7 +251,7 @@ function Composer({
             ))}
           </select>
         </label>
-        <div className="flex h-11 min-w-0 flex-1 items-center rounded-[14px] bg-cell pr-1 pl-4">
+        <div className="flex h-11 min-w-0 flex-1 items-center rounded-[14px] bg-cell pe-1 ps-4">
           <input
             ref={inputRef}
             value={body}

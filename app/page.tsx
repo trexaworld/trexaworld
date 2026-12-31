@@ -82,7 +82,7 @@ const PlayerSheet = dynamic(loadPlayer, { ssr: false });
 const CountrySearchModal = dynamic(loadSearch, { ssr: false });
 
 const HOME_KEY = "ms_home_v1";
-const WELCOMED_KEY = "ms_welcomed_v1";
+const WELCOMED_KEY = "ms_welcomed_v2";
 
 function readWelcomed(): string | null {
   try {
@@ -409,6 +409,10 @@ export default function HomePage() {
     if (nickname) show();
     else askNickname(show);
   }, [askNickname, mountPanel, nickname]);
+  const inviteToHolder = useCallback(() => {
+    setIsInviteOpen(false);
+    openHolder();
+  }, [openHolder]);
   const [player, setPlayer] = useState<ShownPlayer | null>(null);
   const showPlayer = useCallback(
     (next: ShownPlayer | null) => {
@@ -815,7 +819,6 @@ export default function HomePage() {
           onCallBackup={callBackup}
           onOpenRanking={openRanking}
           onOpenWinners={openWinners}
-          onHolderClick={openHolder}
         />
       </div>
       <FloatingDock
@@ -841,8 +844,6 @@ export default function HomePage() {
           onAttack={attackCountry}
           onPickTarget={pickTarget}
           canInvite={!isHolder && !isBoosted}
-          isHolder={isHolder}
-          onHolderClick={openHolder}
           onInvite={openInvite}
           onCallBackup={callBackup}
         />
@@ -875,10 +876,6 @@ export default function HomePage() {
           instant={isTabSwap}
           onClose={backToMap}
           rank={homeRank}
-          nickname={nickname}
-          isHolder={isHolder}
-          invitePath={invitePath}
-          onPickNickname={pickNickname}
         />
       ) : null}
 
@@ -889,6 +886,7 @@ export default function HomePage() {
           nickname={nickname}
           path={invitePath}
           onPickNickname={pickNickname}
+          onHolderClick={inviteToHolder}
         />
       ) : null}
 

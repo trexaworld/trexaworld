@@ -155,7 +155,7 @@ function AboutDrawerComponent({
       instant={instant}
       isTab
       onClose={onClose}
-      label={t("About")}
+      label={t("Rules")}
       header={
         <SheetTitle title={t("How to play")} subtitle={t("One attack a minute. That's it.")} />
       }

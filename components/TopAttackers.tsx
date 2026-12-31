@@ -24,7 +24,7 @@ export function TopAttackers({ countryCode }: { countryCode: string }) {
   return (
     <div className="flex justify-between gap-4 py-2.5">
       <dt className="shrink-0 text-sub">{t("Top attackers")}</dt>
-      <dd className="line-clamp-2 min-w-0 text-right font-semibold [overflow-wrap:anywhere] text-ink">
+      <dd className="line-clamp-2 min-w-0 text-end font-semibold [overflow-wrap:anywhere] text-ink">
         {/* The line is there from the start, so nothing moves under a finger. */}
         {top?.length
           ? top.map(({ name, attacks }) => `${name} ${attacks}`).join(", ")

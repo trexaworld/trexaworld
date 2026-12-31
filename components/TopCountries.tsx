@@ -41,7 +41,7 @@ function TopCountriesComponent({
         type="button"
         onClick={onOpen}
         aria-label={t("Open the ranking")}
-        className="press pointer-events-auto flex h-[62px] w-full shrink-0 items-end gap-3 text-left short:ml-14 short:h-12 short:w-auto short:items-center lg:hidden"
+        className="press pointer-events-auto flex h-[62px] w-full shrink-0 items-end gap-3 text-start short:ms-14 short:h-12 short:w-auto short:items-center lg:hidden"
       >
         <span className="board shrink-0 text-[44px] leading-none text-ink max-[350px]:text-[36px]">
           <span className="mb-1 block font-sans text-[12px] leading-none font-semibold tracking-normal text-sub normal-case short:sr-only">
@@ -84,7 +84,7 @@ function TopCountriesComponent({
           type="button"
           onClick={onOpen}
           aria-label={t("Open the ranking")}
-          className="press block w-full rounded-[18px] text-left"
+          className="press block w-full rounded-[18px] text-start"
         >
           <span className="flex h-14 items-center justify-between px-3">
             <span className="board flex items-center text-[30px] leading-none text-ink">
@@ -110,7 +110,7 @@ function TopCountriesComponent({
             >
               <span
                 aria-hidden="true"
-                className="absolute inset-y-0.5 left-0 w-full origin-left rounded-[10px] bg-ink/8 transition-transform duration-500 ease-glide"
+                className="absolute inset-y-0.5 left-0 w-full origin-left rtl:origin-right rounded-[10px] bg-ink/8 transition-transform duration-500 ease-glide"
                 style={{ transform: `translate3d(${(votes / topScore - 1) * 100}%, 0, 0)` }}
               />
               <span className={cn("board relative w-3 text-[20px]", rank === 1 ? "text-gold-text" : "text-sub")}>
