@@ -218,6 +218,16 @@ input:focus-visible {
   }
 }
 
+/* A missile landed on the visitor's own country. */
+.hurt-flash {
+  background: radial-gradient(
+    ellipse 75% 62% at 50% 42%,
+    transparent 55%,
+    rgb(255 45 20 / 0.45) 82%,
+    rgb(255 30 10 / 0.8)
+  );
+}
+
 /* A new leader, or the last minute: a word over the globe, then gone. */
 .moment-pop {
   animation: hit-away 380ms ease 2420ms both;

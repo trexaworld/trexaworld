@@ -6,33 +6,51 @@ import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { NicknameForm } from "@/components/NicknameForm";
 import { OldNames } from "@/components/OldNames";
+import { levelOf, RankMedal } from "@/components/RankMedal";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import type { CountryDefinition } from "@/data/countries";
-import { nextRankOf, rankOf, readCareer } from "@/lib/career";
+import { nextRankOf, rankOf, RANKS, readCareer } from "@/lib/career";
 import { cn } from "@/lib/utils";
 
-/** Their rank, and what it takes to the next one. */
-function CareerRow() {
+/** Their medal, what it takes to the next one, and all there is to earn. */
+function CareerCard() {
   const t = useT();
   const [{ attacks, days }] = useState(readCareer);
+  const rank = rankOf(attacks);
   const next = nextRankOf(attacks);
+  const part = next ? (attacks - rank.from) / (next.from - rank.from) : 1;
+  const level = levelOf(rank.title);
   return (
-    <div className="flex items-center justify-between gap-3 rounded-[24px] bg-cell px-4 py-3">
-      <span className="min-w-0">
-        <span className="block truncate text-[17px] leading-tight font-semibold text-ink">
-          {t(rankOf(attacks).title)}
+    <div className="rounded-[24px] bg-cell p-4">
+      <div className="flex items-center gap-3.5">
+        <RankMedal level={level} className="h-14 w-[51px]" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[20px] leading-tight font-bold tracking-[-0.02em] text-ink">
+            {t(rank.title)}
+          </span>
+          <span className="block text-[13px] leading-snug text-sub tabular-nums">
+            {t("{n} attack|{n} attacks", { n: attacks })}
+            {days > 1 ? ` · ${t("{n} day in a row|{n} days in a row", { n: days })}` : null}
+          </span>
         </span>
-        <span className="block text-[13px] leading-snug text-sub tabular-nums">
-          {t("{n} attack|{n} attacks", { n: attacks })}
-          {days > 1 ? ` · ${t("{n} day in a row|{n} days in a row", { n: days })}` : null}
-        </span>
+        {next ? (
+          <span className="shrink-0 text-right text-[13px] leading-snug text-sub tabular-nums">
+            {t(next.title)}
+            <span className="block">{t("{n} to go", { n: next.from - attacks })}</span>
+          </span>
+        ) : null}
+      </div>
+      <span className="mt-3.5 block h-2 overflow-hidden rounded-full bg-fill-strong">
+        <span
+          className="hit-bar block h-full w-full origin-left rounded-full bg-accent"
+          style={{ transform: `scaleX(${Math.max(0.03, part)})` }}
+        />
       </span>
-      {next ? (
-        <span className="shrink-0 text-right text-[13px] leading-snug text-sub tabular-nums">
-          {t(next.title)}
-          <span className="block">{t("{n} to go", { n: next.from - attacks })}</span>
-        </span>
-      ) : null}
+      <span aria-hidden="true" className="mt-3.5 flex justify-between">
+        {RANKS.map(({ title }, i) => (
+          <RankMedal key={title} level={i} isLocked={i > level} className="h-8 w-[29px]" />
+        ))}
+      </span>
     </div>
   );
 }
@@ -86,7 +104,7 @@ function ProfileSheetComponent({
           onClaim={onClaim}
           onDone={onSaved}
         />
-        {open && nickname ? <CareerRow /> : null}
+        {open && nickname ? <CareerCard /> : null}
         {open && nickname ? (
           <OldNames
             key={`old-${nickname}`}

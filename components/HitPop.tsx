@@ -4,6 +4,7 @@ import { memo, useEffect, useState } from "react";
 
 import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
+import { levelOf, RankMedal } from "@/components/RankMedal";
 import type { AttackStream, Strike } from "@/lib/attackStream";
 import { nextRankOf, rankOf, readCareer } from "@/lib/career";
 import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
@@ -54,9 +55,10 @@ function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
         <Flag country={hit.to} /> −{Math.abs(HIT_POINTS)}
       </p>
       <div className="surface mt-4 w-52 rounded-[20px] px-4 py-3">
-        <p className="flex justify-between gap-2 text-[13px] leading-none font-semibold text-ink">
-          <span className="truncate">{t(rank.title)}</span>
-          {next ? <span className="truncate text-sub">{t(next.title)}</span> : null}
+        <p className="flex items-center gap-2 text-[13px] leading-none font-semibold text-ink">
+          <RankMedal level={levelOf(rank.title)} className="h-6 w-[22px]" />
+          <span className="min-w-0 flex-1 truncate py-0.5">{t(rank.title)}</span>
+          {next ? <span className="min-w-0 truncate py-0.5 text-sub">{t(next.title)}</span> : null}
         </p>
         <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-fill-strong">
           <span

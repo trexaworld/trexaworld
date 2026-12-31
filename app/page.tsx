@@ -18,6 +18,7 @@ import type { ShownPlayer } from "@/components/PlayerSheet";
 import { ChatBar } from "@/components/ChatBar";
 import { ChatPeek } from "@/components/ChatPeek";
 import { HitPop } from "@/components/HitPop";
+import { HurtFlash } from "@/components/HurtFlash";
 import { MomentPop } from "@/components/MomentPop";
 import { TopHud } from "@/components/TopHud";
 import { VictoryMoment } from "@/components/VictoryMoment";
@@ -952,6 +953,7 @@ export default function HomePage() {
         />
       ) : null}
 
+      <HurtFlash attackStream={attackStream} homeCode={homeCode ?? null} />
       <HitPop attackStream={attackStream} />
       {moment ? (
         <MomentPop
