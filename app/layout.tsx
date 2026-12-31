@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Sofia_Sans_Extra_Condensed } from "next/font/google";
-import { Toaster } from "sonner";
 
+import { Messages } from "@/components/Messages";
 import { ASK_EARLY } from "@/lib/early";
 import { OPEN_IN_LANGUAGE } from "@/lib/languages/list";
 import { BRAND_DESCRIPTION, BRAND_NAME, X_HANDLE } from "@/lib/brand";
@@ -124,20 +124,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col bg-ground text-ink">
         {children}
-        <Toaster
-          position="top-center"
-          offset={24}
-          mobileOffset={{ top: "calc(var(--safe-top) + 12px)" }}
-          toastOptions={{
-            classNames: {
-              description: "!text-sub",
-              actionButton:
-                "!h-9 !rounded-full !bg-accent !px-4 !text-[15px] !font-semibold !text-white",
-            },
-            className:
-              "!rounded-2xl !border-0 !bg-panel !text-ink !shadow-float !font-sans",
-          }}
-        />
+        <Messages />
       </body>
     </html>
   );

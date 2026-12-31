@@ -799,13 +799,13 @@ html.switching body * {
   }
 }
 
-/* A note never blocks what is under it; only its own button can be pressed. */
-[data-sonner-toaster],
-[data-sonner-toast] {
-  pointer-events: none !important;
-}
-[data-sonner-toast] [data-button] {
-  pointer-events: auto;
+/* The little bar at the bottom says it can be pushed away. */
+[data-sonner-toast][data-styled="true"] {
+  cursor: pointer;
+  background-image: linear-gradient(var(--fill-strong), var(--fill-strong)) !important;
+  background-repeat: no-repeat !important;
+  background-position: center calc(100% - 7px) !important;
+  background-size: 36px 4px !important;
 }
 
 /* The bot check. Out of the way unless it has something to ask, see lib/humanCheck.ts. */
@@ -824,7 +824,7 @@ html.switching body * {
 
 /* A message slides in from above the screen, solid all the way: fading, its
    words and the ones beneath could be read through each other. */
-[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-y-position="top"]:is([data-mounted="false"], [data-removed="true"]) {
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-y-position="top"]:is([data-mounted="false"], [data-removed="true"]:not([data-swipe-out="true"])) {
   --y: translateY(calc(-100% - var(--safe-top) - 24px));
   opacity: 1;
 }
