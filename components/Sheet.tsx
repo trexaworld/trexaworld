@@ -251,7 +251,7 @@ export function Sheet({
         <div className={cn("relative shrink-0 px-5 pt-2 pb-3 lg:pt-5", banner && "mb-3 pb-4 text-white")}>
           {banner ? (
             <div aria-hidden="true" className="banner">
-              <span className="duel-flag"><Flag country={banner} isLarge /></span>
+              <span className="duel-flag"><Flag country={banner} /></span>
               <span className="duel-shade" />
             </div>
           ) : null}
@@ -261,15 +261,23 @@ export function Sheet({
               banner ? "bg-white/70" : "bg-ink/20",
             )}
           />
-          <div className={cn("relative flex gap-3", banner ? "items-end pt-14" : "items-start")}>
-            <div className="min-w-0 flex-1">{header}</div>
+          <div className={cn("relative flex gap-3", banner ? "items-end" : "items-start")}>
+            <div className="min-w-0 flex-1">
+              {/* All of it, nothing cut off and nothing written across. */}
+              {banner ? (
+                <span className="mb-3 block text-[76px] leading-none drop-shadow-lg [&>.flag]:rounded-[10px] flat:text-[48px]">
+                  <Flag country={banner} isLarge />
+                </span>
+              ) : null}
+              {header}
+            </div>
             <button
               type="button"
               onClick={onClose}
               aria-label={t("Close {what}", { what: label })}
               className={cn(
                 "press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[14px]",
-                banner ? "absolute top-0 right-0 bg-black/55 text-white" : "bg-fill text-ink",
+                banner ? "absolute end-0 top-0 bg-black/55 text-white" : "bg-fill text-ink",
               )}
             >
               <X className="h-6 w-6" strokeWidth={2.8} />

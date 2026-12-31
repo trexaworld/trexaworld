@@ -8,6 +8,11 @@ function flagCode({ flag }: CountryDefinition): string {
   ).join("");
 }
 
+/** What makes these flags is in the upper corner, so a wide strip shows more of the top. */
+const CORNER_FLAGS = new Set(
+  "au cd cf cl cn fj fk gr li lr mt my na nz om pa pg sb sg si tf tg tm tw us uy uz".split(" "),
+);
+
 /** Where a country's flag sits in flags.webp. */
 export function flagPosition(country: CountryDefinition): string {
   const index = Math.max(0, FLAG_CODES.indexOf(flagCode(country)));
@@ -32,6 +37,7 @@ export function Flag({
   return (
     <span
       aria-hidden="true"
+      data-corner={isLarge && CORNER_FLAGS.has(flagCode(country)) ? "" : undefined}
       className="flag"
       style={{ backgroundPosition: flagPosition(country) }}
     >

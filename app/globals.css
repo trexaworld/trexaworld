@@ -343,6 +343,7 @@ html:not(.dark) .ammo-row [aria-checked="true"] {
   overflow: hidden;
   background: var(--cell);
   color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.75);
 }
 .duel-side:first-child {
   left: 0;
@@ -358,7 +359,7 @@ html:not(.dark) .ammo-row [aria-checked="true"] {
 .duel-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgb(10 4 2 / 0.92) 8%, rgb(10 4 2 / 0.5) 46%, rgb(10 4 2 / 0.05) 78%);
+  background: linear-gradient(to top, rgb(10 4 2 / 0.86) 4%, rgb(10 4 2 / 0.42) 46%, rgb(10 4 2 / 0) 76%);
 }
 .duel-flag {
   position: absolute;
@@ -371,6 +372,10 @@ html:not(.dark) .ammo-row [aria-checked="true"] {
 }
 .duel-flag .flag {
   border-radius: 0;
+}
+.duel-side .flag[data-corner],
+.podium-step .flag[data-corner] {
+  translate: 0 20%;
 }
 .duel-flag .flag::after {
   content: none;
@@ -612,8 +617,12 @@ a {
   container-type: inline-size;
 }
 .banner .duel-flag {
-  font-size: 82cqw;
+  font-size: 100cqw;
+  filter: blur(22px) saturate(1.25);
   animation: none;
+}
+.banner .duel-shade {
+  background: linear-gradient(to top, rgb(8 8 12 / 0.8), rgb(8 8 12 / 0.38));
 }
 
 /* Rows grouped in a rounded card with inset separators. */
