@@ -35,6 +35,19 @@ export function goalFor(
   });
 }
 
+/** Why it is worth waiting for the next one, in few words. */
+function waitingFor(
+  t: Translate,
+  home: CountryDefinition,
+  points: number,
+  top: readonly RankedCountryItem[],
+): string {
+  const rival = top.find(({ country }) => country.code !== home.code)?.votes ?? 0;
+  return points > rival
+    ? t("Winning by {n} point|Winning by {n} points", { n: points - rival })
+    : goalFor(t, home, points, top);
+}
+
 /** Fills up while the next attack loads. The browser moves it, not React. */
 function Reload({ endsAt }: { endsAt: string }) {
   const ref = useRef<HTMLSpanElement | null>(null);
@@ -231,10 +244,16 @@ function AttackConsoleComponent({
         // nothing: whoever wants to attack must never land somewhere else.
         <div className="relative mb-[5px] flex h-16 items-center gap-2 overflow-hidden rounded-[18px] bg-cell pe-2 ps-4 short:h-14">
           <Reload endsAt={nextAttackAt} />
-          <span className="relative min-w-0 flex-1 truncate text-[13px] leading-tight text-sub tabular-nums">
-            {t("Attack in")}{" "}
-            <span className="board block text-[34px] leading-[0.95] text-ink">
-              <CooldownText endsAt={nextAttackAt} />
+          <span className="relative min-w-0 flex-1 text-[13px] leading-tight text-sub tabular-nums min-[360px]:flex min-[360px]:flex-col">
+            <span className="block min-[360px]:flex min-[360px]:items-baseline min-[360px]:gap-1.5">
+              <span className="block min-w-0 truncate">{t("Attack in")}</span>{" "}
+              <span className="board block shrink-0 text-[34px] leading-[0.95] text-ink min-[360px]:text-[31px]">
+                <CooldownText endsAt={nextAttackAt} />
+              </span>
+            </span>
+            {/* The smallest phones only have room for the clock. */}
+            <span data-goal className="hidden truncate text-[12px] font-semibold text-ink min-[360px]:block min-[390px]:text-[13px]">
+              {waitingFor(t, home, homePoints, top)}
             </span>
           </span>
           {isBoosted || isHolder ? (
@@ -242,7 +261,7 @@ function AttackConsoleComponent({
               type="button"
               onClick={onCallBackup}
               aria-label={t("Call for backup on X")}
-              className="press relative flex h-12 shrink-0 items-center gap-2 rounded-[14px] bg-ink px-4 text-[15px] font-semibold text-panel"
+              className="press relative flex h-12 shrink-0 items-center gap-2 rounded-[14px] bg-ink px-3 text-[15px] min-[390px]:px-4 font-semibold text-panel"
             >
               <XLogo className="h-4 w-4" />
               {t("Backup")}
@@ -252,7 +271,7 @@ function AttackConsoleComponent({
               type="button"
               onClick={onInvite}
               aria-label={t("Attack twice as fast")}
-              className="press relative flex h-12 shrink-0 items-center gap-1.5 rounded-[14px] bg-ink px-4 text-[15px] font-semibold text-panel"
+              className="press relative flex h-12 shrink-0 items-center gap-1.5 rounded-[14px] bg-ink px-3 text-[15px] min-[390px]:px-4 font-semibold text-panel"
             >
               <Zap aria-hidden="true" className="h-4 w-4 fill-current" strokeWidth={2} />
               {t("2× speed")}

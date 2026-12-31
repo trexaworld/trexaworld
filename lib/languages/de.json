@@ -26,7 +26,7 @@
   "Attack who?": "Wen angreifen?",
   "No points this hour": "Keine Punkte",
   "{n} point behind {country}|{n} points behind {country}": "{n} Punkt hinter {country}|{n} Punkte hinter {country}",
-  "Winning by {n} point|Winning by {n} points": "Führt mit {n} Punkt Vorsprung|Führt mit {n} Punkten Vorsprung",
+  "Winning by {n} point|Winning by {n} points": "{n} Punkt Vorsprung|{n} Punkte Vorsprung",
   "Tied for first with {country}": "Gleichauf an der Spitze mit {country}",
   "Nickname saved": "Nickname gespeichert",
   "Menu always stays": "Menü bleibt immer da",

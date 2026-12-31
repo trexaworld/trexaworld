@@ -257,7 +257,7 @@
   "Verify with {wallet}": "Verificar con {wallet}",
   "+{points} points for {country}": "+{points} puntos para {country}",
   "{country} is winning. Keep it there.": "{country} va ganando. Que siga así.",
-  "{n} point to take the lead|{n} points to take the lead": "{n} punto para tomar la delantera|{n} puntos para tomar la delantera",
+  "{n} point to take the lead|{n} points to take the lead": "A {n} punto del liderato|A {n} puntos del liderato",
   "Attack in": "Atacas en",
   "Finding your country": "Buscando tu país",
   "Attack another country": "Atacar otro país",

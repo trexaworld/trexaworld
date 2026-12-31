@@ -26,7 +26,7 @@
   "Attack who?": "Кого атакуем?",
   "No points this hour": "Нет очков",
   "{n} point behind {country}|{n} points behind {country}": "{n} очко до страны {country}|{n} очка до страны {country}|{n} очков до страны {country}",
-  "Winning by {n} point|Winning by {n} points": "Лидирует, отрыв {n} очко|Лидирует, отрыв {n} очка|Лидирует, отрыв {n} очков",
+  "Winning by {n} point|Winning by {n} points": "Отрыв {n} очко|Отрыв {n} очка|Отрыв {n} очков",
   "Tied for first with {country}": "Делит первое место: {country}",
   "Nickname saved": "Ник сохранён",
   "Menu always stays": "Меню всегда на месте",
