@@ -6,6 +6,7 @@ import { useT } from "@/components/LanguageProvider";
 import { AmmoIcon } from "@/components/AmmoIcon";
 import { Flag } from "@/components/Flag";
 import { levelOf, RankMedal } from "@/components/RankMedal";
+import { pictureOf } from "@/lib/ammo";
 import type { AttackStream, Strike } from "@/lib/attackStream";
 import { nextRankOf, rankOf, readCareer } from "@/lib/career";
 import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
@@ -13,6 +14,8 @@ import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
 /** As long as the missile flies, see lib/globe.ts. */
 const FLIGHT_MS = 1_000;
 const SHOWN_MS = 2_300;
+/** Whatever was thrown gets its moment before the points cover it. */
+const SPLAT_MS = 750;
 
 /** What the visitor's own attack was worth, right where it lands. */
 function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
@@ -26,10 +29,16 @@ function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
       if (!strike.isOwn) return;
       window.clearTimeout(landing);
       window.clearTimeout(leaving);
+      const isPicture = pictureOf(strike.ammo) >= 0;
       landing = window.setTimeout(() => {
         navigator.vibrate?.(30);
-        setHit({ ...strike, id: Date.now(), attacks: readCareer().attacks });
-        leaving = window.setTimeout(() => setHit(null), SHOWN_MS);
+        landing = window.setTimeout(
+          () => {
+            setHit({ ...strike, id: Date.now(), attacks: readCareer().attacks });
+            leaving = window.setTimeout(() => setHit(null), SHOWN_MS);
+          },
+          isPicture ? SPLAT_MS : 0,
+        );
       }, FLIGHT_MS);
     });
     return () => {
