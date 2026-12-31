@@ -41,10 +41,12 @@ function TopCountriesComponent({
         type="button"
         onClick={onOpen}
         aria-label={t("Open the ranking")}
-        className="press pointer-events-auto flex h-12 w-full shrink-0 items-center gap-3 text-left short:ml-14 short:w-auto lg:hidden"
+        className="press pointer-events-auto flex h-[62px] w-full shrink-0 items-end gap-3 text-left short:ml-14 short:h-12 short:w-auto short:items-center lg:hidden"
       >
         <span className="board shrink-0 text-[44px] leading-none text-ink max-[350px]:text-[36px]">
-          <span className="sr-only">{t("Winner in")} </span>
+          <span className="mb-1 block font-sans text-[12px] leading-none font-semibold tracking-normal text-sub normal-case short:sr-only">
+            {t("Winner in")}
+          </span>
           {timer}
         </span>
         {entries.length === 0 ? (
@@ -54,7 +56,11 @@ function TopCountriesComponent({
               : `${t("A new war just started.")} ${t("Strike first.")}`}
           </span>
         ) : (
-          <span className="flex min-w-0 flex-1 justify-end gap-1.5">
+          <span className="flex min-w-0 flex-1 flex-col items-end gap-1">
+          <span className="text-[12px] leading-none font-semibold text-sub short:sr-only">
+            {t("Points this hour")}
+          </span>
+          <span className="flex justify-end gap-1.5">
             {entries.slice(0, 3).map(({ country, votes, rank }, index) => (
               <span
                 key={country.code}
@@ -69,6 +75,7 @@ function TopCountriesComponent({
                 <span className="board text-[25px] leading-none">{formatCompactNumber(votes)}</span>
               </span>
             ))}
+          </span>
           </span>
         )}
       </button>

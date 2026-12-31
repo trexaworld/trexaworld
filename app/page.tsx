@@ -856,6 +856,7 @@ export default function HomePage() {
           nickname={nickname}
           instant={isTabSwap}
           onClose={backToMap}
+          home={home}
           entries={rankedCountries}
           week={week}
           pastWeeks={pastWeeks}

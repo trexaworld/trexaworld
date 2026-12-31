@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useState, type ReactNode } from "react";
 
 import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
@@ -24,14 +24,16 @@ import {
 import { postOnX } from "@/lib/share";
 import { cn, formatCompactNumber } from "@/lib/utils";
 import {
+  ATTACK_POINTS,
+  HIT_POINTS,
   type Attack,
   type WarTallies,
 } from "@/lib/war";
 
 const PERIODS = [
-  { id: "hour", label: "Hour" },
+  { id: "hour", label: "This hour" },
   { id: "players", label: "Players" },
-  { id: "winners", label: "Winners" },
+  { id: "winners", label: "Week" },
 ] as const;
 export type RankingPeriod = (typeof PERIODS)[number]["id"];
 
@@ -74,11 +76,11 @@ const LeaderboardRow = memo(function LeaderboardRow({
           <span className="block truncate text-[17px] leading-snug text-ink">
             {country.name}
           </span>
-          <span className="block truncate text-[13px] leading-snug text-sub tabular-nums">
-            {t("{n} attack|{n} attacks", { n: attacks })},{" "}
+          <span className="block text-[13px] leading-snug text-sub tabular-nums">
+            {t("{n} attack|{n} attacks", { n: attacks })} (+{attacks * ATTACK_POINTS}),{" "}
             {hits === 0
               ? t("not hit this hour")
-              : t("hit once|hit {n} times", { n: hits })}
+              : `${t("hit once|hit {n} times", { n: hits })} (−${hits * HIT_POINTS})`}
           </span>
           <span className="mt-1 mb-0.5 block h-1 overflow-hidden rounded-full bg-fill">
             <span
@@ -97,6 +99,55 @@ const LeaderboardRow = memo(function LeaderboardRow({
     </li>
   );
 });
+
+/** What this is about, in one breath. */
+function Rule({ children }: { children: ReactNode }) {
+  return <p className="mb-4 px-1 text-[15px] leading-snug text-pretty text-sub">{children}</p>;
+}
+
+/** The visitor's own side, and what it takes to win. */
+function OwnCountry({
+  entry,
+  lead,
+  onSelectCountry,
+}: {
+  entry: RankedCountryItem;
+  /** How many points the first one is ahead of it, or it of the second. */
+  lead: number;
+  onSelectCountry: (country: CountryDefinition) => void;
+}) {
+  const t = useT();
+  const { country, votes, rank } = entry;
+  const isFirst = rank === 1;
+  return (
+    <button
+      type="button"
+      onClick={() => onSelectCountry(country)}
+      className={cn(
+        "press mb-5 flex w-full items-center gap-3 rounded-[18px] px-3.5 py-3 text-left",
+        isFirst ? "bg-gold text-black" : "bg-ink text-page",
+      )}
+    >
+      <span className="text-[36px] leading-none"><Flag country={country} isLarge /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] leading-tight font-semibold opacity-70">
+          {t("Your country")}
+          {rank > 0 ? ` · ${t("Rank #{rank}", { rank: String(rank) })}` : null}
+        </span>
+        <span className="mt-0.5 block text-[16px] leading-tight font-bold text-pretty">
+          {isFirst
+            ? lead > 0
+              ? t("Winning by {n} point|Winning by {n} points", { n: lead })
+              : t("Winning now")
+            : t("{n} more attack takes the lead|{n} more attacks take the lead", {
+                n: Math.floor(lead / ATTACK_POINTS) + 1,
+              })}
+        </span>
+      </span>
+      <span className="board shrink-0 text-[40px] leading-none">{formatCompactNumber(votes)}</span>
+    </button>
+  );
+}
 
 const PODIUM = 3;
 /** Second, first, third, as they stand on one. */
@@ -218,7 +269,7 @@ function WeekRanking({
                     </span>
                   </span>
                   <span className="shrink-0 text-[17px] font-semibold text-ink tabular-nums">
-                    {t("{n} hour|{n} hours", { n: wins })}
+                    {t("{n} hour won|{n} hours won", { n: wins })}
                   </span>
                 </button>
               </li>
@@ -246,6 +297,7 @@ function LeaderboardDrawerComponent({
   instant,
   onClose,
   entries,
+  home,
   nickname,
   week,
   pastWeeks,
@@ -262,6 +314,8 @@ function LeaderboardDrawerComponent({
   instant: boolean;
   onClose: () => void;
   entries: readonly RankedCountryItem[];
+  /** The side of this visitor. */
+  home: CountryDefinition | null;
   nickname: string | null;
   /** Hours won since Monday, best first. */
   week: readonly WeekStanding[];
@@ -284,6 +338,9 @@ function LeaderboardDrawerComponent({
   );
   const leader = scoring[0];
   const topScore = leader?.votes ?? 0;
+  const own = home ? entries.find(({ country }) => country.code === home.code) : undefined;
+  const ownLead =
+    own?.rank === 1 ? own.votes - (scoring[1]?.votes ?? 0) : topScore - (own?.votes ?? 0);
 
   // The last moment of this round, so a week changes together with its hours.
   const thisWeek = roundEndsAt ? getWeekNumber(Date.parse(roundEndsAt) - 1) : 1;
@@ -351,6 +408,15 @@ function LeaderboardDrawerComponent({
 
         {period === "hour" ? (
           <>
+        <Rule>
+          {t("Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.", {
+            points: ATTACK_POINTS,
+            hit: HIT_POINTS,
+          })}
+        </Rule>
+        {own && leader ? (
+          <OwnCountry entry={own} lead={ownLead} onSelectCountry={onSelectCountry} />
+        ) : null}
         {scoring.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="board text-[27px] leading-none text-ink">
@@ -395,6 +461,9 @@ function LeaderboardDrawerComponent({
           <PlayerRanking nickname={nickname} onShowPlayer={onShowPlayer} />
         ) : week.length > 0 || pastWeeks.length > 0 ? (
           <>
+            <Rule>
+              {t("Every hour has one winner. The country that wins the most hours takes the week.")}
+            </Rule>
             {week.length > 0 ? (
               <WeekRanking
                 number={thisWeek}
