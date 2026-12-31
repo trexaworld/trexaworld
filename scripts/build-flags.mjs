@@ -11,8 +11,8 @@ import { COUNTRIES } from "../data/countries.ts";
 
 const source = path.resolve(process.argv[2] ?? "", "flags/4x3");
 const root = new URL("../", import.meta.url).pathname;
-const WIDTH = 144;
-const HEIGHT = 108;
+const WIDTH = 108;
+const HEIGHT = 81;
 const COLUMNS = 14;
 
 const codes = [
@@ -50,7 +50,7 @@ await sharp({
   },
 })
   .composite(tiles)
-  .webp({ quality: 90, smartSubsample: true, effort: 6 })
+  .webp({ quality: 80, smartSubsample: true, effort: 6 })
   .toFile(path.join(root, "public/flags.webp"));
 
 writeFileSync(

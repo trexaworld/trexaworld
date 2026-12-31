@@ -18,6 +18,7 @@ import {
   type CountryDefinition,
 } from "@/data/countries";
 import type { ThemeMode } from "@/hooks/useTheme";
+import { fetchEarly } from "@/lib/early";
 import { ROUND_MS } from "@/lib/rounds";
 import { AttackStream } from "@/lib/attackStream";
 import { HUMAN_NEEDED, NICKNAME_NEEDED } from "@/lib/chatLimits";
@@ -101,7 +102,7 @@ function getVisitorId(): string {
 
 async function fetchWorld(): Promise<SharedWorld | null> {
   try {
-    const response = await fetch("/api/votes");
+    const response = await fetchEarly("/api/votes");
     return response.ok ? ((await response.json()) as SharedWorld) : null;
   } catch {
     return null; // Offline for a moment: keep the last real numbers.

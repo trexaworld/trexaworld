@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import type { Boost } from "@/lib/boost";
+import { fetchEarly } from "@/lib/early";
 
 /** Who the visitor is and where they are. The server decides both. */
 export function useNickname(onBoost: (boost: Boost | null | undefined) => void) {
@@ -19,7 +20,7 @@ export function useNickname(onBoost: (boost: Boost | null | undefined) => void) 
 
   useEffect(() => {
     const abort = new AbortController();
-    fetch("/api/nickname", { cache: "no-store", signal: abort.signal })
+    fetchEarly("/api/nickname", { cache: "no-store", signal: abort.signal })
       .then((response) => (response.ok ? response.json() : null))
       .then((
         data: {

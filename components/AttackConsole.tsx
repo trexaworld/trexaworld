@@ -163,6 +163,12 @@ function AttackConsoleComponent({
             </span>
           </button>
         </div>
+      ) : isLocating ? (
+        // Their place is kept, so nothing jumps once the country is known.
+        <div aria-hidden="true" className="mb-2 flex gap-2">
+          <span className={cn(SIDE, "opacity-50")} />
+          <span className={cn(SIDE, "opacity-50")} />
+        </div>
       ) : null}
       {home && nextAttackAt ? (
         // The countdown stays where the button was, and pressing it does
