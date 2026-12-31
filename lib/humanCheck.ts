@@ -4,6 +4,13 @@ import { TURNSTILE_SITE_KEY } from "@/lib/brand";
 const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 /** Without a person having to do anything, it takes a second or two. */
 const SILENT_MS = 20_000;
+/** How long somebody who pressed the button looks at nothing. */
+const PATIENCE_MS = 4_000;
+/** What is left of the early check when they press. */
+const GRACE_MS = 1_500;
+const SHOWN_MS = 60_000;
+const LOAD_MS = 10_000;
+const REQUEST_MS = 10_000;
 /** A pass is good for half an hour. */
 const RENEW_MS = 27 * 60 * 1_000;
 
@@ -21,12 +28,14 @@ let loading: Promise<Turnstile> | null = null;
 
 function loadTurnstile(): Promise<Turnstile> {
   loading ??= new Promise<Turnstile>((resolve, reject) => {
+    if (window.turnstile) return resolve(window.turnstile);
     const script = document.createElement("script");
     script.src = SCRIPT_URL;
     script.async = true;
     script.onload = () =>
       window.turnstile ? resolve(window.turnstile) : reject(new Error("empty"));
     script.onerror = () => reject(new Error("blocked"));
+    window.setTimeout(() => reject(new Error("slow")), LOAD_MS);
     document.head.append(script);
   }).catch((error) => {
     // The next attack may try again.
@@ -36,53 +45,92 @@ function loadTurnstile(): Promise<Turnstile> {
   return loading;
 }
 
-function askCloudflare(turnstile: Turnstile, isQuiet: boolean): Promise<string | null> {
+/**
+ * Quietly it never asks for anything. Otherwise somebody is waiting: when
+ * nothing happens for a few seconds, which some in-app browsers are known for,
+ * the box itself appears and one tap settles it.
+ */
+function askCloudflare(
+  turnstile: Turnstile,
+  isQuiet: boolean,
+  signal: AbortSignal | undefined,
+): Promise<string | null> {
   return new Promise((resolve) => {
     const cover = document.createElement("div");
     cover.className = "human-check";
-    const box = document.createElement("div");
-    cover.append(box);
     document.body.append(cover);
     let id = "";
-    const finish = (token: string | null) => {
+    let timer = 0;
+    let isDone = false;
+    const clear = () => {
       window.clearTimeout(timer);
       if (id) turnstile.remove(id);
+      id = "";
+      cover.replaceChildren();
+    };
+    const finish = (token: string | null) => {
+      if (isDone) return;
+      isDone = true;
+      clear();
       cover.remove();
+      signal?.removeEventListener("abort", stop);
       resolve(token);
     };
-    const timer = window.setTimeout(() => finish(null), SILENT_MS);
+    const stop = () => finish(null);
+    signal?.addEventListener("abort", stop);
     // Tapping beside the box means no.
     cover.addEventListener("click", (event) => {
       if (event.target === cover) finish(null);
     });
-    id = turnstile.render(box, {
-      sitekey: TURNSTILE_SITE_KEY,
-      appearance: "interaction-only",
-      language: document.documentElement.lang || "auto",
-      callback: (token: string) => finish(token),
-      "error-callback": () => {
-        finish(null);
-        return true;
-      },
-      "unsupported-callback": () => finish(null),
-      "before-interactive-callback": () => {
-        // They have not asked for anything yet: later, when they attack.
-        if (isQuiet) return finish(null);
-        window.clearTimeout(timer);
-        cover.dataset.asking = "";
-      },
-    });
+    const start = (isShown: boolean) => {
+      if (isDone) return;
+      clear();
+      const box = document.createElement("div");
+      cover.append(box);
+      let isOver = false;
+      const fail = () => {
+        // A box that was taken away may still have something to say.
+        if (isOver) return;
+        isOver = true;
+        if (isQuiet || isShown) finish(null);
+        else start(true);
+      };
+      timer = window.setTimeout(fail, isQuiet ? SILENT_MS : isShown ? SHOWN_MS : PATIENCE_MS);
+      if (isShown) cover.dataset.asking = "";
+      id = turnstile.render(box, {
+        sitekey: TURNSTILE_SITE_KEY,
+        appearance: isShown ? "always" : "interaction-only",
+        language: document.documentElement.lang || "auto",
+        callback: (token: string) => finish(token),
+        "error-callback": () => {
+          // Not from inside its own callback.
+          window.setTimeout(fail);
+          return true;
+        },
+        "unsupported-callback": () => finish(null),
+        "before-interactive-callback": () => {
+          // They have not asked for anything yet: later, when they attack.
+          if (isQuiet) return finish(null);
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => finish(null), SHOWN_MS);
+          cover.dataset.asking = "";
+        },
+      });
+    };
+    if (signal?.aborted) finish(null);
+    else start(false);
   });
 }
 
-async function prove(isQuiet: boolean): Promise<boolean> {
+async function prove(isQuiet: boolean, signal?: AbortSignal): Promise<boolean> {
   try {
-    const token = await askCloudflare(await loadTurnstile(), isQuiet);
+    const token = await askCloudflare(await loadTurnstile(), isQuiet, signal);
     if (!token) return false;
     const response = await fetch("/api/human", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token }),
+      signal: AbortSignal.timeout(REQUEST_MS),
     });
     if (response.ok) renewInTime();
     return response.ok;
@@ -116,9 +164,30 @@ export function proveHumanEarly(): Promise<boolean> {
   return early;
 }
 
+/** Whichever is through first counts; the other one is called off. */
+async function proveNow(): Promise<boolean> {
+  const pending = early;
+  if (!pending) return prove(false);
+  const grace = new Promise<null>((resolve) => window.setTimeout(resolve, GRACE_MS, null));
+  const soon = await Promise.race([pending, grace]);
+  if (soon) return true;
+  if (soon === false) return prove(false);
+  const loud = new AbortController();
+  return new Promise((resolve) => {
+    void pending.then((isHuman) => {
+      if (!isHuman) return;
+      loud.abort();
+      resolve(true);
+    });
+    void prove(false, loud.signal).then((isHuman) => {
+      if (!loud.signal.aborted) resolve(isHuman);
+    });
+  });
+}
+
 /** True once the server believes that a person is here. */
 export function proveHuman(): Promise<boolean> {
-  running ??= (async () => (early && (await early)) || prove(false))().finally(() => {
+  running ??= proveNow().finally(() => {
     running = null;
   });
   return running;
