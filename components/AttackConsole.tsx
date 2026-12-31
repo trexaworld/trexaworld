@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Crosshair, Pencil, Repeat, Zap } from "lucide-react";
+import { ChevronDown, Crosshair, Pencil, Repeat, Space, Zap } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
 import { AmmoIcon } from "@/components/AmmoIcon";
@@ -11,6 +11,7 @@ import type { CountryDefinition } from "@/data/countries";
 import { chooseAmmo, useAmmo } from "@/hooks/useAmmo";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import { AMMO, AMMO_EMOJI } from "@/lib/ammo";
+import { useSpaceKey } from "@/hooks/useSpaceKey";
 import type { Translate } from "@/lib/languages/translate";
 import { cn } from "@/lib/utils";
 import { COOLDOWN_SECONDS } from "@/lib/complaints";
@@ -216,6 +217,8 @@ function AttackConsoleComponent({
   onSpeedUp: () => void;
 }) {
   const t = useT();
+  const button = useRef<HTMLButtonElement | null>(null);
+  useSpaceKey(button);
   return (
     <div className="pointer-events-auto shrink-0">
       {home ? (
@@ -314,12 +317,14 @@ function AttackConsoleComponent({
         </div>
       ) : (
         <button
+          ref={button}
           type="button"
+          aria-keyshortcuts="Space"
           disabled={isBusy || isLocating}
           onClick={
             home ? (target ? () => onAttack(target) : onPickTarget) : onPickCountry
           }
-          className="press attack-button ready-in block h-16 w-full truncate px-5 text-white short:h-14"
+          className="press attack-button ready-in relative block h-16 w-full truncate px-5 text-white short:h-14"
         >
           {home && blocked ? (
             <span className="line-clamp-2 text-[15px] leading-tight font-semibold text-balance whitespace-normal">
@@ -332,6 +337,9 @@ function AttackConsoleComponent({
               </span>
               <span className="block truncate text-[13px] leading-tight font-semibold">
                 {goalFor(t, home, homePoints, top)}
+              </span>
+              <span aria-hidden="true" className="space-key">
+                <Space className="h-4 w-4" strokeWidth={2.5} />
               </span>
             </>
           ) : (

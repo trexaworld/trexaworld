@@ -259,6 +259,26 @@ input:focus-visible {
   opacity: 0.6;
 }
 
+/* Only where there is a keyboard. */
+.space-key {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 700px) {
+  .space-key {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 14px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 24px;
+    margin-top: -12px;
+    border-radius: 7px;
+    background: rgb(0 0 0 / 0.16);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+  }
+}
+
 /* Two flags fill the card and meet at a slash. */
 .duel {
   --slash: 26px;
