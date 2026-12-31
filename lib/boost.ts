@@ -26,6 +26,15 @@ export const ANSWER_MAX_LENGTH = 120;
 export const ANSWER_SIGN = "⚡";
 export const ANSWER_TITLE = "Anthropic = Misanthropic";
 
+/** Seven Latin consonants in a row: rare in any language, all over the place in "whsnwnwnw". */
+const CONSONANT_RUN = /[bcdfghjklmnpqrstvwxzðñþßłđ]{7,}/g;
+
+/** Fingers dropped on the keyboard rather than words. */
+function isMashed(text: string, letterCount: number): boolean {
+  const runs = text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").match(CONSONANT_RUN) ?? [];
+  return runs.join("").length * 3 >= letterCount;
+}
+
 /** "asdf", "......" and "no no no no" are no answers; a few Chinese characters can be one. */
 export function isRealAnswer(text: string): boolean {
   const letters = text.match(/\p{L}/gu) ?? [];
@@ -38,5 +47,5 @@ export function isRealAnswer(text: string): boolean {
   if (said.size === 0 || (words.length > 3 && said.size * 3 < words.length)) return false;
   return isDense
     ? letters.length >= 4 && different >= 3
-    : letters.length >= 10 && different >= 5;
+    : letters.length >= 10 && different >= 5 && !isMashed(text, letters.length);
 }
