@@ -190,6 +190,8 @@ function AttackConsoleComponent({
   onPickCountry,
   onPickTarget,
   onAttack,
+  hitter,
+  onHitBack,
   onSpeedUp,
 }: {
   /** The country this visitor fights for. */
@@ -215,6 +217,9 @@ function AttackConsoleComponent({
   onPickCountry: () => void;
   onPickTarget: () => void;
   onAttack: (target: CountryDefinition) => void;
+  /** Whoever hit this side last, unless they are the target already. */
+  hitter: CountryDefinition | null;
+  onHitBack: (country: CountryDefinition) => void;
   onSpeedUp: () => void;
 }) {
   const t = useT();
@@ -254,6 +259,20 @@ function AttackConsoleComponent({
             <Repeat className="h-3.5 w-3.5 shrink-0" strokeWidth={2.8} />
             <span className="truncate leading-tight">{t("Change")}</span>
           </button>
+          {/* Only takes aim: the attack is still up to the big button. Before the
+              side, which has to be the last one in the card. */}
+          {hitter ? (
+            <button
+              key={hitter.code}
+              type="button"
+              onClick={() => onHitBack(hitter)}
+              aria-label={`${t("Hit back")}: ${hitter.name}`}
+              className="hit-back press absolute -top-2 right-2.5 z-10 flex h-7 max-w-[48%] items-center gap-1.5 rounded-full bg-white px-2.5 text-[13px] leading-none font-bold text-black shadow-md short:-top-3.5 short:h-6 short:text-[12px] flat:-top-5 after:absolute after:-inset-x-2 after:-inset-y-2"
+            >
+              <span className="text-[15px] leading-none"><Flag country={hitter} /></span>
+              <span className="truncate leading-tight">{t("Hit back")}</span>
+            </button>
+          ) : null}
           <Side
             isRight
             country={target}

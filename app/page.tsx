@@ -929,6 +929,8 @@ export default function HomePage() {
           onShowPlayer={showPlayer}
           onPickTarget={pickTarget}
           onAttack={attackCountry}
+          hitter={hitBy[0] && hitBy[0].code !== target?.code ? hitBy[0] : null}
+          onHitBack={aimAt}
           onSpeedUp={openAnswer}
           onOpenRanking={openRanking}
           onOpenWinners={openWinners}

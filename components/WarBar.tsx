@@ -43,6 +43,8 @@ function WarBarComponent({
   onShowPlayer,
   onPickTarget,
   onAttack,
+  hitter,
+  onHitBack,
   onSpeedUp,
   onOpenRanking,
   onOpenWinners,
@@ -83,6 +85,8 @@ function WarBarComponent({
   onShowPlayer: (player: ShownPlayer | null) => void;
   onPickTarget: () => void;
   onAttack: (target: CountryDefinition) => void;
+  hitter: CountryDefinition | null;
+  onHitBack: (country: CountryDefinition) => void;
   onSpeedUp: () => void;
   onOpenRanking: () => void;
   onOpenWinners: () => void;
@@ -145,6 +149,8 @@ function WarBarComponent({
           onPickCountry={onPickCountry}
           onPickTarget={onPickTarget}
           onAttack={onAttack}
+          hitter={hitter}
+          onHitBack={onHitBack}
           onSpeedUp={onSpeedUp}
         />
       </div>
