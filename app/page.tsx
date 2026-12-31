@@ -563,19 +563,8 @@ export default function HomePage() {
           target.code,
           first !== undefined && first.votes > 0 && first.country.code === target.code,
         );
-        if (readCareer().attacks === 1) {
-          // Their very first: what to do next, before ranks, missions and posts.
-          window.setTimeout(
-            () =>
-              toast(t("Attack again when the clock runs out."), {
-                icon: <Flag country={home} />,
-                description: t("The country with the most points wins the hour."),
-                duration: 9_000,
-              }),
-            3_300,
-          );
-          return;
-        }
+        // Their very first: only the offer of a shorter wait, no ranks or missions.
+        if (readCareer().attacks === 1) return;
         const [mission] = finished;
         if (mission) {
           const isAll = done === MISSIONS.length;

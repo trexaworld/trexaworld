@@ -66,12 +66,12 @@ export function useBoostOver(boostPace: number | null, isHolder: boolean, onSpee
 }
 
 const SPEED_HINT_KEY = "ms_speed_hint_v1";
-/** After the first attack's own message has gone. */
-const SPEED_HINT_MS = 13_000;
+/** Right after the first hit has landed: most who leave do so in this wait. */
+const SPEED_HINT_MS = 4_000;
 /** Less than this left is not worth a message. */
 const WORTH_IT_MS = 8_000;
 
-/** Once per device, in the middle of a first wait: how to make it shorter. */
+/** Once per device, early in a first wait: how to make it shorter. */
 export function useSpeedHint(nextAttackAt: string | null, canSpeedUp: boolean, onSpeedUp: () => void) {
   const t = useT();
   useEffect(() => {
@@ -92,7 +92,7 @@ export function useSpeedHint(nextAttackAt: string | null, canSpeedUp: boolean, o
           seconds: ANSWER_PACE_SECONDS,
           minutes: ANSWER_MINUTES,
         }),
-        duration: 10_000,
+        duration: 14_000,
         action: { label: t("Speed up"), onClick: onSpeedUp },
       });
     }, SPEED_HINT_MS);

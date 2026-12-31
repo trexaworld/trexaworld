@@ -31,7 +31,7 @@ export function MomentPop({
           ? { animationDelay: `${NEW_YEAR_SHOWN_MS - 380}ms` }
           : undefined
       }
-      className="moment-pop pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+19vh)] z-30 flex flex-col items-center px-6 text-center text-white lg:left-[392px]"
+      className="moment-pop pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+15vh)] z-30 flex flex-col items-center px-6 text-center text-white lg:left-[392px]"
     >
       {moment.kind === "newYear" ? (
         <>
