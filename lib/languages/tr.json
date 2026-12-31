@@ -440,5 +440,6 @@
   "Up to {times} times a day. They need their own internet connection.": "Günde en fazla {times} kez. O kişi kendi internetinden girmeli.",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Turuncu düğmeye bas. Sana +{points} puan, karşı tarafa −{hit}.",
   "Wait one minute, then attack again.": "Bir dakika bekle, sonra yine saldır.",
-  "The country with the most points wins the hour.": "Saat bitince en çok puanı olan ülke kazanır."
+  "The country with the most points wins the hour.": "Saat bitince en çok puanı olan ülke kazanır.",
+  "Change what you throw": "Attığın şeyi değiştir"
 }

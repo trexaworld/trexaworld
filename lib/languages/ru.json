@@ -440,5 +440,6 @@
   "Up to {times} times a day. They need their own internet connection.": "До {times} раз в день. У друга должно быть своё подключение к интернету.",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Нажми оранжевую кнопку. +{points} очка тебе, −{hit} сопернику.",
   "Wait one minute, then attack again.": "Подожди минуту и атакуй снова.",
-  "The country with the most points wins the hour.": "Страна с наибольшим числом очков выигрывает час."
+  "The country with the most points wins the hour.": "Страна с наибольшим числом очков выигрывает час.",
+  "Change what you throw": "Сменить то, что бросаешь"
 }

@@ -7,6 +7,7 @@ import { useT } from "@/components/LanguageProvider";
 import { flagPosition } from "@/components/Flag";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import type { ThemeMode } from "@/hooks/useTheme";
+import { drawAmmo, pictureOf } from "@/lib/ammo";
 import type { AttackStream } from "@/lib/attackStream";
 import { GlobeView } from "@/lib/globeView";
 
@@ -59,6 +60,7 @@ const FADE_PART = 0.18;
 
 const TWO_PANES_PX = 700;
 /** Lets a page slide away before the globe starts drawing again. */
+const AMMO_AFTER_MS = 1_500;
 const RESUME_MS = 260;
 
 /** Bars that come and go change the height by less than this. */
@@ -183,6 +185,15 @@ function WorldGlobeComponent({
   }, []);
 
   useEffect(() => globeRef.current?.setTheme(theme), [theme]);
+
+  // Nobody throws anything in the first seconds; the globe comes first.
+  useEffect(() => {
+    const timer = window.setTimeout(async () => {
+      const drawn = await drawAmmo();
+      if (drawn) globeRef.current?.setAmmo(drawn.pixels, drawn.count);
+    }, AMMO_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const heat: Record<string, string> = {};
@@ -334,13 +345,14 @@ function WorldGlobeComponent({
 
   useEffect(
     () =>
-      attackStream.onStrike(({ from, to, isOwn }) =>
+      attackStream.onStrike(({ from, to, isOwn, ammo }) =>
         globeRef.current?.strike(
           from.coordinates,
           to.coordinates,
           to.code,
           "#FF5A2A",
           isOwn,
+          pictureOf(ammo),
         ),
       ),
     [attackStream],

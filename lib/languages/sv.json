@@ -440,5 +440,6 @@
   "Send your link to somebody who has never played.": "Skicka länken till någon som aldrig har spelat.",
   "They attack {hits} times. It takes about {hits} minutes.": "Personen anfaller {hits} gånger. Det tar ungefär {hits} minuter.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "Du anfaller var {seconds}:e sekund i {minutes} minuter. Ett meddelande säger när det börjar.",
-  "Up to {times} times a day. They need their own internet connection.": "Upp till {times} gånger om dagen. Personen behöver en egen uppkoppling."
+  "Up to {times} times a day. They need their own internet connection.": "Upp till {times} gånger om dagen. Personen behöver en egen uppkoppling.",
+  "Change what you throw": "Byt vad du kastar"
 }

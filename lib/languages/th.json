@@ -440,5 +440,6 @@
   "Send your link to somebody who has never played.": "ส่งลิงก์ให้คนที่ไม่เคยเล่น",
   "They attack {hits} times. It takes about {hits} minutes.": "เขาโจมตี {hits} ครั้ง ใช้เวลาราว {hits} นาที",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "คุณโจมตีได้ทุก {seconds} วินาที นาน {minutes} นาที จะมีข้อความบอกเมื่อเริ่ม",
-  "Up to {times} times a day. They need their own internet connection.": "สูงสุดวันละ {times} ครั้ง เขาต้องใช้อินเทอร์เน็ตของตัวเอง"
+  "Up to {times} times a day. They need their own internet connection.": "สูงสุดวันละ {times} ครั้ง เขาต้องใช้อินเทอร์เน็ตของตัวเอง",
+  "Change what you throw": "เปลี่ยนสิ่งที่ขว้าง"
 }

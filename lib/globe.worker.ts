@@ -10,7 +10,7 @@ let globe: Globe | null = null;
 
 port.onmessage = ({ data }) => {
   if (data.name !== "start") {
-    globe?.[data.name](...(data.args as [never, never, never, never, never]));
+    globe?.[data.name](...(data.args as [never, never, never, never, never, never]));
     return;
   }
   const [canvas, setup] = data.args;

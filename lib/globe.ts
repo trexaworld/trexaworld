@@ -753,6 +753,37 @@ void main() {
   o = vec4(light, clamp(solid, 0.0, 1.0));
 }`,
   ],
+  // Whatever else people throw, as a picture.
+  ammo: [
+    `${COMMON}
+uniform float u_radius;
+uniform float u_turn;
+uniform vec2 u_offset;
+uniform vec2 u_picture; // which one, of how many
+layout(location = 0) in vec4 a_point;
+out vec2 v_uv;
+void main() {
+  vec3 p = u_rot * a_point.xyz;
+  vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+  v_uv = vec2((u_picture.x + corner.x) / u_picture.y, corner.y);
+  vec2 at = corner * 2.0 - 1.0;
+  float c = cos(u_turn);
+  float s = sin(u_turn);
+  bool hidden = p.z < 0.0 && length(p.xy) < 1.0;
+  gl_Position = hidden ? vec4(2.0, 2.0, 0.0, 1.0) : toClip(toScreen(p) + u_offset + mat2(c, s, -s, c) * at * u_radius);
+}`,
+    `#version 300 es
+precision mediump float;
+uniform sampler2D u_pictures;
+uniform float u_alpha;
+in vec2 v_uv;
+out vec4 o;
+void main() {
+  vec4 color = texture(u_pictures, v_uv);
+  float a = color.a * u_alpha;
+  o = vec4(color.rgb * a, a);
+}`,
+  ],
 } as const;
 
 type ProgramName = keyof typeof SHADERS;
@@ -802,11 +833,13 @@ interface Strike {
   color: string;
   /** The visitor's own, drawn bolder than everybody else's. */
   isFollowed: boolean;
+  /** Which picture flies, -1 for fire. */
+  picture: number;
   start: number;
   hasLanded: boolean;
 }
 
-type PulseSource = Pick<Strike, "code" | "target" | "color" | "isFollowed">;
+type PulseSource = Pick<Strike, "code" | "target" | "color" | "isFollowed" | "picture">;
 
 interface Pulse {
   /** Position and country slot, as the dot shader reads them. */
@@ -815,6 +848,8 @@ interface Pulse {
   size: number;
   start: number;
   kind: "explosion" | "firework";
+  /** What was thrown, in pieces all over the place. */
+  picture?: number;
   seed: number;
   /** Decoration: not worth all the frames a second. */
   isAmbient?: boolean;
@@ -832,6 +867,8 @@ interface Gpu {
   dots: WebGLVertexArrayObject;
   /** Taken in turns: writing to one the last frame still reads makes phones wait. */
   colors: WebGLTexture[];
+  /** Made when the first picture flies. */
+  ammo: WebGLTexture | null;
 }
 
 /** The last moves of a flick: two at least, however rarely a slow phone reports. */
@@ -861,6 +898,8 @@ function flightPoint(from: Vec3, to: Vec3, t: number): Vec3 {
 
 // --------------------------------------------------------------------- globe --
 
+/** How many small ones fly off when a picture lands. */
+const AMMO_PIECES = 7;
 /** New colours that come along with a new theme are part of it. */
 const THEME_SNAP_MS = 60;
 /** An idle turn is so slow that half the frames look the same. */
@@ -905,6 +944,7 @@ function mixTones(from: Tones, to: Tones, amount: number): Tones {
 export class Globe {
   private readonly gl: WebGL2RenderingContext;
   private gpu: Gpu | null = null;
+  private ammo: { pixels: Uint8Array; count: number } | null = null;
   private mesh: GlobeMesh | null = null;
   private slotByCode = new Map<string, number>();
 
@@ -1170,7 +1210,7 @@ export class Globe {
     this.wake();
   }
 
-  private pulse({ code, target, color, isFollowed }: PulseSource) {
+  private pulse({ code, target, color, isFollowed, picture }: PulseSource) {
     const slot = this.slotByCode.get(code);
     if (slot !== undefined) {
       this.flashes.set(slot, performance.now());
@@ -1185,6 +1225,7 @@ export class Globe {
       size: this.reducedMotion ? (isFollowed ? 90 : 34) : isFollowed ? 118 : 48,
       start: performance.now(),
       kind: "explosion",
+      picture,
       seed: Math.random() * 10,
       offset: [0, 0],
     });
@@ -1296,6 +1337,12 @@ export class Globe {
     });
   }
 
+  /** The pictures people throw, side by side. */
+  setAmmo(pixels: Uint8Array, count: number) {
+    this.ammo = { pixels, count };
+    if (this.gpu) this.gpu.ammo = null;
+  }
+
   /** Sends an attack from one country to another; it lands with a pulse. */
   strike(
     from: readonly [number, number],
@@ -1303,9 +1350,10 @@ export class Globe {
     code: string,
     color: string,
     isFollowed: boolean,
+    picture: number,
   ) {
     if (this.reducedMotion) {
-      this.pulse({ code, target: to, color, isFollowed });
+      this.pulse({ code, target: to, color, isFollowed, picture });
       this.wake();
       return;
     }
@@ -1322,6 +1370,7 @@ export class Globe {
         target: to,
         color,
         isFollowed,
+        picture,
         start: performance.now(),
         hasLanded: false,
       },
@@ -1974,8 +2023,10 @@ export class Globe {
         line: buildProgram(gl, SHADERS.line),
         arc: buildProgram(gl, SHADERS.arc),
         blast: buildProgram(gl, SHADERS.blast),
+        ammo: buildProgram(gl, SHADERS.ammo),
         dot: buildProgram(gl, SHADERS.dot),
       },
+      ammo: null,
       empty: gl.createVertexArray(),
       land,
       borders,
@@ -2415,9 +2466,9 @@ export class Globe {
       const size = 17 * near * (1 + Math.sin(part * Math.PI) * 0.9);
       drawAt(4, seconds, size, FIRE_COLOR, 0, [0, (Math.sin(seconds * 1.8) * 1.5 - 9) * near]);
     }
-    for (const { from, to, start, color, isFollowed } of this.strikes) {
+    for (const { from, to, start, color, isFollowed, picture } of this.strikes) {
       const progress = Math.max(0, (now - start) / STRIKE_MS);
-      if (progress >= 1) continue;
+      if (progress >= 1 || (picture >= 0 && this.ammo)) continue;
       const head = flightPoint(from, to, progress * progress * (3 - 2 * progress));
       gl.vertexAttrib4f(0, ...head, 0);
       drawAt(0, 0, isFollowed ? 34 : 20, hexToRgb(color), 0, [0, 0]);
@@ -2426,6 +2477,75 @@ export class Globe {
       gl.vertexAttrib4fv(0, point);
       const time = clamp((now - start) / PULSE_MS, 0, 1);
       drawAt(kind === "firework" ? 2 : 1, time, size, color, seed, offset);
+    }
+    this.drawAmmo(now, bind);
+  }
+
+  /** Burgers and worse: tumbling on their way, in pieces once they land. */
+  private drawAmmo(now: number, bind: (name: ProgramName) => Program) {
+    const { gl, gpu, ammo } = this;
+    const flying = this.strikes.filter(
+      ({ picture, start }) => picture >= 0 && now - start < STRIKE_MS,
+    );
+    const landed = this.pulses.filter(({ picture = -1 }) => picture >= 0);
+    if (!gpu || !ammo || (flying.length === 0 && landed.length === 0)) return;
+    const program = bind("ammo");
+    if (gpu.ammo) {
+      gl.bindTexture(gl.TEXTURE_2D, gpu.ammo);
+    } else {
+      const { pixels, count } = ammo;
+      const height = Math.sqrt(pixels.length / 4 / count);
+      gpu.ammo = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, gpu.ammo);
+      gl.texImage2D(
+        gl.TEXTURE_2D, 0, gl.RGBA, height * count, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels,
+      );
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+    const drawAt = (
+      picture: number,
+      radius: number,
+      turn: number,
+      alpha: number,
+      x: number,
+      y: number,
+    ) => {
+      gl.uniform2f(program.uniform("u_picture"), picture, ammo.count);
+      gl.uniform1f(program.uniform("u_radius"), radius);
+      gl.uniform1f(program.uniform("u_turn"), turn);
+      gl.uniform1f(program.uniform("u_alpha"), alpha);
+      gl.uniform2f(program.uniform("u_offset"), x, y);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+    for (const { from, to, start, isFollowed, picture } of flying) {
+      const progress = Math.max(0, (now - start) / STRIKE_MS);
+      const head = flightPoint(from, to, progress * progress * (3 - 2 * progress));
+      gl.vertexAttrib4f(0, ...head, 0);
+      const size = (isFollowed ? 22 : 13) * (1 + Math.sin(progress * Math.PI) * 0.7);
+      drawAt(picture, size, progress * 9, 1, 0, 0);
+    }
+    for (const { point, size, start, seed, picture = 0 } of landed) {
+      const time = clamp((now - start) / PULSE_MS, 0, 1);
+      const alpha = clamp((1 - time) * 2.5, 0, 1);
+      gl.vertexAttrib4fv(0, point);
+      for (let i = 0; i < AMMO_PIECES; i++) {
+        const angle = seed + (i / AMMO_PIECES) * Math.PI * 2;
+        const reach = size * (0.55 + 0.35 * Math.sin(seed * 7 + i * 5)) * (1 - (1 - time) ** 3);
+        drawAt(
+          picture,
+          size * 0.13,
+          angle + time * 6 * (i % 2 ? 1 : -1),
+          alpha,
+          Math.cos(angle) * reach,
+          // Up first, then down like everything that is thrown.
+          Math.sin(angle) * reach + size * (time * time * 0.9 - time * 0.35),
+        );
+      }
+      // The one that hit: flat on the ground for a moment.
+      drawAt(picture, size * 0.3 * (1 + 0.5 * (1 - (1 - time) ** 4)), 0, alpha, 0, 0);
     }
   }
 }

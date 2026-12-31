@@ -440,5 +440,6 @@
   "Send your link to somebody who has never played.": "أرسل رابطك إلى شخص لم يلعب من قبل.",
   "They attack {hits} times. It takes about {hits} minutes.": "يهاجم {hits} مرات. يستغرق ذلك نحو {hits} دقائق.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "تهاجم كل {seconds} ثانية لمدة {minutes} دقائق. تصلك رسالة عندما يبدأ ذلك.",
-  "Up to {times} times a day. They need their own internet connection.": "حتى {times} مرات في اليوم. يحتاج إلى اتصال إنترنت خاص به."
+  "Up to {times} times a day. They need their own internet connection.": "حتى {times} مرات في اليوم. يحتاج إلى اتصال إنترنت خاص به.",
+  "Change what you throw": "غيّر ما ترميه"
 }

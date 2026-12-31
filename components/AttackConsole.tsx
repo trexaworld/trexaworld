@@ -4,10 +4,12 @@ import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Crosshair, Pencil, Zap } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
+import { AmmoIcon } from "@/components/AmmoIcon";
 import { CooldownText } from "@/components/CooldownText";
 import { Flag } from "@/components/Flag";
 import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
+import { changeAmmo, useAmmo } from "@/hooks/useAmmo";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import type { Translate } from "@/lib/languages/translate";
 import { cn } from "@/lib/utils";
@@ -112,6 +114,27 @@ function Side({
         >
           {note}
         </span>
+      </span>
+    </button>
+  );
+}
+
+/** What flies at them. Every tap brings the next one. */
+function AmmoButton() {
+  const t = useT();
+  const ammo = useAmmo();
+  return (
+    <button
+      type="button"
+      onClick={changeAmmo}
+      aria-label={t("Change what you throw")}
+      className="press mb-[5px] flex h-16 w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-[18px] bg-cell px-1.5 short:h-14"
+    >
+      <span key={ammo} className="ready-in text-[28px] leading-none">
+        <AmmoIcon ammo={ammo} />
+      </span>
+      <span className="block max-w-full truncate text-[11px] leading-tight font-semibold text-sub">
+        {t("Change")}
       </span>
     </button>
   );
@@ -234,33 +257,36 @@ function AttackConsoleComponent({
           )}
         </div>
       ) : (
-        <button
-          type="button"
-          disabled={isBusy || isLocating}
-          onClick={
-            home ? (target ? () => onAttack(target) : onPickTarget) : onPickCountry
-          }
-          className="press attack-button ready-in block h-16 w-full truncate px-5 text-white short:h-14"
-        >
-          {home && target ? (
-            <>
-              <span className="board block truncate pt-0.5 text-[34px] leading-[0.9] short:text-[29px]">
-                {isBusy ? t("Attacking") : t("Attack")}
+        <div className="flex gap-2">
+          {home && target ? <AmmoButton /> : null}
+          <button
+            type="button"
+            disabled={isBusy || isLocating}
+            onClick={
+              home ? (target ? () => onAttack(target) : onPickTarget) : onPickCountry
+            }
+            className="press attack-button ready-in block h-16 min-w-0 flex-1 truncate px-4 text-white short:h-14"
+          >
+            {home && target ? (
+              <>
+                <span className="board block truncate pt-0.5 text-[34px] leading-[0.9] short:text-[29px]">
+                  {isBusy ? t("Attacking") : t("Attack")}
+                </span>
+                <span className="block truncate text-[13px] leading-tight font-semibold">
+                  {goalFor(t, home, homePoints, top)}
+                </span>
+              </>
+            ) : (
+              <span className="board text-[27px] leading-none">
+                {home
+                  ? t("Pick who to attack")
+                  : isLocating
+                    ? t("Finding your country")
+                    : t("Pick your country")}
               </span>
-              <span className="block truncate text-[13px] leading-tight font-semibold">
-                {goalFor(t, home, homePoints, top)}
-              </span>
-            </>
-          ) : (
-            <span className="board text-[27px] leading-none">
-              {home
-                ? t("Pick who to attack")
-                : isLocating
-                  ? t("Finding your country")
-                  : t("Pick your country")}
-            </span>
-          )}
-        </button>
+            )}
+          </button>
+        </div>
       )}
     </div>
   );

@@ -20,6 +20,7 @@ import {
 import type { ThemeMode } from "@/hooks/useTheme";
 import { fetchEarly } from "@/lib/early";
 import { ROUND_MS } from "@/lib/rounds";
+import { readAmmo } from "@/hooks/useAmmo";
 import { AttackStream } from "@/lib/attackStream";
 import { HUMAN_NEEDED, NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { proveHuman } from "@/lib/humanCheck";
@@ -247,7 +248,7 @@ export function useVoteWorld(
     (attack: Attack, isOwn: boolean, isLast: boolean) => {
       const from = getCountryByCode(attack.countryCode);
       const to = getCountryByCode(attack.targetCode);
-      if (from && to) attackStream.strike({ from, to, isOwn });
+      if (from && to) attackStream.strike({ from, to, isOwn, ammo: attack.ammo });
       const now = performance.now();
       if (!isLast && now - lastShownAtRef.current < FEED_STEP_MS) return;
       lastShownAtRef.current = now;
@@ -473,6 +474,7 @@ export function useVoteWorld(
       }>("/api/war", {
         countryCode: country.code,
         targetCode: target.code,
+        ammo: readAmmo(),
         ...(invitedBy && { invitedBy }),
       });
       setIsBusy(false);

@@ -440,5 +440,6 @@
   "Send your link to somebody who has never played.": "Manda il tuo link a chi non ha mai giocato.",
   "They attack {hits} times. It takes about {hits} minutes.": "Quella persona attacca {hits} volte. Ci vogliono circa {hits} minuti.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "Attacchi ogni {seconds} secondi per {minutes} minuti. Un messaggio ti avvisa quando inizia.",
-  "Up to {times} times a day. They need their own internet connection.": "Fino a {times} volte al giorno. Serve una connessione internet diversa dalla tua."
+  "Up to {times} times a day. They need their own internet connection.": "Fino a {times} volte al giorno. Serve una connessione internet diversa dalla tua.",
+  "Change what you throw": "Cambia cosa lanci"
 }

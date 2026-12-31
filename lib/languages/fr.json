@@ -440,5 +440,6 @@
   "Up to {times} times a day. They need their own internet connection.": "Jusqu'à {times} fois par jour. Il faut une autre connexion internet que la tienne.",
   "Press the orange button. +{points} points for you, −{hit} for them.": "Appuie sur le bouton orange. +{points} points pour toi, −{hit} pour l'autre.",
   "Wait one minute, then attack again.": "Attends une minute, puis attaque encore.",
-  "The country with the most points wins the hour.": "Le pays qui a le plus de points gagne l'heure."
+  "The country with the most points wins the hour.": "Le pays qui a le plus de points gagne l'heure.",
+  "Change what you throw": "Changer ce que tu lances"
 }

@@ -18,6 +18,7 @@ type Controls = Pick<
   | "goHome"
   | "zoomBy"
   | "strike"
+  | "setAmmo"
   | "arrive"
   | "setFires"
   | "setRevellers"
@@ -70,6 +71,7 @@ const START_MS = 5_000;
 const broken = new WeakSet<Worker>();
 /** Said again to the globe that takes over from a worker that failed. */
 const LASTING = new Set<ToGlobe["name"]>([
+  "setAmmo",
   "setTheme",
   "setHeat",
   "setFires",
@@ -172,6 +174,9 @@ export class GlobeView {
   }
   strike(...args: Parameters<Globe["strike"]>) {
     this.send({ name: "strike", args });
+  }
+  setAmmo(...args: Parameters<Globe["setAmmo"]>) {
+    this.send({ name: "setAmmo", args });
   }
   setRevellers(...args: Parameters<Globe["setRevellers"]>) {
     this.send({ name: "setRevellers", args });
@@ -292,7 +297,7 @@ export class GlobeView {
     if (LASTING.has(message.name)) this.lasting.set(message.name, message);
     if (this.worker) this.worker.postMessage(message, transfer);
     else if (message.name !== "start") {
-      this.globe?.[message.name](...(message.args as [never, never, never, never, never]));
+      this.globe?.[message.name](...(message.args as [never, never, never, never, never, never]));
     }
   }
 

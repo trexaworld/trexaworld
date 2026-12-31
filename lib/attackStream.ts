@@ -1,10 +1,12 @@
 import type { CountryDefinition } from "@/data/countries";
+import type { Ammo } from "@/lib/ammo";
 
 export interface Strike {
   from: CountryDefinition;
   to: CountryDefinition;
   /** The camera follows the visitor's own attacks. */
   isOwn: boolean;
+  ammo?: Ammo;
 }
 
 type StrikeListener = (strike: Strike) => void;

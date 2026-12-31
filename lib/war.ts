@@ -1,3 +1,5 @@
+import type { Ammo } from "@/lib/ammo";
+
 /**
  * One hour of war for one country. The score only adds and subtracts totals, so
  * it comes out the same whatever order a crowd's attacks arrive in. `war_totals`
@@ -18,6 +20,8 @@ export interface Attack {
   originCode: string | null;
   /** Attacks more often, for holding the coin. Everyone sees why. */
   isHolder?: boolean;
+  /** What they threw. Only known while it flies, nothing keeps it. */
+  ammo?: Ammo;
   at: string;
 }
 

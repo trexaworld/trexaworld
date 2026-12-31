@@ -440,5 +440,6 @@
   "Up to {times} times a day. They need their own internet connection.": "하루 최대 {times}번. 상대는 자기 인터넷을 써야 합니다.",
   "Press the orange button. +{points} points for you, −{hit} for them.": "주황색 버튼을 누르세요. 나는 +{points}점, 상대는 −{hit}점.",
   "Wait one minute, then attack again.": "1분 기다렸다가 다시 공격하세요.",
-  "The country with the most points wins the hour.": "점수가 가장 높은 나라가 그 시간을 이깁니다."
+  "The country with the most points wins the hour.": "점수가 가장 높은 나라가 그 시간을 이깁니다.",
+  "Change what you throw": "던질 것 바꾸기"
 }

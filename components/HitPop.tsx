@@ -3,6 +3,7 @@
 import { memo, useEffect, useState } from "react";
 
 import { useT } from "@/components/LanguageProvider";
+import { AmmoIcon } from "@/components/AmmoIcon";
 import { Flag } from "@/components/Flag";
 import { levelOf, RankMedal } from "@/components/RankMedal";
 import type { AttackStream, Strike } from "@/lib/attackStream";
@@ -52,6 +53,11 @@ function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
         <span className="text-[48px]"><Flag country={hit.from} /></span>+{ATTACK_POINTS}
       </p>
       <p className="hit-points mt-2 text-[19px] leading-none font-bold text-white">
+        {hit.ammo && hit.ammo !== "rocket" ? (
+          <span className="me-1 inline-block text-[34px] align-[-6px]">
+            <AmmoIcon ammo={hit.ammo} />
+          </span>
+        ) : null}
         <Flag country={hit.to} /> <bdi dir="ltr">−{Math.abs(HIT_POINTS)}</bdi>
       </p>
       <div className="surface mt-4 w-52 rounded-[20px] px-4 py-3">

@@ -440,5 +440,6 @@
   "Send your link to somebody who has never played.": "अपना लिंक उसे भेजें जिसने कभी नहीं खेला।",
   "They attack {hits} times. It takes about {hits} minutes.": "वह {hits} बार हमला करे। लगभग {hits} मिनट लगते हैं।",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "आप {minutes} मिनट तक हर {seconds} सेकंड में हमला करते हैं। शुरू होने पर संदेश आएगा।",
-  "Up to {times} times a day. They need their own internet connection.": "दिन में {times} बार तक। उसका अपना इंटरनेट कनेक्शन होना चाहिए।"
+  "Up to {times} times a day. They need their own internet connection.": "दिन में {times} बार तक। उसका अपना इंटरनेट कनेक्शन होना चाहिए।",
+  "Change what you throw": "जो फेंकते हो उसे बदलो"
 }

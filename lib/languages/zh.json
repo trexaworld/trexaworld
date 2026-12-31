@@ -440,5 +440,6 @@
   "Up to {times} times a day. They need their own internet connection.": "每天最多 {times} 次。对方必须使用自己的网络。",
   "Press the orange button. +{points} points for you, −{hit} for them.": "按橙色按钮。你 +{points} 分，对方 −{hit} 分。",
   "Wait one minute, then attack again.": "等一分钟，然后再次进攻。",
-  "The country with the most points wins the hour.": "积分最多的国家赢得这一小时。"
+  "The country with the most points wins the hour.": "积分最多的国家赢得这一小时。",
+  "Change what you throw": "更换投掷物"
 }

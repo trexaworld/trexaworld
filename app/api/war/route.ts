@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after, connection } from "next/server";
 import { z } from "zod";
 
 import { getCountryByCode } from "@/data/countries";
+import { AMMO } from "@/lib/ammo";
 import { isHolder } from "@/lib/holderStore";
 import { INVITE_CODE } from "@/lib/boost";
 import { creditInviter, getBoost } from "@/lib/inviteStore";
@@ -16,6 +17,7 @@ const bodySchema = z.object({
   targetCode: code,
   /** Whose link they came through. */
   invitedBy: z.string().regex(INVITE_CODE).nullish().catch(null),
+  ammo: z.enum(AMMO).optional().catch(undefined),
 });
 
 export async function POST(request: NextRequest) {
@@ -68,8 +70,9 @@ export async function POST(request: NextRequest) {
           : "One attack a minute. Even wars have rules.",
     );
   }
-  announce({ attacks: [result.attack] });
-  const { invitedBy } = parsed.data;
+  const { invitedBy, ammo } = parsed.data;
+  const attack = { ...result.attack, ammo };
+  announce({ attacks: [attack] });
   if (!player.isShared) {
     after(() =>
       creditInviter(invitedBy ?? null, player).catch((error: unknown) => console.error(error)),
@@ -77,7 +80,7 @@ export async function POST(request: NextRequest) {
   }
   const isSpent = attacksLeft === 1;
   return NextResponse.json(
-    { ...result, ...(isSpent && { isSpent, nextAt: getRound().endsAt }), boost },
+    { ...result, attack, ...(isSpent && { isSpent, nextAt: getRound().endsAt }), boost },
     { headers: NO_STORE },
   );
 }

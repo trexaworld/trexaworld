@@ -440,5 +440,6 @@
   "Send your link to somebody who has never played.": "Pošli odkaz někomu, kdo ještě nikdy nehrál.",
   "They attack {hits} times. It takes about {hits} minutes.": "Ten člověk zaútočí {hits}krát. Trvá to asi {hits} minut.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "Útočíš {minutes} minut každých {seconds} sekund. Až to začne, dostaneš zprávu.",
-  "Up to {times} times a day. They need their own internet connection.": "Až {times}krát denně. Potřebuje vlastní připojení k internetu."
+  "Up to {times} times a day. They need their own internet connection.": "Až {times}krát denně. Potřebuje vlastní připojení k internetu.",
+  "Change what you throw": "Změnit, čím házíš"
 }

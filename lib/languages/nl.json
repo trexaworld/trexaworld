@@ -440,5 +440,6 @@
   "Send your link to somebody who has never played.": "Stuur je link naar iemand die nog nooit heeft gespeeld.",
   "They attack {hits} times. It takes about {hits} minutes.": "Die persoon valt {hits} keer aan. Dat duurt zo'n {hits} minuten.",
   "You attack every {seconds} seconds for {minutes} minutes. A message tells you when it starts.": "Jij valt {minutes} minuten lang elke {seconds} seconden aan. Een bericht meldt wanneer het begint.",
-  "Up to {times} times a day. They need their own internet connection.": "Tot {times} keer per dag. Die persoon heeft een eigen internetverbinding nodig."
+  "Up to {times} times a day. They need their own internet connection.": "Tot {times} keer per dag. Die persoon heeft een eigen internetverbinding nodig.",
+  "Change what you throw": "Verander wat je gooit"
 }
