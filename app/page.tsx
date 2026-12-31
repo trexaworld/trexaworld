@@ -402,6 +402,10 @@ export default function HomePage() {
     setActiveTab("map");
   }, []);
   const closeCountry = useCallback(() => setSelectedCountry(null), []);
+  const aimAt = useCallback((country: CountryDefinition) => {
+    setAim(country);
+    setSelectedCountry(null);
+  }, []);
   const closeSearch = useCallback(
     () => setSearch((prev) => ({ ...prev, open: false })),
     [],
@@ -951,6 +955,7 @@ export default function HomePage() {
           onClose={closeCountry}
           onJoin={joinCountry}
           onAttack={attackCountry}
+          onAim={aimAt}
           onPickTarget={pickTarget}
           canSpeedUp={!isHolder && !boostPace}
           onSpeedUp={openAnswer}

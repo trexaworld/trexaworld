@@ -4,9 +4,9 @@ import { memo, useState } from "react";
 import { Loader2 } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
-import { Flag } from "@/components/Flag";
+import { FlagLabel } from "@/components/FlagLabel";
 import { CooldownText } from "@/components/CooldownText";
-import { Sheet, SheetBody } from "@/components/Sheet";
+import { Sheet, SheetBody, titleSize } from "@/components/Sheet";
 import { TopAttackers } from "@/components/TopAttackers";
 import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
@@ -34,6 +34,7 @@ function CountryDrawerComponent({
   onClose,
   onJoin,
   onAttack,
+  onAim,
   onPickTarget,
   onCallBackup,
   canSpeedUp,
@@ -57,6 +58,8 @@ function CountryDrawerComponent({
   onClose: () => void;
   onJoin: (country: CountryDefinition) => void;
   onAttack: (target: CountryDefinition) => void;
+  /** During the wait: back to the big button, with this country as its target. */
+  onAim: (target: CountryDefinition) => void;
   onPickTarget: () => void;
   onCallBackup: () => void;
   canSpeedUp: boolean;
@@ -85,6 +88,7 @@ function CountryDrawerComponent({
   const isOrigin = originCode === country.code;
   const isOwn = isHome || isOrigin;
   const enemy = isOwn ? target : country;
+  const canAim = !isOwn;
 
   return (
     <Sheet
@@ -95,8 +99,11 @@ function CountryDrawerComponent({
       banner={country}
       header={
         <div className="flex items-end gap-3.5">
-          <div className="min-w-0 flex-1">
-            <h2 className="board line-clamp-2 text-[42px] leading-[0.9] break-words">
+          <div className="@container min-w-0 flex-1">
+            <h2
+              className="board line-clamp-3 leading-[0.9] break-words [--title:42px]"
+              style={{ fontSize: titleSize(country.name) }}
+            >
               {country.name}
             </h2>
             <p className="truncate text-[15px] font-semibold text-white/80 tabular-nums">
@@ -162,8 +169,13 @@ function CountryDrawerComponent({
             <p className="pb-4 text-center board text-[64px] leading-none text-ink">
               <CooldownText endsAt={nextAttackAt} />
             </p>
+            {canAim ? (
+              <button type="button" onClick={() => onAim(country)} className={PRIMARY}>
+                <FlagLabel country={country} isAim />
+              </button>
+            ) : null}
             {canSpeedUp ? (
-              <button type="button" onClick={onSpeedUp} className={PRIMARY}>
+              <button type="button" onClick={onSpeedUp} className={canAim ? SECONDARY : PRIMARY}>
                 {t("Speed up")}
               </button>
             ) : null}
@@ -190,12 +202,7 @@ function CountryDrawerComponent({
               {isBusy ? (
                 <Loader2 className="h-5 w-5 animate-spin" aria-label={t("Attacking")} />
               ) : enemy ? (
-                <span>
-                  {t.rich("Attack {flag} {country}", {
-                    flag: <Flag country={enemy} />,
-                    country: enemy.name,
-                  })}
-                </span>
+                <FlagLabel country={enemy} />
               ) : (
                 t("Pick who to attack")
               )}

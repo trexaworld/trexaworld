@@ -325,7 +325,7 @@ export function SheetBody({
 const BREAKS = /[\s\p{Script=Thai}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/u;
 
 /** As big as titles get, or as big as the longest word fits on one line. */
-function titleSize(title: string): string {
+export function titleSize(title: string): string {
   const longest = Math.max(
     ...title.split(BREAKS).map((word) => word.replace(/\p{M}/gu, "").length),
   );

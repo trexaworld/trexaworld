@@ -4,6 +4,7 @@ import { memo, useEffect, useState } from "react";
 
 import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
+import { FlagLabel } from "@/components/FlagLabel";
 import { OldNames } from "@/components/OldNames";
 import { Sheet, SheetBody } from "@/components/Sheet";
 import { cn } from "@/lib/utils";
@@ -104,12 +105,7 @@ function PlayerSheetComponent({
             onClick={() => onAim(country)}
             className="press attack-button flex min-h-[52px] w-full items-center justify-center rounded-[18px] px-5 board text-[25px] leading-none text-white"
           >
-            <span className="truncate">
-              {t.rich("Take aim at {flag} {country}", {
-                flag: <Flag country={country} />,
-                country: country.name,
-              })}
-            </span>
+            <FlagLabel country={country} isAim />
           </button>
         ) : null}
       </SheetBody>
