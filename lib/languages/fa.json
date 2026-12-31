@@ -192,7 +192,6 @@
   "Period": "دوره",
   "World peace, apparently": "ظاهراً صلح جهانی است",
   "The first attack takes first place.": "اولین حمله رتبهٔ اول را می‌گیرد.",
-  "Hide countries without points": "کشورهای بدون امتیاز را پنهان کن",
   "Show every country": "همهٔ کشورها را نشان بده",
   "{n} point|{n} points": "{n} امتیاز",
   "No hour won yet": "هنوز ساعتی نبرده",
@@ -416,7 +415,6 @@
   "Mission done": "مأموریت انجام شد",
   "All missions done. Here is your star.": "همهٔ مأموریت‌ها انجام شد. این ستارهٔ توست.",
   "Points this hour": "امتیاز این ساعت",
-  "Week": "هفته",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "هر حمله ⁦+{points}⁩ به کشورت و ⁦−{hit}⁩ به حریف می‌دهد. وقتی زمان تمام شود، رتبهٔ اول ساعت را می‌برد.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "هر ساعت یک برنده دارد. کشوری که بیشترین ساعت را ببرد هفته را می‌گیرد.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "{n} حملهٔ دیگر تا صدر",
@@ -442,5 +440,7 @@
   "Write a little more.": "کمی بیشتر بنویس.",
   "You said that before. Think of something new.": "این را قبلاً گفته‌ای. به چیز تازه‌ای فکر کن.",
   "You are fast already.": "همین حالا هم سریعی.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "به یک سؤال جواب بده و {minutes} دقیقه هر {pause} ثانیه حمله کن. بعد دوباره جواب بده."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "به یک سؤال جواب بده و {minutes} دقیقه هر {pause} ثانیه حمله کن. بعد دوباره جواب بده.",
+  "Winners": "برنده‌ها",
+  "Games before that": "بازی‌های قبلی"
 }

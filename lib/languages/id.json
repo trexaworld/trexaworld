@@ -192,7 +192,6 @@
   "Period": "Periode",
   "World peace, apparently": "Dunia damai, rupanya",
   "The first attack takes first place.": "Serangan pertama langsung ke puncak.",
-  "Hide countries without points": "Sembunyikan negara tanpa poin",
   "Show every country": "Tampilkan semua negara",
   "{n} point|{n} points": "{n} poin",
   "No hour won yet": "Belum ada jam yang dimenangkan",
@@ -416,7 +415,6 @@
   "Mission done": "Misi selesai",
   "All missions done. Here is your star.": "Semua misi selesai. Ini bintangmu.",
   "Points this hour": "Poin jam ini",
-  "Week": "Minggu",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Setiap serangan memberi +{points} untuk negaramu dan −{hit} untuk lawan. Saat waktu habis, peringkat 1 memenangkan jam itu.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "Setiap jam ada satu pemenang. Negara yang memenangkan jam terbanyak meraih minggu itu.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "{n} serangan lagi untuk memimpin",
@@ -442,5 +440,7 @@
   "Write a little more.": "Tulis sedikit lagi.",
   "You said that before. Think of something new.": "Itu sudah pernah kamu bilang. Pikirkan yang baru.",
   "You are fast already.": "Kamu sudah cepat.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Jawab satu pertanyaan dan serang setiap {pause} detik selama {minutes} menit. Lalu jawab lagi."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Jawab satu pertanyaan dan serang setiap {pause} detik selama {minutes} menit. Lalu jawab lagi.",
+  "Winners": "Pemenang",
+  "Games before that": "Permainan sebelumnya"
 }

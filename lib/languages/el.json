@@ -192,7 +192,6 @@
   "Period": "Περίοδος",
   "World peace, apparently": "Παγκόσμια ειρήνη, απ' ό,τι φαίνεται",
   "The first attack takes first place.": "Η πρώτη επίθεση παίρνει την πρώτη θέση.",
-  "Hide countries without points": "Απόκρυψη χωρών χωρίς πόντους",
   "Show every country": "Εμφάνιση όλων των χωρών",
   "{n} point|{n} points": "{n} πόντος|{n} πόντοι",
   "No hour won yet": "Καμία κερδισμένη ώρα ακόμα",
@@ -416,7 +415,6 @@
   "Mission done": "Αποστολή εξετελέσθη",
   "All missions done. Here is your star.": "Όλες οι αποστολές έγιναν. Ορίστε το αστέρι σου.",
   "Points this hour": "Πόντοι της ώρας",
-  "Week": "Εβδομάδα",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Κάθε επίθεση δίνει +{points} στη χώρα σου και −{hit} στη δική τους. Όταν τελειώσει ο χρόνος, η πρώτη θέση κερδίζει την ώρα.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "Κάθε ώρα έχει έναν νικητή. Η χώρα με τις περισσότερες κερδισμένες ώρες παίρνει την εβδομάδα.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "{n} ακόμα επίθεση για την πρωτιά|{n} ακόμα επιθέσεις για την πρωτιά",
@@ -442,5 +440,7 @@
   "Write a little more.": "Γράψε λίγο ακόμα.",
   "You said that before. Think of something new.": "Το έχεις ξαναπεί. Σκέψου κάτι καινούριο.",
   "You are fast already.": "Είσαι ήδη γρήγορα.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Απάντησε σε μια ερώτηση και επιτέσου κάθε {pause} δευτερόλεπτα για {minutes} λεπτά. Μετά απάντησε ξανά."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Απάντησε σε μια ερώτηση και επιτέσου κάθε {pause} δευτερόλεπτα για {minutes} λεπτά. Μετά απάντησε ξανά.",
+  "Winners": "Νικητές",
+  "Games before that": "Προηγούμενα παιχνίδια"
 }

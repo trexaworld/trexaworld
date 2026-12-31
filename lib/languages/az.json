@@ -192,7 +192,6 @@
   "Period": "Dövr",
   "World peace, apparently": "Deyəsən, dünyada sülhdür",
   "The first attack takes first place.": "İlk hücum birinci yeri tutur.",
-  "Hide countries without points": "Xalsız ölkələri gizlət",
   "Show every country": "Bütün ölkələri göstər",
   "{n} point|{n} points": "{n} xal",
   "No hour won yet": "Hələ heç bir saat qazanılmayıb",
@@ -416,7 +415,6 @@
   "Mission done": "Tapşırıq tamam",
   "All missions done. Here is your star.": "Bütün tapşırıqlar tamam. Budur ulduzun.",
   "Points this hour": "Bu saatın xalları",
-  "Week": "Həftə",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Hər hücum ölkənə +{points}, rəqibə −{hit} verir. Vaxt bitəndə birinci yer saatı qazanır.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "Hər saatın bir qalibi var. Ən çox saat qazanan ölkə həftəni alır.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "Liderliyə daha {n} hücum",
@@ -442,5 +440,7 @@
   "Write a little more.": "Bir az da yaz.",
   "You said that before. Think of something new.": "Bunu artıq demisən. Yeni bir şey düşün.",
   "You are fast already.": "Onsuz da sürətlisən.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Bir suala cavab ver, {minutes} dəqiqə ərzində {pause} saniyədən bir hücum et. Sonra yenə cavab ver."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Bir suala cavab ver, {minutes} dəqiqə ərzində {pause} saniyədən bir hücum et. Sonra yenə cavab ver.",
+  "Winners": "Qaliblər",
+  "Games before that": "Əvvəlki oyunlar"
 }

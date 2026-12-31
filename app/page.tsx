@@ -739,6 +739,18 @@ export default function HomePage() {
     () => rankedCountries.slice(0, 5).filter(({ votes }) => votes > 0),
     [rankedCountries],
   );
+  /** Everybody who attacked or was hit, also with no points left. */
+  const fighting = useMemo(
+    () =>
+      rankedCountries
+        .filter(({ country, votes }) => votes > 0 || war[country.code])
+        .sort(
+          (a, b) =>
+            b.votes - a.votes ||
+            (war[b.country.code]?.attacks ?? 0) - (war[a.country.code]?.attacks ?? 0),
+        ),
+    [rankedCountries, war],
+  );
   const selectedCode = selectedCountry?.code ?? null;
   const selectedVotes = selectedCode ? (scoresByCode[selectedCode] ?? 0) : 0;
   const selectedRank = selectedCode ? (rankByCode[selectedCode] ?? 0) : 0;
@@ -849,6 +861,7 @@ export default function HomePage() {
           homePoints={(homeCode && scoresByCode[homeCode]) || 0}
           target={target}
           top={topCountries}
+          fighting={fighting}
           winners={winners}
           roundEndsAt={roundEndsAt}
           isHolder={isHolder}
@@ -902,6 +915,7 @@ export default function HomePage() {
           onClose={backToMap}
           home={home}
           entries={rankedCountries}
+          winners={winners}
           week={week}
           pastWeeks={pastWeeks}
           attacks={recentAttacks}

@@ -192,7 +192,6 @@
   "Period": "Giai đoạn",
   "World peace, apparently": "Có vẻ thế giới hòa bình rồi",
   "The first attack takes first place.": "Đòn đầu tiên giành hạng nhất.",
-  "Hide countries without points": "Ẩn nước không có điểm",
   "Show every country": "Hiện mọi quốc gia",
   "{n} point|{n} points": "{n} điểm",
   "No hour won yet": "Chưa thắng giờ nào",
@@ -416,7 +415,6 @@
   "Mission done": "Hoàn thành nhiệm vụ",
   "All missions done. Here is your star.": "Xong mọi nhiệm vụ. Ngôi sao của bạn đây.",
   "Points this hour": "Điểm giờ này",
-  "Week": "Tuần",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Mỗi đòn cho nước bạn +{points} và đối thủ −{hit}. Khi hết giờ, hạng nhất thắng giờ đó.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "Mỗi giờ có một nước thắng. Nước thắng nhiều giờ nhất sẽ thắng tuần.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "Thêm {n} đòn để dẫn đầu",
@@ -442,5 +440,7 @@
   "Write a little more.": "Viết thêm một chút nữa.",
   "You said that before. Think of something new.": "Bạn nói câu đó rồi. Nghĩ ra điều mới đi.",
   "You are fast already.": "Bạn đang nhanh rồi.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Trả lời một câu hỏi và tấn công mỗi {pause} giây trong {minutes} phút. Rồi lại trả lời tiếp."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Trả lời một câu hỏi và tấn công mỗi {pause} giây trong {minutes} phút. Rồi lại trả lời tiếp.",
+  "Winners": "Thắng",
+  "Games before that": "Các ván trước"
 }

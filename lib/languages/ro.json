@@ -192,7 +192,6 @@
   "Period": "Perioadă",
   "World peace, apparently": "Pace mondială, se pare",
   "The first attack takes first place.": "Primul atac ia primul loc.",
-  "Hide countries without points": "Ascunde țările fără puncte",
   "Show every country": "Arată toate țările",
   "{n} point|{n} points": "{n} punct|{n} puncte|{n} de puncte",
   "No hour won yet": "Nicio oră câștigată încă",
@@ -416,7 +415,6 @@
   "Mission done": "Misiune îndeplinită",
   "All missions done. Here is your star.": "Toate misiunile îndeplinite. Iată steaua ta.",
   "Points this hour": "Punctele orei",
-  "Week": "Săptămâna",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Fiecare atac dă +{points} țării tale și −{hit} celeilalte. Când expiră timpul, primul loc câștigă ora.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "Fiecare oră are un câștigător. Țara care câștigă cele mai multe ore ia săptămâna.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "Încă {n} atac până la conducere|Încă {n} atacuri până la conducere|Încă {n} de atacuri până la conducere",
@@ -442,5 +440,7 @@
   "Write a little more.": "Scrie puțin mai mult.",
   "You said that before. Think of something new.": "Ai mai spus asta. Gândește-te la ceva nou.",
   "You are fast already.": "Ești deja rapid.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Răspunde la o întrebare și atacă la fiecare {pause} de secunde timp de {minutes} minute. Apoi răspunde din nou."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Răspunde la o întrebare și atacă la fiecare {pause} de secunde timp de {minutes} minute. Apoi răspunde din nou.",
+  "Winners": "Câștigători",
+  "Games before that": "Jocurile dinainte"
 }

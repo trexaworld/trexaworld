@@ -192,7 +192,6 @@
   "Period": "अवधि",
   "World peace, apparently": "लगता है दुनिया में शांति है",
   "The first attack takes first place.": "पहला हमला पहला स्थान दिलाता है।",
-  "Hide countries without points": "बिना अंक वाले देश छिपाएँ",
   "Show every country": "सभी देश दिखाएँ",
   "{n} point|{n} points": "{n} अंक",
   "No hour won yet": "अभी कोई घंटा नहीं जीता",
@@ -416,7 +415,6 @@
   "Mission done": "मिशन पूरा",
   "All missions done. Here is your star.": "सारे मिशन पूरे। यह रहा आपका सितारा।",
   "Points this hour": "इस घंटे के अंक",
-  "Week": "हफ़्ता",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "हर हमला आपके देश को +{points} और सामने वाले को −{hit} देता है। समय खत्म होने पर पहला स्थान घंटा जीतता है।",
   "Every hour has one winner. The country that wins the most hours takes the week.": "हर घंटे का एक विजेता। सबसे ज़्यादा घंटे जीतने वाला देश हफ़्ता जीतता है।",
   "{n} more attack takes the lead|{n} more attacks take the lead": "बढ़त के लिए {n} हमला और|बढ़त के लिए {n} हमले और",
@@ -442,5 +440,7 @@
   "Write a little more.": "थोड़ा और लिखो।",
   "You said that before. Think of something new.": "यह पहले कहा जा चुका है। कुछ नया सोचो।",
   "You are fast already.": "तुम पहले से तेज़ हो।",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "एक सवाल का जवाब दो और {minutes} मिनट तक हर {pause} सेकंड हमला करो। फिर दोबारा जवाब दो।"
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "एक सवाल का जवाब दो और {minutes} मिनट तक हर {pause} सेकंड हमला करो। फिर दोबारा जवाब दो।",
+  "Winners": "विजेता",
+  "Games before that": "पिछले खेल"
 }

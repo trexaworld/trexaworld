@@ -192,7 +192,6 @@
   "Period": "Periode",
   "World peace, apparently": "Wereldvrede, blijkbaar",
   "The first attack takes first place.": "De eerste aanval pakt de eerste plek.",
-  "Hide countries without points": "Verberg landen zonder punten",
   "Show every country": "Toon alle landen",
   "{n} point|{n} points": "{n} punt|{n} punten",
   "No hour won yet": "Nog geen uur gewonnen",
@@ -416,7 +415,6 @@
   "Mission done": "Missie voltooid",
   "All missions done. Here is your star.": "Alle missies voltooid. Hier is je ster.",
   "Points this hour": "Punten dit uur",
-  "Week": "Week",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Elke aanval geeft +{points} voor jouw land en −{hit} voor het andere. Staat de klok op nul, dan wint de eerste plek het uur.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "Elk uur heeft één winnaar. Het land dat de meeste uren wint, pakt de week.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "Nog {n} aanval tot de leiding|Nog {n} aanvallen tot de leiding",
@@ -442,5 +440,7 @@
   "Write a little more.": "Schrijf iets meer.",
   "You said that before. Think of something new.": "Dat zei je al. Bedenk iets nieuws.",
   "You are fast already.": "Je bent al snel.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Beantwoord een vraag en val {minutes} minuten lang elke {pause} seconden aan. Antwoord daarna opnieuw."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Beantwoord een vraag en val {minutes} minuten lang elke {pause} seconden aan. Antwoord daarna opnieuw.",
+  "Winners": "Winnaars",
+  "Games before that": "Eerdere spellen"
 }

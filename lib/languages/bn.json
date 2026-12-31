@@ -192,7 +192,6 @@
   "Period": "সময়কাল",
   "World peace, apparently": "মনে হচ্ছে বিশ্বশান্তি",
   "The first attack takes first place.": "প্রথম আক্রমণেই প্রথম স্থান।",
-  "Hide countries without points": "পয়েন্টহীন দেশ লুকান",
   "Show every country": "সব দেশ দেখান",
   "{n} point|{n} points": "{n} পয়েন্ট",
   "No hour won yet": "এখনও কোনো ঘণ্টা জেতেনি",
@@ -416,7 +415,6 @@
   "Mission done": "মিশন শেষ",
   "All missions done. Here is your star.": "সব মিশন শেষ। এই নিন আপনার তারকা।",
   "Points this hour": "এই ঘণ্টার পয়েন্ট",
-  "Week": "সপ্তাহ",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "প্রতি আক্রমণে আপনার দেশ +{points}, প্রতিপক্ষ −{hit}। সময় শেষ হলে প্রথম স্থান ঘণ্টা জেতে।",
   "Every hour has one winner. The country that wins the most hours takes the week.": "প্রতি ঘণ্টায় একজন বিজয়ী। যে দেশ সবচেয়ে বেশি ঘণ্টা জেতে সে সপ্তাহ জেতে।",
   "{n} more attack takes the lead|{n} more attacks take the lead": "এগিয়ে যেতে আর {n}টি আক্রমণ",
@@ -442,5 +440,7 @@
   "Write a little more.": "আর একটু লেখো।",
   "You said that before. Think of something new.": "এটা আগেই বলেছ। নতুন কিছু ভাবো।",
   "You are fast already.": "তুমি আগে থেকেই দ্রুত।",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "একটি প্রশ্নের উত্তর দাও, {minutes} মিনিট ধরে প্রতি {pause} সেকেন্ডে আক্রমণ করো। তারপর আবার উত্তর দাও।"
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "একটি প্রশ্নের উত্তর দাও, {minutes} মিনিট ধরে প্রতি {pause} সেকেন্ডে আক্রমণ করো। তারপর আবার উত্তর দাও।",
+  "Winners": "বিজয়ী",
+  "Games before that": "আগের খেলা"
 }

@@ -192,7 +192,6 @@
   "Period": "期間",
   "World peace, apparently": "どうやら世界平和です",
   "The first attack takes first place.": "最初の攻撃で首位に立てます。",
-  "Hide countries without points": "0ポイントの国を隠す",
   "Show every country": "すべての国を表示",
   "{n} point|{n} points": "{n}ポイント",
   "No hour won yet": "まだ勝った時間なし",
@@ -416,7 +415,6 @@
   "Mission done": "ミッション達成",
   "All missions done. Here is your star.": "全ミッション達成。星を獲得！",
   "Points this hour": "この1時間のポイント",
-  "Week": "週間",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "攻撃1回で自分の国は+{points}、相手の国は−{hit}。時計がゼロになった時の1位が、その1時間の勝者です。",
   "Every hour has one winner. The country that wins the most hours takes the week.": "1時間ごとに勝者が決まります。いちばん多く勝った国が、その週の勝者です。",
   "{n} more attack takes the lead|{n} more attacks take the lead": "あと{n}回の攻撃で1位",
@@ -442,5 +440,7 @@
   "Write a little more.": "もう少し書いてください。",
   "You said that before. Think of something new.": "それは前にも言いました。新しい答えを考えて。",
   "You are fast already.": "もう加速中です。",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "質問に答えると{minutes}分間、{pause}秒ごとに攻撃できます。終わったらまた答えられます。"
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "質問に答えると{minutes}分間、{pause}秒ごとに攻撃できます。終わったらまた答えられます。",
+  "Winners": "勝者",
+  "Games before that": "これまでのゲーム"
 }

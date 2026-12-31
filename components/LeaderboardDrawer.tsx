@@ -6,7 +6,9 @@ import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { AttackList } from "@/components/AttackFeed";
 import type { ShownPlayer } from "@/components/PlayerSheet";
+import { PastWinners } from "@/components/PastWinners";
 import { PlayerRanking } from "@/components/PlayerRanking";
+import { RoundWinners } from "@/components/RoundWinners";
 import { CooldownText } from "@/components/CooldownText";
 import { Segments } from "@/components/Segments";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
@@ -19,6 +21,7 @@ import {
   LAST_CALL_MS,
   ROUND_MS,
   type PastWeek,
+  type RoundWinner,
   type WeekStanding,
 } from "@/lib/rounds";
 import { postOnX } from "@/lib/share";
@@ -33,7 +36,7 @@ import {
 const PERIODS = [
   { id: "hour", label: "This hour" },
   { id: "players", label: "Players" },
-  { id: "winners", label: "Week" },
+  { id: "winners", label: "Winners" },
 ] as const;
 export type RankingPeriod = (typeof PERIODS)[number]["id"];
 
@@ -299,6 +302,7 @@ function LeaderboardDrawerComponent({
   entries,
   home,
   nickname,
+  winners,
   week,
   pastWeeks,
   attacks,
@@ -317,6 +321,8 @@ function LeaderboardDrawerComponent({
   /** The side of this visitor. */
   home: CountryDefinition | null;
   nickname: string | null;
+  /** Of the last hours, newest first. */
+  winners: readonly RoundWinner[];
   /** Hours won since Monday, best first. */
   week: readonly WeekStanding[];
   /** Newest first. */
@@ -335,6 +341,11 @@ function LeaderboardDrawerComponent({
   const scoring = useMemo(
     () => entries.filter((entry) => entry.votes > 0),
     [entries],
+  );
+  // Hit so often that nothing is left is still in the war.
+  const fighting = useMemo(
+    () => entries.filter(({ country, votes }) => votes > 0 || war[country.code]),
+    [entries, war],
   );
   const leader = scoring[0];
   const topScore = leader?.votes ?? 0;
@@ -417,7 +428,12 @@ function LeaderboardDrawerComponent({
         {own && leader ? (
           <OwnCountry entry={own} lead={ownLead} onSelectCountry={onSelectCountry} />
         ) : null}
-        {scoring.length === 0 ? (
+        <PastWinners
+          winners={winners}
+          onOpen={() => onPeriodChange("winners")}
+          className="mb-5 w-full rounded-[18px] bg-cell px-4"
+        />
+        {fighting.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="board text-[27px] leading-none text-ink">
               {t("World peace, apparently")}
@@ -431,7 +447,7 @@ function LeaderboardDrawerComponent({
         {leader ? <Podium entries={scoring} onSelectCountry={onSelectCountry} /> : null}
 
         <ol className="group-list">
-          {(showCalm ? entries : scoring).slice(Math.min(PODIUM, scoring.length)).map((entry) => (
+          {(showCalm ? entries : fighting).slice(Math.min(PODIUM, scoring.length)).map((entry) => (
             <LeaderboardRow
               key={entry.country.code}
               country={entry.country}
@@ -447,23 +463,24 @@ function LeaderboardDrawerComponent({
 
         <AttackList attacks={roundAttacks} onShowPlayer={onShowPlayer} />
 
-        {scoring.length < entries.length ? (
+        {fighting.length < entries.length ? (
           <button
             type="button"
             onClick={() => setShowCalm((prev) => !prev)}
             className="press mt-3 min-h-[52px] w-full rounded-[18px] text-[17px] font-semibold text-ink hover:bg-fill"
           >
-            {showCalm ? t("Hide countries without points") : t("Show every country")}
+            {showCalm ? t("Show less") : t("Show every country")}
           </button>
         ) : null}
           </>
         ) : period === "players" ? (
           <PlayerRanking nickname={nickname} onShowPlayer={onShowPlayer} />
-        ) : week.length > 0 || pastWeeks.length > 0 ? (
+        ) : winners.length > 0 || week.length > 0 || pastWeeks.length > 0 ? (
           <>
             <Rule>
               {t("Every hour has one winner. The country that wins the most hours takes the week.")}
             </Rule>
+            <RoundWinners winners={winners} onSelectCountry={onSelectCountry} />
             {week.length > 0 ? (
               <WeekRanking
                 number={thisWeek}

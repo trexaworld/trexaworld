@@ -192,7 +192,6 @@
   "Period": "Panahon",
   "World peace, apparently": "Kapayapaan sa mundo, mukhang ganoon",
   "The first attack takes first place.": "Ang unang atake ang kukuha ng unang puwesto.",
-  "Hide countries without points": "Itago ang mga bansang walang puntos",
   "Show every country": "Ipakita ang lahat ng bansa",
   "{n} point|{n} points": "{n} puntos",
   "No hour won yet": "Wala pang napanalunang oras",
@@ -416,7 +415,6 @@
   "Mission done": "Tapos ang misyon",
   "All missions done. Here is your star.": "Tapos ang lahat ng misyon. Heto ang bituin mo.",
   "Points this hour": "Puntos ngayong oras",
-  "Week": "Linggo",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Bawat atake ay +{points} sa bansa mo at −{hit} sa kalaban. Kapag naubos ang oras, panalo ang nasa unang puwesto.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "Isa ang panalo kada oras. Ang bansang may pinakamaraming panalong oras ang kukuha ng linggo.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "{n} atake pa para manguna",
@@ -442,5 +440,7 @@
   "Write a little more.": "Dagdagan mo pa nang kaunti.",
   "You said that before. Think of something new.": "Nasabi mo na iyan. Mag-isip ng bago.",
   "You are fast already.": "Mabilis ka na.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Sumagot ng isang tanong at umatake bawat {pause} segundo sa loob ng {minutes} minuto. Tapos sumagot ulit."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Sumagot ng isang tanong at umatake bawat {pause} segundo sa loob ng {minutes} minuto. Tapos sumagot ulit.",
+  "Winners": "Nanalo",
+  "Games before that": "Mga nakaraang laro"
 }

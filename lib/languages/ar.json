@@ -192,7 +192,6 @@
   "Period": "الفترة",
   "World peace, apparently": "يبدو أن السلام عمّ العالم",
   "The first attack takes first place.": "أول هجوم يأخذ المركز الأول.",
-  "Hide countries without points": "أخفِ الدول بلا نقاط",
   "Show every country": "أظهر كل الدول",
   "{n} point|{n} points": "نقطة واحدة|{n} نقاط|{n} نقطة",
   "No hour won yet": "لم تفز بأي ساعة بعد",
@@ -416,7 +415,6 @@
   "Mission done": "أُنجزت المهمة",
   "All missions done. Here is your star.": "أُنجزت كل المهام. إليك نجمتك.",
   "Points this hour": "نقاط هذه الساعة",
-  "Week": "الأسبوع",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "كل هجوم يعطي ⁦+{points}⁩ لدولتك و⁦−{hit}⁩ لخصمها. عندما ينتهي الوقت، يفوز المركز الأول بالساعة.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "لكل ساعة فائز واحد. الدولة التي تفوز بأكثر الساعات تأخذ الأسبوع.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "هجوم واحد للصدارة|{n} هجمات للصدارة|{n} هجومًا للصدارة",
@@ -442,5 +440,7 @@
   "Write a little more.": "اكتب أكثر قليلًا.",
   "You said that before. Think of something new.": "قلت هذا من قبل. فكّر في شيء جديد.",
   "You are fast already.": "أنت سريع بالفعل.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "أجب عن سؤال وهاجم كل {pause} ثانية لمدة {minutes} دقائق. ثم أجب من جديد."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "أجب عن سؤال وهاجم كل {pause} ثانية لمدة {minutes} دقائق. ثم أجب من جديد.",
+  "Winners": "الفائزون",
+  "Games before that": "الألعاب السابقة"
 }

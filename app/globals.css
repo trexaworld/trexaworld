@@ -838,6 +838,11 @@ a {
     mask-image: linear-gradient(to bottom, #000 75%, transparent);
   }
 }
+.war-scores {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.war-scores::-webkit-scrollbar,
 .attack-ticker::-webkit-scrollbar {
   display: none;
 }

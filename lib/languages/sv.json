@@ -192,7 +192,6 @@
   "Period": "Period",
   "World peace, apparently": "Världsfred, tydligen",
   "The first attack takes first place.": "Första anfallet tar första platsen.",
-  "Hide countries without points": "Dölj länder utan poäng",
   "Show every country": "Visa alla länder",
   "{n} point|{n} points": "{n} poäng",
   "No hour won yet": "Ingen vunnen timme än",
@@ -416,7 +415,6 @@
   "Mission done": "Uppdrag klart",
   "All missions done. Here is your star.": "Alla uppdrag klara. Här är din stjärna.",
   "Points this hour": "Poäng denna timme",
-  "Week": "Vecka",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Varje anfall ger +{points} till ditt land och −{hit} till deras. När tiden är slut vinner första platsen timmen.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "Varje timme har en vinnare. Landet som vinner flest timmar tar veckan.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "{n} anfall till för ledningen",
@@ -442,5 +440,7 @@
   "Write a little more.": "Skriv lite mer.",
   "You said that before. Think of something new.": "Det har du redan sagt. Hitta på något nytt.",
   "You are fast already.": "Du är redan snabb.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Svara på en fråga och attackera var {pause}:e sekund i {minutes} minuter. Svara sedan igen."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Svara på en fråga och attackera var {pause}:e sekund i {minutes} minuter. Svara sedan igen.",
+  "Winners": "Vinnare",
+  "Games before that": "Tidigare spel"
 }

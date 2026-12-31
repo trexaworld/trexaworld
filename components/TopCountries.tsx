@@ -11,6 +11,10 @@ import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import { LAST_CALL_MS, type RoundWinner } from "@/lib/rounds";
 import { cn, formatCompactNumber } from "@/lib/utils";
 
+/** More than fits on any screen, less than would slow it down. */
+const SCORES_SHOWN = 20;
+const ROWS_SHOWN = 5;
+
 /** The race as it stands, and who won the last ones. */
 function TopCountriesComponent({
   entries,
@@ -20,7 +24,7 @@ function TopCountriesComponent({
   onOpen,
   onOpenWinners,
 }: {
-  /** Best first, only countries with points. */
+  /** Best first: every country that attacked or was hit. */
   entries: readonly RankedCountryItem[];
   /** Newest first. */
   winners: readonly RoundWinner[];
@@ -30,25 +34,24 @@ function TopCountriesComponent({
   onOpenWinners: () => void;
 }) {
   const t = useT();
-  const topScore = entries[0]?.votes ?? 1;
+  const topScore = entries[0]?.votes || 1;
 
   const timer = <CooldownText endsAt={endsAt} urgentMs={LAST_CALL_MS} />;
 
   return (
     <>
-      {/* A phone: the clock and the best three, straight on the page. */}
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label={t("Open the ranking")}
-        className="press pointer-events-auto flex h-[62px] w-full shrink-0 items-end gap-3 text-start short:ms-14 short:h-12 short:w-auto short:items-center lg:hidden"
-      >
-        <span className="board shrink-0 text-[44px] leading-none text-ink max-[350px]:text-[36px]">
+      {/* A phone: the clock, and every country in the war, to swipe through. */}
+      <div className="pointer-events-auto flex h-[62px] w-full shrink-0 items-end gap-3 short:ms-14 short:h-12 short:w-auto short:items-center lg:hidden">
+        <button
+          type="button"
+          onClick={onOpen}
+          className="press board shrink-0 text-start text-[44px] leading-none text-ink max-[350px]:text-[36px]"
+        >
           <span className="mb-1 block font-sans text-[12px] leading-none font-semibold tracking-normal text-sub normal-case short:sr-only">
             {t("Winner in")}
           </span>
           {timer}
-        </span>
+        </button>
         {entries.length === 0 ? (
           <span className="min-w-0 flex-1 text-[14px] leading-tight font-semibold text-balance text-sub">
             {isLoading
@@ -56,29 +59,36 @@ function TopCountriesComponent({
               : `${t("A new war just started.")} ${t("Strike first.")}`}
           </span>
         ) : (
-          <span className="flex min-w-0 flex-1 flex-col items-end gap-1">
-          <span className="text-[12px] leading-none font-semibold text-sub short:sr-only">
-            {t("Points this hour")}
-          </span>
-          <span className="flex justify-end gap-1.5">
-            {entries.slice(0, 3).map(({ country, votes, rank }, index) => (
-              <span
-                key={country.code}
-                className={cn(
-                  "flex h-11 items-center gap-1.5 rounded-[12px] px-2",
-                  rank === 1 ? "bg-gold text-black" : "bg-cell text-ink",
-                  index > 1 && "max-[350px]:hidden short:hidden",
-                )}
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-end text-[12px] leading-none font-semibold text-sub short:sr-only">
+              {t("Points this hour")}
+            </span>
+            <span className="war-scores -me-4 flex overflow-x-auto pe-4">
+              <button
+                type="button"
+                onClick={onOpen}
+                aria-label={t("Open the ranking")}
+                className="ms-auto flex shrink-0 gap-1.5"
               >
-                <span className="text-[22px] leading-none"><Flag country={country} /></span>
-                <span className="sr-only">{country.name}</span>
-                <span className="board text-[25px] leading-none">{formatCompactNumber(votes)}</span>
-              </span>
-            ))}
-          </span>
+                {entries.slice(0, SCORES_SHOWN).map(({ country, votes, rank }) => (
+                  <span
+                    key={country.code}
+                    className={cn(
+                      "flex h-11 items-center gap-1.5 rounded-[12px] px-2",
+                      rank === 1 ? "bg-gold text-black" : "bg-cell text-ink",
+                    )}
+                  >
+                    <span className="text-[22px] leading-none"><Flag country={country} /></span>
+                    <span className={cn("board text-[25px] leading-none", votes === 0 && "text-sub")}>
+                      {formatCompactNumber(votes)}
+                    </span>
+                  </span>
+                ))}
+              </button>
+            </span>
           </span>
         )}
-      </button>
+      </div>
       <div className="pointer-events-auto hidden shrink-0 lg:block">
         <button
           type="button"
@@ -103,7 +113,7 @@ function TopCountriesComponent({
                 : `${t("A new war just started.")} ${t("Strike first.")}`}
             </span>
           ) : null}
-          {entries.map(({ country, votes, rank }) => (
+          {entries.slice(0, ROWS_SHOWN).map(({ country, votes, rank }) => (
             <span
               key={country.code}
               className="relative flex h-9 items-center gap-2.5 overflow-hidden rounded-[10px] px-3 text-[15px] leading-none text-ink low:nth-[n+4]:hidden"
@@ -114,7 +124,7 @@ function TopCountriesComponent({
                 style={{ transform: `translate3d(${(votes / topScore - 1) * 100}%, 0, 0)` }}
               />
               <span className={cn("board relative w-3 text-[20px]", rank === 1 ? "text-gold-text" : "text-sub")}>
-                {rank}
+                {rank || "–"}
               </span>
               <span className="relative text-[20px]"><Flag country={country} /></span>
               <span className="relative min-w-0 flex-1 truncate py-1 font-semibold">{country.name}</span>

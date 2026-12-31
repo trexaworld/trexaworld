@@ -192,7 +192,6 @@
   "Period": "Період",
   "World peace, apparently": "Схоже, мир у всьому світі",
   "The first attack takes first place.": "Перша атака дає перше місце.",
-  "Hide countries without points": "Сховати країни без очок",
   "Show every country": "Показати всі країни",
   "{n} point|{n} points": "{n} очко|{n} очки|{n} очок",
   "No hour won yet": "Ще жодної виграної години",
@@ -416,7 +415,6 @@
   "Mission done": "Місію виконано",
   "All missions done. Here is your star.": "Усі місії виконано. Ось твоя зірка.",
   "Points this hour": "Очки цієї години",
-  "Week": "Тиждень",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Кожна атака дає +{points} твоїй країні та −{hit} суперникові. Коли час вийде, перше місце виграє годину.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "У кожної години один переможець. Країна, що виграє найбільше годин, бере тиждень.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "Ще {n} атака до лідерства|Ще {n} атаки до лідерства|Ще {n} атак до лідерства",
@@ -442,5 +440,7 @@
   "Write a little more.": "Напиши трохи більше.",
   "You said that before. Think of something new.": "Це вже було. Вигадай щось нове.",
   "You are fast already.": "Ти вже швидко атакуєш.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Дай відповідь на питання й атакуй кожні {pause} секунд протягом {minutes} хвилин. Потім відповідай знову."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Дай відповідь на питання й атакуй кожні {pause} секунд протягом {minutes} хвилин. Потім відповідай знову.",
+  "Winners": "Перемоги",
+  "Games before that": "Попередні ігри"
 }

@@ -192,7 +192,6 @@
   "Period": "Období",
   "World peace, apparently": "Vypadá to na světový mír",
   "The first attack takes first place.": "První útok bere první místo.",
-  "Hide countries without points": "Skrýt země bez bodů",
   "Show every country": "Zobrazit všechny země",
   "{n} point|{n} points": "{n} bod|{n} body|{n} bodů",
   "No hour won yet": "Zatím žádná vyhraná hodina",
@@ -416,7 +415,6 @@
   "Mission done": "Mise splněna",
   "All missions done. Here is your star.": "Všechny mise splněny. Tady je tvoje hvězda.",
   "Points this hour": "Body této hodiny",
-  "Week": "Týden",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Každý útok dá tvé zemi +{points} a soupeři −{hit}. Až dojde čas, první místo vyhrává hodinu.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "Každá hodina má jednoho vítěze. Země s nejvíc vyhranými hodinami bere týden.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "Ještě {n} útok do vedení|Ještě {n} útoky do vedení|Ještě {n} útoků do vedení",
@@ -442,5 +440,7 @@
   "Write a little more.": "Napiš trochu víc.",
   "You said that before. Think of something new.": "To už tu bylo. Vymysli něco nového.",
   "You are fast already.": "Už útočíš rychleji.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Odpověz na otázku a útoč každých {pause} sekund po dobu {minutes} minut. Pak odpověz znovu."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Odpověz na otázku a útoč každých {pause} sekund po dobu {minutes} minut. Pak odpověz znovu.",
+  "Winners": "Vítězové",
+  "Games before that": "Předchozí hry"
 }

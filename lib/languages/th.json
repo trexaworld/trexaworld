@@ -192,7 +192,6 @@
   "Period": "ช่วงเวลา",
   "World peace, apparently": "ดูเหมือนโลกจะสงบสุข",
   "The first attack takes first place.": "โจมตีครั้งแรกได้ที่หนึ่ง",
-  "Hide countries without points": "ซ่อนประเทศที่ไม่มีคะแนน",
   "Show every country": "แสดงทุกประเทศ",
   "{n} point|{n} points": "{n} คะแนน",
   "No hour won yet": "ยังไม่ชนะสักชั่วโมง",
@@ -416,7 +415,6 @@
   "Mission done": "ภารกิจสำเร็จ",
   "All missions done. Here is your star.": "สำเร็จทุกภารกิจ นี่คือดาวของคุณ",
   "Points this hour": "คะแนนชั่วโมงนี้",
-  "Week": "สัปดาห์",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "ทุกการโจมตีให้ประเทศคุณ +{points} และอีกฝ่าย −{hit} เมื่อหมดเวลา ที่หนึ่งชนะชั่วโมงนั้น",
   "Every hour has one winner. The country that wins the most hours takes the week.": "แต่ละชั่วโมงมีผู้ชนะหนึ่งประเทศ ประเทศที่ชนะมากชั่วโมงที่สุดได้สัปดาห์นี้ไป",
   "{n} more attack takes the lead|{n} more attacks take the lead": "โจมตีอีก {n} ครั้งจะขึ้นนำ",
@@ -442,5 +440,7 @@
   "Write a little more.": "เขียนเพิ่มอีกนิด",
   "You said that before. Think of something new.": "คุณเคยพูดแบบนี้แล้ว ลองคิดอะไรใหม่ ๆ",
   "You are fast already.": "คุณเร็วอยู่แล้ว",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "ตอบคำถามหนึ่งข้อ แล้วโจมตีได้ทุก {pause} วินาทีนาน {minutes} นาที จากนั้นตอบใหม่ได้อีก"
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "ตอบคำถามหนึ่งข้อ แล้วโจมตีได้ทุก {pause} วินาทีนาน {minutes} นาที จากนั้นตอบใหม่ได้อีก",
+  "Winners": "ผู้ชนะ",
+  "Games before that": "เกมก่อนหน้า"
 }

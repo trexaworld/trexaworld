@@ -192,7 +192,6 @@
   "Period": "Период",
   "World peace, apparently": "Похоже, мир во всём мире",
   "The first attack takes first place.": "Первая атака выводит на первое место.",
-  "Hide countries without points": "Скрыть страны без очков",
   "Show every country": "Показать все страны",
   "{n} point|{n} points": "{n} очко|{n} очка|{n} очков",
   "No hour won yet": "Пока ни одного часа",
@@ -416,7 +415,6 @@
   "Mission done": "Задание выполнено",
   "All missions done. Here is your star.": "Все задания выполнены. Ваша звезда.",
   "Points this hour": "Очки за этот час",
-  "Week": "Неделя",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Каждая атака: +{points} вашей стране и −{hit} чужой. Когда таймер дойдёт до нуля, первое место выигрывает час.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "У каждого часа один победитель. Кто выиграет больше часов, забирает неделю.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "Ещё {n} атака до первого места|Ещё {n} атаки до первого места|Ещё {n} атак до первого места",
@@ -442,5 +440,7 @@
   "Write a little more.": "Напиши чуть больше.",
   "You said that before. Think of something new.": "Ты это уже говорил(а). Придумай что-то новое.",
   "You are fast already.": "Ты и так быстрее всех.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Ответь на вопрос и атакуй каждые {pause} секунд в течение {minutes} минут. Потом отвечай снова."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Ответь на вопрос и атакуй каждые {pause} секунд в течение {minutes} минут. Потом отвечай снова.",
+  "Winners": "Победы",
+  "Games before that": "Прошлые игры"
 }

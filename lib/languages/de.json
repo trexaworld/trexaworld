@@ -192,7 +192,6 @@
   "Period": "Zeitraum",
   "World peace, apparently": "Weltfrieden, offenbar",
   "The first attack takes first place.": "Der erste Angriff holt Platz eins.",
-  "Hide countries without points": "Länder ohne Punkte ausblenden",
   "Show every country": "Alle Länder zeigen",
   "{n} point|{n} points": "{n} Punkt|{n} Punkte",
   "No hour won yet": "Noch keine Stunde gewonnen",
@@ -416,7 +415,6 @@
   "Mission done": "Mission erfüllt",
   "All missions done. Here is your star.": "Alle Missionen erfüllt. Hier ist dein Stern.",
   "Points this hour": "Punkte diese Stunde",
-  "Week": "Woche",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Jeder Angriff bringt deinem Land +{points} und kostet das andere −{hit}. Steht die Uhr auf null, gewinnt Platz 1 die Stunde.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "Jede Stunde hat einen Sieger. Wer die meisten Stunden gewinnt, holt die Woche.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "Noch {n} Angriff bis Platz 1|Noch {n} Angriffe bis Platz 1",
@@ -442,5 +440,7 @@
   "Write a little more.": "Schreib etwas mehr.",
   "You said that before. Think of something new.": "Das hast du schon gesagt. Denk dir etwas Neues aus.",
   "You are fast already.": "Du bist schon schnell.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Beantworte eine Frage und greif {minutes} Minuten lang alle {pause} Sekunden an. Danach antworte wieder."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Beantworte eine Frage und greif {minutes} Minuten lang alle {pause} Sekunden an. Danach antworte wieder.",
+  "Winners": "Sieger",
+  "Games before that": "Spiele davor"
 }

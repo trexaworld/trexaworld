@@ -192,7 +192,6 @@
   "Period": "时段",
   "World peace, apparently": "看来世界和平了",
   "The first attack takes first place.": "第一个攻击就是第一名。",
-  "Hide countries without points": "隐藏没有积分的国家",
   "Show every country": "显示所有国家",
   "{n} point|{n} points": "{n} 分",
   "No hour won yet": "还没赢过一个小时",
@@ -416,7 +415,6 @@
   "Mission done": "任务完成",
   "All missions done. Here is your star.": "全部完成，星星归你。",
   "Points this hour": "本小时积分",
-  "Week": "本周",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "每次攻击：你的国家 +{points}，对方 −{hit}。倒计时归零时，第一名赢得这一小时。",
   "Every hour has one winner. The country that wins the most hours takes the week.": "每小时产生一个赢家。赢得最多小时的国家拿下这一周。",
   "{n} more attack takes the lead|{n} more attacks take the lead": "再攻击 {n} 次就能领先",
@@ -442,5 +440,7 @@
   "Write a little more.": "再多写一点。",
   "You said that before. Think of something new.": "这句你说过了，想点新的。",
   "You are fast already.": "你已经在加速了。",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "回答一个问题，{minutes} 分钟内每 {pause} 秒攻击一次。之后可以再答。"
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "回答一个问题，{minutes} 分钟内每 {pause} 秒攻击一次。之后可以再答。",
+  "Winners": "赢家",
+  "Games before that": "之前的比赛"
 }

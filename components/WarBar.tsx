@@ -29,6 +29,7 @@ function WarBarComponent({
   isLocating,
   target,
   top,
+  fighting,
   winners,
   roundEndsAt,
   isHolder,
@@ -61,6 +62,8 @@ function WarBarComponent({
   target: CountryDefinition | null;
   /** The best few with points; empty while a round is fresh. */
   top: readonly RankedCountryItem[];
+  /** Everybody who attacked or was hit this hour. */
+  fighting: readonly RankedCountryItem[];
   /** Newest first. */
   winners: readonly RoundWinner[];
   roundEndsAt: string | null;
@@ -97,7 +100,7 @@ function WarBarComponent({
         />
         <div className="flat:hidden">
           <TopCountries
-            entries={top}
+            entries={fighting}
             winners={winners}
             endsAt={roundEndsAt}
             isLoading={isLoading}

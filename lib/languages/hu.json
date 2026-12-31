@@ -192,7 +192,6 @@
   "Period": "Időszak",
   "World peace, apparently": "Úgy tűnik, világbéke van",
   "The first attack takes first place.": "Az első támadás viszi az első helyet.",
-  "Hide countries without points": "Pont nélküli országok elrejtése",
   "Show every country": "Minden ország mutatása",
   "{n} point|{n} points": "{n} pont",
   "No hour won yet": "Még nincs megnyert óra",
@@ -416,7 +415,6 @@
   "Mission done": "Küldetés teljesítve",
   "All missions done. Here is your star.": "Minden küldetés teljesítve. Íme a csillagod.",
   "Points this hour": "Pontok ebben az órában",
-  "Week": "Hét",
   "Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.": "Minden támadás +{points} az országodnak és −{hit} az övéknek. Amikor lejár az idő, az első hely nyeri az órát.",
   "Every hour has one winner. The country that wins the most hours takes the week.": "Minden órának egy győztese van. A legtöbb órát nyerő ország viszi a hetet.",
   "{n} more attack takes the lead|{n} more attacks take the lead": "Még {n} támadás a vezetésig",
@@ -442,5 +440,7 @@
   "Write a little more.": "Írj egy kicsit többet.",
   "You said that before. Think of something new.": "Ezt már mondtad. Találj ki valami újat.",
   "You are fast already.": "Már gyors vagy.",
-  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Válaszolj egy kérdésre, és {minutes} percig {pause} másodpercenként támadhatsz. Aztán válaszolj újra."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Válaszolj egy kérdésre, és {minutes} percig {pause} másodpercenként támadhatsz. Aztán válaszolj újra.",
+  "Winners": "Győztesek",
+  "Games before that": "Korábbi játékok"
 }
