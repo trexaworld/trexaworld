@@ -4,7 +4,7 @@ export type Ammo = (typeof AMMO)[number];
 
 /** Drawn by us. The boss is a cartoon, never a photo. */
 export const AMMO_DRAWINGS: Partial<Record<Ammo, string>> = {
-  boss: "/boss.svg",
+  boss: "/boss.svg?v=2",
   logo: "/logo.svg",
 };
 /** Everything else is a character every phone has. */
