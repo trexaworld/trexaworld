@@ -438,6 +438,18 @@ a {
   }
 }
 
+/* A card about one country wears its flag. */
+.banner {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.banner .duel-flag {
+  font-size: 82cqw;
+  animation: none;
+}
+
 /* Rows grouped in a rounded card with inset separators. */
 .group-list {
   overflow: hidden;
@@ -652,15 +664,30 @@ a {
 .welcome-text {
   animation: rise-in 480ms var(--glide) 180ms both;
 }
-/* The globe stays in view above; the board makes way for the winner. */
+/* The globe stays in view above; the winner's flag takes everything below. */
 .victory {
-  padding-bottom: max(48px, calc(env(safe-area-inset-bottom) + 32px));
-  background: linear-gradient(to bottom, transparent 24%, var(--color-ground) 50%);
-  animation: victory-in 320ms ease both;
+  padding-bottom: max(40px, calc(env(safe-area-inset-bottom) + 28px));
+}
+.victory-flag {
+  position: absolute;
+  inset: auto 0 0;
+  height: 60%;
+  overflow: hidden;
+  font-size: max(82vw, 66vh);
+  line-height: 0;
+  clip-path: polygon(0 64px, 100% 0, 100% 100%, 0 100%);
+  animation: victory-in 620ms var(--glide) both;
+}
+.victory-flag .flag {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: 0;
 }
 @keyframes victory-in {
   from {
-    opacity: 0;
+    transform: translate3d(0, 100%, 0);
   }
 }
 @keyframes welcome-out {

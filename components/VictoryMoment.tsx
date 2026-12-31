@@ -19,6 +19,8 @@ function VictoryMomentComponent({
 }) {
   const t = useT();
   const { country, won, description } = victory;
+  // The name fills the width, whether it is Chad or Liechtenstein.
+  const longest = Math.max(4, ...country.name.split(/[\s-]+/).map((word) => word.length));
   useEffect(() => {
     const timer = window.setTimeout(onDone, SHOWN_MS[won]);
     return () => window.clearTimeout(timer);
@@ -35,26 +37,31 @@ function VictoryMomentComponent({
         onClick={onDone}
         className="absolute inset-0 cursor-pointer"
       />
-      <span
-        aria-hidden="true"
-        className="welcome-flag pointer-events-none relative text-[min(34vw,18vh,150px)] leading-none"
-      >
+      <span aria-hidden="true" className="victory-flag pointer-events-none">
         <Flag country={country} isLarge />
+        <span className="duel-shade" />
       </span>
-      <h2 className="welcome-text pointer-events-none relative mt-5 board text-[54px] leading-[0.96] text-balance text-ink">
-        {won === "week"
-          ? t("{country} won the week", { country: country.name })
-          : t("{country} won the hour", { country: country.name })}
+      <h2 className="board welcome-text pointer-events-none relative text-[44px] leading-[0.9] text-balance text-white">
+        {t.rich(won === "week" ? "{country} won the week" : "{country} won the hour", {
+          country: (
+            <span
+              className="block pb-1 leading-[0.95] break-words"
+              style={{ fontSize: `min(104px, calc((100vw - 48px) / ${(longest * 0.45).toFixed(2)}))` }}
+            >
+              {country.name}
+            </span>
+          ),
+        })}
       </h2>
-      <p className="welcome-text pointer-events-none relative mt-2 text-[17px] leading-snug text-balance text-sub">
+      <p className="welcome-text pointer-events-none relative mt-2 text-[17px] leading-snug font-semibold text-balance text-white/85">
         {description}
       </p>
       <button
         type="button"
         onClick={() => postVictory(t, victory)}
-        className="welcome-text press relative mt-6 flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[17px] font-semibold text-ground"
+        className="welcome-text press relative mt-5 flex h-14 items-center gap-2.5 rounded-[16px] bg-white px-7 text-[18px] font-bold text-black"
       >
-        <XLogo className="h-4 w-4" />
+        <XLogo className="h-[18px] w-[18px]" />
         {t("Post")}
       </button>
     </section>

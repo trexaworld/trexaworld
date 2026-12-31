@@ -4,7 +4,9 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Flag } from "@/components/Flag";
 import { useT } from "@/components/LanguageProvider";
+import type { CountryDefinition } from "@/data/countries";
 
 const DISMISS_VELOCITY = 0.45; // px per ms
 const DRAG_SLOP_PX = 6;
@@ -24,6 +26,8 @@ export interface SheetProps {
   /** Swap content without sliding, when moving from one tab to another. */
   instant?: boolean;
   header: ReactNode;
+  /** Whose flag fills the top, behind a header in white. */
+  banner?: CountryDefinition | undefined;
   /** A full row under the header, for a search field. */
   toolbar?: ReactNode;
   children: ReactNode;
@@ -43,6 +47,7 @@ export function Sheet({
   isClear = false,
   instant = false,
   header,
+  banner,
   toolbar,
   children,
   className,
@@ -235,15 +240,29 @@ export function Sheet({
           className,
         )}
       >
-        <div className="shrink-0 px-5 pt-2 pb-3 lg:pt-5">
-          <div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-ink/20 lg:hidden" />
-          <div className="flex items-start gap-3">
+        <div className={cn("relative shrink-0 px-5 pt-2 pb-3 lg:pt-5", banner && "mb-3 pb-4 text-white")}>
+          {banner ? (
+            <div aria-hidden="true" className="banner">
+              <span className="duel-flag"><Flag country={banner} isLarge /></span>
+              <span className="duel-shade" />
+            </div>
+          ) : null}
+          <div
+            className={cn(
+              "relative mx-auto mb-3 h-[5px] w-9 rounded-full lg:hidden",
+              banner ? "bg-white/70" : "bg-ink/20",
+            )}
+          />
+          <div className={cn("relative flex gap-3", banner ? "items-end pt-14" : "items-start")}>
             <div className="min-w-0 flex-1">{header}</div>
             <button
               type="button"
               onClick={onClose}
               aria-label={t("Close {what}", { what: label })}
-              className="press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[14px] bg-fill text-ink"
+              className={cn(
+                "press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[14px]",
+                banner ? "absolute top-0 right-0 bg-black/55 text-white" : "bg-fill text-ink",
+              )}
             >
               <X className="h-6 w-6" strokeWidth={2.8} />
             </button>

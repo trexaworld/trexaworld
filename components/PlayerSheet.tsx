@@ -6,6 +6,7 @@ import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { OldNames } from "@/components/OldNames";
 import { Sheet, SheetBody } from "@/components/Sheet";
+import { cn } from "@/lib/utils";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import type { TopPlayer } from "@/lib/voteStore";
 
@@ -79,20 +80,14 @@ function PlayerSheetComponent({
       open={player !== null}
       onClose={onClose}
       label={shown.name}
+      banner={country}
       header={
-        <div className="flex items-center gap-3.5">
-          <span className="text-[46px] leading-none">
-            <Flag country={country} isLarge />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="board truncate normal-case text-[36px] leading-[0.95] text-ink">
-              {shown.name}
-            </h2>
-            <p className="truncate text-[15px] text-sub">
-              {country ? t("Fights for {country}", { country: country.name }) : t("No side yet")}
-            </p>
-          </div>
-        </div>
+        <>
+          <h2 className="board truncate text-[42px] leading-[0.95] normal-case">{shown.name}</h2>
+          <p className={cn("truncate text-[15px] font-semibold", country ? "text-white/80" : "text-sub")}>
+            {country ? t("Fights for {country}", { country: country.name }) : t("No side yet")}
+          </p>
+        </>
       }
     >
       <SheetBody className="space-y-2.5 pt-1 pb-6">

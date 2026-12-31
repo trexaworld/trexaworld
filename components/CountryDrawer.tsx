@@ -100,24 +100,22 @@ function CountryDrawerComponent({
       onClose={onClose}
       label={country.name}
       isClear
+      banner={country}
       header={
-        <div className="flex items-center gap-3.5">
-          <span className="text-[46px] leading-none" aria-hidden="true">
-            <Flag country={country} isLarge />
-          </span>
+        <div className="flex items-end gap-3.5">
           <div className="min-w-0 flex-1">
-            <h2 className="board line-clamp-2 text-[30px] leading-[0.92] break-words text-ink">
+            <h2 className="board line-clamp-2 text-[42px] leading-[0.9] break-words">
               {country.name}
             </h2>
-            <p className="truncate text-[15px] text-sub tabular-nums">
+            <p className="truncate text-[15px] font-semibold text-white/80 tabular-nums">
               {shown.standing}
             </p>
           </div>
           <div className="shrink-0 text-right leading-none tabular-nums">
-            <p className="board text-[36px] leading-none text-ink">
+            <p className="board text-[52px] leading-[0.85]">
               {formatCompactNumber(shown.score)}
             </p>
-            <p className="mt-1.5 text-[13px] text-sub">
+            <p className="mt-1.5 text-[13px] font-semibold text-white/80">
               {shown.rank > 0 ? t("Rank #{rank}", { rank: String(shown.rank) }) : t("Unranked")}
             </p>
           </div>
@@ -125,7 +123,7 @@ function CountryDrawerComponent({
       }
     >
       <SheetBody className="flex flex-col gap-2.5 pt-2 pb-5">
-        <dl className="mb-1 divide-y divide-line rounded-[20px] bg-fill px-4 text-[15px] leading-snug tabular-nums">
+        <dl className="mb-1 divide-y divide-line rounded-[18px] bg-cell px-4 text-[15px] leading-snug tabular-nums">
           {[
             {
               label: t("This hour"),
@@ -169,7 +167,7 @@ function CountryDrawerComponent({
             <p className="pt-2 text-center text-[15px] text-sub">
               {t("Reloading. Attack again in")}
             </p>
-            <p className="pb-4 text-center text-[44px] leading-none font-bold tracking-tight text-accent-text tabular-nums">
+            <p className="pb-4 text-center board text-[64px] leading-none text-accent-text">
               <CooldownText endsAt={nextAttackAt} />
             </p>
             {canInvite ? (
