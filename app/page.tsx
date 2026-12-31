@@ -31,6 +31,7 @@ import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
 import { strikeLine } from "@/lib/ammo";
+import { proveHumanEarly } from "@/lib/humanCheck";
 import { suggestName } from "@/lib/suggestName";
 import { ANSWER_MINUTES, ANSWER_PACE_SECONDS } from "@/lib/boost";
 import { MISSIONS, recordMissions } from "@/lib/missions";
@@ -85,6 +86,7 @@ const PlayerSheet = dynamic(loadPlayer, { ssr: false });
 const CountrySearchModal = dynamic(loadSearch, { ssr: false });
 
 const HOME_KEY = "ms_home_v1";
+const EARLY_CHECK_MS = 400;
 const WELCOMED_KEY = "ms_welcomed_v2";
 
 function readWelcomed(): string | null {
@@ -221,6 +223,7 @@ export default function HomePage() {
     setIsHolder,
     locatedCode,
     blocked,
+    needsCheck,
     claimNickname,
     forgetNickname,
   } = useNickname(receiveBoost);
@@ -283,6 +286,14 @@ export default function HomePage() {
   const mountPanel = useCallback((panel: LazyPanel) => {
     setMounted((prev) => (prev.has(panel) ? prev : new Set(prev).add(panel)));
   }, []);
+
+  // The bot check, out of the way before the first attack. After the globe, so
+  // neither makes the other stutter.
+  useEffect(() => {
+    if (!isMapReady || !needsCheck) return;
+    const timer = window.setTimeout(() => void proveHumanEarly(), EARLY_CHECK_MS);
+    return () => window.clearTimeout(timer);
+  }, [isMapReady, needsCheck]);
 
   // Build the closed panels once the globe is up, so the first tap only has to
   // slide something into view. The country card comes first, the rest one by

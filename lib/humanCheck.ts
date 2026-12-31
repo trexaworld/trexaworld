@@ -4,6 +4,8 @@ import { TURNSTILE_SITE_KEY } from "@/lib/brand";
 const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 /** Without a person having to do anything, it takes a second or two. */
 const SILENT_MS = 20_000;
+/** A pass is good for half an hour. */
+const RENEW_MS = 27 * 60 * 1_000;
 
 interface Turnstile {
   render: (container: HTMLElement, options: Record<string, unknown>) => string;
@@ -34,7 +36,7 @@ function loadTurnstile(): Promise<Turnstile> {
   return loading;
 }
 
-function askCloudflare(turnstile: Turnstile): Promise<string | null> {
+function askCloudflare(turnstile: Turnstile, isQuiet: boolean): Promise<string | null> {
   return new Promise((resolve) => {
     const cover = document.createElement("div");
     cover.className = "human-check";
@@ -64,6 +66,8 @@ function askCloudflare(turnstile: Turnstile): Promise<string | null> {
       },
       "unsupported-callback": () => finish(null),
       "before-interactive-callback": () => {
+        // They have not asked for anything yet: later, when they attack.
+        if (isQuiet) return finish(null);
         window.clearTimeout(timer);
         cover.dataset.asking = "";
       },
@@ -71,24 +75,51 @@ function askCloudflare(turnstile: Turnstile): Promise<string | null> {
   });
 }
 
+async function prove(isQuiet: boolean): Promise<boolean> {
+  try {
+    const token = await askCloudflare(await loadTurnstile(), isQuiet);
+    if (!token) return false;
+    const response = await fetch("/api/human", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    });
+    if (response.ok) renewInTime();
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+let renewal = 0;
+
+/** Somebody who stays never waits for it again. */
+function renewInTime() {
+  window.clearTimeout(renewal);
+  renewal = window.setTimeout(() => {
+    if (document.visibilityState === "visible") void proveHumanEarly();
+  }, RENEW_MS);
+}
+
+let early: Promise<boolean> | null = null;
 let running: Promise<boolean> | null = null;
+
+/**
+ * The same, before anybody attacks: it can take ten seconds, and nobody should
+ * spend those looking at a button. Gives up rather than ask for anything.
+ */
+export function proveHumanEarly(): Promise<boolean> {
+  if (running) return running;
+  early ??= prove(true).finally(() => {
+    early = null;
+  });
+  return early;
+}
 
 /** True once the server believes that a person is here. */
 export function proveHuman(): Promise<boolean> {
-  running ??= loadTurnstile()
-    .then(askCloudflare)
-    .then(async (token) => {
-      if (!token) return false;
-      const response = await fetch("/api/human", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
-      });
-      return response.ok;
-    })
-    .catch(() => false)
-    .finally(() => {
-      running = null;
-    });
+  running ??= (async () => (early && (await early)) || prove(false))().finally(() => {
+    running = null;
+  });
   return running;
 }

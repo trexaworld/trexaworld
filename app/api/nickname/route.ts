@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { checkChatName } from "@/lib/chatFilter";
 import { mayJoin } from "@/lib/connection";
+import { hasHumanPass } from "@/lib/humanPass";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { getBoost } from "@/lib/inviteStore";
 import { isHolder } from "@/lib/holderStore";
@@ -49,12 +50,16 @@ export async function GET(request: NextRequest) {
   const countryCode = locateVisitor(request)?.code ?? null;
   const blocked = whyBlocked(request);
   try {
-    const player = await getPlayer(request);
+    const [player, { voterKey }] = await Promise.all([
+      getPlayer(request),
+      detectNetworkIdentity(request),
+    ]);
     const isHolding = player ? await isHolder(player.ownerKey) : false;
     return NextResponse.json({
       name: player?.name ?? null,
       countryCode,
       blocked,
+      needsCheck: !blocked && !hasHumanPass(request, voterKey),
       isHolder: isHolding,
       boost: player && !isHolding ? await getBoost(player.ownerKey) : null,
     }, { headers: NO_STORE });

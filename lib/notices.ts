@@ -12,7 +12,7 @@ const NOTICES = [
   },
 ] as const;
 
-const SHOWN_MS = 24 * 60 * 60 * 1_000;
+const SHOWN_MS = 60 * 60 * 1_000;
 
 /** Puts them between the messages, where their time belongs. Oldest first. */
 export function withNotices(messages: readonly ChatMessage[]): ChatMessage[] {

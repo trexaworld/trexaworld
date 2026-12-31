@@ -17,6 +17,8 @@ export function useNickname(onBoost: (boost: Boost | null | undefined) => void) 
 
   /** Why this connection may only watch, in English. */
   const [blocked, setBlocked] = useState<string | null>(null);
+  /** The bot check is still ahead of them. */
+  const [needsCheck, setNeedsCheck] = useState(false);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -28,12 +30,14 @@ export function useNickname(onBoost: (boost: Boost | null | undefined) => void) 
           countryCode: string | null;
           isHolder?: boolean;
           blocked?: string | null;
+          needsCheck?: boolean;
           boost?: Boost | null;
         } | null,
       ) => {
         setLocatedCode(data?.countryCode ?? null);
         setIsHolder(data?.isHolder === true);
         setBlocked(data?.blocked ?? null);
+        setNeedsCheck(data?.needsCheck === true);
         onBoost(data?.boost);
         // Never undo a nickname that was claimed while this was loading.
         if (data?.name) setNickname((current) => current ?? data.name);
@@ -71,6 +75,7 @@ export function useNickname(onBoost: (boost: Boost | null | undefined) => void) 
     setIsHolder,
     locatedCode,
     blocked,
+    needsCheck,
     claimNickname,
     forgetNickname,
   };
