@@ -8,9 +8,9 @@ const split = (list: string) => list.trim().split(/\s+/);
 
 /** Also inside longer words. */
 export const ANYWHERE = split(`
-  fuck fcuk phuck fck motherfuck bullshit asshole arsehole bitch biatch cunt pussy
+  fuck fcuk phuck fck fvck fvkc cvnt motherfuck bullshit asshole arsehole bitch biatch cunt pussy
   whore wanker bollock blowjob cumshot dickhead cocksuck jackass dumbass douchebag
-  nigger nigga faggot
+  nigger nigga niqqer niqqa nlgger nlgga faggot
   orospu siktir sikerim sikeyim sikecem sikicem sikiyim sikiş yarrak yarrağ yarağ yarak
   amcık amcığ pezevenk götveren kahpe yavşak dalyarak aminakoy amınakoy amınako
   aminako ananısik ananisik taşşak
@@ -148,6 +148,7 @@ export const HATE_WORDS = split(`
 `);
 /** Scripts without spaces, so anywhere in the text. */
 export const HATE_ANYWHERE = split(`
+  pajeet poojeet currymuncher streetshitter chingchong sandmonkey mudslime turkroach
   racemix whitepower whitepride whitegenocide siegheil heilhitler gasthejew killalljew
   支那 黑鬼 去自杀 去自殺 自杀吧 自殺吧
   自殺しろ 死ね チョン公 シナ人

@@ -225,11 +225,25 @@ function findInName(chars: readonly string[]): Array<[number, number]> {
   return found;
 }
 
+/** Hate in a name, also when it is glued together: "KillKikes", "p a j_e e t". */
+function isHatefulName(name: string): boolean {
+  const apart = name
+    .normalize("NFC")
+    .replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ")
+    .replace(/\d+$/, "");
+  const joined = tokenize(Array.from(name.normalize("NFC")).filter((char) => WORD_CHAR.test(char)));
+  return (
+    isHateful(name) ||
+    isHateful(apart) ||
+    joined.some(({ letters }) => HATE_INSIDE.test(letters))
+  );
+}
+
 /** New rude names are refused; this covers the ones picked before that. */
 export function maskName(name: string): string {
   const chars = Array.from(name.normalize("NFC"));
-  const found = findInName(chars);
-  return hide(chars, found.length || !isHateful(name) ? found : [[0, chars.length - 1]]);
+  // Of hate nothing is left to read, not only the one word.
+  return hide(chars, isHatefulName(name) ? [[0, chars.length - 1]] : findInName(chars));
 }
 
 /** A message with its swearing starred out. */
@@ -239,7 +253,7 @@ export function maskText(text: string): string {
 }
 
 export function isRudeName(name: string): boolean {
-  return findInName(Array.from(name.normalize("NFC"))).length > 0;
+  return isHatefulName(name) || findInName(Array.from(name.normalize("NFC"))).length > 0;
 }
 
 /** "I hope they get beaten to death": wishes for people, not moves of the game. */
