@@ -415,5 +415,8 @@
   "Press the flag on the right, or any country on the globe.": "Sağdaki bayrağa ya da küredeki bir ülkeye bas.",
   "One per internet connection. Press your own flag to change it.": "İnternet bağlantısı başına bir tane. Değiştirmek için kendi bayrağına bas.",
   "Another suggestion": "Başka öneri",
-  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "Kırmızı ülkeler saldırıyor. Griler sadece dayak yiyor. Taç birincide. Dayak yiyip puansız kalan ülke yanar."
+  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "Kırmızı ülkeler saldırıyor. Griler sadece dayak yiyor. Taç birincide. Dayak yiyip puansız kalan ülke yanar.",
+  "{country} takes the crown": "{country} tacı aldı",
+  "{country} took your crown": "{country} tacını kaptı",
+  "Last minute!": "Son dakika!"
 }

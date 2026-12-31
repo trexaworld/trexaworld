@@ -415,5 +415,8 @@
   "Press the flag on the right, or any country on the globe.": "点右边的旗帜，或地球上的任意国家。",
   "One per internet connection. Press your own flag to change it.": "每个网络一个。点自己的旗帜即可修改。",
   "Another suggestion": "换一个",
-  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "红色国家在进攻，灰色国家只会挨打。戴王冠的领先，没有分数的国家会着火。"
+  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "红色国家在进攻，灰色国家只会挨打。戴王冠的领先，没有分数的国家会着火。",
+  "{country} takes the crown": "{country}夺得王冠",
+  "{country} took your crown": "{country}抢走了你的王冠",
+  "Last minute!": "最后一分钟！"
 }

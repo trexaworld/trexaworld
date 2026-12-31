@@ -415,5 +415,8 @@
   "Press the flag on the right, or any country on the globe.": "Touche le drapeau de droite, ou un pays sur le globe.",
   "One per internet connection. Press your own flag to change it.": "Un par connexion internet. Touche ton drapeau pour le changer.",
   "Another suggestion": "Autre suggestion",
-  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "Les pays rouges attaquent. Les gris encaissent. La couronne mène, et un pays sans points brûle."
+  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "Les pays rouges attaquent. Les gris encaissent. La couronne mène, et un pays sans points brûle.",
+  "{country} takes the crown": "{country} prend la couronne",
+  "{country} took your crown": "{country} a pris ta couronne",
+  "Last minute!": "Dernière minute !"
 }

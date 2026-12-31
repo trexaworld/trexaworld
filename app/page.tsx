@@ -18,6 +18,7 @@ import type { ShownPlayer } from "@/components/PlayerSheet";
 import { ChatBar } from "@/components/ChatBar";
 import { ChatPeek } from "@/components/ChatPeek";
 import { HitPop } from "@/components/HitPop";
+import { MomentPop } from "@/components/MomentPop";
 import { TopHud } from "@/components/TopHud";
 import { VictoryMoment } from "@/components/VictoryMoment";
 import { WarBar } from "@/components/WarBar";
@@ -28,6 +29,7 @@ import { useChatPeek } from "@/hooks/useChatPeek";
 import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
+import { useWarMoments } from "@/hooks/useWarMoments";
 import { useAwayNews, type AwayNews } from "@/hooks/useAwayNews";
 import { useBoost, useOwnCode } from "@/hooks/useInvite";
 import { useReadyAlert } from "@/hooks/useReadyAlert";
@@ -621,6 +623,14 @@ export default function HomePage() {
   );
   useWinnerNews(winners, week, lastWeek, isLoading, showVictory);
 
+  const moment = useWarMoments({
+    ranked: rankedCountries,
+    homeCode: homeCode ?? null,
+    roundEndsAt,
+    isOff: isLoading || isWelcoming || victory !== null,
+    attackStream,
+  });
+
   const canShowNotice = home !== null && !isWelcoming && !isLoading;
   // Said on every visit, before they try and wonder why nothing works.
   useEffect(() => {
@@ -943,6 +953,14 @@ export default function HomePage() {
       ) : null}
 
       <HitPop attackStream={attackStream} />
+      {moment ? (
+        <MomentPop
+          moment={moment}
+          home={home}
+          homePoints={(homeCode && scoresByCode[homeCode]) || 0}
+          top={topCountries}
+        />
+      ) : null}
       {victory ? (
         <VictoryMoment
           key={victory.country.code}

@@ -415,5 +415,8 @@
   "Press the flag on the right, or any country on the globe.": "Нажми на флаг справа или на любую страну на глобусе.",
   "One per internet connection. Press your own flag to change it.": "Один на интернет-подключение. Нажми на свой флаг, чтобы сменить.",
   "Another suggestion": "Другой вариант",
-  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "Красные страны атакуют. Серые только получают. Корона у лидера, а страна без очков горит."
+  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "Красные страны атакуют. Серые только получают. Корона у лидера, а страна без очков горит.",
+  "{country} takes the crown": "Корона теперь у страны {country}",
+  "{country} took your crown": "{country} забирает вашу корону",
+  "Last minute!": "Последняя минута!"
 }

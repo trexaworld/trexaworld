@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { ATTACK_POINTS } from "@/lib/war";
 
 /** What pressing the button is good for, as the race stands. */
-function goalFor(
+export function goalFor(
   t: Translate,
   home: CountryDefinition,
   points: number,

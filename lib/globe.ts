@@ -836,6 +836,9 @@ function flightPoint(from: Vec3, to: Vec3, t: number): Vec3 {
 const THEME_SNAP_MS = 60;
 /** An idle turn is so slow that half the frames look the same. */
 const CALM_FRAME_MS = 28;
+/** Flames and a crown on a globe that stands still ask for even less. */
+const STILL_FRAME_MS = 60;
+const CROWN_FLIGHT_MS = 1_500;
 interface Tones extends Record<"space" | "ocean" | "oceanEdge" | "glow" | "border", Rgb> {
   /** Glow strength, shade and night. */
   levels: [number, number, number];
@@ -923,7 +926,12 @@ export class Globe {
   private maxStrikes = MAX_STRIKES;
   private shakeStart = -SHAKE_MS;
   /** Countries under heavy attack. */
-  private crown: Float32Array | null = null;
+  private crown: Vec3 | null = null;
+  /** Where it was before, also while two shared the lead. */
+  private lastCrown: Vec3 | null = null;
+  private crownLeftAt = -Infinity;
+  /** Only flames and the crown move. */
+  private isStill = false;
   private fires: Array<{ point: Float32Array; size: number; seed: number }> = [];
   /** Fireworks over the country that won. */
   private party: { point: Float32Array; endsAt: number; nextAt: number } | null = null;
@@ -1142,7 +1150,20 @@ export class Globe {
     leader: readonly [number, number] | null,
   ) {
     if (this.reducedMotion) return;
-    this.crown = leader && Float32Array.of(...toVec3(leader[0], leader[1]), 0);
+    const crown = leader && toVec3(leader[0], leader[1]);
+    if (crown) {
+      const last = this.crown ?? this.lastCrown;
+      const isElsewhere = last?.some((part, i) => Math.abs(part - (crown[i] ?? 0)) > 0.001);
+      if (last && isElsewhere) {
+        this.lastCrown = last;
+        this.crownLeftAt = performance.now();
+      } else {
+        this.lastCrown ??= crown;
+      }
+    } else if (this.crown) {
+      this.lastCrown = this.crown;
+    }
+    this.crown = crown;
     this.fires = fires.map(([lon, lat, heat]) => ({
       point: Float32Array.of(...toVec3(lon, lat), 0),
       size: 15 + heat * 13,
@@ -1854,6 +1875,7 @@ export class Globe {
 
   private wake() {
     this.isCalm = false;
+    this.isStill = false;
     if (this.frame !== 0 || this.isPaused) return;
     this.lastTime = 0;
     this.schedule();
@@ -1870,7 +1892,7 @@ export class Globe {
       return;
     }
     const now = performance.now();
-    const step = this.isCalm ? FRAME_MS * 2 : FRAME_MS;
+    const step = this.isStill ? FRAME_MS * 4 : this.isCalm ? FRAME_MS * 2 : FRAME_MS;
     this.nextFrameAt += step;
     // Too late for that one, or the first in a while.
     if (this.nextFrameAt < now || this.nextFrameAt > now + step * 2) {
@@ -1885,7 +1907,7 @@ export class Globe {
   private readonly tick = (now: number) => {
     this.frame = 0;
     if (this.isPaused) return;
-    if (this.isCalm && this.lastTime !== 0 && now - this.lastTime < CALM_FRAME_MS) {
+    if (this.isCalm && this.lastTime !== 0 && now - this.lastTime < (this.isStill ? STILL_FRAME_MS : CALM_FRAME_MS)) {
       this.schedule();
       return;
     }
@@ -1957,9 +1979,11 @@ export class Globe {
     }
     this.stepParty(now);
     if (this.party || this.pulses.length > 0 || this.strikes.length > 0) moving = true;
+    if (this.crown && now - this.crownLeftAt < CROWN_FLIGHT_MS) moving = true;
 
     const isBurning = this.fires.length > 0 || this.crown !== null;
     this.isCalm = (isTurning || isBurning) && !moving;
+    this.isStill = this.isCalm && !isTurning;
     this.draw(now);
     if ((moving || isTurning || isBurning) && this.frame === 0) this.schedule();
   };
@@ -2170,8 +2194,15 @@ export class Globe {
     }
     if (this.crown) {
       const seconds = (now / 1_000) % 600;
-      gl.vertexAttrib4fv(0, this.crown);
-      drawAt(4, seconds, 17 * near, FIRE_COLOR, 0, [0, (Math.sin(seconds * 1.8) * 1.5 - 9) * near]);
+      // Whoever takes the lead has it fly over from the last one.
+      const part = clamp((now - this.crownLeftAt) / CROWN_FLIGHT_MS, 0, 1);
+      const at =
+        part < 1 && this.lastCrown
+          ? flightPoint(this.lastCrown, this.crown, part * part * (3 - 2 * part))
+          : this.crown;
+      gl.vertexAttrib4f(0, ...at, 0);
+      const size = 17 * near * (1 + Math.sin(part * Math.PI) * 0.9);
+      drawAt(4, seconds, size, FIRE_COLOR, 0, [0, (Math.sin(seconds * 1.8) * 1.5 - 9) * near]);
     }
     for (const { from, to, start, color, isFollowed } of this.strikes) {
       const progress = Math.max(0, (now - start) / STRIKE_MS);

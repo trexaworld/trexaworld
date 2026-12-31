@@ -415,5 +415,8 @@
   "Press the flag on the right, or any country on the globe.": "右の旗か、地球儀の国を押します。",
   "One per internet connection. Press your own flag to change it.": "1回線に1つ。自分の旗を押すと変更できます。",
   "Another suggestion": "別の候補",
-  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "赤い国は攻撃中。灰色の国は殴られるだけ。王冠は首位、ポイントのない国は燃えます。"
+  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "赤い国は攻撃中。灰色の国は殴られるだけ。王冠は首位、ポイントのない国は燃えます。",
+  "{country} takes the crown": "{country}が王冠を獲得",
+  "{country} took your crown": "{country}に王冠を奪われた",
+  "Last minute!": "残り1分！"
 }

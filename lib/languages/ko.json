@@ -415,5 +415,8 @@
   "Press the flag on the right, or any country on the globe.": "오른쪽 국기나 지구본의 나라를 누르세요.",
   "One per internet connection. Press your own flag to change it.": "인터넷 연결당 하나. 내 국기를 눌러 바꾸세요.",
   "Another suggestion": "다른 추천",
-  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "빨간 나라는 공격 중. 회색은 맞기만 해요. 왕관은 1위, 점수 없이 맞은 나라는 불탑니다."
+  "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "빨간 나라는 공격 중. 회색은 맞기만 해요. 왕관은 1위, 점수 없이 맞은 나라는 불탑니다.",
+  "{country} takes the crown": "{country}, 왕관 차지",
+  "{country} took your crown": "{country}에 왕관을 빼앗겼어요",
+  "Last minute!": "마지막 1분!"
 }

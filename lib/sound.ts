@@ -144,6 +144,24 @@ export function playStrike(isOwn: boolean) {
   playBoom(FLIGHT_S, loudness);
 }
 
+/** Two bright notes when the crown is won, two falling ones when it is lost. */
+export function playCrown(isGood: boolean) {
+  if (!canPlay() || !context) return;
+  const at = context.currentTime;
+  (isGood ? [659.25, 987.77] : [392, 293.66]).forEach((pitch, i) => {
+    playTone(at + i * 0.13, 0.5, "triangle", [pitch, pitch], 0.3);
+  });
+}
+
+/** The last minute of an hour. */
+export function playAlarm() {
+  if (!canPlay() || !context) return;
+  const at = context.currentTime;
+  [0, 0.22, 0.44].forEach((delay) => {
+    playTone(at + delay, 0.16, "square", [880, 880], 0.1);
+  });
+}
+
 /** A short fanfare, then the fireworks. */
 export function playVictory() {
   if (!canPlay() || !context) return;
