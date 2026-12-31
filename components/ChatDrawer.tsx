@@ -25,6 +25,7 @@ import { cn, formatRelativeTime } from "@/lib/utils";
 
 const COUNTRY_KEY = "ms_chat_country_v1";
 const NEAR_BOTTOM_PX = 90;
+const CRIES = ["⚔️ Attack!", "GG 🤝", "Revenge 😤", "LOL 😂", "Help 🆘"];
 
 function readStorage(key: string): string {
   try {
@@ -42,11 +43,24 @@ function writeStorage(key: string, value: string) {
   }
 }
 
+/** Somebody who goes on talking needs no new name above every line. */
+const SAME_BREATH_MS = 5 * 60_000;
+const goesOn = (message: ChatMessage, previous: ChatMessage | undefined) =>
+  previous !== undefined &&
+  previous.name === message.name &&
+  previous.countryCode === message.countryCode &&
+  Date.parse(message.createdAt) - Date.parse(previous.createdAt) < SAME_BREATH_MS;
+
 const MessageRow = memo(function MessageRow({
   message,
+  isOwn,
+  isGoingOn,
   onShowPlayer,
 }: {
   message: ChatMessage;
+  isOwn: boolean;
+  /** Right after another one of theirs. */
+  isGoingOn: boolean;
   onShowPlayer: (player: ShownPlayer | null) => void;
 }) {
   const t = useT();
@@ -56,33 +70,54 @@ const MessageRow = memo(function MessageRow({
       countryCode: message.countryCode,
       messageId: message.id,
     });
-  return (
-    <li className="group rise-in flex items-end gap-2 px-4 py-1.5">
-      <button
-        type="button"
-        onClick={showPlayer}
-        aria-hidden="true"
-        tabIndex={-1}
-        className="press -m-1.5 p-1.5 pb-2.5 text-[26px] leading-none"
-      >
-        <Flag country={getCountryByCode(message.countryCode ?? "")} />
-      </button>
-      <div className="min-w-0 flex-1">
-        <p className="flex items-baseline gap-1.5 px-3 text-[12px] text-sub">
-          <button
-            type="button"
-            onClick={showPlayer}
-            aria-label={t("About {name}", { name: message.name })}
-            className="press -my-2 flex min-w-0 items-center py-2 font-semibold"
-          >
-            <span className="truncate">{message.name}</span>
-            <ChevronRight className="h-3 w-3 shrink-0" strokeWidth={2.8} />
-          </button>
-          <span className="shrink-0">
+  if (isOwn) {
+    return (
+      <li className={cn("rise-in flex flex-col items-end px-4", isGoingOn ? "py-0.5" : "pt-2 pb-0.5")}>
+        {isGoingOn ? null : (
+          <span className="px-3 pb-0.5 text-[12px] text-sub">
             {formatRelativeTime(t, message.createdAt)}
           </span>
+        )}
+        <p className="w-fit max-w-[82%] rounded-[20px] rounded-br-[8px] bg-accent px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-white">
+          <span className="sr-only">{t("You")}: </span>
+          {message.body}
         </p>
-        <p className="mt-0.5 w-fit max-w-full rounded-[20px] bg-cell px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-ink">
+      </li>
+    );
+  }
+  return (
+    <li className={cn("rise-in flex items-start gap-2 px-4", isGoingOn ? "py-0.5" : "pt-2 pb-0.5")}>
+      {isGoingOn ? (
+        <span className="w-[35px] shrink-0" />
+      ) : (
+        <button
+          type="button"
+          onClick={showPlayer}
+          aria-hidden="true"
+          tabIndex={-1}
+          className="press -m-1.5 flex w-[47px] shrink-0 justify-center p-1.5 pt-5 text-[26px] leading-none"
+        >
+          <Flag country={getCountryByCode(message.countryCode ?? "")} />
+        </button>
+      )}
+      <div className="min-w-0 flex-1">
+        {isGoingOn ? null : (
+          <p className="flex items-baseline gap-1.5 px-3 pb-0.5 text-[12px] text-sub">
+            <button
+              type="button"
+              onClick={showPlayer}
+              aria-label={t("About {name}", { name: message.name })}
+              className="press -my-2 flex min-w-0 items-center py-2 font-semibold"
+            >
+              <span className="truncate">{message.name}</span>
+              <ChevronRight className="h-3 w-3 shrink-0" strokeWidth={2.8} />
+            </button>
+            <span className="shrink-0">
+              {formatRelativeTime(t, message.createdAt)}
+            </span>
+          </p>
+        )}
+        <p className="w-fit max-w-[92%] rounded-[20px] rounded-bl-[8px] bg-cell px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-ink">
           {message.body}
         </p>
       </div>
@@ -129,6 +164,7 @@ function Composer({
   const [pickedCountry, setPickedCountry] = useState(() =>
     readStorage(COUNTRY_KEY),
   );
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const seconds = useSecondsUntil(readyAt);
   const country = getCountryByCode(pickedCountry || (defaultCountryCode ?? ""));
   const canSend = body.trim().length > 0 && !isSending && seconds === 0;
@@ -176,6 +212,25 @@ function Composer({
           {t(error)}
         </p>
       ) : null}
+      {body ? null : (
+        // Something to say in one tap, in words every country reads.
+        <div className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] low:hidden">
+          {(country ? [`${country.flag} #1`, ...CRIES] : CRIES).map((cry) => (
+            <button
+              key={cry}
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setBody(cry);
+                inputRef.current?.focus();
+              }}
+              className="press h-9 shrink-0 rounded-full bg-cell px-3.5 text-[15px] font-semibold text-ink"
+            >
+              {cry}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="flex items-center gap-2">
         <label className="press relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cell text-[24px] leading-none hover:bg-fill-strong">
           <Flag country={country} />
@@ -198,6 +253,7 @@ function Composer({
         </label>
         <div className="flex h-11 min-w-0 flex-1 items-center rounded-full bg-cell pr-1 pl-4">
           <input
+            ref={inputRef}
             value={body}
             onChange={(event) => {
               setBody(event.target.value);
@@ -382,10 +438,12 @@ function ChatDrawerComponent({
             </div>
           ) : (
             <ul role="log" aria-label={t("Messages")} className="mt-auto">
-              {chat.messages.map((message) => (
+              {chat.messages.map((message, index) => (
                 <MessageRow
                   key={message.id}
                   message={message}
+                  isOwn={message.name === nickname}
+                  isGoingOn={goesOn(message, chat.messages[index - 1])}
                   onShowPlayer={onShowPlayer}
                 />
               ))}
