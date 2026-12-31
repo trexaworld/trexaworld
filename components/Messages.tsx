@@ -21,12 +21,14 @@ export function Messages() {
       swipeDirections={["top", "left", "right"]}
       toastOptions={{
         classNames: {
-          description: "!text-sub",
+          title: "board !text-[23px] !leading-[0.95] !font-black",
+          description: "!mt-1 !text-[14px] !leading-snug !text-sub",
+          content: "min-w-0 flex-1 !gap-0",
           actionButton:
-            "!h-10 !rounded-[12px] !bg-accent !px-4 !text-[16px] !font-bold !text-white",
+            "!h-10 !rounded-[12px] !bg-ink !px-4 !text-[16px] !font-bold !text-page",
         },
         className:
-          "!rounded-[18px] !border-0 !bg-panel !pb-5 !text-ink !shadow-float !font-sans",
+          "!gap-3 !rounded-[20px] !border-0 !bg-panel !px-3.5 !pt-3.5 !pb-5 !text-ink !shadow-float !font-sans",
       }}
     />
   );

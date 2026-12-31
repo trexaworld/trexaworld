@@ -89,29 +89,29 @@ interface Palette {
 
 const PALETTES: Record<GlobeTheme, Palette> = {
   light: {
-    space: "#F2F2F7",
-    ocean: "#C4E1F6",
-    oceanEdge: "#A3CDEC",
-    land: "#FDFDFB",
+    space: "#EDF2F8",
+    ocean: "#B9DCF6",
+    oceanEdge: "#8FC2EA",
+    land: "#FFFFFF",
     selected: "#FFD9CC",
-    border: "#BFCBD3",
-    outline: "#7A1B05",
-    glow: "#8CC4F0",
-    glowStrength: 0.6,
+    border: "#B4C3D2",
+    outline: "#0B111B",
+    glow: "#7DBBF2",
+    glowStrength: 0.65,
     shade: 0.88,
     night: 0,
   },
   dark: {
-    space: "#000000",
-    ocean: "#2A110A",
-    oceanEdge: "#080302",
-    land: "#5E4A43",
-    selected: "#8C5A48",
-    border: "#1E0F0A",
+    space: "#04070C",
+    ocean: "#10304F",
+    oceanEdge: "#061120",
+    land: "#5A677C",
+    selected: "#8C9BB5",
+    border: "#111A28",
     outline: "#FFFFFF",
-    glow: "#FF5A24",
-    glowStrength: 0.85,
-    shade: 0.5,
+    glow: "#58A8FF",
+    glowStrength: 0.8,
+    shade: 0.42,
     night: 1,
   },
 };
@@ -165,7 +165,7 @@ const ARRIVAL_ZOOM = 0.42;
 const ARRIVAL_TURN = 75;
 const FIRE_COLOR: Rgb = [1, 0.42, 0.12];
 const PARTY_MS = 5_200;
-const PARTY_COLORS = ["#FFC24B", "#FF5A2A", "#FFE9C7", "#FF8A5B"] as const;
+const PARTY_COLORS = ["#FFC531", "#FF5A2A", "#FFFFFF", "#6FB6FF"] as const;
 /** A country that takes a hit lights up and cools down again. */
 const FLASH_MS = 1_000;
 const FLASH_ON_LAND: Rgb = [1, 0.23, 0.1];

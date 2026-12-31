@@ -39,6 +39,7 @@ import { useBoost, useOwnCode } from "@/hooks/useInvite";
 import { useReadyAlert } from "@/hooks/useReadyAlert";
 import { useWarSounds } from "@/hooks/useSound";
 import { useTheme } from "@/hooks/useTheme";
+import { MissionBadge, MissionSteps } from "@/components/MissionNote";
 import { announceVictory, useWinnerNews, type Victory } from "@/hooks/useWinnerNews";
 import { useVoteWorld, type RankedCountryItem } from "@/hooks/useVoteWorld";
 import { NICKNAME_NEEDED } from "@/lib/chatLimits";
@@ -518,8 +519,14 @@ export default function HomePage() {
           window.setTimeout(
             () =>
               toast(isAll ? t("All missions done. Here is your star.") : t("Mission done"), {
-                icon: isAll ? "⭐" : "✅",
-                description: `${t(mission.label, { n: mission.goal })} · ${done}/${MISSIONS.length}`,
+                icon: <MissionBadge isAll={isAll} />,
+                description: (
+                  <MissionSteps
+                    label={t(mission.label, { n: mission.goal })}
+                    done={done}
+                    of={MISSIONS.length}
+                  />
+                ),
                 duration: 5_000,
               }),
             3_300,

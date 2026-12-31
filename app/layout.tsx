@@ -96,7 +96,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
   // Night, like the page itself; useTheme changes it for who chose the day.
-  themeColor: "#000000",
+  themeColor: "#04070C",
 };
 
 const OPEN_BY_DAY = `try{if(localStorage.getItem("wt_theme_mode_v1")==="light"){var r=document.documentElement;r.classList.remove("dark");r.style.colorScheme="light"}}catch(e){}`;

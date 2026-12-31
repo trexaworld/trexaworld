@@ -43,7 +43,7 @@ function ChatPeekComponent({
         type="button"
         onClick={onOpen}
         aria-label={t("Open the world chat")}
-        className="chat-bubble pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[13px] leading-none font-semibold text-white"
+        className="chat-bubble pointer-events-auto flex cursor-pointer items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-[13px] leading-none font-semibold text-page"
       >
         <MessageCircle className="h-3.5 w-3.5" strokeWidth={2.6} />
         {t("World chat")}

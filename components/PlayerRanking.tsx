@@ -57,7 +57,7 @@ export function PlayerRanking({
         const country = getCountryByCode(countryCode);
         const isOwn = name === nickname;
         return (
-          <li key={name} className={cn("cv-row", isOwn && "bg-accent/12")}>
+          <li key={name} className={cn("cv-row", isOwn && "bg-ink/6")}>
             <button
               type="button"
               onClick={() => onShowPlayer({ name, countryCode, originCode })}
@@ -75,11 +75,11 @@ export function PlayerRanking({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[17px] leading-snug text-ink">
                   {name}
-                  {isOwn ? <span className="text-accent-text"> · {t("You")}</span> : null}
+                  {isOwn ? <span className="text-ink"> · {t("You")}</span> : null}
                 </span>
                 <span className="mt-1 mb-0.5 block h-1 overflow-hidden rounded-full bg-fill">
                   <span
-                    className="block h-full w-full origin-left rounded-full bg-accent"
+                    className="block h-full w-full origin-left rounded-full bg-ink/70"
                     style={{ transform: `scaleX(${attacks / most})` }}
                   />
                 </span>

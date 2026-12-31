@@ -36,8 +36,8 @@ function RoundDivider({
   const won = winners.find(({ startsAt }) => startsAt === round);
   const country = won && getCountryByCode(won.countryCode);
   return (
-    <li className="flex items-center gap-2.5 py-1 text-[13px] leading-snug font-semibold text-accent-text">
-      <span aria-hidden="true" className="h-px flex-1 bg-accent/30" />
+    <li className="flex items-center gap-2.5 py-1 text-[13px] leading-snug font-semibold text-gold-text">
+      <span aria-hidden="true" className="h-px flex-1 bg-gold-text/30" />
       {country ? (
         <span>
           {t.rich("{flag} {country} won this round", {
@@ -48,7 +48,7 @@ function RoundDivider({
       ) : (
         t("Earlier round")
       )}
-      <span aria-hidden="true" className="h-px flex-1 bg-accent/30" />
+      <span aria-hidden="true" className="h-px flex-1 bg-gold-text/30" />
     </li>
   );
 }

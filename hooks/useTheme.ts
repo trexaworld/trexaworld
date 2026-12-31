@@ -43,7 +43,7 @@ export function applyThemeToDocument(theme: ThemeMode): void {
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-    meta.setAttribute("content", theme === "dark" ? "#000000" : "#F2F2F7");
+    meta.setAttribute("content", theme === "dark" ? "#04070C" : "#EDF2F8");
   });
 }
 

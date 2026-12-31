@@ -93,7 +93,7 @@ function Side({
       ) : (
         <Crosshair
           aria-hidden="true"
-          className="absolute top-3 right-4 h-9 w-9 text-accent-text short:hidden"
+          className="absolute top-3 right-4 h-9 w-9 text-ink short:hidden"
           strokeWidth={2.4}
         />
       )}

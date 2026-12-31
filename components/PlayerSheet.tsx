@@ -44,7 +44,7 @@ function DayRow({ name }: { name: string }) {
         </span>{" "}
         · {t("last 24 hours")}
       </span>
-      <span className="font-semibold text-accent-text">
+      <span className="font-semibold text-gold-text">
         {t("Rank #{rank}", { rank: String(found.place) })}
       </span>
     </p>

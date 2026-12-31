@@ -9,7 +9,7 @@ import { Sheet, SheetBody } from "@/components/Sheet";
 import { BRAND_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-const ICON = "inline h-[19px] w-[19px] align-[-3px] text-accent-text";
+const ICON = "inline h-[19px] w-[19px] align-[-3px] text-ink";
 
 const STEPS: Record<"iphone" | "android", Array<{ text: string; icon?: ReactNode }>> = {
   iphone: [
@@ -83,7 +83,7 @@ function InstallSheetComponent({
         <ol className="group-list">
           {STEPS[device].map((step, index) => (
             <li key={`${device}${index}`} className="row !cursor-default">
-              <span className="w-[30px] shrink-0 text-center text-[20px] font-bold text-accent-text tabular-nums">
+              <span className="w-[30px] shrink-0 text-center text-[20px] font-bold text-ink tabular-nums">
                 {index + 1}
               </span>
               <span className="min-w-0 flex-1 py-1 text-[17px] leading-snug text-ink">

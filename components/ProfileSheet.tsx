@@ -44,7 +44,7 @@ function CareerCard() {
       </div>
       <span className="mt-3.5 block h-2 overflow-hidden rounded-full bg-fill-strong">
         <span
-          className="hit-bar block h-full w-full origin-left rounded-full bg-accent"
+          className="hit-bar block h-full w-full origin-left rounded-full bg-gold"
           style={{ transform: `scaleX(${Math.max(0.03, part)})` }}
         />
       </span>

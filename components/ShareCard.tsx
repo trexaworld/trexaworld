@@ -16,7 +16,7 @@ export function ShareCard({ children, note }: { children: ReactNode; note: strin
         height: "100%",
         display: "flex",
         position: "relative",
-        background: "#000000",
+        background: "#04070C",
         color: "#FFFFFF",
       }}
     >

@@ -167,7 +167,7 @@ function CountryDrawerComponent({
             <p className="pt-2 text-center text-[15px] text-sub">
               {t("Reloading. Attack again in")}
             </p>
-            <p className="pb-4 text-center board text-[64px] leading-none text-accent-text">
+            <p className="pb-4 text-center board text-[64px] leading-none text-ink">
               <CooldownText endsAt={nextAttackAt} />
             </p>
             {canInvite ? (
@@ -236,7 +236,7 @@ function CountryDrawerComponent({
           <button
             type="button"
             onClick={() => onJoin(country)}
-            className="press min-h-[44px] w-full rounded-full text-[15px] text-accent-text"
+            className="press min-h-[44px] w-full rounded-full text-[15px] text-ink"
           >
             {t("Fight for {country} instead", { country: country.name })}
           </button>

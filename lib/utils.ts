@@ -40,10 +40,10 @@ export function formatCooldown(remainingMs: number): string {
 /** Below this many complaints even the leader is not at full heat yet. */
 const FULL_HEAT_AT_LEAST = 12;
 const HEAT_LIGHT = [[255, 211, 194], [244, 104, 63], [190, 38, 8]] as const;
-const HEAT_DARK = [[112, 72, 64], [200, 74, 42], [255, 74, 28]] as const;
+const HEAT_DARK = [[142, 84, 78], [214, 78, 44], [255, 86, 36]] as const;
 
-const DAMAGE_LIGHT = [[214, 209, 207], [104, 97, 96]] as const;
-const DAMAGE_DARK = [[62, 50, 46], [20, 14, 13]] as const;
+const DAMAGE_LIGHT = [[206, 213, 222], [92, 101, 114]] as const;
+const DAMAGE_DARK = [[52, 61, 76], [14, 19, 27]] as const;
 const FULL_DAMAGE_AT_LEAST = 10;
 
 /** A country without points chars a little more with every hit it takes. */

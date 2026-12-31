@@ -51,7 +51,7 @@ export function InviteSteps({ nickname, path, onPickNickname }: InviteProps) {
       <ol className="flex flex-col gap-3">
         {STEPS.map(({ text: step }, index) => (
           <li key={step} className="flex items-center gap-3">
-            <span className="flex board h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-accent text-[24px] leading-none text-white">
+            <span className="flex board h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-fill-strong text-[24px] leading-none text-ink">
               {index + 1}
             </span>
             <span className="text-[17px] leading-snug text-pretty text-ink">

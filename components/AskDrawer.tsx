@@ -126,7 +126,7 @@ function AskDrawerComponent({
               onClick={() => ask(question)}
               className={cn(
                 "press flex min-h-[64px] items-center gap-2.5 rounded-[16px] px-3.5 py-2.5 text-left",
-                said?.question.id === question.id ? "bg-accent text-white" : "bg-cell text-ink",
+                said?.question.id === question.id ? "bg-ink text-page" : "bg-cell text-ink",
               )}
             >
               <span className="text-[22px] leading-none" aria-hidden="true">

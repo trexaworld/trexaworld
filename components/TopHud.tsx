@@ -88,6 +88,18 @@ function TopHudComponent({
           </span>
         </button>
       </div>
+      <button
+        type="button"
+        onClick={onToggleTheme}
+        aria-label={isDark ? t("Switch to light") : t("Switch to dark")}
+        className={cn(ICON_BUTTON, "absolute mt-2 lg:hidden", isDark ? "text-sub" : "text-[#e08600]")}
+      >
+        {isDark ? (
+          <Moon className="h-5 w-5" strokeWidth={2.2} />
+        ) : (
+          <Sun className="h-5 w-5 fill-current" strokeWidth={2.2} />
+        )}
+      </button>
       {/* Used now and then: down the side, clear of the globe. */}
       <div className="mt-2 flex flex-col items-end gap-2 lg:absolute lg:top-6 lg:right-6 lg:mt-14">
         <button
@@ -103,7 +115,7 @@ function TopHudComponent({
           onClick={toggleSound}
           aria-label={isLoud ? t("Turn the sound off") : t("Turn the sound on")}
           aria-pressed={isLoud}
-          className={cn(ICON_BUTTON, isLoud ? "text-accent-text" : "text-sub")}
+          className={cn(ICON_BUTTON, isLoud ? "text-ink" : "text-sub")}
         >
           {isLoud ? (
             <Volume2 className="h-5 w-5" strokeWidth={2.2} />
@@ -116,7 +128,7 @@ function TopHudComponent({
           onClick={onTogglePin}
           aria-label={isPinned ? t("Unpin the menu") : t("Pin the menu")}
           aria-pressed={isPinned}
-          className={cn(ICON_BUTTON, "lg:hidden", isPinned ? "text-accent-text" : "text-sub")}
+          className={cn(ICON_BUTTON, "lg:hidden", isPinned ? "text-ink" : "text-sub")}
         >
           <Pin
             className={cn("h-5 w-5", isPinned ? "fill-current" : "rotate-45")}

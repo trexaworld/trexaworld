@@ -107,7 +107,7 @@ function AboutDrawerComponent({
         <ol className="group-list">
           {STEPS.map(({ what, how }, index) => (
             <li key={what} className="flex items-center gap-3.5 px-4 py-2.5">
-              <span className="flex board h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-accent text-[24px] leading-none text-white">
+              <span className="flex board h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-fill-strong text-[24px] leading-none text-ink">
                 {index + 1}
               </span>
               <span className="min-w-0 flex-1">

@@ -37,7 +37,7 @@ function CountryRow({
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[17px] text-ink">{country.name}</span>
           {isHere ? (
-            <span className="block text-[13px] leading-snug text-accent-text">{t("You are here")}</span>
+            <span className="block text-[13px] leading-snug text-sub">{t("You are here")}</span>
           ) : null}
         </span>
         {score > 0 ? (

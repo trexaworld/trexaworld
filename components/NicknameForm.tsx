@@ -75,7 +75,7 @@ export function NicknameForm({
         <button
           type="submit"
           disabled={!isReady}
-          className="press flex h-11 min-w-20 shrink-0 items-center justify-center rounded-[13px] bg-accent px-5 text-[16px] font-bold text-white disabled:bg-fill-strong disabled:text-sub"
+          className="press flex h-11 min-w-20 shrink-0 items-center justify-center rounded-[13px] bg-ink px-5 text-[16px] font-bold text-page disabled:bg-fill-strong disabled:text-sub"
         >
           {isSaving ? (
             <Loader2 className="h-5 w-5 animate-spin" aria-label={t("Saving")} />

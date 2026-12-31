@@ -60,7 +60,7 @@ function TopCountriesComponent({
                 key={country.code}
                 className={cn(
                   "flex h-11 items-center gap-1.5 rounded-[12px] px-2",
-                  rank === 1 ? "bg-accent text-white" : "bg-cell text-ink",
+                  rank === 1 ? "bg-gold text-black" : "bg-cell text-ink",
                   index > 1 && "max-[350px]:hidden short:hidden",
                 )}
               >
@@ -103,10 +103,10 @@ function TopCountriesComponent({
             >
               <span
                 aria-hidden="true"
-                className="absolute inset-y-0.5 left-0 w-full origin-left rounded-[10px] bg-accent/15 transition-transform duration-500 ease-glide"
+                className="absolute inset-y-0.5 left-0 w-full origin-left rounded-[10px] bg-ink/8 transition-transform duration-500 ease-glide"
                 style={{ transform: `translate3d(${(votes / topScore - 1) * 100}%, 0, 0)` }}
               />
-              <span className={cn("board relative w-3 text-[20px]", rank === 1 ? "text-accent-text" : "text-sub")}>
+              <span className={cn("board relative w-3 text-[20px]", rank === 1 ? "text-gold-text" : "text-sub")}>
                 {rank}
               </span>
               <span className="relative text-[20px]"><Flag country={country} /></span>

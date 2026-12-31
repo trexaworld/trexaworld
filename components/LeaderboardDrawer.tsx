@@ -64,7 +64,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
         <span
           className={cn(
             "board w-5 shrink-0 text-center text-[24px] leading-none",
-            rank > 0 && rank <= 3 ? "text-accent-text" : "text-sub",
+            rank > 0 && rank <= 3 ? "text-gold-text" : "text-sub",
           )}
         >
           {rank || "–"}
@@ -82,7 +82,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
           </span>
           <span className="mt-1 mb-0.5 block h-1 overflow-hidden rounded-full bg-fill">
             <span
-              className="block h-full w-full origin-left rounded-full bg-accent transition-transform duration-500 ease-glide"
+              className="block h-full w-full origin-left rounded-full bg-ink/70 transition-transform duration-500 ease-glide"
               style={{ transform: `scaleX(${share})` }}
             />
           </span>
@@ -203,7 +203,7 @@ function WeekRanking({
                   <span
                     className={cn(
                       "board w-5 shrink-0 text-center text-[24px] leading-none",
-                      index === 0 ? "text-accent-text" : "text-sub",
+                      index === 0 ? "text-gold-text" : "text-sub",
                     )}
                   >
                     {index + 1}
@@ -230,7 +230,7 @@ function WeekRanking({
         <button
           type="button"
           onClick={() => setShowAll((prev) => !prev)}
-          className="press mt-1 min-h-11 w-full rounded-full text-[15px] text-accent-text hover:bg-fill"
+          className="press mt-1 min-h-11 w-full rounded-full text-[15px] font-semibold text-ink hover:bg-fill"
         >
           {showAll ? t("Show less") : t("Show all")}
         </button>
@@ -385,7 +385,7 @@ function LeaderboardDrawerComponent({
           <button
             type="button"
             onClick={() => setShowCalm((prev) => !prev)}
-            className="press mt-3 min-h-[52px] w-full rounded-[18px] text-[17px] text-accent-text hover:bg-fill"
+            className="press mt-3 min-h-[52px] w-full rounded-[18px] text-[17px] font-semibold text-ink hover:bg-fill"
           >
             {showCalm ? t("Hide countries without points") : t("Show every country")}
           </button>

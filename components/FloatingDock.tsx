@@ -60,7 +60,7 @@ function FloatingDockComponent({
               opacity: activeIndex < 0 ? 0 : 1,
             }}
           >
-            <span className="h-[3px] w-9 rounded-b-full bg-accent" />
+            <span className="h-[3px] w-9 rounded-b-full bg-ink" />
           </span>
           {DOCK_ITEMS.map(({ id, label, icon: Icon }) => (
             <button

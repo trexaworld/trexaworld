@@ -78,7 +78,7 @@ const MessageRow = memo(function MessageRow({
             {formatRelativeTime(t, message.createdAt)}
           </span>
         )}
-        <p className="w-fit max-w-[82%] rounded-[20px] rounded-br-[8px] bg-accent px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-white">
+        <p className="w-fit max-w-[82%] rounded-[20px] rounded-br-[8px] bg-ink px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-page">
           <span className="sr-only">{t("You")}: </span>
           {message.body}
         </p>
@@ -272,7 +272,7 @@ function Composer({
             // Keeps the keyboard up, so the next message can follow at once.
             onMouseDown={(event) => event.preventDefault()}
             aria-label={seconds > 0 ? t("Wait {seconds} seconds", { seconds }) : t("Send")}
-            className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-accent text-[13px] font-semibold text-white tabular-nums disabled:bg-fill-strong disabled:text-sub"
+            className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-ink text-[13px] font-semibold text-page tabular-nums disabled:bg-fill-strong disabled:text-sub"
           >
             {seconds > 0 ? (
               seconds
