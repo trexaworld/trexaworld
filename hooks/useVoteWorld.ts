@@ -18,6 +18,7 @@ import {
   type CountryDefinition,
 } from "@/data/countries";
 import type { ThemeMode } from "@/hooks/useTheme";
+import { ROUND_MS } from "@/lib/rounds";
 import { AttackStream } from "@/lib/attackStream";
 import { HUMAN_NEEDED, NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { proveHuman } from "@/lib/humanCheck";
@@ -50,6 +51,8 @@ const POST_TIMEOUT_MS = 12_000;
 /** A page nobody has touched for a minute asks less often. */
 const IDLE_AFTER_MS = 60_000;
 const IDLE_REFRESH_MS = 16_000;
+/** After the bell: the first answer may still be from before it. */
+const BELL_CHECKS_MS = [600, 2_200, 4_500] as const;
 const HEARTBEAT_MS = 40_000;
 /** A calm war sends one at a time; a crowd fills the sky. */
 const MAX_STRIKE_GAP_MS = 900;
@@ -350,6 +353,19 @@ export function useVoteWorld(
       navigator.sendBeacon("/api/presence/leave", getVisitorId());
     };
 
+    // Everybody waits for the winner, so nobody waits for the next round of news.
+    let bellTimers: number[] = [];
+    const waitForBell = () => {
+      const left = ROUND_MS - (Date.now() % ROUND_MS);
+      // Not all phones in the very same instant.
+      const spread = Math.random() * 500;
+      bellTimers = BELL_CHECKS_MS.map((delay) =>
+        window.setTimeout(() => void refresh(), left + delay + spread),
+      );
+      bellTimers.push(window.setTimeout(waitForBell, left + 10_000));
+    };
+    waitForBell();
+
     handleVisible();
     const stopListening = onLive(receiveLive);
     const hangUp = connectLive(getVisitorId(), () => {
@@ -367,6 +383,7 @@ export function useVoteWorld(
       stopListening();
       hangUp();
       strikeTimers.forEach((timer) => window.clearTimeout(timer));
+      bellTimers.forEach((timer) => window.clearTimeout(timer));
       window.clearInterval(refreshTimer);
       window.clearInterval(heartbeatTimer);
       document.removeEventListener("visibilitychange", handleVisible);
