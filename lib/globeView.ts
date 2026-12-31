@@ -24,6 +24,7 @@ type Controls = Pick<
   | "celebrate"
   | "endCelebration"
   | "input"
+  | "beat"
   | "load"
 >;
 type Message<T> = {
@@ -61,6 +62,8 @@ function saveSharpness(ratio: number) {
   }
 }
 
+/** How often a globe that keeps its own time hears when the screen draws. */
+const BEAT_MS = 500;
 /** A worker that has not answered by then never will. */
 const START_MS = 5_000;
 /** Those that broke, maybe before anybody was there to listen. */
@@ -110,6 +113,7 @@ export class GlobeView {
   private worker: Worker | null = null;
   private globe: Globe | null = null;
   private startTimer = 0;
+  private beatTimer = 0;
   private isCovered = false;
   private hasTouched = false;
   private readonly lasting = new Map<ToGlobe["name"], ToGlobe>();
@@ -219,8 +223,16 @@ export class GlobeView {
     const isSelfPaced = "GestureEvent" in window;
     const start: ToGlobe = { name: "start", args: [canvas, this.setup(isSelfPaced)] };
     worker.postMessage(start, [canvas]);
+    if (isSelfPaced) this.beatTimer = window.setInterval(() => this.beat(), BEAT_MS);
     this.updatePaused();
     void this.load();
+  }
+
+  private beat() {
+    if (this.isCovered || document.visibilityState !== "visible") return;
+    requestAnimationFrame((time) => {
+      this.worker?.postMessage({ name: "beat", args: [performance.timeOrigin + time] } satisfies ToGlobe);
+    });
   }
 
   private startHere() {
@@ -250,6 +262,7 @@ export class GlobeView {
     window.clearTimeout(this.startTimer);
     this.worker?.terminate();
     this.worker = null;
+    window.clearInterval(this.beatTimer);
   }
 
   private setup(isSelfPaced: boolean): GlobeSetup {

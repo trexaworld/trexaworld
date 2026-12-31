@@ -599,8 +599,15 @@ a {
     opacity: 0.35;
   }
 }
-.live-dot {
-  animation: live-dot 2s ease-in-out infinite;
+/* Not on phones: one blinking dot keeps the whole screen being put together. */
+@media (min-width: 700px) {
+  .live-dot {
+    animation: live-dot 2s ease-in-out infinite;
+  }
+}
+/* Nobody sees what spins in a closed sheet. */
+.sheet:not([data-open="true"]) .animate-spin {
+  animation: none;
 }
 
 /* The coin flips once each time its page opens, then stays put. */

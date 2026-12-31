@@ -176,7 +176,7 @@ const STRIKE_FADE = 0.55;
 const MAX_STRIKES = 16;
 const COLOR_SLOTS = 256;
 /** As sharp as the screen, then less if the device can't keep up. */
-const PIXEL_RATIOS = [2, 1.6, 1.25] as const;
+const PIXEL_RATIOS = [2, 1.6, 1.25, 1] as const;
 const FRAME_MS = 1_000 / 60;
 /** A whole 4K screen. */
 const MAX_CANVAS_PIXELS = 3840 * 2160;
@@ -865,8 +865,10 @@ function flightPoint(from: Vec3, to: Vec3, t: number): Vec3 {
 const THEME_SNAP_MS = 60;
 /** An idle turn is so slow that half the frames look the same. */
 const CALM_FRAME_MS = 28;
-/** Flames and a crown on a globe that stands still ask for even less. */
-const STILL_FRAME_MS = 60;
+/** After the screen's own beat: a timer that is a little off still makes that frame. */
+const BEAT_OFFSET_MS = 4;
+/** Moves further apart than this are a finger that rested, not a slow phone. */
+const FINGER_REST_MS = 60;
 const CROWN_FLIGHT_MS = 1_500;
 interface Tones extends Record<"space" | "ocean" | "oceanEdge" | "glow" | "border", Rgb> {
   /** Glow strength, shade and night. */
@@ -960,8 +962,6 @@ export class Globe {
   /** Where it was before, also while two shared the lead. */
   private lastCrown: Vec3 | null = null;
   private crownLeftAt = -Infinity;
-  /** Only flames and the crown move. */
-  private isStill = false;
   private hidden = 0;
   private fires: Array<{ point: Float32Array; size: number; seed: number }> = [];
   /** Fireworks over the country that won. */
@@ -987,6 +987,14 @@ export class Globe {
   private trail: Array<{ time: number; x: number; y: number }> = [];
   private zoomTrail: Array<{ time: number; zoomed: number; x: number; y: number }> = [];
 
+  /** Where each finger was reported, still to be followed. */
+  private fingers = new Map<number, GlobeInput[]>();
+  /** From the clock of the reports to the one here. */
+  private fingerLag = 0;
+  private fingerStep = FRAME_MS;
+
+  /** When the screen shows a frame, or null while nobody has told. */
+  private screenBeat: number | null = null;
   /** The next frame, or 0 while nothing moves. */
   private frame = 0;
   private nextFrameAt = 0;
@@ -1017,7 +1025,7 @@ export class Globe {
     if (isStill) this.isSpinning = false;
     // Three times the pixels of a small screen cost a phone its smoothness.
     if (isPhone) {
-      this.maxPixelRatio = 2;
+      this.maxPixelRatio = PIXEL_RATIOS[1];
       this.maxStrikes = MAX_STRIKES / 2;
     }
     if (sharpness) this.maxPixelRatio = Math.min(this.maxPixelRatio, sharpness);
@@ -1461,10 +1469,57 @@ export class Globe {
 
   input(event: GlobeInput) {
     if (event.type === "pointerdown") this.press(event);
+    else if (event.type === "pointermove" && this.fingers.has(event.pointerId)) this.report(event);
     else if (event.type === "pointermove") this.move(event);
     else if (event.type === "pointerleave") this.setHover(null, 0, 0);
     else if (event.type === "wheel") this.scroll(event);
     else this.release(event);
+  }
+
+  /** A finger moved. The globe follows with the next frames. */
+  private report(event: GlobeInput) {
+    const reports = this.fingers.get(event.pointerId);
+    const last = reports?.at(-1);
+    if (!reports || !last) return;
+    const step = event.timeStamp - last.timeStamp;
+    if (step > 0 && step < FINGER_REST_MS) this.fingerStep += (step - this.fingerStep) * 0.2;
+    // It rested: the way to here only began a moment ago.
+    else reports[reports.length - 1] = { ...last, timeStamp: event.timeStamp - this.fingerStep };
+    const lag = performance.now() - event.timeStamp;
+    this.fingerLag = lag < this.fingerLag ? lag : this.fingerLag + (lag - this.fingerLag) * 0.05;
+    reports.push(event);
+    this.trail.push({ time: event.timeStamp, x: event.clientX, y: event.clientY });
+    if (this.trail.length > 8) this.trail.shift();
+    this.wake();
+  }
+
+  /**
+   * A phone reports a finger at its own pace, in Low Power Mode only 30 times a
+   * second. Followed as it comes, the globe would jump along at that pace. So it
+   * stays one report behind and takes every place in between.
+   */
+  private followFingers(now: number): boolean {
+    const time = now - this.fingerLag - this.fingerStep;
+    let isMoving = false;
+    for (const reports of this.fingers.values()) {
+      while (reports[1] && reports[1].timeStamp <= time) {
+        reports.shift();
+        isMoving = true;
+      }
+      const [from, to] = reports;
+      if (!from || (!to && !isMoving)) continue;
+      isMoving = true;
+      const part = to
+        ? clamp((time - from.timeStamp) / (to.timeStamp - from.timeStamp), 0, 1)
+        : 0;
+      this.move({
+        ...from,
+        timeStamp: time,
+        clientX: from.clientX + ((to ?? from).clientX - from.clientX) * part,
+        clientY: from.clientY + ((to ?? from).clientY - from.clientY) * part,
+      });
+    }
+    return isMoving;
   }
 
   private press(event: GlobeInput) {
@@ -1472,7 +1527,12 @@ export class Globe {
     const point = { x: event.clientX, y: event.clientY };
     // The first finger down: one that got lost on the way (an app's own swipe)
     // would turn this drag into a wild pinch.
-    if (event.isPrimary) this.pointers.clear();
+    if (event.isPrimary) {
+      this.pointers.clear();
+      this.fingers.clear();
+      this.fingerLag = performance.now() - event.timeStamp;
+    }
+    if (event.pointerType === "touch") this.fingers.set(event.pointerId, [{ ...event }]);
     this.isPartyUntouched = false;
     this.pointers.set(event.pointerId, point);
     // Catching a fast spin over land only stops it; on a slow one it is a tap.
@@ -1561,12 +1621,18 @@ export class Globe {
         (point.y - previous.y) / 2,
       );
     }
-    this.trail.push({ time: event.timeStamp, x: point.x, y: point.y });
-    if (this.trail.length > 8) this.trail.shift();
+    if (isMouse || !this.fingers.has(event.pointerId)) {
+      this.trail.push({ time: event.timeStamp, x: point.x, y: point.y });
+      if (this.trail.length > 8) this.trail.shift();
+    }
     this.wake();
   }
 
   private release(event: GlobeInput) {
+    const latest = this.fingers.get(event.pointerId)?.at(-1);
+    // Whether it was a tap is up to all it did, also what was not followed yet.
+    if (latest && (this.isTap || !this.isDragging)) this.move(latest);
+    this.fingers.delete(event.pointerId);
     if (!this.pointers.delete(event.pointerId)) return;
     if (this.pointers.size > 0) {
       this.trail = [];
@@ -1950,7 +2016,6 @@ export class Globe {
 
   private wake() {
     this.isCalm = false;
-    this.isStill = false;
     if (this.frame !== 0 || this.isPaused) return;
     this.lastTime = 0;
     this.schedule();
@@ -1967,11 +2032,16 @@ export class Globe {
       return;
     }
     const now = performance.now();
-    const step = this.isStill ? FRAME_MS * 4 : this.isCalm ? FRAME_MS * 2 : FRAME_MS;
+    const step = this.isCalm ? FRAME_MS * 2 : FRAME_MS;
     this.nextFrameAt += step;
     // Too late for that one, or the first in a while.
     if (this.nextFrameAt < now || this.nextFrameAt > now + step * 2) {
       this.nextFrameAt = this.lastTime === 0 ? now : now + 1;
+    }
+    if (this.screenBeat !== null) {
+      const beats = Math.round((this.nextFrameAt - this.screenBeat) / FRAME_MS);
+      this.nextFrameAt = this.screenBeat + beats * FRAME_MS;
+      if (this.nextFrameAt < now) this.nextFrameAt += FRAME_MS;
     }
     this.frame = Number(
       // The time it was meant for, so every step is as long as the last.
@@ -1979,10 +2049,26 @@ export class Globe {
     );
   }
 
+  /**
+   * The page says now and then when the screen drew. Frames made out of step with
+   * it get shown twice or never, which looks like stutter on the fastest phone.
+   */
+  beat(at: number) {
+    const time = at - performance.timeOrigin + BEAT_OFFSET_MS;
+    if (this.screenBeat === null) {
+      this.screenBeat = time;
+      return;
+    }
+    const beats = Math.round((time - this.screenBeat) / FRAME_MS);
+    const expected = this.screenBeat + beats * FRAME_MS;
+    // Halfway: a busy page reports late.
+    this.screenBeat = expected + (time - expected) / 2;
+  }
+
   private readonly tick = (now: number) => {
     this.frame = 0;
     if (this.isPaused) return;
-    if (this.isCalm && this.lastTime !== 0 && now - this.lastTime < (this.isStill ? STILL_FRAME_MS : CALM_FRAME_MS)) {
+    if (this.isCalm && this.lastTime !== 0 && now - this.lastTime < CALM_FRAME_MS) {
       this.schedule();
       return;
     }
@@ -1994,6 +2080,12 @@ export class Globe {
     let moving = false;
     let isTurning = false;
 
+    if (this.fingers.size > 0) {
+      // Not 0: moving must not ask for a frame of its own.
+      this.frame = -1;
+      moving = this.followFingers(now);
+      this.frame = 0;
+    }
     if (this.isGliding) {
       const decay = Math.exp(-seconds / this.glideSeconds);
       this.lon.set(this.lon.value + this.glideLon * seconds);
@@ -2062,7 +2154,6 @@ export class Globe {
     const isPartying = this.revellers.length > 0;
     const isBurning = this.fires.length > 0 || this.crown !== null || isPartying;
     this.isCalm = (isTurning || isBurning) && !moving;
-    this.isStill = this.isCalm && !isTurning && this.pulses.length === 0;
     this.draw(now);
     if (moving) this.setFence();
     if ((moving || isTurning || isBurning) && this.frame === 0) this.schedule();
