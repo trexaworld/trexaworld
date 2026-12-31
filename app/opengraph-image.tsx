@@ -9,7 +9,7 @@ export const contentType = "image/png";
 export default function OpengraphImage() {
   return new ImageResponse(
     (
-      <ShareCard note="One attack a minute. A new winner every hour.">
+      <ShareCard note="One tap to attack. A new winner every hour.">
         <div style={{ ...BOARD, fontSize: 116 }}>{alt}</div>
       </ShareCard>
     ),

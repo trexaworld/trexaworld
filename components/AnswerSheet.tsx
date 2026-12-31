@@ -75,7 +75,7 @@ export function AnswerSheet({
       header={
         <SheetTitle
           title={t("Attack faster")}
-          subtitle={t("Every {seconds} seconds instead of 60, for {minutes} minutes", {
+          subtitle={t("Every {seconds} seconds instead of 30, for {minutes} minutes", {
             seconds: ANSWER_PACE_SECONDS,
             minutes: ANSWER_MINUTES,
           })}

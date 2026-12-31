@@ -22,6 +22,7 @@ import {
   COUNTRY_ATTACKS_PER_MINUTE,
   HIT_POINTS,
 } from "@/lib/war";
+import { COOLDOWN_SECONDS } from "@/lib/complaints";
 import { cn } from "@/lib/utils";
 
 const PICTURE_FLAGS = [getCountryByCode("BRA"), getCountryByCode("JPN"), getCountryByCode("CAN")] as const;
@@ -75,7 +76,7 @@ function WeekPicture() {
 const GOALS = [
   {
     what: "Attack",
-    how: "Once a minute. +{points} points for your country, −{hit} for theirs.",
+    how: "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.",
     picture: AttackPicture,
   },
   {
@@ -114,6 +115,7 @@ const NUMBERS = {
   points: ATTACK_POINTS,
   hit: HIT_POINTS,
   minutes: ANSWER_MINUTES,
+  wait: COOLDOWN_SECONDS,
   pause: ANSWER_PACE_SECONDS,
   pace: COUNTRY_ATTACKS_PER_MINUTE,
   usd: HOLDER_MIN_USD,
@@ -163,7 +165,7 @@ function AboutDrawerComponent({
       onClose={onClose}
       label={t("Rules")}
       header={
-        <SheetTitle title={t("How to play")} subtitle={t("One attack a minute. That's it.")} />
+        <SheetTitle title={t("How to play")} subtitle={t("Attack again when the clock runs out.")} />
       }
     >
       <SheetBody isTab>

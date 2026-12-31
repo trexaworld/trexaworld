@@ -19,7 +19,7 @@ export interface Boost {
  * What answering the question is worth. Everybody can do it right away, so it
  * is a little less than what a holder gets.
  */
-export const ANSWER_PACE_SECONDS = 40;
+export const ANSWER_PACE_SECONDS = 20;
 export const ANSWER_MINUTES = 5;
 export const ANSWER_MAX_LENGTH = 120;
 

@@ -155,7 +155,7 @@ function HolderSheetComponent({
       header={
         <SheetTitle
           title={t("Holders attack faster")}
-          subtitle={t("Every {seconds} seconds instead of 60", { seconds: HOLDER_COOLDOWN_SECONDS })}
+          subtitle={t("Every {seconds} seconds instead of 30", { seconds: HOLDER_COOLDOWN_SECONDS })}
         />
       }
     >
@@ -176,7 +176,7 @@ function HolderSheetComponent({
               >
                 {holding.isHolder
                   ? t("You attack every {seconds} seconds.", { seconds: HOLDER_COOLDOWN_SECONDS })
-                  : t("{coins} more coins to reach ${usd}. Until then you wait 60 seconds.", {
+                  : t("{coins} more coins to reach ${usd}. Until then you wait 30 seconds.", {
                       coins: holding.missingTokens,
                       usd: HOLDER_MIN_USD,
                     })}

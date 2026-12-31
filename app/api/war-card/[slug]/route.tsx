@@ -12,7 +12,7 @@ export async function GET(
 
   return new ImageResponse(
     (
-      <ShareCard note="One attack a minute. A new winner every hour.">
+      <ShareCard note="One tap to attack. A new winner every hour.">
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 112, lineHeight: 1 }}>{link.country.flag}</div>
           <div

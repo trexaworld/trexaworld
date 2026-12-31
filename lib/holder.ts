@@ -1,7 +1,7 @@
 /** What holding the coin is worth in the game. Checked at the current price. */
 export const HOLDER_MIN_USD = 10;
-/** Everybody else waits a minute. Nothing makes a holder's wait shorter. */
-export const HOLDER_COOLDOWN_SECONDS = 30;
+/** Everybody else waits longer. Nothing makes a holder's wait shorter. */
+export const HOLDER_COOLDOWN_SECONDS = 15;
 
 export interface Holding {
   /** Only the ends, enough to recognise your own. */

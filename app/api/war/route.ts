@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
   ]);
   // Before anything is used up: neither their own turn nor a faster pace is lost.
   if (countryWait) {
-    return refuse(429, "Your country has used its 3 attacks this minute. Your turn is next.", {
+    return refuse(429, "Your country has used its 8 attacks this minute. Your turn is next.", {
       nextAt: countryWait,
     });
   }
@@ -61,9 +61,7 @@ export async function POST(request: NextRequest) {
       result,
       player.isShared
         ? "Someone on your internet connection just attacked. You share one turn."
-        : isHolding || boost
-          ? "Too soon. Even the fast ones have to wait."
-          : "One attack a minute. Even wars have rules.",
+        : "Too soon. Even the fast ones have to wait.",
     );
   }
   const { invitedBy, ammo } = parsed.data;

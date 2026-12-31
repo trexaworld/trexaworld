@@ -13,6 +13,7 @@ import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import { AMMO, AMMO_EMOJI } from "@/lib/ammo";
 import type { Translate } from "@/lib/languages/translate";
 import { cn } from "@/lib/utils";
+import { COOLDOWN_SECONDS } from "@/lib/complaints";
 import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
 import { ATTACK_POINTS } from "@/lib/war";
 
@@ -56,7 +57,7 @@ function Reload({ endsAt }: { endsAt: string }) {
   useEffect(() => {
     const left = Date.parse(endsAt) - Date.now();
     if (left <= 0) return;
-    const whole = Math.max(left, Date.parse(endsAt) - startsAt, 60_000);
+    const whole = Math.max(left, Date.parse(endsAt) - startsAt, COOLDOWN_SECONDS * 1_000);
     const fill = ref.current?.animate(
       [
         { transform: `scaleX(${1 - left / whole})` },
