@@ -52,7 +52,7 @@ function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
         <span className="text-[48px]"><Flag country={hit.from} /></span>+{ATTACK_POINTS}
       </p>
       <p className="hit-points mt-2 text-[19px] leading-none font-bold text-white">
-        <Flag country={hit.to} /> −{Math.abs(HIT_POINTS)}
+        <Flag country={hit.to} /> <bdi dir="ltr">−{Math.abs(HIT_POINTS)}</bdi>
       </p>
       <div className="surface mt-4 w-52 rounded-[20px] px-4 py-3">
         <p className="flex items-center gap-2 text-[13px] leading-none font-semibold text-ink">

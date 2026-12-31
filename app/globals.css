@@ -119,6 +119,23 @@ html.dark {
 [dir="rtl"] :is(.lucide-chevron-right, .lucide-arrow-right) {
   transform: scaleX(-1);
 }
+/* Numbers and $NAMES keep their own order inside a page that runs the other way. */
+[dir="rtl"] :is(.board, .tabular-nums, [lang="en"]):not(button) {
+  unicode-bidi: plaintext;
+}
+:where([dir="rtl"] :is(.board, .tabular-nums, [lang="en"]):not(button)) {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+/* The narrow font has no Vietnamese letters, and half a word of it looks broken. */
+.board:lang(vi) {
+  font-family: -apple-system, "Roboto", sans-serif;
+  font-size-adjust: 0.43;
+  letter-spacing: -0.02em;
+}
+.board:lang(en) {
+  font-family: var(--font-board), "Arial Narrow", -apple-system, sans-serif;
+}
 /* Scripts that stand taller than Latin letters, or hang below the line. */
 .board:lang(ar, fa, ur, hi, bn, th) {
   line-height: 1.3;

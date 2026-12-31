@@ -53,7 +53,7 @@ const securityHeaders = [
 ];
 
 // Every translated language in lib/languages/list.ts.
-const LANGUAGE = ":language(de|es|pt|fr|ru|tr|zh|ja|ko|it|id)";
+const LANGUAGE = ":language(de|es|pt|fr|ru|tr|zh|ja|ko|it|nl|pl|ar|fa|ur|hi|bn|vi|id)";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,

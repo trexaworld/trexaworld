@@ -11,6 +11,14 @@ export const LANGUAGES = [
   { code: "ja", name: "日本語" },
   { code: "ko", name: "한국어" },
   { code: "it", name: "Italiano" },
+  { code: "nl", name: "Nederlands" },
+  { code: "pl", name: "Polski" },
+  { code: "ar", name: "العربية" },
+  { code: "fa", name: "فارسی" },
+  { code: "ur", name: "اردو" },
+  { code: "hi", name: "हिन्दी" },
+  { code: "bn", name: "বাংলা" },
+  { code: "vi", name: "Tiếng Việt" },
   { code: "id", name: "Bahasa Indonesia" },
 ] as const;
 

@@ -110,7 +110,7 @@ function CoinChartComponent({
         {shown ? formatPrice(shown) : "\u2013"}
       </p>
       <p className="mt-2 h-5 text-[15px] font-semibold tabular-nums">
-        {change === null ? null : formatChange(change)}{" "}
+        {change === null ? null : <bdi dir="ltr">{formatChange(change)}</bdi>}{" "}
         <span className="font-normal text-sub">
           {index !== null && points
             ? formatMoment(t.language, points[index]![0], range)

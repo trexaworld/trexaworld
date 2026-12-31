@@ -13,6 +13,14 @@ const LOADERS: Record<Exclude<Language, "en">, () => Promise<{ default: Messages
   ja: () => import("./ja.json"),
   ko: () => import("./ko.json"),
   it: () => import("./it.json"),
+  nl: () => import("./nl.json"),
+  pl: () => import("./pl.json"),
+  ar: () => import("./ar.json"),
+  fa: () => import("./fa.json"),
+  ur: () => import("./ur.json"),
+  hi: () => import("./hi.json"),
+  bn: () => import("./bn.json"),
+  vi: () => import("./vi.json"),
   id: () => import("./id.json"),
 };
 

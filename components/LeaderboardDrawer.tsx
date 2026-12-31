@@ -80,7 +80,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
             {t("{n} attack|{n} attacks", { n: attacks })} (+{attacks * ATTACK_POINTS}),{" "}
             {hits === 0
               ? t("not hit this hour")
-              : `${t("hit once|hit {n} times", { n: hits })} (−${hits * HIT_POINTS})`}
+              : `${t("hit once|hit {n} times", { n: hits })} (\u2066−${hits * HIT_POINTS}\u2069)`}
           </span>
           <span className="mt-1 mb-0.5 block h-1 overflow-hidden rounded-full bg-fill">
             <span
