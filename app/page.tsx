@@ -39,7 +39,7 @@ import { useCountriesInNewYear } from "@/lib/newYear";
 import { useNewYearNews } from "@/hooks/useNewYearNews";
 import { useWarMoments } from "@/hooks/useWarMoments";
 import { useAwayNews, type AwayNews } from "@/hooks/useAwayNews";
-import { useBoost, useBoostOver, useOwnCode } from "@/hooks/useInvite";
+import { useBoost, useBoostOver, useOwnCode, useSpeedHint } from "@/hooks/useInvite";
 import { useReadyAlert } from "@/hooks/useReadyAlert";
 import { useWarSounds } from "@/hooks/useSound";
 import { useTheme } from "@/hooks/useTheme";
@@ -412,6 +412,7 @@ export default function HomePage() {
     else askNickname(show);
   }, [askNickname, mountPanel, nickname]);
   useBoostOver(boostPace, isHolder, openAnswer);
+  useSpeedHint(nextAttackAt, !isHolder && boostPace === null && !isAnswerOpen, openAnswer);
   const sendAnswer = useCallback(
     async (text: string) => {
       if (!home) return "Pick your country";

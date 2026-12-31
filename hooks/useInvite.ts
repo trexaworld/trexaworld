@@ -65,6 +65,41 @@ export function useBoostOver(boostPace: number | null, isHolder: boolean, onSpee
   }, [boostPace, isHolder, onSpeedUp, t]);
 }
 
+const SPEED_HINT_KEY = "ms_speed_hint_v1";
+/** After the first attack's own message has gone. */
+const SPEED_HINT_MS = 13_000;
+/** Less than this left is not worth a message. */
+const WORTH_IT_MS = 8_000;
+
+/** Once per device, in the middle of a first wait: how to make it shorter. */
+export function useSpeedHint(nextAttackAt: string | null, canSpeedUp: boolean, onSpeedUp: () => void) {
+  const t = useT();
+  useEffect(() => {
+    if (!nextAttackAt || !canSpeedUp) return;
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.parse(nextAttackAt) - Date.now() < WORTH_IT_MS) return;
+      try {
+        if (window.localStorage.getItem(SPEED_HINT_KEY)) return;
+        window.localStorage.setItem(SPEED_HINT_KEY, "1");
+      } catch {
+        return;
+      }
+      toast(t("Attack faster"), {
+        id: "boost",
+        icon: "⚡",
+        description: t("Every {seconds} seconds instead of 30, for {minutes} minutes", {
+          seconds: ANSWER_PACE_SECONDS,
+          minutes: ANSWER_MINUTES,
+        }),
+        duration: 10_000,
+        action: { label: t("Speed up"), onClick: onSpeedUp },
+      });
+    }, SPEED_HINT_MS);
+    return () => window.clearTimeout(timer);
+  }, [canSpeedUp, nextAttackAt, onSpeedUp, t]);
+}
+
 export function useOwnCode(nickname: string | null) {
   useEffect(() => {
     if (nickname) void prepareOwnCode(nickname);
