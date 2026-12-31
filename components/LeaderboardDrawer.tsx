@@ -100,10 +100,12 @@ const LeaderboardRow = memo(function LeaderboardRow({
 
 const PODIUM = 3;
 /** Second, first, third, as they stand on one. */
+const PLACES = [1, 0, 2] as const;
+/** By rank, not by place: countries with the same points stand equally high. */
 const STEPS = [
-  { place: 1, height: "h-[74px]", look: "from-[#c9d0d8] to-[#8b949e]" },
-  { place: 0, height: "h-[104px]", look: "from-[#ffd76a] to-[#e39a12]" },
-  { place: 2, height: "h-[54px]", look: "from-[#e8a06a] to-[#a8602c]" },
+  { height: "h-[104px]", look: "from-[#ffd76a] to-[#e39a12]" },
+  { height: "h-[74px]", look: "from-[#c9d0d8] to-[#8b949e]" },
+  { height: "h-[54px]", look: "from-[#e8a06a] to-[#a8602c]" },
 ] as const;
 
 /** The best three of this hour. */
@@ -118,10 +120,11 @@ function Podium({
   const t = useT();
   return (
     <div className="mb-5 grid grid-cols-3 items-end gap-2 pt-1">
-      {STEPS.map(({ place, height, look }) => {
+      {PLACES.map((place) => {
         const entry = entries[place];
         if (!entry) return <span key={place} />;
         const { country, votes, rank } = entry;
+        const { height, look } = STEPS[rank - 1] ?? STEPS[2];
         return (
           <button
             key={place}
@@ -129,7 +132,7 @@ function Podium({
             onClick={() => onSelectCountry(country)}
             className="press flex min-w-0 flex-col items-center text-center"
           >
-            <span className={cn("leading-none", place === 0 ? "text-[60px]" : "text-[42px]")}>
+            <span className={cn("leading-none", rank === 1 ? "text-[60px]" : "text-[42px]")}>
               <Flag country={country} isLarge />
             </span>
             <span className="mt-2 line-clamp-2 max-w-full text-[15px] leading-tight font-semibold text-balance text-ink">
@@ -324,10 +327,10 @@ function LeaderboardDrawerComponent({
               type="button"
               onClick={shareRanking}
               aria-label={t("Post the ranking on X")}
-              className="press flex h-10 shrink-0 items-center gap-2 rounded-full bg-fill px-4 text-[15px] font-semibold text-ink hover:bg-fill-strong"
+              className="press flex h-10 shrink-0 items-center gap-2 rounded-full bg-fill px-4 text-[15px] max-[350px]:px-3 font-semibold text-ink hover:bg-fill-strong"
             >
               <XLogo className="h-4 w-4" />
-              {t("Post")}
+              <span className="max-[350px]:hidden">{t("Post")}</span>
             </button>
           ) : null}
         </div>
