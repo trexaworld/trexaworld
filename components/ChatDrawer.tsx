@@ -11,6 +11,7 @@ import {
 } from "react";
 import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 
+import { ChatText } from "@/components/ChatText";
 import { useT } from "@/components/LanguageProvider";
 import { BrandLogo } from "@/components/BrandLogo";
 import { onlineLabel } from "@/components/OnlineCount";
@@ -81,7 +82,7 @@ const MessageRow = memo(function MessageRow({
         )}
         <p className="w-fit max-w-[82%] rounded-[20px] rounded-ee-[8px] bg-ink px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-page">
           <span className="sr-only">{t("You")}: </span>
-          {message.body}
+          <ChatText body={message.body} />
         </p>
       </li>
     );
@@ -96,7 +97,7 @@ const MessageRow = memo(function MessageRow({
             <span>{formatRelativeTime(t, message.createdAt)}</span>
           </p>
           <p className="w-fit max-w-[92%] rounded-[20px] rounded-es-[8px] bg-accent-text/15 px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-ink">
-            {message.body}
+            <ChatText body={message.body} />
           </p>
         </div>
       </li>
@@ -135,7 +136,7 @@ const MessageRow = memo(function MessageRow({
           </p>
         )}
         <p className="w-fit max-w-[92%] rounded-[20px] rounded-es-[8px] bg-cell px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-ink">
-          {message.body}
+          <ChatText body={message.body} />
         </p>
       </div>
     </li>

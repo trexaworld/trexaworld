@@ -2,7 +2,13 @@ import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
 import { getCountryByCode } from "@/data/countries";
-import { ANSWER_MAX_LENGTH, ANSWER_PACE_SECONDS, isRealAnswer } from "@/lib/boost";
+import {
+  ANSWER_MAX_LENGTH,
+  ANSWER_PACE_SECONDS,
+  ANSWER_SIGN,
+  ANSWER_TITLE,
+  isRealAnswer,
+} from "@/lib/boost";
 import { CHAT_REJECTION_TEXT, checkChatText, cleanChatText } from "@/lib/chatFilter";
 import { postChatMessage } from "@/lib/chatStore";
 import { isHolder } from "@/lib/holderStore";
@@ -44,7 +50,7 @@ export async function POST(request: NextRequest) {
       authorKey: player.connectionKey,
       name: player.name,
       countryCode: country.code,
-      body: `⚡ Anthropic = Misanthropic: ${body}`,
+      body: `${ANSWER_SIGN} ${ANSWER_TITLE}: ${body}`,
     });
     if (!posted.ok) {
       await forgetAnswer(player.ownerKey, body);

@@ -22,6 +22,9 @@ export interface Boost {
 export const ANSWER_PACE_SECONDS = 20;
 export const ANSWER_MINUTES = 5;
 export const ANSWER_MAX_LENGTH = 120;
+/** How an answer stands in the chat: sign, title, colon, answer. */
+export const ANSWER_SIGN = "⚡";
+export const ANSWER_TITLE = "Anthropic = Misanthropic";
 
 /** "asdf", "......" and "no no no no" are no answers; a few Chinese characters can be one. */
 export function isRealAnswer(text: string): boolean {

@@ -3,6 +3,7 @@
 import { memo } from "react";
 import { MessageCircle } from "lucide-react";
 
+import { ChatText } from "@/components/ChatText";
 import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { OnlineCount } from "@/components/OnlineCount";
@@ -54,7 +55,8 @@ function ChatBarComponent({
           {latest ? (
             <>
               {latest.isSystem ? null : <><Flag country={getCountryByCode(latest.countryCode ?? "")} />{" "}</>}
-              <span className="font-semibold text-ink">{latest.name}</span> {latest.body}
+              <span className="font-semibold text-ink">{latest.name}</span>{" "}
+              <ChatText body={latest.body} isShort />
             </>
           ) : (
             t("Say something first")

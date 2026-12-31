@@ -3,6 +3,7 @@
 import { memo, useEffect, useEffectEvent } from "react";
 import { MessageCircle } from "lucide-react";
 
+import { ChatText } from "@/components/ChatText";
 import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { getCountryByCode } from "@/data/countries";
@@ -66,7 +67,7 @@ function ChatPeekComponent({
               {message.name}
             </span>
             <span className="line-clamp-2 text-[15px] leading-snug break-words text-ink">
-              {message.body}
+              <ChatText body={message.body} isShort />
             </span>
           </button>
         ))}
