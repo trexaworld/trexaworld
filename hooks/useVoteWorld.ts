@@ -487,11 +487,9 @@ export function useVoteWorld(
       setIsBusy(true);
       toast.dismiss();
       const invitedBy = getInviter();
-      const { attack: made, boost, isSpent, error, code, nextAt } = await post<{
+      const { attack: made, boost, error, code, nextAt } = await post<{
         attack: Attack;
         boost: Boost | null;
-        /** Their last one of this round; the wait lasts until the next. */
-        isSpent: boolean;
       }>("/api/war", {
         countryCode: country.code,
         targetCode: target.code,
@@ -507,9 +505,6 @@ export function useVoteWorld(
       }
       if (invitedBy) forgetInviter();
       onBoost(boost);
-      if (isSpent) {
-        toast(t("You've made your 15 attacks this hour. Come back for the next round."), { duration: 8_000 });
-      }
       addNews({ attacks: [made] });
       lastNumberRef.current = Math.max(lastNumberRef.current ?? 0, made.number);
       launch(made, true, true);

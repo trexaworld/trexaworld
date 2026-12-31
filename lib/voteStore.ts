@@ -711,28 +711,6 @@ export async function getCountryWait(countryCode: string): Promise<string | null
   return oldest ? new Date(Date.parse(oldest) + PACE_MS).toISOString() : null;
 }
 
-/** How many attacks somebody has left in this round. */
-export async function getAttacksLeft(player: { voterKey: string; name: string }): Promise<number> {
-  const { startsAt } = getRound();
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
-    const name = maskName(player.name);
-    const made = (await getLocalState()).attacks.filter(
-      (attack) => attack.name === name && attack.at >= startsAt,
-    );
-    return Math.max(0, PLAYER_ATTACKS_PER_ROUND - made.length);
-  }
-  const { data, error } = await supabase
-    .from("network_rounds")
-    .select("total")
-    .eq("network_key", player.voterKey)
-    .eq("round_start", startsAt)
-    .maybeSingle();
-  // The database counts again as it takes the turn, so this may be off.
-  if (error) console.error("[world] Player count failed:", error.message);
-  return Math.max(0, PLAYER_ATTACKS_PER_ROUND - Number(data?.total ?? 0));
-}
-
 /** How many attacks somebody has made in all. */
 export async function countAttacks(name: string): Promise<number> {
   const supabase = getSupabaseAdmin();

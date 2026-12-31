@@ -9,9 +9,8 @@ import { COOLDOWN_SECONDS } from "@/lib/complaints";
 import { isHolder } from "@/lib/holderStore";
 import { forgetAnswer, getBoost, rememberAnswer, startAnswerBoost } from "@/lib/inviteStore";
 import { announce } from "@/lib/liveServer";
-import { DESK_IS_DOWN, identifyPlayer, NO_STORE, refuse, ROUND_IS_SPENT } from "@/lib/player";
-import { getRound } from "@/lib/rounds";
-import { getAttacksLeft, shortenWait } from "@/lib/voteStore";
+import { DESK_IS_DOWN, identifyPlayer, NO_STORE, refuse } from "@/lib/player";
+import { shortenWait } from "@/lib/voteStore";
 
 const bodySchema = z.object({
   body: z.string().max(1_000),
@@ -34,14 +33,10 @@ export async function POST(request: NextRequest) {
   const player = await identifyPlayer(request, country.code);
   if (player instanceof Response) return player;
   try {
-    const [isHolding, boost, attacksLeft] = await Promise.all([
+    const [isHolding, boost] = await Promise.all([
       isHolder(player.ownerKey),
       getBoost(player.ownerKey),
-      getAttacksLeft(player),
     ]);
-    if (attacksLeft === 0) {
-      return refuse(429, ROUND_IS_SPENT, { nextAt: getRound().endsAt });
-    }
     if (isHolding || boost) return refuse(409, "You are fast already.", { boost });
     if (!(await rememberAnswer(player.ownerKey, body))) {
       return refuse(409, "You said that before. Think of something new.");

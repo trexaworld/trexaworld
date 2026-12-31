@@ -8,9 +8,8 @@ import { isHolder } from "@/lib/holderStore";
 import { INVITE_CODE } from "@/lib/boost";
 import { creditInviter, getBoost } from "@/lib/inviteStore";
 import { announce } from "@/lib/liveServer";
-import { identifyPlayer, NO_STORE, refuse, refuseTurn, ROUND_IS_SPENT } from "@/lib/player";
-import { getRound } from "@/lib/rounds";
-import { attackCountry, getAttacksLeft, getCountryWait } from "@/lib/voteStore";
+import { identifyPlayer, NO_STORE, refuse, refuseTurn } from "@/lib/player";
+import { attackCountry, getCountryWait } from "@/lib/voteStore";
 
 const code = z.string().trim().min(2).max(3);
 const bodySchema = z.object({
@@ -40,15 +39,11 @@ export async function POST(request: NextRequest) {
   if (player.originCode === target.code) {
     return refuse(400, "You can't attack the country you are in.");
   }
-  const [isHolding, countryWait, attacksLeft] = await Promise.all([
+  const [isHolding, countryWait] = await Promise.all([
     isHolder(player.ownerKey),
     getCountryWait(country.code),
-    getAttacksLeft(player),
   ]);
   // Before anything is used up: neither their own turn nor a faster pace is lost.
-  if (attacksLeft === 0) {
-    return refuse(429, ROUND_IS_SPENT, { nextAt: getRound().endsAt });
-  }
   if (countryWait) {
     return refuse(429, "Your country has used its 3 attacks this minute. Your turn is next.", {
       nextAt: countryWait,
@@ -80,9 +75,8 @@ export async function POST(request: NextRequest) {
       creditInviter(invitedBy ?? null, player).catch((error: unknown) => console.error(error)),
     );
   }
-  const isSpent = attacksLeft === 1;
   return NextResponse.json(
-    { ...result, attack, ...(isSpent && { isSpent, nextAt: getRound().endsAt }), boost },
+    { ...result, attack, boost },
     { headers: NO_STORE },
   );
 }

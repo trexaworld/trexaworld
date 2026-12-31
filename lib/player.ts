@@ -13,9 +13,6 @@ import { getRound } from "@/lib/rounds";
 export const NO_STORE = { "Cache-Control": "no-store" };
 export const DESK_IS_DOWN = "Too much anger at once. Try again in a moment.";
 
-export const ROUND_IS_SPENT =
-  "You've made your 15 attacks this hour. Come back for the next round.";
-
 export function refuse(status: number, error: string, extra = {}) {
   return NextResponse.json({ error, ...extra }, { status, headers: NO_STORE });
 }
@@ -113,7 +110,7 @@ export function refuseTurn(
   waitText: string,
 ) {
   if (result.error === "unavailable") return refuse(503, DESK_IS_DOWN);
-  return result.error === "network"
-    ? refuse(429, ROUND_IS_SPENT, { nextAt: getRound().endsAt })
-    : refuse(429, waitText, { nextAt: result.nextAt });
+  return refuse(429, waitText, {
+    nextAt: result.error === "network" ? getRound().endsAt : result.nextAt,
+  });
 }

@@ -21,7 +21,6 @@ import {
   ATTACK_POINTS,
   COUNTRY_ATTACKS_PER_MINUTE,
   HIT_POINTS,
-  PLAYER_ATTACKS_PER_ROUND,
 } from "@/lib/war";
 import { cn } from "@/lib/utils";
 
@@ -117,7 +116,6 @@ const NUMBERS = {
   minutes: ANSWER_MINUTES,
   pause: ANSWER_PACE_SECONDS,
   pace: COUNTRY_ATTACKS_PER_MINUTE,
-  most: PLAYER_ATTACKS_PER_ROUND,
   usd: HOLDER_MIN_USD,
   seconds: HOLDER_COOLDOWN_SECONDS,
 };
@@ -129,7 +127,7 @@ const NOTES = [
   },
   {
     what: "Limits",
-    how: "{most} attacks an hour per player, {pace} a minute per country. Bots get nowhere.",
+    how: "Play as long as you like. A country gets {pace} attacks a minute, so bots get nowhere.",
   },
   { what: "Colors", how: "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns." },
   {
