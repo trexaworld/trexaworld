@@ -132,5 +132,6 @@ export function useWarMoments({
     return () => window.clearTimeout(timer);
   }, [moment]);
 
-  return isOff ? null : moment;
+  // Midnight ends an hour too: its winner waits until everybody was greeted.
+  return isOff && moment?.kind !== "newYear" ? null : moment;
 }

@@ -35,10 +35,10 @@ export function MomentPop({
     >
       {moment.kind === "newYear" ? (
         <>
-          <p className="hit-points board text-[130px] leading-none">
+          <p className="hit-points board text-[112px] leading-[0.9]">
             {NEW_YEAR}
           </p>
-          <p className="hit-points mt-3 board text-[42px] leading-[0.9] text-balance">
+          <p className="hit-points mt-2 board text-[38px] leading-[0.9] text-balance">
             {home ? <Flag country={home} /> : null} {t("Happy new year!")}
           </p>
         </>

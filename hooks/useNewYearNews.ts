@@ -10,7 +10,12 @@ import { NEW_YEAR } from "@/lib/newYear";
 const KEY = "ms_new_year_hint_v1";
 
 /** Says what the fireworks are for: once per phone, and whenever more join. */
-export function useNewYearNews(t: Translate, codes: string, canShow: boolean) {
+export function useNewYearNews(
+  t: Translate,
+  codes: string,
+  homeCode: string | null,
+  canShow: boolean,
+) {
   const seen = useRef<string | null>(null);
   useEffect(() => {
     if (!canShow || !codes) return;
@@ -28,6 +33,8 @@ export function useNewYearNews(t: Translate, codes: string, canShow: boolean) {
       }
     }
     if (!isFirst && joined.length === 0) return;
+    // Only a few fit: their own country is never the one left out.
+    joined.sort((a, b) => Number(b === homeCode) - Number(a === homeCode));
     const flags = joined.slice(0, 8).map((code) => getCountryByCode(code)?.flag ?? "");
     const timer = window.setTimeout(
       () =>
@@ -43,5 +50,5 @@ export function useNewYearNews(t: Translate, codes: string, canShow: boolean) {
       isFirst ? 5_000 : 0,
     );
     return () => window.clearTimeout(timer);
-  }, [canShow, codes, t]);
+  }, [canShow, codes, homeCode, t]);
 }

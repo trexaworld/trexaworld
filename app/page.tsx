@@ -666,9 +666,11 @@ export default function HomePage() {
     attackStream,
   });
 
+  const isGreeting = moment?.kind === "newYear";
+
   const canShowNotice = home !== null && !isWelcoming && !isLoading;
   const revellers = useCountriesInNewYear();
-  useNewYearNews(t, revellers, canShowNotice);
+  useNewYearNews(t, revellers, homeCode ?? null, canShowNotice);
   // Said on every visit, before they try and wonder why nothing works.
   useEffect(() => {
     if (!canShowNotice || !blocked) return;
@@ -751,7 +753,7 @@ export default function HomePage() {
         selectedCountry={selectedCountry}
         countryVisuals={countryVisuals}
         attackStream={attackStream}
-        champion={victory?.country ?? (moment?.kind === "newYear" ? home : null)}
+        champion={isGreeting ? home : (victory?.country ?? null)}
         revellers={revellers}
         homeSignal={homeSignal}
         isWelcoming={isWelcoming}
@@ -1010,7 +1012,7 @@ export default function HomePage() {
           top={topCountries}
         />
       ) : null}
-      {victory ? (
+      {victory && !isGreeting ? (
         <VictoryMoment
           key={victory.country.code}
           victory={victory}
