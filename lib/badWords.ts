@@ -119,7 +119,7 @@ export const PHRASES = [
 
 /** Fine to say, but not to be called. */
 export const NAME_WORDS = split(`
-  sex sexy seks anal boob boobs nude nudes rape rapist nazi fag pedo hentai dildo
+  siken sikem sex sexy seks anal boob boobs nude nudes rape rapist nazi fag pedo hentai dildo
   penis vagina porn porno horny nmd nmsl cnm wdnmd
 `);
 export const NAME_ANYWHERE = split(`
@@ -159,6 +159,7 @@ export const HATE_PHRASES = [
   "kill yourself", "kill urself", "kill ur self", "hang yourself", "gas the", "race mixing", "white power", "white pride", "white genocide", "kill all jew*", "heil hitler",
   "sieg heil", "you retard", "ur a retard", "are a retard", "such a retard", "fucking retard",
   "bring dich um", "hang dich auf", "erhang dich", "juden vergas*",
+  "hunde fick*", "hundefick*", "ziegenfick*", "ziegen fick*", "scheiss turken", "scheiss auslander", "scheiss juden", "drecks turken",
   "suicidate", "matate", "pegate un tiro", "negro de mierda", "puto negro", "puto judio",
   "se mate logo", "vai se matar", "seu macaco", "preto imundo",
   "suicide toi", "tue toi", "pends toi", "sale arabe", "sale juif", "sale noir",

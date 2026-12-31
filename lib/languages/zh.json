@@ -292,7 +292,7 @@
   "Opened the invoice. Closed the laptop.": "打开了账单。合上了电脑。",
   "Had a complaint of their own.": "有自己的投诉。",
   "Too much anger at once. Try again in a moment.": "一下子火气太大了。稍后再试。",
-  "Too many players from one place. Bots are not allowed.": "同一地点的玩家太多。禁止使用机器人。",
+  "Too many players near you right now. Switch between Wi-Fi and mobile data, then try again.": "你附近现在玩家太多了。在 Wi-Fi 和移动数据之间切换一下，再试试。",
   "Couldn't tell you from a bot. Try again.": "无法确认你不是机器人。请重试。",
   "Your connection hides where you are. Turn off Tor or your proxy to play.": "你的网络隐藏了所在位置。请关闭 Tor 或代理后再玩。",
   "You seem to be on a VPN. Turn it off to play.": "你似乎在使用 VPN。请关闭后再玩。",

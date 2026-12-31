@@ -10,6 +10,14 @@ const SECOND = [
 
 const oneOf = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)] as T;
 
+const SUGGESTED = new RegExp(`^(${FIRST.join("|")})(${SECOND.join("|")})\\d{2}$`, "i");
+
+/** Both words of a nickname the site came up with, or null for one of their own. */
+export const getSuggestedWords = (name: string): string | null => {
+  const [, first, second] = SUGGESTED.exec(name) ?? [];
+  return first && second ? `${first}${second}`.toLowerCase() : null;
+};
+
 /** A nickname to start with, for whoever just wants to press the button. */
 export const suggestName = () =>
   `${oneOf(FIRST)}${oneOf(SECOND)}${10 + Math.floor(Math.random() * 90)}`;

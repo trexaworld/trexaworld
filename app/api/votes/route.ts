@@ -2,6 +2,7 @@ import { NextResponse, connection } from "next/server";
 
 import { sharedFor } from "@/lib/cacheHeaders";
 import { listChatMessages } from "@/lib/chatStore";
+import { withNotices } from "@/lib/notices";
 import { DESK_IS_DOWN, NO_STORE } from "@/lib/player";
 import { getWorldSnapshot } from "@/lib/voteStore";
 
@@ -22,7 +23,7 @@ export async function GET() {
       { status: 503, headers: NO_STORE },
     );
   }
-  return NextResponse.json({ ...snapshot, chat: messages.slice(-3) }, {
+  return NextResponse.json({ ...snapshot, chat: withNotices(messages).slice(-3) }, {
     headers: sharedFor(3, 6),
   });
 }

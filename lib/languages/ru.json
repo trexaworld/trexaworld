@@ -292,7 +292,7 @@
   "Opened the invoice. Closed the laptop.": "Открыл счёт. Закрыл ноутбук.",
   "Had a complaint of their own.": "Жалуется по-своему.",
   "Too much anger at once. Try again in a moment.": "Слишком много злости сразу. Попробуй чуть позже.",
-  "Too many players from one place. Bots are not allowed.": "Слишком много игроков из одного места. Боты запрещены.",
+  "Too many players near you right now. Switch between Wi-Fi and mobile data, then try again.": "Сейчас рядом с тобой слишком много игроков. Переключись между Wi-Fi и мобильным интернетом и попробуй снова.",
   "Couldn't tell you from a bot. Try again.": "Не удалось отличить тебя от бота. Попробуй ещё раз.",
   "Your connection hides where you are. Turn off Tor or your proxy to play.": "Твоё подключение скрывает, где ты. Отключи Tor или прокси, чтобы играть.",
   "You seem to be on a VPN. Turn it off to play.": "Похоже, у тебя включён VPN. Выключи его, чтобы играть.",

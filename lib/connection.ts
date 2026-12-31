@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 
+import { getSuggestedWords } from "@/lib/suggestName";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 /**
@@ -8,12 +9,12 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
  */
 const TABLE = "network_cooldowns";
 const HELD_MS = 60 * 60 * 1_000;
-/** Connections side by side that may play in that time. */
+/** Players on connections side by side that may play in that time. */
 const MAX_PER_AREA = 12;
 /** Nicknames that only differ behind their first letters and a number. */
 const MAX_NAMESAKES = 3;
 const MAX_NEW_PER_AREA = 12;
-/** Connections with the very same browser on a Linux desktop: for one country, and for all. */
+/** Players with the very same browser on a Linux desktop: for one country, and for all. */
 const MAX_SAME_MACHINE = 3;
 const MAX_SAME_MACHINE_ANYWHERE = 5;
 /** In place of the owner, for a connection that was one too many. */
@@ -103,8 +104,13 @@ async function countIn(group: string, member: string): Promise<number> {
   return count ?? 0;
 }
 
-/** "TragDate12" and "TragD760" are likely the same somebody. */
+/**
+ * "TragDate12" and "TragD760" are likely the same somebody. The names the site
+ * suggests share their first word with many strangers, so there it takes both.
+ */
 function getSeries(name: string): string | null {
+  const suggested = getSuggestedWords(name);
+  if (suggested) return suggested;
   const letters = name.toLowerCase().match(/^\p{L}{4}/u)?.[0];
   return letters && /\d/.test(name) ? letters : null;
 }
@@ -113,23 +119,26 @@ function getSeries(name: string): string | null {
  * Whose turn an attack from this connection uses: that of the first to play on
  * it within the hour. Other nicknames there share it, so they bring no second
  * turn, and nobody gets a crowd from many addresses or numbered nicknames.
+ * Players are counted, not addresses: a phone gets a new one all the time, and
+ * whoever plays on many still has one turn.
  */
 export async function checkConnection(
   player: { name: string; ownerKey: string },
   { voterKey, areaKey }: { voterKey: string; areaKey: string },
 ): Promise<{ turnOf: string } | "crowded"> {
-  const key = `connection:${voterKey}`;
+  const key = `line:${voterKey}`;
   const { holder, isNew } = await hold(key, player.ownerKey);
   if (holder === CROWDED) return "crowded";
   if (!isNew) return { turnOf: holder };
   const series = getSeries(player.name);
   const [neighbours, namesakes] = await Promise.all([
-    countIn(`area:${areaKey}`, voterKey),
-    series ? countIn(`series:${series}`, voterKey) : 0,
+    countIn(`area:${areaKey}`, player.ownerKey),
+    series ? countIn(`series:${series}`, player.ownerKey) : 0,
   ]);
   if (neighbours <= MAX_PER_AREA && namesakes <= MAX_NAMESAKES) {
     return { turnOf: holder };
   }
+  console.warn(`[crowded] ${neighbours} around, ${namesakes} with such a name`);
   await turnAway(key);
   return "crowded";
 }
@@ -142,18 +151,20 @@ export async function checkConnection(
 export async function isOneMachine(
   userAgent: string | null,
   countryCode: string,
-  voterKey: string,
+  ownerKey: string,
 ): Promise<boolean> {
   if (!userAgent || !/X11;.*Linux/.test(userAgent)) return false;
   const count = (seed: string) => {
     const machine = crypto.createHash("sha256").update(seed).digest("hex").slice(0, 24);
-    return countIn(`machine:${machine}`, voterKey);
+    return countIn(`machine:${machine}`, ownerKey);
   };
   const [here, anywhere] = await Promise.all([
     count(`${userAgent}|${countryCode}`),
     count(userAgent),
   ]);
-  return here > MAX_SAME_MACHINE || anywhere > MAX_SAME_MACHINE_ANYWHERE;
+  const isOne = here > MAX_SAME_MACHINE || anywhere > MAX_SAME_MACHINE_ANYWHERE;
+  if (isOne) console.warn(`[crowded] ${here} with one browser for ${countryCode}, ${anywhere} in all`);
+  return isOne;
 }
 
 /** Whether somebody new may still get a nickname around here. */

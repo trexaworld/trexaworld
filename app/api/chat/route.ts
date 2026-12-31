@@ -13,6 +13,7 @@ import {
   NICKNAME_NEEDED,
 } from "@/lib/chatLimits";
 import { listChatMessages, postChatMessage } from "@/lib/chatStore";
+import { withNotices } from "@/lib/notices";
 import { announce } from "@/lib/liveServer";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
 import { getPlayer } from "@/lib/nicknameStore";
@@ -34,7 +35,7 @@ const POST_ERRORS = {
 export async function GET() {
   await connection();
   return NextResponse.json(
-    { messages: await listChatMessages() },
+    { messages: withNotices(await listChatMessages()) },
     { headers: sharedFor(2, 4) },
   );
 }

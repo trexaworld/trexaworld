@@ -292,7 +292,7 @@
   "Opened the invoice. Closed the laptop.": "請求書を開いた。パソコンを閉じた。",
   "Had a complaint of their own.": "独自の苦情があった。",
   "Too much anger at once. Try again in a moment.": "怒りが一気に来すぎです。少し待ってからどうぞ。",
-  "Too many players from one place. Bots are not allowed.": "同じ場所からのプレイヤーが多すぎます。ボットは禁止です。",
+  "Too many players near you right now. Switch between Wi-Fi and mobile data, then try again.": "今、近くにプレイヤーが多すぎます。Wi-Fiとモバイル通信を切り替えて、もう一度お試しください。",
   "Couldn't tell you from a bot. Try again.": "ボットかどうか確認できませんでした。もう一度お試しください。",
   "Your connection hides where you are. Turn off Tor or your proxy to play.": "接続元の場所が隠されています。プレイするにはTorやプロキシをオフにしてください。",
   "You seem to be on a VPN. Turn it off to play.": "VPNを使っているようです。遊ぶにはオフにしてください。",

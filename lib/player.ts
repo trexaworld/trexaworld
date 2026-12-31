@@ -86,7 +86,7 @@ export async function identifyPlayer(
     return refuse(403, "Couldn't tell you from a bot. Try again.", { code: HUMAN_NEEDED });
   }
   const browser = request.headers.get("user-agent");
-  const standing = await isOneMachine(browser, countryCode, identity.voterKey)
+  const standing = await isOneMachine(browser, countryCode, player.ownerKey)
     .then((isOne) => (isOne ? "crowded" : checkConnection(player, identity)))
     .catch((error) => {
       console.error("[connection]", error);
@@ -94,7 +94,7 @@ export async function identifyPlayer(
     });
   if (standing === null) return refuse(503, DESK_IS_DOWN);
   if (standing === "crowded") {
-    return refuse(429, "Too many players from one place. Bots are not allowed.");
+    return refuse(429, "Too many players near you right now. Switch between Wi-Fi and mobile data, then try again.");
   }
   return {
     name: player.name,

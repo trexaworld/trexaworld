@@ -53,7 +53,7 @@ function ChatBarComponent({
         >
           {latest ? (
             <>
-              <Flag country={getCountryByCode(latest.countryCode ?? "")} />{" "}
+              {latest.isSystem ? null : <><Flag country={getCountryByCode(latest.countryCode ?? "")} />{" "}</>}
               <span className="font-semibold text-ink">{latest.name}</span> {latest.body}
             </>
           ) : (

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 const SHOWN_MS = 5_600;
 
 export interface PeekMessage {
+  isSystem?: boolean;
   id: string;
   name: string;
   countryCode: string | null;
@@ -61,7 +62,7 @@ function ChatPeekComponent({
             )}
           >
             <span className="block text-[13px] leading-tight font-semibold text-sub">
-              <Flag country={getCountryByCode(message.countryCode ?? "")} />{" "}
+              {message.isSystem ? null : <><Flag country={getCountryByCode(message.countryCode ?? "")} />{" "}</>}
               {message.name}
             </span>
             <span className="line-clamp-2 text-[15px] leading-snug break-words text-ink">

@@ -292,7 +292,7 @@
   "Opened the invoice. Closed the laptop.": "বিল খুলেছেন। ল্যাপটপ বন্ধ করেছেন।",
   "Had a complaint of their own.": "তার নিজেরই একটি অভিযোগ ছিল।",
   "Too much anger at once. Try again in a moment.": "একবারে এত রাগ। একটু পরে আবার চেষ্টা করুন।",
-  "Too many players from one place. Bots are not allowed.": "এক জায়গা থেকে অনেক খেলোয়াড়। বট নিষিদ্ধ।",
+  "Too many players near you right now. Switch between Wi-Fi and mobile data, then try again.": "এখন তোমার আশেপাশে অনেক বেশি খেলোয়াড়। Wi-Fi আর মোবাইল ডেটার মধ্যে বদলে আবার চেষ্টা করো।",
   "Couldn't tell you from a bot. Try again.": "আপনাকে বট থেকে আলাদা করা গেল না। আবার চেষ্টা করুন।",
   "Your connection hides where you are. Turn off Tor or your proxy to play.": "আপনার সংযোগ অবস্থান লুকায়। খেলতে Tor বা প্রক্সি বন্ধ করুন।",
   "You seem to be on a VPN. Turn it off to play.": "মনে হচ্ছে আপনি VPN-এ আছেন। খেলতে বন্ধ করুন।",

@@ -292,7 +292,7 @@
   "Opened the invoice. Closed the laptop.": "เปิดใบแจ้งหนี้ แล้วปิดแล็ปท็อป",
   "Had a complaint of their own.": "มีเรื่องร้องเรียนของตัวเอง",
   "Too much anger at once. Try again in a moment.": "โกรธพร้อมกันมากเกินไป ลองใหม่อีกสักครู่",
-  "Too many players from one place. Bots are not allowed.": "ผู้เล่นจากที่เดียวกันมากเกินไป ห้ามใช้บอต",
+  "Too many players near you right now. Switch between Wi-Fi and mobile data, then try again.": "ตอนนี้มีผู้เล่นใกล้คุณมากเกินไป สลับระหว่าง Wi-Fi กับเน็ตมือถือแล้วลองใหม่",
   "Couldn't tell you from a bot. Try again.": "แยกคุณกับบอตไม่ออก ลองใหม่",
   "Your connection hides where you are. Turn off Tor or your proxy to play.": "การเชื่อมต่อของคุณซ่อนตำแหน่ง ปิด Tor หรือพร็อกซีเพื่อเล่น",
   "You seem to be on a VPN. Turn it off to play.": "ดูเหมือนคุณใช้ VPN ปิดก่อนเพื่อเล่น",

@@ -18,6 +18,8 @@ export interface ChatMessage {
   countryCode: string | null;
   body: string;
   createdAt: string;
+  /** Said by the site, not by a player. */
+  isSystem?: boolean;
 }
 
 export interface ModerationMessage extends ChatMessage {

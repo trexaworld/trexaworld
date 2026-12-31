@@ -12,6 +12,7 @@ import {
 import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
+import { BrandLogo } from "@/components/BrandLogo";
 import { onlineLabel } from "@/components/OnlineCount";
 import { Flag } from "@/components/Flag";
 import { NicknameForm } from "@/components/NicknameForm";
@@ -82,6 +83,22 @@ const MessageRow = memo(function MessageRow({
           <span className="sr-only">{t("You")}: </span>
           {message.body}
         </p>
+      </li>
+    );
+  }
+  if (message.isSystem) {
+    return (
+      <li className="rise-in flex items-start gap-3 px-4 pt-2 pb-0.5">
+        <BrandLogo size={32} className="mt-5" />
+        <div className="min-w-0 flex-1">
+          <p className="flex items-baseline gap-1.5 px-3 pb-0.5 text-[12px] text-sub">
+            <span className="font-semibold text-accent-text">{message.name}</span>
+            <span>{formatRelativeTime(t, message.createdAt)}</span>
+          </p>
+          <p className="w-fit max-w-[92%] rounded-[20px] rounded-es-[8px] bg-accent-text/15 px-3.5 py-2 text-[17px] leading-snug [overflow-wrap:anywhere] text-ink">
+            {message.body}
+          </p>
+        </div>
       </li>
     );
   }
