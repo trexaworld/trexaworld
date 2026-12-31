@@ -247,6 +247,8 @@
   "{country} is winning. Keep it there.": "{country} आगे है। इसे वहीं रखें।",
   "{n} point to take the lead|{n} points to take the lead": "बढ़त के लिए {n} अंक और",
   "Attack in": "अगला हमला",
+  "Tap to load the next one": "अगला लोड करने के लिए दबाएँ",
+  "Loaded. Fires at zero.": "लोड हो गया। शून्य पर चलेगा।",
   "Finding your country": "आपका देश खोजा जा रहा है",
   "Attack another country": "दूसरे देश पर हमला करें",
   "Your profile, {name}": "आपकी प्रोफ़ाइल, {name}",

@@ -247,6 +247,8 @@
   "{country} is winning. Keep it there.": "{country}が首位。守り抜こう。",
   "{n} point to take the lead|{n} points to take the lead": "首位まであと{n}ポイント",
   "Attack in": "攻撃まで",
+  "Tap to load the next one": "タップで次を装填",
+  "Loaded. Fires at zero.": "装填完了。ゼロで発射。",
   "Finding your country": "あなたの国を確認中",
   "Attack another country": "別の国を攻撃",
   "Your profile, {name}": "プロフィール、{name}",

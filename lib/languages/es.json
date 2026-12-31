@@ -247,6 +247,8 @@
   "{country} is winning. Keep it there.": "{country} va ganando. Que siga así.",
   "{n} point to take the lead|{n} points to take the lead": "A {n} punto del liderato|A {n} puntos del liderato",
   "Attack in": "Atacas en",
+  "Tap to load the next one": "Toca para cargar el siguiente",
+  "Loaded. Fires at zero.": "Cargado. Sale al llegar a cero.",
   "Finding your country": "Buscando tu país",
   "Attack another country": "Atacar otro país",
   "Your profile, {name}": "Tu perfil, {name}",

@@ -247,6 +247,8 @@
   "{country} is winning. Keep it there.": "{country} vezet. Tartsd ott.",
   "{n} point to take the lead|{n} points to take the lead": "Még {n} pont a vezetésig",
   "Attack in": "Támadás",
+  "Tap to load the next one": "Koppints a következő betöltéséhez",
+  "Loaded. Fires at zero.": "Betöltve. Nullánál lő.",
   "Finding your country": "Az országod keresése",
   "Attack another country": "Támadj másik országot",
   "Your profile, {name}": "A profilod, {name}",

@@ -247,6 +247,8 @@
   "{country} is winning. Keep it there.": "{country} กำลังนำ รักษาไว้",
   "{n} point to take the lead|{n} points to take the lead": "อีก {n} คะแนนจะขึ้นนำ",
   "Attack in": "โจมตีได้ใน",
+  "Tap to load the next one": "แตะเพื่อโหลดนัดต่อไป",
+  "Loaded. Fires at zero.": "โหลดแล้ว ยิงเมื่อถึงศูนย์",
   "Finding your country": "กำลังหาประเทศของคุณ",
   "Attack another country": "โจมตีประเทศอื่น",
   "Your profile, {name}": "โปรไฟล์ของคุณ {name}",

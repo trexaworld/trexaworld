@@ -247,6 +247,8 @@
   "{country} is winning. Keep it there.": "{country} في الصدارة. حافظ عليها.",
   "{n} point to take the lead|{n} points to take the lead": "نقطة واحدة للصدارة|{n} نقاط للصدارة|{n} نقطة للصدارة",
   "Attack in": "الهجوم بعد",
+  "Tap to load the next one": "اضغط لتجهيز الهجوم التالي",
+  "Loaded. Fires at zero.": "جاهز. ينطلق عند الصفر.",
   "Finding your country": "جارٍ تحديد دولتك",
   "Attack another country": "هاجم دولة أخرى",
   "Your profile, {name}": "ملفك، {name}",

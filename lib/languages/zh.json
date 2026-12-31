@@ -247,6 +247,8 @@
   "{country} is winning. Keep it there.": "{country}领先。守住它。",
   "{n} point to take the lead|{n} points to take the lead": "再得 {n} 分就领先",
   "Attack in": "距离攻击",
+  "Tap to load the next one": "点击装填下一发",
+  "Loaded. Fires at zero.": "已装填，归零时发射。",
   "Finding your country": "正在查找你的国家",
   "Attack another country": "攻击其他国家",
   "Your profile, {name}": "你的资料，{name}",

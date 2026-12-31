@@ -247,6 +247,8 @@
   "{country} is winning. Keep it there.": "{country} önde. Orada tut.",
   "{n} point to take the lead|{n} points to take the lead": "Öne geçmek için {n} puan",
   "Attack in": "Saldırıya",
+  "Tap to load the next one": "Sonrakini kurmak için dokun",
+  "Loaded. Fires at zero.": "Kuruldu. Sıfırda ateşlenir.",
   "Finding your country": "Ülken bulunuyor",
   "Attack another country": "Başka ülkeye saldır",
   "Your profile, {name}": "Profilin, {name}",

@@ -247,6 +247,8 @@
   "{country} is winning. Keep it there.": "{country} попереду. Так тримати.",
   "{n} point to take the lead|{n} points to take the lead": "{n} очко до лідерства|{n} очки до лідерства|{n} очок до лідерства",
   "Attack in": "Атака за",
+  "Tap to load the next one": "Натисни, щоб зарядити наступний",
+  "Loaded. Fires at zero.": "Заряджено. Постріл на нулі.",
   "Finding your country": "Шукаємо твою країну",
   "Attack another country": "Атакувати іншу країну",
   "Your profile, {name}": "Твій профіль, {name}",

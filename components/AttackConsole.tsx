@@ -12,6 +12,7 @@ import { chooseAmmo, useAmmo } from "@/hooks/useAmmo";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import { AMMO, AMMO_EMOJI } from "@/lib/ammo";
 import { useSpaceKey } from "@/hooks/useSpaceKey";
+import { useLoadedShot } from "@/hooks/useLoadedShot";
 import type { Translate } from "@/lib/languages/translate";
 import { cn } from "@/lib/utils";
 import { COOLDOWN_SECONDS } from "@/lib/complaints";
@@ -219,6 +220,11 @@ function AttackConsoleComponent({
   const t = useT();
   const button = useRef<HTMLButtonElement | null>(null);
   useSpaceKey(button);
+  const chosen = useAmmo();
+  const { isLoaded, isNew, toggle } = useLoadedShot(
+    nextAttackAt !== null || isBusy,
+    target ? () => onAttack(target) : null,
+  );
   return (
     <div className="pointer-events-auto shrink-0">
       {home ? (
@@ -271,11 +277,25 @@ function AttackConsoleComponent({
       ) : null}
       {home ? <AmmoRow /> : null}
       {home && nextAttackAt ? (
-        // The countdown stays where the button was, and pressing it does
-        // nothing: whoever wants to attack must never land somewhere else.
-        <div className="relative mb-[5px] flex h-16 items-center gap-2 overflow-hidden rounded-[18px] bg-cell pe-2 ps-4 short:h-14">
+        // The countdown stays where the button was, and a press loads the next
+        // shot: whoever wants to attack must never land somewhere else.
+        <div data-loaded={isLoaded} className="reload relative mb-[5px] flex h-16 items-center gap-2 overflow-hidden rounded-[18px] bg-cell pe-2 ps-4 short:h-14">
           <Reload endsAt={nextAttackAt} />
-          <span className="relative min-w-0 flex-1 text-[13px] leading-tight text-sub tabular-nums min-[360px]:flex min-[360px]:flex-col">
+          <button
+            ref={button}
+            type="button"
+            aria-keyshortcuts="Space"
+            aria-pressed={isLoaded}
+            aria-label={t("Tap to load the next one")}
+            onClick={toggle}
+            className="absolute inset-0 cursor-pointer rounded-[18px]"
+          />
+          {isLoaded ? (
+            <span aria-hidden="true" className="loaded-ammo pointer-events-none relative -ms-1 text-[30px] leading-none">
+              <AmmoIcon ammo={chosen} />
+            </span>
+          ) : null}
+          <span className="pointer-events-none relative min-w-0 flex-1 text-[13px] leading-tight text-sub tabular-nums min-[360px]:flex min-[360px]:flex-col">
             <span className="block min-[360px]:flex min-[360px]:items-baseline min-[360px]:gap-1.5">
               <span className="block min-w-0 truncate">{t("Attack in")}</span>{" "}
               <span className="board block shrink-0 text-[34px] leading-[0.95] text-ink min-[360px]:text-[31px]">
@@ -284,11 +304,15 @@ function AttackConsoleComponent({
             </span>
             {/* The smallest phones only have room for the clock. */}
             <span data-goal className="hidden text-[12px] leading-[1.1] font-semibold text-ink min-[360px]:line-clamp-2 [&:lang(th)]:line-clamp-1 min-[390px]:text-[13px]">
-              {waitingFor(t, home, homePoints, top)}
+              {isLoaded
+                ? t("Loaded. Fires at zero.")
+                : isNew
+                  ? t("Tap to load the next one")
+                  : waitingFor(t, home, homePoints, top)}
             </span>
           </span>
           {boostPace || isHolder ? (
-            <span dir="ltr" className="relative flex shrink-0 flex-col items-end gap-1 pe-2">
+            <span dir="ltr" className="pointer-events-none relative flex shrink-0 flex-col items-end gap-1 pe-2">
               <span
                 className="flex items-center gap-1.5 board text-[30px] leading-none text-ink"
               >

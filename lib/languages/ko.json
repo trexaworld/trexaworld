@@ -247,6 +247,8 @@
   "{country} is winning. Keep it there.": "{country} 선두. 지켜내세요.",
   "{n} point to take the lead|{n} points to take the lead": "선두까지 {n}점",
   "Attack in": "공격까지",
+  "Tap to load the next one": "눌러서 다음 공격 장전",
+  "Loaded. Fires at zero.": "장전 완료. 0초에 발사.",
   "Finding your country": "내 나라 찾는 중",
   "Attack another country": "다른 나라 공격",
   "Your profile, {name}": "내 프로필, {name}",
