@@ -169,12 +169,7 @@
   "Get {name}": "Získat {name}",
   "No App Store needed": "Bez App Storu",
   "Got it": "Rozumím",
-  "Fight for {country}?": "Bojovat za: {country}?",
-  "You will show up like this": "Takhle tě uvidí",
   "You": "Ty",
-  "from {flag} {country}": "z {flag} {country}",
-  "You still can't attack {country}.": "Pořád nemůžeš útočit na: {country}.",
-  "Cancel": "Zrušit",
   "{n} attack|{n} attacks": "{n} útok|{n} útoky|{n} útoků",
   "not hit this hour": "tuto hodinu bez zásahu",
   "hit once|hit {n} times": "jeden zásah|{n} zásahy|{n} zásahů",
@@ -441,5 +436,6 @@
   "Winners": "Vítězové",
   "Games before that": "Předchozí hry",
   "Attack again when the clock runs out.": "Až čas vyprší, zaútoč znovu.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Tvoje země už použila 3 útoky v této minutě. Další jsi ty."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Tvoje země už použila 3 útoky v této minutě. Další jsi ty.",
+  "From now on your points go here: {country}. The ones you made stay.": "Odteď jdou tvoje body sem: {country}. Ty staré zůstávají."
 }

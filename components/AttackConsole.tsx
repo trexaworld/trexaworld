@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Crosshair, Pencil, Zap } from "lucide-react";
+import { ChevronDown, Crosshair, Pencil, Repeat, Zap } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
 import { AmmoIcon } from "@/components/AmmoIcon";
@@ -218,6 +218,16 @@ function AttackConsoleComponent({
               </>
             }
           />
+          {/* On the edge of the flag, so changing sides takes no searching. */}
+          <button
+            type="button"
+            onClick={onPickCountry}
+            aria-label={`${t("Pick your country")}: ${home.name}`}
+            className="press absolute -top-2 left-2.5 z-10 flex h-7 max-w-[45%] items-center gap-1 rounded-full bg-white px-2.5 text-[13px] leading-none font-bold text-black shadow-md short:-top-3.5 short:h-6 short:text-[12px] after:absolute after:-inset-x-2 after:-inset-y-2"
+          >
+            <Repeat className="h-3.5 w-3.5 shrink-0" strokeWidth={2.8} />
+            <span className="truncate leading-tight">{t("Change")}</span>
+          </button>
           <Side
             isRight
             country={target}

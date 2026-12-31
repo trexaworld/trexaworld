@@ -169,12 +169,7 @@
   "Get {name}": "احصل على {name}",
   "No App Store needed": "لا حاجة إلى App Store",
   "Got it": "فهمت",
-  "Fight for {country}?": "تقاتل من أجل {country}؟",
-  "You will show up like this": "هكذا ستظهر",
   "You": "أنت",
-  "from {flag} {country}": "من {flag} {country}",
-  "You still can't attack {country}.": "ما زلت لا تستطيع مهاجمة {country}.",
-  "Cancel": "إلغاء",
   "{n} attack|{n} attacks": "هجوم واحد|{n} هجمات|{n} هجومًا",
   "not hit this hour": "لم تُصب هذه الساعة",
   "hit once|hit {n} times": "أُصيبت مرة|أُصيبت {n} مرات|أُصيبت {n} مرة",
@@ -441,5 +436,6 @@
   "Winners": "الفائزون",
   "Games before that": "الألعاب السابقة",
   "Attack again when the clock runs out.": "هاجم من جديد عندما ينتهي الوقت.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "استخدمت دولتك هجماتها الثلاث لهذه الدقيقة. دورك التالي."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "استخدمت دولتك هجماتها الثلاث لهذه الدقيقة. دورك التالي.",
+  "From now on your points go here: {country}. The ones you made stay.": "من الآن تذهب نقاطك إلى {country}. أما القديمة فتبقى مكانها."
 }

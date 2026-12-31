@@ -14,7 +14,9 @@ export function OldNames({ url, note }: { url: string; note?: string }) {
     fetch(url, { signal: stop.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error(String(response.status));
-        setNames((await response.json()) as OtherNames);
+        const names = (await response.json()) as OtherNames;
+        if (!Array.isArray(names.old)) throw new Error("No names");
+        setNames(names);
       })
       .catch(() => {
         if (!stop.signal.aborted) setNames("failed");

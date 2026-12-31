@@ -169,12 +169,7 @@
   "Get {name}": "{name} indir",
   "No App Store needed": "App Store gerekmez",
   "Got it": "Anladım",
-  "Fight for {country}?": "{country} için savaşacak mısın?",
-  "You will show up like this": "Böyle görüneceksin",
   "You": "Sen",
-  "from {flag} {country}": "konum {flag} {country}",
-  "You still can't attack {country}.": "Yine de saldıramazsın: {country}.",
-  "Cancel": "Vazgeç",
   "{n} attack|{n} attacks": "{n} saldırı",
   "not hit this hour": "bu saat darbe almadı",
   "hit once|hit {n} times": "{n} darbe aldı",
@@ -441,5 +436,6 @@
   "Winners": "Kazananlar",
   "Games before that": "Önceki oyunlar",
   "Attack again when the clock runs out.": "Süre bitince yine saldır.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Ülken bu dakikaki 3 saldırısını yaptı. Birazdan sıra sende."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Ülken bu dakikaki 3 saldırısını yaptı. Birazdan sıra sende.",
+  "From now on your points go here: {country}. The ones you made stay.": "Bundan sonra puanların buraya yazılır: {country}. Eskiler yerinde kalır."
 }

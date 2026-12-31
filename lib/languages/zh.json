@@ -169,12 +169,7 @@
   "Get {name}": "获取 {name}",
   "No App Store needed": "无需应用商店",
   "Got it": "知道了",
-  "Fight for {country}?": "为{country}而战？",
-  "You will show up like this": "别人会这样看到你",
   "You": "你",
-  "from {flag} {country}": "来自 {flag} {country}",
-  "You still can't attack {country}.": "你仍然不能攻击{country}。",
-  "Cancel": "取消",
   "{n} attack|{n} attacks": "{n} 次攻击",
   "not hit this hour": "本小时没挨打",
   "hit once|hit {n} times": "挨打 {n} 次",
@@ -441,5 +436,6 @@
   "Winners": "赢家",
   "Games before that": "之前的比赛",
   "Attack again when the clock runs out.": "倒计时结束后再次进攻。",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "你的国家这一分钟的 3 次进攻已用完。马上轮到你。"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "你的国家这一分钟的 3 次进攻已用完。马上轮到你。",
+  "From now on your points go here: {country}. The ones you made stay.": "从现在起，你的得分归{country}。之前的得分保持不变。"
 }

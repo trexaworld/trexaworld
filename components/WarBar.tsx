@@ -5,6 +5,7 @@ import { memo, type ReactNode } from "react";
 import { useT } from "@/components/LanguageProvider";
 import { AttackConsole } from "@/components/AttackConsole";
 import { AttackTicker } from "@/components/AttackFeed";
+import { WinnersLine } from "@/components/PastWinners";
 import type { ShownPlayer } from "@/components/PlayerSheet";
 import { TopCountries } from "@/components/TopCountries";
 import type { CountryDefinition } from "@/data/countries";
@@ -110,6 +111,9 @@ function WarBarComponent({
             onOpen={onOpenRanking}
             onOpenWinners={onOpenWinners}
           />
+        </div>
+        <div className="shrink-0 short:hidden lg:hidden flat:hidden">
+          <WinnersLine winners={winners} onOpen={onOpenWinners} />
         </div>
         <div className="h-[22px] shrink-0 px-0.5 short:hidden lg:px-4 lg:h-auto lg:min-h-0 lg:flex-1 lg:border-t lg:border-line lg:pt-2 flat:hidden">
           <AttackTicker

@@ -169,12 +169,7 @@
   "Get {name}": "دریافت {name}",
   "No App Store needed": "بدون نیاز به App Store",
   "Got it": "فهمیدم",
-  "Fight for {country}?": "برای {country} می‌جنگی؟",
-  "You will show up like this": "این‌طور دیده می‌شوی",
   "You": "تو",
-  "from {flag} {country}": "از {flag} {country}",
-  "You still can't attack {country}.": "باز هم نمی‌توانی به {country} حمله کنی.",
-  "Cancel": "لغو",
   "{n} attack|{n} attacks": "{n} حمله",
   "not hit this hour": "این ساعت ضربه نخورده",
   "hit once|hit {n} times": "{n} بار ضربه خورده",
@@ -441,5 +436,6 @@
   "Winners": "برنده‌ها",
   "Games before that": "بازی‌های قبلی",
   "Attack again when the clock runs out.": "وقتی زمان تمام شد دوباره حمله کن.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "کشورت 3 حملهٔ این دقیقه را استفاده کرد. نوبت بعدی توست."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "کشورت 3 حملهٔ این دقیقه را استفاده کرد. نوبت بعدی توست.",
+  "From now on your points go here: {country}. The ones you made stay.": "از حالا امتیازهایت به اینجا می‌رود: {country}. قبلی‌ها سر جایشان می‌مانند."
 }

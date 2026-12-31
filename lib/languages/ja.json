@@ -169,12 +169,7 @@
   "Get {name}": "{name}を入手",
   "No App Store needed": "App Store不要",
   "Got it": "了解",
-  "Fight for {country}?": "{country}に味方しますか？",
-  "You will show up like this": "こう表示されます",
   "You": "あなた",
-  "from {flag} {country}": "{flag} {country}から",
-  "You still can't attack {country}.": "それでも{country}は攻撃できません。",
-  "Cancel": "キャンセル",
   "{n} attack|{n} attacks": "攻撃{n}回",
   "not hit this hour": "この1時間は被弾なし",
   "hit once|hit {n} times": "被弾{n}回",
@@ -441,5 +436,6 @@
   "Winners": "勝者",
   "Games before that": "これまでのゲーム",
   "Attack again when the clock runs out.": "時間になったら、また攻撃しよう。",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "あなたの国はこの1分間の攻撃3回を使い切りました。もうすぐあなたの番です。"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "あなたの国はこの1分間の攻撃3回を使い切りました。もうすぐあなたの番です。",
+  "From now on your points go here: {country}. The ones you made stay.": "これからのポイントは{country}に入ります。これまでの分はそのままです。"
 }

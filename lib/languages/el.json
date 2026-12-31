@@ -169,12 +169,7 @@
   "Get {name}": "Απόκτησε το {name}",
   "No App Store needed": "Χωρίς App Store",
   "Got it": "Κατάλαβα",
-  "Fight for {country}?": "Πολεμάς για: {country};",
-  "You will show up like this": "Έτσι θα φαίνεσαι",
   "You": "Εσύ",
-  "from {flag} {country}": "από {flag} {country}",
-  "You still can't attack {country}.": "Πάλι δεν μπορείς να επιτεθείς: {country}.",
-  "Cancel": "Ακύρωση",
   "{n} attack|{n} attacks": "{n} επίθεση|{n} επιθέσεις",
   "not hit this hour": "κανένα χτύπημα αυτή την ώρα",
   "hit once|hit {n} times": "ένα χτύπημα|{n} χτυπήματα",
@@ -441,5 +436,6 @@
   "Winners": "Νικητές",
   "Games before that": "Προηγούμενα παιχνίδια",
   "Attack again when the clock runs out.": "Επιτέσου ξανά όταν τελειώσει ο χρόνος.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Η χώρα σου χρησιμοποίησε τις 3 επιθέσεις αυτού του λεπτού. Σειρά σου μετά."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Η χώρα σου χρησιμοποίησε τις 3 επιθέσεις αυτού του λεπτού. Σειρά σου μετά.",
+  "From now on your points go here: {country}. The ones you made stay.": "Από εδώ και πέρα οι πόντοι σου πάνε εδώ: {country}. Οι παλιοί μένουν."
 }

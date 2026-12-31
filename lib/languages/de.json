@@ -169,12 +169,7 @@
   "Get {name}": "{name} holen",
   "No App Store needed": "Ganz ohne App Store",
   "Got it": "Alles klar",
-  "Fight for {country}?": "Für {country} kämpfen?",
-  "You will show up like this": "So sehen dich die anderen",
   "You": "Du",
-  "from {flag} {country}": "aus {flag} {country}",
-  "You still can't attack {country}.": "{country} kannst du trotzdem nicht angreifen.",
-  "Cancel": "Abbrechen",
   "{n} attack|{n} attacks": "{n} Angriff|{n} Angriffe",
   "not hit this hour": "diese Stunde nicht getroffen",
   "hit once|hit {n} times": "einmal getroffen|{n}-mal getroffen",
@@ -441,5 +436,6 @@
   "Winners": "Sieger",
   "Games before that": "Spiele davor",
   "Attack again when the clock runs out.": "Greif wieder an, sobald die Uhr abgelaufen ist.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Dein Land hat seine 3 Angriffe dieser Minute verbraucht. Gleich bist du dran."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Dein Land hat seine 3 Angriffe dieser Minute verbraucht. Gleich bist du dran.",
+  "From now on your points go here: {country}. The ones you made stay.": "Ab jetzt gehen deine Punkte hierhin: {country}. Die alten bleiben."
 }

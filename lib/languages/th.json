@@ -169,12 +169,7 @@
   "Get {name}": "รับ {name}",
   "No App Store needed": "ไม่ต้องใช้ App Store",
   "Got it": "เข้าใจแล้ว",
-  "Fight for {country}?": "สู้เพื่อ {country} ไหม",
-  "You will show up like this": "คุณจะแสดงแบบนี้",
   "You": "คุณ",
-  "from {flag} {country}": "จาก {flag} {country}",
-  "You still can't attack {country}.": "คุณยังโจมตี {country} ไม่ได้",
-  "Cancel": "ยกเลิก",
   "{n} attack|{n} attacks": "โจมตี {n} ครั้ง",
   "not hit this hour": "ชั่วโมงนี้ยังไม่โดน",
   "hit once|hit {n} times": "โดน {n} ครั้ง",
@@ -441,5 +436,6 @@
   "Winners": "ผู้ชนะ",
   "Games before that": "เกมก่อนหน้า",
   "Attack again when the clock runs out.": "หมดเวลาแล้วโจมตีอีกครั้ง",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "ประเทศของคุณใช้ 3 การโจมตีของนาทีนี้แล้ว ตาต่อไปเป็นของคุณ"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "ประเทศของคุณใช้ 3 การโจมตีของนาทีนี้แล้ว ตาต่อไปเป็นของคุณ",
+  "From now on your points go here: {country}. The ones you made stay.": "จากนี้คะแนนของคุณจะเป็นของ {country} คะแนนเดิมยังอยู่ที่เดิม"
 }

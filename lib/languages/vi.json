@@ -169,12 +169,7 @@
   "Get {name}": "Tải {name}",
   "No App Store needed": "Không cần App Store",
   "Got it": "Đã hiểu",
-  "Fight for {country}?": "Chiến đấu cho {country}?",
-  "You will show up like this": "Bạn sẽ hiện như thế này",
   "You": "Bạn",
-  "from {flag} {country}": "từ {flag} {country}",
-  "You still can't attack {country}.": "Bạn vẫn không thể tấn công {country}.",
-  "Cancel": "Hủy",
   "{n} attack|{n} attacks": "{n} đòn tấn công",
   "not hit this hour": "chưa bị đánh giờ này",
   "hit once|hit {n} times": "bị đánh {n} lần",
@@ -441,5 +436,6 @@
   "Winners": "Thắng",
   "Games before that": "Các ván trước",
   "Attack again when the clock runs out.": "Hết giờ thì tấn công tiếp.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Nước bạn đã dùng 3 đòn của phút này. Lượt sau là của bạn."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Nước bạn đã dùng 3 đòn của phút này. Lượt sau là của bạn.",
+  "From now on your points go here: {country}. The ones you made stay.": "Từ giờ điểm của bạn tính cho {country}. Điểm cũ giữ nguyên."
 }

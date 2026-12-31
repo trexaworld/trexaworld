@@ -169,12 +169,7 @@
   "Get {name}": "Dapatkan {name}",
   "No App Store needed": "Tidak perlu App Store",
   "Got it": "Faham",
-  "Fight for {country}?": "Berjuang untuk {country}?",
-  "You will show up like this": "Beginilah anda akan dipaparkan",
   "You": "Anda",
-  "from {flag} {country}": "dari {flag} {country}",
-  "You still can't attack {country}.": "Anda masih tidak boleh menyerang {country}.",
-  "Cancel": "Batal",
   "{n} attack|{n} attacks": "{n} serangan",
   "not hit this hour": "tidak diserang jam ini",
   "hit once|hit {n} times": "kena {n} kali",
@@ -441,5 +436,6 @@
   "Winners": "Pemenang",
   "Games before that": "Permainan sebelumnya",
   "Attack again when the clock runs out.": "Serang lagi apabila masa tamat.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Negara anda sudah guna 3 serangan minit ini. Giliran anda seterusnya."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Negara anda sudah guna 3 serangan minit ini. Giliran anda seterusnya.",
+  "From now on your points go here: {country}. The ones you made stay.": "Mulai sekarang mata anda masuk ke {country}. Mata lama kekal."
 }

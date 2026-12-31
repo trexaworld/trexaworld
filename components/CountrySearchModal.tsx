@@ -54,6 +54,7 @@ function CountrySearchModalComponent({
   open,
   onClose,
   title,
+  note,
   scoresByCode,
   hereCode,
   leadersFirst,
@@ -63,6 +64,8 @@ function CountrySearchModalComponent({
   open: boolean;
   onClose: () => void;
   title: string;
+  /** What to know before choosing. */
+  note?: string | undefined;
   scoresByCode: Readonly<Record<string, number>>;
   /** Where the visitor is connected from; first in the list, one tap away. */
   hereCode: string | null;
@@ -129,9 +132,12 @@ function CountrySearchModalComponent({
       label={t("Choose a country")}
       className="h-[calc(100dvh-var(--safe-top)-1rem)] lg:h-auto"
       header={
+        <>
           <h2 className="pt-1.5 board text-[46px] leading-[0.88] text-balance text-ink lg:text-[38px]">
             {title}
           </h2>
+          {note ? <p className="pt-1.5 text-[15px] leading-snug text-sub">{note}</p> : null}
+        </>
       }
       toolbar={
           <label className="mt-3 flex h-11 items-center gap-2 rounded-full bg-fill px-3.5">

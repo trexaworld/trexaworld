@@ -169,12 +169,7 @@
   "Get {name}": "Завантажити {name}",
   "No App Store needed": "Без App Store",
   "Got it": "Зрозуміло",
-  "Fight for {country}?": "Воювати за: {country}?",
-  "You will show up like this": "Ось як тебе бачитимуть",
   "You": "Ти",
-  "from {flag} {country}": "з {flag} {country}",
-  "You still can't attack {country}.": "Атакувати все одно не можна: {country}.",
-  "Cancel": "Скасувати",
   "{n} attack|{n} attacks": "{n} атака|{n} атаки|{n} атак",
   "not hit this hour": "цієї години без влучань",
   "hit once|hit {n} times": "одне влучання|{n} влучання|{n} влучань",
@@ -441,5 +436,6 @@
   "Winners": "Перемоги",
   "Games before that": "Попередні ігри",
   "Attack again when the clock runs out.": "Атакуй знову, коли час вийде.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Твоя країна використала 3 атаки цієї хвилини. Ти наступний."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Твоя країна використала 3 атаки цієї хвилини. Ти наступний.",
+  "From now on your points go here: {country}. The ones you made stay.": "Тепер твої очки йдуть сюди: {country}. Попередні лишаються на місці."
 }

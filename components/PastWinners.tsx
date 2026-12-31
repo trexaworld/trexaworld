@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Crown } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
@@ -8,8 +8,6 @@ import type { RoundWinner } from "@/lib/rounds";
 import { cn } from "@/lib/utils";
 
 const WINNERS_SHOWN = 5;
-
-
 
 /** Who won the last hours, newest first; opens the whole list. */
 function PastWinnersComponent({
@@ -66,4 +64,44 @@ function PastWinnersComponent({
   );
 }
 
+const BEFORE_SHOWN = 4;
+
+/** The same in one line, for the main screen of a phone. */
+function WinnersLineComponent({
+  winners,
+  onOpen,
+}: {
+  /** Newest first. */
+  winners: readonly RoundWinner[];
+  onOpen: () => void;
+}) {
+  const t = useT();
+  const [last, ...before] = winners.slice(0, BEFORE_SHOWN + 1).flatMap(({ startsAt, countryCode }) => {
+    const country = getCountryByCode(countryCode);
+    return country ? [{ startsAt, country }] : [];
+  });
+  if (!last) return null;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="press pointer-events-auto relative flex h-8 w-full items-center gap-1.5 rounded-[11px] bg-cell px-2.5 text-[13px] leading-none text-sub after:absolute after:-inset-y-1 after:inset-x-0"
+    >
+      <Crown aria-hidden="true" className="h-4 w-4 shrink-0 text-gold-text" strokeWidth={2.6} />
+      <span className="shrink-0">{t("Last winner")}</span>
+      <span className="shrink-0 text-[17px]"><Flag country={last.country} /></span>
+      <span className="min-w-0 truncate py-1 font-semibold text-ink">{last.country.name}</span>
+      <span className="ms-auto flex shrink-0 items-center gap-1 ps-1 text-[16px]">
+        {before.map(({ startsAt, country }, index) => (
+          <span key={startsAt} className={cn("opacity-75", index > 1 && "max-[350px]:hidden")}>
+            <Flag country={country} />
+          </span>
+        ))}
+        <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" strokeWidth={2.6} />
+      </span>
+    </button>
+  );
+}
+
+export const WinnersLine = memo(WinnersLineComponent);
 export const PastWinners = memo(PastWinnersComponent);

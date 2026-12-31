@@ -169,12 +169,7 @@
   "Get {name}": "Hämta {name}",
   "No App Store needed": "Ingen App Store behövs",
   "Got it": "Uppfattat",
-  "Fight for {country}?": "Kämpa för {country}?",
-  "You will show up like this": "Så här kommer du att synas",
   "You": "Du",
-  "from {flag} {country}": "från {flag} {country}",
-  "You still can't attack {country}.": "Du kan fortfarande inte anfalla {country}.",
-  "Cancel": "Avbryt",
   "{n} attack|{n} attacks": "{n} anfall",
   "not hit this hour": "inte träffad den här timmen",
   "hit once|hit {n} times": "träffad en gång|träffad {n} gånger",
@@ -441,5 +436,6 @@
   "Winners": "Vinnare",
   "Games before that": "Tidigare spel",
   "Attack again when the clock runs out.": "Anfall igen när tiden är ute.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Ditt land har använt sina 3 anfall den här minuten. Du står på tur."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Ditt land har använt sina 3 anfall den här minuten. Du står på tur.",
+  "From now on your points go here: {country}. The ones you made stay.": "Från och med nu går dina poäng hit: {country}. De gamla ligger kvar."
 }

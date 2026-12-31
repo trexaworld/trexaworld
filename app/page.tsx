@@ -63,7 +63,6 @@ const loadChat = () => import("@/components/ChatDrawer");
 const loadCoin = () => import("@/components/CoinDrawer");
 const loadAbout = () => import("@/components/AboutDrawer");
 const loadInstall = () => import("@/components/InstallSheet");
-const loadJoin = () => import("@/components/JoinSheet");
 const loadHolder = () => import("@/components/HolderSheet");
 const loadNickname = () => import("@/components/NicknameSheet");
 const loadProfile = () => import("@/components/ProfileSheet");
@@ -78,7 +77,6 @@ const ChatDrawer = dynamic(loadChat, { ssr: false });
 const CoinDrawer = dynamic(loadCoin, { ssr: false });
 const AboutDrawer = dynamic(loadAbout, { ssr: false });
 const InstallSheet = dynamic(loadInstall, { ssr: false });
-const JoinSheet = dynamic(loadJoin, { ssr: false });
 const HolderSheet = dynamic(loadHolder, { ssr: false });
 const NicknameSheet = dynamic(loadNickname, { ssr: false });
 const ProfileSheet = dynamic(loadProfile, { ssr: false });
@@ -111,7 +109,6 @@ const PANELS = [
   "about",
   "install",
   "nickname",
-  "join",
   "profile",
   "holder",
   "player",
@@ -128,7 +125,6 @@ const PANEL_LOADERS: Record<LazyPanel, () => Promise<unknown>> = {
   about: loadAbout,
   install: loadInstall,
   nickname: loadNickname,
-  join: loadJoin,
   profile: loadProfile,
   holder: loadHolder,
   player: loadPlayer,
@@ -234,10 +230,11 @@ export default function HomePage() {
   // they are connected from is then shown to everybody.
   const [chosenHome, setChosenHome] = useState<CountryDefinition | null>(null);
   const located = (locatedCode && getCountryByCode(locatedCode)) || null;
-  // Remembered only for visitors whose country cannot be told.
+  // The side they chose on an earlier visit. It outlives a reload, or every
+  // update of the site would send them back to where they are.
   const [savedHome, setSavedHome] = useState<CountryDefinition | null>(null);
   const home =
-    locatedCode === undefined ? null : (chosenHome ?? located ?? savedHome);
+    locatedCode === undefined ? null : (chosenHome ?? savedHome ?? located);
   const origin = located && home && located.code !== home.code ? located : null;
   const originCode = origin?.code ?? null;
   // On the first visit only; a change of sides gets a note instead. No side is known until the page has
@@ -473,11 +470,10 @@ export default function HomePage() {
 
   // -- war
 
-  const [joining, setJoining] = useState<CountryDefinition | null>(null);
-  const cancelJoin = useCallback(() => setJoining(null), []);
   const confirmJoin = useCallback((country: CountryDefinition) => {
-    setJoining(null);
     setChosenHome(country);
+    // Back to the map, where the new flag is.
+    setIsProfileOpen(false);
     try {
       window.localStorage.setItem(HOME_KEY, country.code);
     } catch {
@@ -485,28 +481,21 @@ export default function HomePage() {
     }
     toast(t("You fight for {country}", { country: country.name }), {
       icon: <Flag country={country} />,
-      description:
-        located && located.code !== country.code
-          ? t("Everyone sees that you are in {country}", { country: located.name })
-          : undefined,
-      duration: 3_000,
+      description: t("From now on your points go here: {country}. The ones you made stay.", { country: country.name }),
+      duration: 6_000,
     });
-  }, [located, t]);
-  /** Asks first when it is not the country they are in. */
+  }, [t]);
   const joinCountry = useCallback(
     (country: CountryDefinition) => {
       if (country.code === homeCode) {
         toast(t("You already fight for {country}", { country: country.name }), {
           icon: <Flag country={country} />,
         });
-      } else if (located && located.code !== country.code) {
-        mountPanel("join");
-        setJoining(country);
       } else {
         confirmJoin(country);
       }
     },
-    [confirmJoin, homeCode, located, mountPanel, t],
+    [confirmJoin, homeCode, t],
   );
   const goBack = useCallback(() => {
     if (located) joinCountry(located);
@@ -1012,16 +1001,6 @@ export default function HomePage() {
         <InstallSheet open={isInstallOpen} onClose={closeInstall} />
       ) : null}
 
-      {mounted.has("join") ? (
-        <JoinSheet
-          country={joining}
-          located={located}
-          nickname={nickname}
-          onClose={cancelJoin}
-          onJoin={confirmJoin}
-        />
-      ) : null}
-
       {mounted.has("nickname") ? (
         <NicknameSheet
           open={pending !== null}
@@ -1074,6 +1053,11 @@ export default function HomePage() {
         <CountrySearchModal
           open={search.open}
           title={t(SEARCH_TITLES[search.mode])}
+          note={
+            search.mode === "home" && located
+              ? t("Everyone sees that you are in {country}", { country: located.name })
+              : undefined
+          }
           onClose={closeSearch}
           scoresByCode={scoresByCode}
           hereCode={search.mode === "target" ? null : (located?.code ?? null)}

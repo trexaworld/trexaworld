@@ -169,12 +169,7 @@
   "Get {name}": "{name} पाएँ",
   "No App Store needed": "App Store की ज़रूरत नहीं",
   "Got it": "समझ गया",
-  "Fight for {country}?": "{country} के लिए लड़ें?",
-  "You will show up like this": "आप ऐसे दिखेंगे",
   "You": "आप",
-  "from {flag} {country}": "{flag} {country} से",
-  "You still can't attack {country}.": "आप फिर भी {country} पर हमला नहीं कर सकते।",
-  "Cancel": "रद्द करें",
   "{n} attack|{n} attacks": "{n} हमला|{n} हमले",
   "not hit this hour": "इस घंटे मार नहीं पड़ी",
   "hit once|hit {n} times": "एक बार मार पड़ी|{n} बार मार पड़ी",
@@ -441,5 +436,6 @@
   "Winners": "विजेता",
   "Games before that": "पिछले खेल",
   "Attack again when the clock runs out.": "समय खत्म होते ही फिर हमला करो।",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "आपके देश ने इस मिनट के 3 हमले कर लिए। अगली बारी आपकी है।"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "आपके देश ने इस मिनट के 3 हमले कर लिए। अगली बारी आपकी है।",
+  "From now on your points go here: {country}. The ones you made stay.": "अब से आपके अंक यहाँ जाएँगे: {country}। पुराने वहीं रहेंगे।"
 }

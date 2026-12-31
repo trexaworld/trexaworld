@@ -169,12 +169,7 @@
   "Get {name}": "{name} حاصل کریں",
   "No App Store needed": "App Store کی ضرورت نہیں",
   "Got it": "سمجھ گیا",
-  "Fight for {country}?": "{country} کے لیے لڑیں؟",
-  "You will show up like this": "آپ ایسے دکھیں گے",
   "You": "آپ",
-  "from {flag} {country}": "{flag} {country} سے",
-  "You still can't attack {country}.": "آپ پھر بھی {country} پر حملہ نہیں کر سکتے۔",
-  "Cancel": "منسوخ",
   "{n} attack|{n} attacks": "{n} حملہ|{n} حملے",
   "not hit this hour": "اس گھنٹے مار نہیں کھائی",
   "hit once|hit {n} times": "ایک بار مار کھائی|{n} بار مار کھائی",
@@ -441,5 +436,6 @@
   "Winners": "فاتحین",
   "Games before that": "پچھلے کھیل",
   "Attack again when the clock runs out.": "وقت ختم ہوتے ہی دوبارہ حملہ کریں۔",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "آپ کے ملک نے اس منٹ کے 3 حملے کر لیے۔ اگلی باری آپ کی ہے۔"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "آپ کے ملک نے اس منٹ کے 3 حملے کر لیے۔ اگلی باری آپ کی ہے۔",
+  "From now on your points go here: {country}. The ones you made stay.": "اب سے آپ کے پوائنٹس یہاں جائیں گے: {country}۔ پرانے وہیں رہیں گے۔"
 }

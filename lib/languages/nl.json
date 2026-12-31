@@ -169,12 +169,7 @@
   "Get {name}": "Download {name}",
   "No App Store needed": "Geen App Store nodig",
   "Got it": "Begrepen",
-  "Fight for {country}?": "Vechten voor {country}?",
-  "You will show up like this": "Zo kom je in beeld",
   "You": "Jij",
-  "from {flag} {country}": "uit {flag} {country}",
-  "You still can't attack {country}.": "Je kunt {country} nog steeds niet aanvallen.",
-  "Cancel": "Annuleren",
   "{n} attack|{n} attacks": "{n} aanval|{n} aanvallen",
   "not hit this hour": "niet geraakt dit uur",
   "hit once|hit {n} times": "één keer geraakt|{n} keer geraakt",
@@ -441,5 +436,6 @@
   "Winners": "Winnaars",
   "Games before that": "Eerdere spellen",
   "Attack again when the clock runs out.": "Val weer aan als de tijd om is.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Je land heeft zijn 3 aanvallen van deze minuut gebruikt. Jij bent hierna."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Je land heeft zijn 3 aanvallen van deze minuut gebruikt. Jij bent hierna.",
+  "From now on your points go here: {country}. The ones you made stay.": "Vanaf nu gaan je punten hierheen: {country}. De oude blijven staan."
 }

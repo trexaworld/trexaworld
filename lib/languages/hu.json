@@ -169,12 +169,7 @@
   "Get {name}": "{name} letöltése",
   "No App Store needed": "Nem kell App Store",
   "Got it": "Értem",
-  "Fight for {country}?": "Harcolsz érte: {country}?",
-  "You will show up like this": "Így fogsz megjelenni",
   "You": "Te",
-  "from {flag} {country}": "innen: {flag} {country}",
-  "You still can't attack {country}.": "Továbbra sem támadhatod meg: {country}.",
-  "Cancel": "Mégse",
   "{n} attack|{n} attacks": "{n} támadás",
   "not hit this hour": "ebben az órában nem találták el",
   "hit once|hit {n} times": "{n} alkalommal eltalálva",
@@ -441,5 +436,6 @@
   "Winners": "Győztesek",
   "Games before that": "Korábbi játékok",
   "Attack again when the clock runs out.": "Támadj újra, amikor lejár az idő.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Az országod elhasználta a perc 3 támadását. Te következel."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Az országod elhasználta a perc 3 támadását. Te következel.",
+  "From now on your points go here: {country}. The ones you made stay.": "Mostantól ide mennek a pontjaid: {country}. A régiek maradnak."
 }

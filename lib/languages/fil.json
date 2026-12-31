@@ -169,12 +169,7 @@
   "Get {name}": "Kunin ang {name}",
   "No App Store needed": "Hindi kailangan ng App Store",
   "Got it": "Sige",
-  "Fight for {country}?": "Lalaban para sa {country}?",
-  "You will show up like this": "Ganito ka makikita",
   "You": "Ikaw",
-  "from {flag} {country}": "mula sa {flag} {country}",
-  "You still can't attack {country}.": "Hindi mo pa rin puwedeng atakihin ang {country}.",
-  "Cancel": "Kanselahin",
   "{n} attack|{n} attacks": "{n} atake",
   "not hit this hour": "hindi tinamaan ngayong oras",
   "hit once|hit {n} times": "tinamaan nang {n} beses",
@@ -441,5 +436,6 @@
   "Winners": "Nanalo",
   "Games before that": "Mga nakaraang laro",
   "Attack again when the clock runs out.": "Umatake ulit kapag naubos ang oras.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Nagamit na ng bansa mo ang 3 atake nito ngayong minuto. Ikaw na ang susunod."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Nagamit na ng bansa mo ang 3 atake nito ngayong minuto. Ikaw na ang susunod.",
+  "From now on your points go here: {country}. The ones you made stay.": "Mula ngayon, dito na mapupunta ang puntos mo: {country}. Mananatili ang mga dati."
 }

@@ -169,12 +169,7 @@
   "Get {name}": "Ia {name}",
   "No App Store needed": "Fără App Store",
   "Got it": "Am înțeles",
-  "Fight for {country}?": "Lupți pentru {country}?",
-  "You will show up like this": "Așa vei apărea",
   "You": "Tu",
-  "from {flag} {country}": "din {flag} {country}",
-  "You still can't attack {country}.": "Tot nu poți ataca {country}.",
-  "Cancel": "Anulează",
   "{n} attack|{n} attacks": "{n} atac|{n} atacuri|{n} de atacuri",
   "not hit this hour": "nelovită în ora asta",
   "hit once|hit {n} times": "lovită o dată|lovită de {n} ori|lovită de {n} de ori",
@@ -441,5 +436,6 @@
   "Winners": "Câștigători",
   "Games before that": "Jocurile dinainte",
   "Attack again when the clock runs out.": "Atacă din nou când expiră timpul.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Țara ta și-a folosit cele 3 atacuri din minutul ăsta. Urmezi tu."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Țara ta și-a folosit cele 3 atacuri din minutul ăsta. Urmezi tu.",
+  "From now on your points go here: {country}. The ones you made stay.": "De acum punctele tale merg aici: {country}. Cele vechi rămân."
 }

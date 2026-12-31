@@ -169,12 +169,7 @@
   "Get {name}": "Установи {name}",
   "No App Store needed": "Без App Store",
   "Got it": "Понятно",
-  "Fight for {country}?": "Воевать за: {country}?",
-  "You will show up like this": "Тебя увидят так",
   "You": "Ты",
-  "from {flag} {country}": "из {flag} {country}",
-  "You still can't attack {country}.": "Атаковать всё равно нельзя: {country}.",
-  "Cancel": "Отмена",
   "{n} attack|{n} attacks": "{n} атака|{n} атаки|{n} атак",
   "not hit this hour": "без ударов за этот час",
   "hit once|hit {n} times": "{n} удар|{n} удара|{n} ударов",
@@ -441,5 +436,6 @@
   "Winners": "Победы",
   "Games before that": "Прошлые игры",
   "Attack again when the clock runs out.": "Атакуй снова, когда время выйдет.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Твоя страна уже провела 3 атаки за эту минуту. Скоро твоя очередь."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Твоя страна уже провела 3 атаки за эту минуту. Скоро твоя очередь.",
+  "From now on your points go here: {country}. The ones you made stay.": "Теперь твои очки идут сюда: {country}. Прежние остаются на месте."
 }

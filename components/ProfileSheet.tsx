@@ -151,15 +151,6 @@ function ProfileSheetComponent({
           onClaim={onClaim}
           onDone={onSaved}
         />
-        {open && nickname ? <CareerCard /> : null}
-        {open && nickname ? <MissionCard /> : null}
-        {open && nickname ? (
-          <OldNames
-            key={`old-${nickname}`}
-            url="/api/nickname?names=1"
-            note={t("Everyone can see these.")}
-          />
-        ) : null}
         <div className="rounded-[18px] bg-cell p-4">
           <div className="flex items-center gap-3.5">
             <span className="text-[38px] leading-none">
@@ -174,7 +165,7 @@ function ProfileSheetComponent({
             <button
               type="button"
               onClick={onPickCountry}
-              className="press h-11 shrink-0 rounded-full bg-fill px-4 text-[15px] font-semibold text-ink"
+              className="press h-11 shrink-0 rounded-full bg-ink px-5 text-[15px] font-bold text-page"
             >
               {t("Change")}
             </button>
@@ -197,6 +188,15 @@ function ProfileSheetComponent({
             </>
           ) : null}
         </div>
+        {open && nickname ? <CareerCard /> : null}
+        {open && nickname ? <MissionCard /> : null}
+        {open && nickname ? (
+          <OldNames
+            key={`old-${nickname}`}
+            url="/api/nickname?names=1"
+            note={t("Everyone can see these.")}
+          />
+        ) : null}
         <button
           type="button"
           role="switch"

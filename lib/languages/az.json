@@ -169,12 +169,7 @@
   "Get {name}": "{name} yüklə",
   "No App Store needed": "App Store lazım deyil",
   "Got it": "Aydındır",
-  "Fight for {country}?": "{country} üçün döyüşürsən?",
-  "You will show up like this": "Belə görünəcəksən",
   "You": "Sən",
-  "from {flag} {country}": "{flag} {country} ölkəsindən",
-  "You still can't attack {country}.": "Yenə də hücum edə bilməzsən: {country}.",
-  "Cancel": "Ləğv et",
   "{n} attack|{n} attacks": "{n} hücum",
   "not hit this hour": "bu saat vurulmayıb",
   "hit once|hit {n} times": "{n} dəfə vurulub",
@@ -441,5 +436,6 @@
   "Winners": "Qaliblər",
   "Games before that": "Əvvəlki oyunlar",
   "Attack again when the clock runs out.": "Vaxt bitəndə yenə hücum et.",
-  "Your country has used its 3 attacks this minute. Your turn is next.": "Ölkən bu dəqiqənin 3 hücumunu işlətdi. Növbə səndədir."
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Ölkən bu dəqiqənin 3 hücumunu işlətdi. Növbə səndədir.",
+  "From now on your points go here: {country}. The ones you made stay.": "Bundan sonra xalların bura yazılır: {country}. Köhnələr yerində qalır."
 }
