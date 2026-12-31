@@ -7,6 +7,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -17,7 +18,7 @@ import { FloatingDock, type DockTabId } from "@/components/FloatingDock";
 import type { ShownPlayer } from "@/components/PlayerSheet";
 import { ChatBar } from "@/components/ChatBar";
 import { ChatPeek } from "@/components/ChatPeek";
-import { HitPop } from "@/components/HitPop";
+import { HitPop, type Climb } from "@/components/HitPop";
 import { HurtFlash } from "@/components/HurtFlash";
 import { MomentPop } from "@/components/MomentPop";
 import { TopHud } from "@/components/TopHud";
@@ -163,6 +164,27 @@ function describeStanding(
   return lead > 0
     ? t("Winning by {n} point|Winning by {n} points", { n: lead })
     : t("Tied for first with {country}", { country: runnerUp?.country.name ?? "" });
+}
+
+/** Where an attack takes a country in this hour's ranking, if it moves up at all. */
+function climbOf(
+  ranked: readonly RankedCountryItem[],
+  code: string,
+  targetCode: string,
+): Climb | null {
+  const own = ranked.find(({ country }) => country.code === code)?.votes ?? 0;
+  let from = 1;
+  let to = 1;
+  for (const { country, votes } of ranked) {
+    if (country.code === code) continue;
+    if (votes > Math.max(0, own)) from += 1;
+    const after = country.code === targetCode ? votes - HIT_POINTS : votes;
+    if (after > Math.max(0, own + ATTACK_POINTS)) to += 1;
+  }
+  if (own + ATTACK_POINTS <= 0) return null;
+  // Without points there was no place to climb from.
+  if (own <= 0) return { from: null, to };
+  return to < from ? { from, to } : null;
 }
 
 /** Whether one more attack brings a country to the top, alone. */
@@ -536,6 +558,8 @@ export default function HomePage() {
   const [isJoining, setIsJoining] = useState(false);
   /** They turned the VPN off without loading the page again. */
   const [isBlockedNoMore, setIsBlockedNoMore] = useState(false);
+  /** Read once the missile has landed. */
+  const climb = useRef<Climb | null>(null);
   const attackCountry = useCallback(
     async (target: CountryDefinition) => {
       if (!home || refuseOwn(target)) return;
@@ -555,6 +579,7 @@ export default function HomePage() {
           return;
         }
         if (!made) return;
+        climb.current = climbOf(rankedCountries, home.code, target.code);
         setIsBlockedNoMore(true);
         // Still the target when the minute is over.
         setAim(target);
@@ -1079,7 +1104,7 @@ export default function HomePage() {
       ) : null}
 
       <HurtFlash attackStream={attackStream} homeCode={homeCode ?? null} />
-      <HitPop attackStream={attackStream} />
+      <HitPop attackStream={attackStream} climb={climb} />
       {moment ? (
         <MomentPop
           moment={moment}

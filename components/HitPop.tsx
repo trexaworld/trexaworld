@@ -1,6 +1,7 @@
 "use client";
 
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useState, type RefObject } from "react";
+import { Crown } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
 import { AmmoIcon } from "@/components/AmmoIcon";
@@ -17,10 +18,25 @@ const SHOWN_MS = 2_300;
 /** Whatever was thrown gets its moment before the points cover it. */
 const SPLAT_MS = 750;
 
+/** Places in this hour's ranking, before and after. */
+export interface Climb {
+  /** Nothing yet for a country that had no points. */
+  from: number | null;
+  to: number;
+}
+
 /** What the visitor's own attack was worth, right where it lands. */
-function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
+function HitPopComponent({
+  attackStream,
+  climb,
+}: {
+  attackStream: AttackStream;
+  climb: RefObject<Climb | null>;
+}) {
   const t = useT();
-  const [hit, setHit] = useState<(Strike & { id: number; attacks: number }) | null>(null);
+  const [hit, setHit] = useState<
+    (Strike & { id: number; attacks: number; climb: Climb | null }) | null
+  >(null);
 
   useEffect(() => {
     let landing = 0;
@@ -34,7 +50,7 @@ function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
         navigator.vibrate?.(30);
         landing = window.setTimeout(
           () => {
-            setHit({ ...strike, id: Date.now(), attacks: readCareer().attacks });
+            setHit({ ...strike, id: Date.now(), attacks: readCareer().attacks, climb: climb.current });
             leaving = window.setTimeout(() => setHit(null), SHOWN_MS);
           },
           isPicture ? SPLAT_MS : 0,
@@ -46,7 +62,7 @@ function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
       window.clearTimeout(landing);
       window.clearTimeout(leaving);
     };
-  }, [attackStream]);
+  }, [attackStream, climb]);
 
   if (!hit) return null;
   const rank = rankOf(hit.attacks);
@@ -69,6 +85,18 @@ function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
         ) : null}
         <Flag country={hit.to} /> <bdi dir="ltr">−{Math.abs(HIT_POINTS)}</bdi>
       </p>
+      {hit.climb ? (
+        <p
+          dir="ltr"
+          className="hit-points mt-3 flex items-center gap-2 rounded-full bg-gold px-4 py-1.5 board text-[30px] leading-none text-black"
+          style={{ textShadow: "none" }}
+        >
+          {hit.climb.to === 1 ? <Crown className="h-5 w-5" aria-hidden="true" /> : null}
+          {hit.climb.from ? <span className="opacity-55">#{hit.climb.from} →</span> : null}#
+          {hit.climb.to}
+        </p>
+      ) : (
+        // One thing at a time: the way to the next rank waits for a hit without a climb.
       <div className="surface mt-4 w-52 rounded-[20px] px-4 py-3">
         <p className="flex items-center gap-2 text-[13px] leading-none font-semibold text-ink">
           <RankMedal level={levelOf(rank.title)} className="h-6 w-[22px]" />
@@ -82,6 +110,7 @@ function HitPopComponent({ attackStream }: { attackStream: AttackStream }) {
           />
         </span>
       </div>
+      )}
     </div>
   );
 }
