@@ -276,9 +276,6 @@
   "Finding your country": "Procurando seu país",
   "Attack another country": "Atacar outro país",
   "Your profile, {name}": "Seu perfil, {name}",
-  "Pick one": "Escolha um",
-  "You are in {country}": "Você está em {country}",
-  "Change your country, now {country}": "Mudar de país, agora {country}",
   "You are fighting for": "Você está lutando por",
   "One attack a minute. The top country wins the hour.": "Um ataque por minuto. O país na liderança vence a hora.",
   "No points": "Sem pontos",
@@ -418,5 +415,6 @@
   "Show all": "Ver todos",
   "Show less": "Ver menos",
   "Turn the sound off": "Desligar o som",
-  "Turn the sound on": "Ligar o som"
+  "Turn the sound on": "Ligar o som",
+  "Target": "Alvo"
 }

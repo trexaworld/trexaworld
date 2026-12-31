@@ -276,9 +276,6 @@
   "Finding your country": "正在查找你的国家",
   "Attack another country": "攻击其他国家",
   "Your profile, {name}": "你的资料，{name}",
-  "Pick one": "选一个",
-  "You are in {country}": "你在{country}",
-  "Change your country, now {country}": "更换国家，当前{country}",
   "You are fighting for": "你正在为之而战",
   "One attack a minute. The top country wins the hour.": "一分钟攻击一次。领先的国家赢下这一小时。",
   "No points": "没有积分",
@@ -418,5 +415,6 @@
   "Show all": "显示全部",
   "Show less": "收起",
   "Turn the sound off": "关闭声音",
-  "Turn the sound on": "打开声音"
+  "Turn the sound on": "打开声音",
+  "Target": "目标"
 }

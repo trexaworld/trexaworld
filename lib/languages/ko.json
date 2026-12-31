@@ -276,9 +276,6 @@
   "Finding your country": "내 나라 찾는 중",
   "Attack another country": "다른 나라 공격",
   "Your profile, {name}": "내 프로필, {name}",
-  "Pick one": "정하기",
-  "You are in {country}": "현재 위치: {country}",
-  "Change your country, now {country}": "나라 바꾸기, 현재 {country}",
   "You are fighting for": "당신이 싸우는 편",
   "One attack a minute. The top country wins the hour.": "공격은 1분에 한 번. 선두 나라가 그 시간을 이겨요.",
   "No points": "점수 없음",
@@ -418,5 +415,6 @@
   "Show all": "모두 보기",
   "Show less": "간단히 보기",
   "Turn the sound off": "소리 끄기",
-  "Turn the sound on": "소리 켜기"
+  "Turn the sound on": "소리 켜기",
+  "Target": "목표"
 }

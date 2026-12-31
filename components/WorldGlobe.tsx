@@ -72,7 +72,7 @@ function paddingFor(hasSelection: boolean, innerHeight: number) {
     return {
       top: 60 + inset,
       right: -24,
-      bottom: Math.min(230, innerHeight * 0.38) - inset,
+      bottom: Math.min(215, innerHeight * 0.36) - inset,
       left: -24,
     };
   }
@@ -80,7 +80,7 @@ function paddingFor(hasSelection: boolean, innerHeight: number) {
   return {
     top: 80,
     right: -24,
-    bottom: Math.min(340, innerHeight * 0.42),
+    bottom: Math.min(275, innerHeight * 0.35),
     left: -24,
   };
 }

@@ -175,6 +175,18 @@ input:focus-visible {
   }
 }
 
+/* The one thing to press: lit from above, glowing onto what is below it. */
+.attack-button {
+  background: linear-gradient(to bottom, #ff6a3d, #e5431b 55%, #cf3510);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 6px 22px rgb(229 67 27 / 0.45);
+  text-shadow: 0 1px 1px rgb(120 25 0 / 0.35);
+}
+.attack-button:disabled {
+  opacity: 0.75;
+}
+
 /* No double-tap zoom, so quick taps on buttons all count. */
 button,
 a {
@@ -491,7 +503,11 @@ a {
 .attack-ticker {
   touch-action: pan-y;
   scrollbar-width: none;
-  mask-image: linear-gradient(to bottom, #000 75%, transparent);
+}
+@media (min-width: 700px) {
+  .attack-ticker {
+    mask-image: linear-gradient(to bottom, #000 75%, transparent);
+  }
 }
 .attack-ticker::-webkit-scrollbar {
   display: none;

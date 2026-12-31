@@ -32,18 +32,18 @@ function ChatBarComponent({
       onClick={onOpen}
       aria-label={t("Open the world chat")}
       className={cn(
-        "press surface pointer-events-auto flex w-full shrink-0 items-center gap-3 rounded-full p-1.5 pr-2 text-left short:w-12 short:p-0.5",
+        "press surface pointer-events-auto flex h-12 w-full shrink-0 items-center gap-2.5 rounded-full p-1.5 text-left short:w-12 lg:h-14",
         className,
       )}
     >
-      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-white">
-        <MessageCircle className="h-[22px] w-[22px]" strokeWidth={2.4} />
+      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white lg:h-11 lg:w-11">
+        <MessageCircle className="h-5 w-5" strokeWidth={2.4} />
         {hasNew ? (
-          <span className="absolute top-0 right-0 h-3 w-3 rounded-full bg-live ring-2 ring-panel" />
+          <span className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-live ring-2 ring-panel" />
         ) : null}
       </span>
       <span className="min-w-0 flex-1 short:hidden">
-        <span className="flex items-center gap-2 text-[15px] leading-tight font-bold whitespace-nowrap text-ink">
+        <span className="hidden items-center gap-2 text-[15px] leading-tight font-bold whitespace-nowrap text-ink lg:flex">
           {t("World chat")}
           <OnlineCount count={activeUsers} className="text-[13px]" />
         </span>
@@ -54,14 +54,14 @@ function ChatBarComponent({
           {latest ? (
             <>
               <Flag country={getCountryByCode(latest.countryCode ?? "")} />{" "}
-              {latest.name}: {latest.body}
+              <span className="font-semibold text-ink">{latest.name}</span> {latest.body}
             </>
           ) : (
             t("Say something first")
           )}
         </span>
       </span>
-      <span className="flex h-10 shrink-0 items-center rounded-full bg-accent px-4 text-[15px] font-semibold text-white short:hidden">
+      <span className="flex h-9 shrink-0 items-center rounded-full bg-fill px-4 text-[15px] font-semibold text-accent-text short:hidden lg:h-10">
         {t("Join")}
       </span>
     </button>

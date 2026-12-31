@@ -276,9 +276,6 @@
   "Finding your country": "Ülken bulunuyor",
   "Attack another country": "Başka ülkeye saldır",
   "Your profile, {name}": "Profilin, {name}",
-  "Pick one": "Seç",
-  "You are in {country}": "Yerin: {country}",
-  "Change your country, now {country}": "Ülkeni değiştir, şu an {country}",
   "You are fighting for": "Tarafın",
   "One attack a minute. The top country wins the hour.": "Dakikada bir saldırı. Zirvedeki ülke saati kazanır.",
   "No points": "Puan yok",
@@ -418,5 +415,6 @@
   "Show all": "Hepsini göster",
   "Show less": "Daha az göster",
   "Turn the sound off": "Sesi kapat",
-  "Turn the sound on": "Sesi aç"
+  "Turn the sound on": "Sesi aç",
+  "Target": "Hedef"
 }
