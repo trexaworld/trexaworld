@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { getCountryByCode } from "@/data/countries";
 import { AMMO } from "@/lib/ammo";
+import { noteAmmo } from "@/lib/ammoStore";
 import { isHolder } from "@/lib/holderStore";
 import { INVITE_CODE } from "@/lib/boost";
 import { creditInviter, getBoost } from "@/lib/inviteStore";
@@ -72,6 +73,7 @@ export async function POST(request: NextRequest) {
   }
   const { invitedBy, ammo } = parsed.data;
   const attack = { ...result.attack, ammo };
+  await noteAmmo(attack.number, ammo);
   announce({ attacks: [attack] });
   if (!player.isShared) {
     after(() =>

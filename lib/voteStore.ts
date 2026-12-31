@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import { withAmmo } from "@/lib/ammoStore";
 import {
   COOLDOWN_SECONDS,
   getComplaintReason,
@@ -565,6 +566,7 @@ export async function getWorldSnapshot(): Promise<WorldSnapshot | null> {
   inflight ??= fetchSnapshot()
     .then(async (read) => {
       const data = read && withMaskedWords(read);
+      if (data) data.recentAttacks = await withAmmo(data.recentAttacks);
       if (data) data.activeUsers = (await countLiveVisitors()) ?? data.activeUsers;
       if (data) cached = { data, expiresAt: Date.now() + CACHE_MS };
       return data;

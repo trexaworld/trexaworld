@@ -1,6 +1,7 @@
 import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";
 
 import { useT } from "@/components/LanguageProvider";
+import { AmmoIcon } from "@/components/AmmoIcon";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Flag } from "@/components/Flag";
 import type { ShownPlayer } from "@/components/PlayerSheet";
@@ -69,6 +70,16 @@ function HolderMark() {
   );
 }
 
+/** With what, when it was more than a rocket. */
+function Thrown({ attack: { ammo } }: { attack: Attack }) {
+  return ammo && ammo !== "rocket" ? (
+    <>
+      {" "}
+      <AmmoIcon ammo={ammo} />
+    </>
+  ) : null;
+}
+
 /** Who hit whom, on one line. */
 export function AttackLine({ attack }: { attack: Attack }) {
   const t = useT();
@@ -91,6 +102,7 @@ export function AttackLine({ attack }: { attack: Attack }) {
           flag: <Flag country={to} />,
           country: <span className="font-semibold text-ink">{to.name}</span>,
         })}
+        <Thrown attack={attack} />
       </span>
       <span className="shrink-0 tabular-nums">
         {formatRelativeTime(t, attack.at)}
@@ -201,6 +213,7 @@ export const AttackList = memo(function AttackList({
                   {attack.isHolder ? <HolderMark /> : null}
                   {" "}
                   {t("hit {country}", { country: to.name })}
+                  <Thrown attack={attack} />
                 </span>
                 {origin ? (
                   <span className="block text-[13px] leading-snug text-pretty text-sub">

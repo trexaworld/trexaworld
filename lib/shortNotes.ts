@@ -90,6 +90,29 @@ export async function readNotes(prefix: string): Promise<Note[]> {
   }));
 }
 
+/** The values of exactly these, by key. */
+export async function readNotesOf(keys: readonly string[]): Promise<Map<string, string>> {
+  const now = Date.now();
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    return new Map(
+      keys.flatMap((key) => {
+        const note = local.get(key);
+        return note && note.expiresAt > now ? [[key, note.value] as const] : [];
+      }),
+    );
+  }
+  const { data, error } = await supabase
+    .from(TABLE)
+    .select("voter_key, last_country_code")
+    .in("voter_key", keys)
+    .gt("expires_at", new Date(now).toISOString());
+  check(error);
+  return new Map(
+    (data ?? []).map((row) => [String(row.voter_key), String(row.last_country_code ?? "")]),
+  );
+}
+
 /** True for the one that got it. */
 export async function takeNote(key: string): Promise<boolean> {
   const supabase = getSupabaseAdmin();

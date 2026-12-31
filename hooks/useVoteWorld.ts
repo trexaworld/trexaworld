@@ -20,6 +20,7 @@ import {
 import type { ThemeMode } from "@/hooks/useTheme";
 import { fetchEarly } from "@/lib/early";
 import { ROUND_MS } from "@/lib/rounds";
+import type { Ammo } from "@/lib/ammo";
 import { readAmmo } from "@/hooks/useAmmo";
 import { AttackStream } from "@/lib/attackStream";
 import { HUMAN_NEEDED, NICKNAME_NEEDED } from "@/lib/chatLimits";
@@ -112,6 +113,18 @@ async function fetchWorld(): Promise<SharedWorld | null> {
 
 // Started with the script, before React has rendered anything.
 let warmWorld = typeof window === "undefined" ? null : fetchWorld();
+
+/** What was thrown, by attack: the totals can be a moment behind. */
+const thrown = new Map<number, Ammo>();
+const THROWN_KEPT = 200;
+
+function remember(attacks: readonly Attack[]) {
+  for (const { number, ammo } of attacks) if (ammo) thrown.set(number, ammo);
+  for (const number of thrown.keys()) {
+    if (thrown.size <= THROWN_KEPT) break;
+    thrown.delete(number);
+  }
+}
 
 /** Whether a full list of the newest entries is still missing this one. */
 function isMissing(numbers: number[], number: number, limit: number): boolean {
@@ -234,6 +247,7 @@ export function useVoteWorld(
   const newsRef = useRef<Array<{ news: LiveNews; until: number }>>([]);
 
   const addNews = useCallback((news: LiveNews) => {
+    if (news.attacks) remember(news.attacks);
     const now = Date.now();
     newsRef.current = [
       ...newsRef.current.filter(({ until }) => until > now),
@@ -289,7 +303,14 @@ export function useVoteWorld(
       );
     };
 
-    const receiveWorld = (world: SharedWorld) => {
+    const receiveWorld = (totals: SharedWorld) => {
+      const world: SharedWorld = {
+        ...totals,
+        recentAttacks: totals.recentAttacks.map((attack) => ({
+          ...attack,
+          ammo: attack.ammo ?? thrown.get(attack.number),
+        })),
+      };
       const text = JSON.stringify(world);
       if (text !== lastText) {
         // Nothing new means nothing re-renders.
