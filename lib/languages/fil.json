@@ -440,9 +440,6 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Sumagot ng isang tanong at umatake bawat {pause} segundo sa loob ng {minutes} minuto. Tapos sumagot ulit.",
   "Winners": "Nanalo",
   "Games before that": "Mga nakaraang laro",
-  "Your country has used its 4 attacks this minute. Your turn is next.": "Nagamit na ng bansa mo ang 4 atake nito ngayong minuto. Ikaw na ang susunod.",
   "Attack again when the clock runs out.": "Umatake ulit kapag naubos ang oras.",
-  "Warm-up": "Warm-up",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "{quick} segundo lang ang pagitan ng unang {warm} atake mo sa araw.",
-  "Warm-up over": "Tapos na ang warm-up"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Nagamit na ng bansa mo ang 3 atake nito ngayong minuto. Ikaw na ang susunod."
 }

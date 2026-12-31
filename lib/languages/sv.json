@@ -440,9 +440,6 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Svara på en fråga och attackera var {pause}:e sekund i {minutes} minuter. Svara sedan igen.",
   "Winners": "Vinnare",
   "Games before that": "Tidigare spel",
-  "Your country has used its 4 attacks this minute. Your turn is next.": "Ditt land har använt sina 4 anfall den här minuten. Du står på tur.",
   "Attack again when the clock runs out.": "Anfall igen när tiden är ute.",
-  "Warm-up": "Uppvärmning",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Mellan dagens första {warm} anfall går det bara {quick} sekunder.",
-  "Warm-up over": "Uppvärmningen är slut"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Ditt land har använt sina 3 anfall den här minuten. Du står på tur."
 }

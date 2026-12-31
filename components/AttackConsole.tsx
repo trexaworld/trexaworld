@@ -14,7 +14,7 @@ import { AMMO, AMMO_EMOJI } from "@/lib/ammo";
 import type { Translate } from "@/lib/languages/translate";
 import { cn } from "@/lib/utils";
 import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
-import { ATTACK_POINTS, WARM_UP_SECONDS } from "@/lib/war";
+import { ATTACK_POINTS } from "@/lib/war";
 
 /** What pressing the button is good for, as the race stands. */
 export function goalFor(
@@ -56,9 +56,7 @@ function Reload({ endsAt }: { endsAt: string }) {
   useEffect(() => {
     const left = Date.parse(endsAt) - Date.now();
     if (left <= 0) return;
-    const seen = Math.max(left, Date.parse(endsAt) - startsAt);
-    // The short waits of the warm-up fill the whole button too.
-    const whole = seen <= WARM_UP_SECONDS * 1_000 ? seen : Math.max(seen, 60_000);
+    const whole = Math.max(left, Date.parse(endsAt) - startsAt, 60_000);
     const fill = ref.current?.animate(
       [
         { transform: `scaleX(${1 - left / whole})` },

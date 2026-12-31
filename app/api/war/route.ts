@@ -4,16 +4,12 @@ import { z } from "zod";
 import { getCountryByCode } from "@/data/countries";
 import { AMMO } from "@/lib/ammo";
 import { noteAmmo } from "@/lib/ammoStore";
-import { COOLDOWN_SECONDS } from "@/lib/complaints";
-import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
 import { isHolder } from "@/lib/holderStore";
 import { INVITE_CODE } from "@/lib/boost";
 import { creditInviter, getBoost } from "@/lib/inviteStore";
 import { announce } from "@/lib/liveServer";
 import { identifyPlayer, NO_STORE, refuse, refuseTurn } from "@/lib/player";
 import { attackCountry, getCountryWait } from "@/lib/voteStore";
-import { WARM_UP_SECONDS } from "@/lib/war";
-import { readWarmUp } from "@/lib/warmUp";
 
 const code = z.string().trim().min(2).max(3);
 const bodySchema = z.object({
@@ -49,20 +45,16 @@ export async function POST(request: NextRequest) {
   ]);
   // Before anything is used up: neither their own turn nor a faster pace is lost.
   if (countryWait) {
-    return refuse(429, "Your country has used its 4 attacks this minute. Your turn is next.", {
+    return refuse(429, "Your country has used its 3 attacks this minute. Your turn is next.", {
       nextAt: countryWait,
     });
   }
-  const [boost, warmUp] = await Promise.all([
-    isHolding ? null : getBoost(player.ownerKey),
-    readWarmUp(player.voterKey),
-  ]);
-  const usual = isHolding ? HOLDER_COOLDOWN_SECONDS : (boost?.pace ?? COOLDOWN_SECONDS);
+  const boost = isHolding ? null : await getBoost(player.ownerKey);
   const result = await attackCountry({
     ...player,
     targetCode: target.code,
     isHolder: isHolding,
-    waitSeconds: warmUp.isWarm ? Math.min(usual, WARM_UP_SECONDS) : usual,
+    boostPace: boost?.pace ?? null,
   });
   if ("error" in result) {
     return refuseTurn(
@@ -76,10 +68,7 @@ export async function POST(request: NextRequest) {
   }
   const { invitedBy, ammo } = parsed.data;
   const attack = { ...result.attack, ammo };
-  await Promise.all([
-    noteAmmo(attack.number, ammo),
-    warmUp.use().catch((error: unknown) => console.error("[warm-up]", error)),
-  ]);
+  await noteAmmo(attack.number, ammo);
   announce({ attacks: [attack] });
   if (!player.isShared) {
     after(() =>
@@ -87,7 +76,7 @@ export async function POST(request: NextRequest) {
     );
   }
   return NextResponse.json(
-    { ...result, attack, boost, isWarmUpOver: warmUp.isLast && usual === COOLDOWN_SECONDS },
+    { ...result, attack, boost },
     { headers: NO_STORE },
   );
 }

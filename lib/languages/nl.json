@@ -440,9 +440,6 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Beantwoord een vraag en val {minutes} minuten lang elke {pause} seconden aan. Antwoord daarna opnieuw.",
   "Winners": "Winnaars",
   "Games before that": "Eerdere spellen",
-  "Your country has used its 4 attacks this minute. Your turn is next.": "Je land heeft zijn 4 aanvallen van deze minuut gebruikt. Jij bent hierna.",
   "Attack again when the clock runs out.": "Val weer aan als de tijd om is.",
-  "Warm-up": "Opwarmen",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Tussen je eerste {warm} aanvallen van de dag zit maar {quick} seconden.",
-  "Warm-up over": "Opwarmen voorbij"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Je land heeft zijn 3 aanvallen van deze minuut gebruikt. Jij bent hierna."
 }

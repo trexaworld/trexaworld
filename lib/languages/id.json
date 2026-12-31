@@ -440,9 +440,6 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Jawab satu pertanyaan dan serang setiap {pause} detik selama {minutes} menit. Lalu jawab lagi.",
   "Winners": "Pemenang",
   "Games before that": "Permainan sebelumnya",
-  "Your country has used its 4 attacks this minute. Your turn is next.": "Negaramu sudah memakai 4 serangannya menit ini. Giliranmu berikutnya.",
   "Attack again when the clock runs out.": "Serang lagi saat waktunya habis.",
-  "Warm-up": "Pemanasan",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "{warm} serangan pertamamu hari itu hanya berjarak {quick} detik.",
-  "Warm-up over": "Pemanasan selesai"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Negaramu sudah memakai 3 serangannya menit ini. Giliranmu berikutnya."
 }

@@ -440,9 +440,6 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Дай відповідь на питання й атакуй кожні {pause} секунд протягом {minutes} хвилин. Потім відповідай знову.",
   "Winners": "Перемоги",
   "Games before that": "Попередні ігри",
-  "Your country has used its 4 attacks this minute. Your turn is next.": "Твоя країна використала 4 атаки цієї хвилини. Ти наступний.",
   "Attack again when the clock runs out.": "Атакуй знову, коли час вийде.",
-  "Warm-up": "Розминка",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Між першими {warm} атаками за день лише {quick} секунд.",
-  "Warm-up over": "Розминку закінчено"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Твоя країна використала 3 атаки цієї хвилини. Ти наступний."
 }

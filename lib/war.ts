@@ -29,10 +29,7 @@ export interface Attack {
 export const ATTACK_POINTS = 2;
 export const HIT_POINTS = 1;
 /** However many play for it, so a crowd or a row of bots cannot run away with the hour. */
-export const COUNTRY_ATTACKS_PER_MINUTE = 4;
-/** The first of a day, and the seconds between them. */
-export const WARM_UP_ATTACKS = 3;
-export const WARM_UP_SECONDS = 15;
+export const COUNTRY_ATTACKS_PER_MINUTE = 3;
 /**
  * More than the shortest wait leaves room for, so nobody ever meets it. Only
  * there in case something finds a way around the waits.

@@ -440,9 +440,6 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Odpověz na otázku a útoč každých {pause} sekund po dobu {minutes} minut. Pak odpověz znovu.",
   "Winners": "Vítězové",
   "Games before that": "Předchozí hry",
-  "Your country has used its 4 attacks this minute. Your turn is next.": "Tvoje země už použila 4 útoky v této minutě. Další jsi ty.",
   "Attack again when the clock runs out.": "Až čas vyprší, zaútoč znovu.",
-  "Warm-up": "Rozcvička",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Mezi prvními {warm} útoky dne je jen {quick} sekund.",
-  "Warm-up over": "Konec rozcvičky"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Tvoje země už použila 3 útoky v této minutě. Další jsi ty."
 }

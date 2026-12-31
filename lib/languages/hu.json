@@ -440,9 +440,6 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Válaszolj egy kérdésre, és {minutes} percig {pause} másodpercenként támadhatsz. Aztán válaszolj újra.",
   "Winners": "Győztesek",
   "Games before that": "Korábbi játékok",
-  "Your country has used its 4 attacks this minute. Your turn is next.": "Az országod elhasználta a perc 4 támadását. Te következel.",
   "Attack again when the clock runs out.": "Támadj újra, amikor lejár az idő.",
-  "Warm-up": "Bemelegítés",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "A nap első {warm} támadása között csak {quick} másodperc telik el.",
-  "Warm-up over": "Vége a bemelegítésnek"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Az országod elhasználta a perc 3 támadását. Te következel."
 }

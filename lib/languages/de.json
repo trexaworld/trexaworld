@@ -440,9 +440,6 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Beantworte eine Frage und greif {minutes} Minuten lang alle {pause} Sekunden an. Danach antworte wieder.",
   "Winners": "Sieger",
   "Games before that": "Spiele davor",
-  "Your country has used its 4 attacks this minute. Your turn is next.": "Dein Land hat seine 4 Angriffe dieser Minute verbraucht. Gleich bist du dran.",
   "Attack again when the clock runs out.": "Greif wieder an, sobald die Uhr abgelaufen ist.",
-  "Warm-up": "Warm-up",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Zwischen deinen ersten {warm} Angriffen am Tag liegen nur {quick} Sekunden.",
-  "Warm-up over": "Warm-up vorbei"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Dein Land hat seine 3 Angriffe dieser Minute verbraucht. Gleich bist du dran."
 }

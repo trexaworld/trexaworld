@@ -440,9 +440,6 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Bir soruyu cevapla, {minutes} dakika boyunca {pause} saniyede bir saldır. Sonra yine cevapla.",
   "Winners": "Kazananlar",
   "Games before that": "Önceki oyunlar",
-  "Your country has used its 4 attacks this minute. Your turn is next.": "Ülken bu dakikaki 4 saldırısını yaptı. Birazdan sıra sende.",
   "Attack again when the clock runs out.": "Süre bitince yine saldır.",
-  "Warm-up": "Isınma",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "Günün ilk {warm} saldırısının arası sadece {quick} saniye.",
-  "Warm-up over": "Isınma bitti"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "Ülken bu dakikaki 3 saldırısını yaptı. Birazdan sıra sende."
 }

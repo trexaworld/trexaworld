@@ -585,23 +585,6 @@ export default function HomePage() {
           );
           return;
         }
-        if (made.isWarmUpOver) {
-          // The wait just got four times as long: why, and what to do about it.
-          window.setTimeout(
-            () =>
-              toast(t("Warm-up over"), {
-                icon: "⚡",
-                description: t("Every {seconds} seconds instead of 60, for {minutes} minutes", {
-                  seconds: ANSWER_PACE_SECONDS,
-                  minutes: ANSWER_MINUTES,
-                }),
-                duration: 12_000,
-                action: { label: t("Speed up"), onClick: openAnswer },
-              }),
-            3_300,
-          );
-          return;
-        }
         const [mission] = finished;
         if (mission) {
           const isAll = done === MISSIONS.length;
@@ -664,7 +647,7 @@ export default function HomePage() {
       };
       await launch();
     },
-    [askNickname, attack, claimNickname, home, openAnswer, rankedCountries, refuseOwn, t],
+    [askNickname, attack, claimNickname, home, rankedCountries, refuseOwn, t],
   );
   // There is always somebody to hit, so a first visit takes one press: whoever
   // leads, else the last winner, else a country that attacked lately.

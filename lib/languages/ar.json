@@ -440,9 +440,6 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "أجب عن سؤال وهاجم كل {pause} ثانية لمدة {minutes} دقائق. ثم أجب من جديد.",
   "Winners": "الفائزون",
   "Games before that": "الألعاب السابقة",
-  "Your country has used its 4 attacks this minute. Your turn is next.": "استخدمت دولتك هجماتها الأربع لهذه الدقيقة. دورك التالي.",
   "Attack again when the clock runs out.": "هاجم من جديد عندما ينتهي الوقت.",
-  "Warm-up": "الإحماء",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "لا يفصل بين أول {warm} هجمات في اليوم سوى {quick} ثانية.",
-  "Warm-up over": "انتهى الإحماء"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "استخدمت دولتك هجماتها الثلاث لهذه الدقيقة. دورك التالي."
 }

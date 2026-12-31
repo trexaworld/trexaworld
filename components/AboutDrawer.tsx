@@ -20,8 +20,6 @@ import {
 import {
   ATTACK_POINTS,
   COUNTRY_ATTACKS_PER_MINUTE,
-  WARM_UP_ATTACKS,
-  WARM_UP_SECONDS,
   HIT_POINTS,
 } from "@/lib/war";
 import { cn } from "@/lib/utils";
@@ -118,8 +116,6 @@ const NUMBERS = {
   minutes: ANSWER_MINUTES,
   pause: ANSWER_PACE_SECONDS,
   pace: COUNTRY_ATTACKS_PER_MINUTE,
-  warm: WARM_UP_ATTACKS,
-  quick: WARM_UP_SECONDS,
   usd: HOLDER_MIN_USD,
   seconds: HOLDER_COOLDOWN_SECONDS,
 };
@@ -128,10 +124,6 @@ const NOTES = [
   {
     what: "What you throw",
     how: "Pick it above the attack button. They all hit the same, and everyone sees what you threw.",
-  },
-  {
-    what: "Warm-up",
-    how: "Your first {warm} attacks of the day are only {quick} seconds apart.",
   },
   {
     what: "Limits",

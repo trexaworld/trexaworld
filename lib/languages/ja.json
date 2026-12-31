@@ -440,9 +440,6 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "質問に答えると{minutes}分間、{pause}秒ごとに攻撃できます。終わったらまた答えられます。",
   "Winners": "勝者",
   "Games before that": "これまでのゲーム",
-  "Your country has used its 4 attacks this minute. Your turn is next.": "あなたの国はこの1分間の攻撃4回を使い切りました。もうすぐあなたの番です。",
   "Attack again when the clock runs out.": "時間になったら、また攻撃しよう。",
-  "Warm-up": "ウォームアップ",
-  "Your first {warm} attacks of the day are only {quick} seconds apart.": "1日の最初の{warm}回は、{quick}秒ごとに攻撃できます。",
-  "Warm-up over": "ウォームアップ終了"
+  "Your country has used its 3 attacks this minute. Your turn is next.": "あなたの国はこの1分間の攻撃3回を使い切りました。もうすぐあなたの番です。"
 }
