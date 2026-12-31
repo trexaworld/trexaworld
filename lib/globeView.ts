@@ -19,6 +19,7 @@ type Controls = Pick<
   | "strike"
   | "arrive"
   | "setFires"
+  | "setRevellers"
   | "celebrate"
   | "endCelebration"
   | "input"
@@ -46,6 +47,7 @@ const LASTING = new Set<ToGlobe["name"]>([
   "setTheme",
   "setHeat",
   "setFires",
+  "setRevellers",
   "setPadding",
   "select",
   "goHome",
@@ -139,6 +141,9 @@ export class GlobeView {
   }
   strike(...args: Parameters<Globe["strike"]>) {
     this.send({ name: "strike", args });
+  }
+  setRevellers(...args: Parameters<Globe["setRevellers"]>) {
+    this.send({ name: "setRevellers", args });
   }
   setFires(...args: Parameters<Globe["setFires"]>) {
     this.send({ name: "setFires", args });

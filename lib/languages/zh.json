@@ -418,5 +418,9 @@
   "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "红色国家在进攻，灰色国家只会挨打。戴王冠的领先，没有分数的国家会着火。",
   "{country} takes the crown": "{country}夺得王冠",
   "{country} took your crown": "{country}抢走了你的王冠",
-  "Last minute!": "最后一分钟！"
+  "Last minute!": "最后一分钟！",
+  "Happy new year!": "新年快乐！",
+  "The fireworks show where.": "烟花就在那里绽放。",
+  "Just in {year}: {flags}": "刚进入{year}年：{flags}",
+  "{n} country is already in {year}|{n} countries are already in {year}": "{n}个国家已进入{year}年"
 }

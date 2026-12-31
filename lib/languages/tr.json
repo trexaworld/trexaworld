@@ -418,5 +418,9 @@
   "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "Kırmızı ülkeler saldırıyor. Griler sadece dayak yiyor. Taç birincide. Dayak yiyip puansız kalan ülke yanar.",
   "{country} takes the crown": "{country} tacı aldı",
   "{country} took your crown": "{country} tacını kaptı",
-  "Last minute!": "Son dakika!"
+  "Last minute!": "Son dakika!",
+  "Happy new year!": "Mutlu yıllar!",
+  "The fireworks show where.": "Havai fişekler yerlerini gösteriyor.",
+  "Just in {year}: {flags}": "{year} yılına girdi: {flags}",
+  "{n} country is already in {year}|{n} countries are already in {year}": "{n} ülke {year} yılına girdi bile"
 }

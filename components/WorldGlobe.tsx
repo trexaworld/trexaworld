@@ -27,6 +27,8 @@ export interface WorldGlobeProps {
   attackStream: AttackStream;
   /** The country that just won, while everybody looks at it. */
   champion: CountryDefinition | null;
+  /** Codes of the countries that are in the new year. */
+  revellers: string;
   /** The welcome covers it; the planet arrives once that is gone. */
   isWelcoming: boolean;
   /** Bump to send the camera back to the whole planet. */
@@ -96,6 +98,7 @@ function WorldGlobeComponent({
   countryVisuals,
   attackStream,
   champion,
+  revellers,
   isWelcoming,
   homeSignal,
   homeLongitude,
@@ -206,6 +209,15 @@ function WorldGlobeComponent({
     const [fires, leader] = JSON.parse(marks);
     globeRef.current?.setFires(fires, leader);
   }, [marks]);
+
+  useEffect(() => {
+    globeRef.current?.setRevellers(
+      revellers.split(" ").flatMap((code) => {
+        const country = getCountryByCode(code);
+        return country ? [country.coordinates] : [];
+      }),
+    );
+  }, [revellers]);
 
   const hasSelection = selectedCountry !== null;
   useEffect(() => {

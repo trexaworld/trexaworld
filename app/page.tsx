@@ -30,6 +30,8 @@ import { useChatPeek } from "@/hooks/useChatPeek";
 import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
+import { useCountriesInNewYear } from "@/lib/newYear";
+import { useNewYearNews } from "@/hooks/useNewYearNews";
 import { useWarMoments } from "@/hooks/useWarMoments";
 import { useAwayNews, type AwayNews } from "@/hooks/useAwayNews";
 import { useBoost, useOwnCode } from "@/hooks/useInvite";
@@ -633,6 +635,8 @@ export default function HomePage() {
   });
 
   const canShowNotice = home !== null && !isWelcoming && !isLoading;
+  const revellers = useCountriesInNewYear();
+  useNewYearNews(t, revellers, canShowNotice);
   // Said on every visit, before they try and wonder why nothing works.
   useEffect(() => {
     if (!canShowNotice || !blocked) return;
@@ -715,7 +719,8 @@ export default function HomePage() {
         selectedCountry={selectedCountry}
         countryVisuals={countryVisuals}
         attackStream={attackStream}
-        champion={victory?.country ?? null}
+        champion={victory?.country ?? (moment?.kind === "newYear" ? home : null)}
+        revellers={revellers}
         homeSignal={homeSignal}
         isWelcoming={isWelcoming}
         homeLongitude={home?.coordinates[0] ?? null}

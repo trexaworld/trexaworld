@@ -418,5 +418,9 @@
   "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "Países vermelhos atacam. Os cinza só apanham. A coroa lidera, e um país sem pontos pega fogo.",
   "{country} takes the crown": "{country} leva a coroa",
   "{country} took your crown": "{country} tomou sua coroa",
-  "Last minute!": "Último minuto!"
+  "Last minute!": "Último minuto!",
+  "Happy new year!": "Feliz ano novo!",
+  "The fireworks show where.": "Os fogos mostram onde.",
+  "Just in {year}: {flags}": "Agora em {year}: {flags}",
+  "{n} country is already in {year}|{n} countries are already in {year}": "{n} país já está em {year}|{n} países já estão em {year}"
 }

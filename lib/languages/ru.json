@@ -418,5 +418,9 @@
   "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "Красные страны атакуют. Серые только получают. Корона у лидера, а страна без очков горит.",
   "{country} takes the crown": "Корона теперь у страны {country}",
   "{country} took your crown": "{country} забирает вашу корону",
-  "Last minute!": "Последняя минута!"
+  "Last minute!": "Последняя минута!",
+  "Happy new year!": "С Новым годом!",
+  "The fireworks show where.": "Салют показывает, где.",
+  "Just in {year}: {flags}": "Уже в {year}: {flags}",
+  "{n} country is already in {year}|{n} countries are already in {year}": "{n} страна уже в {year}|{n} страны уже в {year}|{n} стран уже в {year}"
 }

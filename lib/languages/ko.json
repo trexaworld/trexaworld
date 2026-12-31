@@ -418,5 +418,9 @@
   "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "빨간 나라는 공격 중. 회색은 맞기만 해요. 왕관은 1위, 점수 없이 맞은 나라는 불탑니다.",
   "{country} takes the crown": "{country}, 왕관 차지",
   "{country} took your crown": "{country}에 왕관을 빼앗겼어요",
-  "Last minute!": "마지막 1분!"
+  "Last minute!": "마지막 1분!",
+  "Happy new year!": "새해 복 많이 받으세요!",
+  "The fireworks show where.": "불꽃놀이가 터지는 곳이에요.",
+  "Just in {year}: {flags}": "{year}년을 맞은 나라: {flags}",
+  "{n} country is already in {year}|{n} countries are already in {year}": "{n}개국이 벌써 {year}년"
 }

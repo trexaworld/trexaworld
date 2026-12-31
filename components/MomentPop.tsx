@@ -5,7 +5,8 @@ import { goalFor } from "@/components/AttackConsole";
 import { Flag } from "@/components/Flag";
 import type { CountryDefinition } from "@/data/countries";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
-import type { WarMoment } from "@/hooks/useWarMoments";
+import { NEW_YEAR_SHOWN_MS, type WarMoment } from "@/hooks/useWarMoments";
+import { NEW_YEAR } from "@/lib/newYear";
 
 /** A new leader or the last minute, big over the globe for a moment. */
 export function MomentPop({
@@ -25,9 +26,23 @@ export function MomentPop({
     <div
       key={moment.id}
       role="status"
+      style={
+        moment.kind === "newYear"
+          ? { animationDelay: `${NEW_YEAR_SHOWN_MS - 380}ms` }
+          : undefined
+      }
       className="moment-pop pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+19vh)] z-30 flex flex-col items-center px-6 text-center text-white lg:left-[392px]"
     >
-      {moment.kind === "crown" ? (
+      {moment.kind === "newYear" ? (
+        <>
+          <p className="hit-points text-[84px] leading-none font-black tracking-[-0.06em]">
+            {NEW_YEAR}
+          </p>
+          <p className="hit-points mt-3 text-[26px] leading-tight font-extrabold tracking-[-0.03em] text-balance">
+            {home ? <Flag country={home} /> : null} {t("Happy new year!")}
+          </p>
+        </>
+      ) : moment.kind === "crown" ? (
         <>
           <Crown
             aria-hidden="true"

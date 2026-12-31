@@ -5,14 +5,18 @@ import { useEffect, useRef, useState } from "react";
 import type { CountryDefinition } from "@/data/countries";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import type { AttackStream } from "@/lib/attackStream";
-import { playAlarm, playCrown } from "@/lib/sound";
+import { isNewYearOver, NEW_YEAR, newYearAt } from "@/lib/newYear";
+import { playAlarm, playCrown, playVictory } from "@/lib/sound";
 
 export type WarMoment = { id: number } & (
   | { kind: "crown"; country: CountryDefinition; isHome: boolean; isTakenFromHome: boolean }
   | { kind: "lastMinute" }
+  | { kind: "newYear" }
 );
 
 const SHOWN_MS = 2_800;
+export const NEW_YEAR_SHOWN_MS = 5_600;
+const NEW_YEAR_KEY = "ms_new_year_v1";
 /** The points of the visitor's own attack go first, see HitPop. */
 const OWN_HIT_MS = 3_400;
 /** Two neck and neck would otherwise fill the screen. */
@@ -96,9 +100,35 @@ export function useWarMoments({
     return () => window.clearTimeout(timer);
   }, [isRunning, roundEndsAt]);
 
+  // At their own country's midnight, or the first time they look in after it.
+  useEffect(() => {
+    const at = homeCode && newYearAt(homeCode);
+    if (isOff || !at || isNewYearOver()) return;
+    let timer = 0;
+    const greet = () => {
+      if (!isWatching()) {
+        timer = window.setTimeout(greet, 3_000);
+        return;
+      }
+      try {
+        if (window.localStorage.getItem(NEW_YEAR_KEY) === String(NEW_YEAR)) return;
+        window.localStorage.setItem(NEW_YEAR_KEY, String(NEW_YEAR));
+      } catch {
+        return; // Private mode: it would greet them again and again.
+      }
+      setMoment({ id: Date.now(), kind: "newYear" });
+      playVictory();
+    };
+    timer = window.setTimeout(greet, Math.max(1_500, at - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [homeCode, isOff]);
+
   useEffect(() => {
     if (!moment) return;
-    const timer = window.setTimeout(() => setMoment(null), SHOWN_MS);
+    const timer = window.setTimeout(
+      () => setMoment(null),
+      moment.kind === "newYear" ? NEW_YEAR_SHOWN_MS : SHOWN_MS,
+    );
     return () => window.clearTimeout(timer);
   }, [moment]);
 

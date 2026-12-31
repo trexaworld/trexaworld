@@ -812,6 +812,8 @@ interface Pulse {
   start: number;
   kind: "explosion" | "firework";
   seed: number;
+  /** Decoration: not worth all the frames a second. */
+  isAmbient?: boolean;
   /** From its place on the globe, on the screen. */
   offset: readonly [number, number];
 }
@@ -959,6 +961,9 @@ export class Globe {
   private fires: Array<{ point: Float32Array; size: number; seed: number }> = [];
   /** Fireworks over the country that won. */
   private party: { point: Float32Array; endsAt: number; nextAt: number } | null = null;
+  /** Countries that are in the new year, and when the next rocket goes up. */
+  private revellers: Float32Array[] = [];
+  private nextRocketAt = 0;
   /** Nobody has touched the globe since the party began. */
   private isPartyUntouched = false;
   private arrivalEndsAt = 0;
@@ -1196,6 +1201,37 @@ export class Globe {
       seed: Math.abs(lon * 7.3 + lat * 3.1) % 10,
     }));
     this.wake();
+  }
+
+  /** Now and then a small firework over one of these. */
+  setRevellers(places: ReadonlyArray<readonly [number, number]>) {
+    if (this.reducedMotion) return;
+    this.revellers = places.map(([lon, lat]) => Float32Array.of(...toVec3(lon, lat), 0));
+    this.wake();
+  }
+
+  private stepRevellers(now: number) {
+    const { revellers, rotation } = this;
+    if (revellers.length === 0 || now < this.nextRocketAt) return;
+    this.nextRocketAt = now + 700 + Math.random() * 1_100;
+    // On the near side, where somebody can see it.
+    const isNear = ([x = 0, y = 0, z = 0]: Float32Array) =>
+      (rotation[2] ?? 0) * x + (rotation[5] ?? 0) * y + (rotation[8] ?? 0) * z > 0.25;
+    const near = revellers.filter(isNear);
+    const point = near[Math.floor(Math.random() * near.length)];
+    if (!point) return;
+    this.pulses.push({
+      point,
+      color: hexToRgb(
+        PARTY_COLORS[Math.floor(Math.random() * PARTY_COLORS.length)] ?? PARTY_COLORS[0],
+      ),
+      size: 26 + Math.random() * 18,
+      start: now,
+      kind: "firework",
+      isAmbient: true,
+      seed: Math.random() * 10,
+      offset: [(Math.random() - 0.5) * 16, -14 - Math.random() * 12],
+    });
   }
 
   /** Turns to the country that won and lights fireworks over it. */
@@ -2005,12 +2041,14 @@ export class Globe {
       moving = true;
     }
     this.stepParty(now);
-    if (this.party || this.pulses.length > 0 || this.strikes.length > 0) moving = true;
+    this.stepRevellers(now);
+    if (this.party || this.pulses.some(({ isAmbient }) => !isAmbient) || this.strikes.length > 0) moving = true;
     if (this.crown && now - this.crownLeftAt < CROWN_FLIGHT_MS) moving = true;
 
-    const isBurning = this.fires.length > 0 || this.crown !== null;
+    const isPartying = this.revellers.length > 0;
+    const isBurning = this.fires.length > 0 || this.crown !== null || isPartying;
     this.isCalm = (isTurning || isBurning) && !moving;
-    this.isStill = this.isCalm && !isTurning;
+    this.isStill = this.isCalm && !isTurning && this.pulses.length === 0;
     this.draw(now);
     if (moving) this.setFence();
     if ((moving || isTurning || isBurning) && this.frame === 0) this.schedule();

@@ -418,5 +418,9 @@
   "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns.": "赤い国は攻撃中。灰色の国は殴られるだけ。王冠は首位、ポイントのない国は燃えます。",
   "{country} takes the crown": "{country}が王冠を獲得",
   "{country} took your crown": "{country}に王冠を奪われた",
-  "Last minute!": "残り1分！"
+  "Last minute!": "残り1分！",
+  "Happy new year!": "あけましておめでとう！",
+  "The fireworks show where.": "花火が上がっている国です。",
+  "Just in {year}: {flags}": "{year}年になった国：{flags}",
+  "{n} country is already in {year}|{n} countries are already in {year}": "{n}か国がもう{year}年"
 }
