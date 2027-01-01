@@ -41,6 +41,11 @@ export function goalFor(
   if (points > rival) {
     return t("{country} is winning. Keep it there.", { country: home.name });
   }
+  // They got there first, so the hour is theirs as it stands.
+  const [first, second] = top;
+  if (second && first?.country.code === home.code && second.votes === points) {
+    return t("Tied for first with {country}", { country: second.country.name });
+  }
   // "82 points to go" only tells a newcomer to give up.
   if (rival - points > NEAR_LEAD) {
     const next = top.findLast(({ votes }) => votes > Math.max(0, points));
