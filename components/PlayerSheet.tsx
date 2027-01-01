@@ -84,7 +84,7 @@ function PlayerSheetComponent({
       banner={country}
       header={
         <>
-          <h2 className="board truncate text-[42px] leading-[0.95] normal-case">{shown.name}</h2>
+          <h2 className="board line-clamp-2 text-[42px] leading-[0.95] break-words normal-case">{shown.name}</h2>
           <p className={cn("truncate text-[15px] font-semibold", country ? "text-white/80" : "text-sub")}>
             {country ? t("Fights for {country}", { country: country.name }) : t("No side yet")}
           </p>
