@@ -449,5 +449,8 @@
   "The name says it all": "الاسم يقول كل شيء",
   "New missions": "مهام جديدة",
   "Every time shown is your local time.": "الأوقات حسب توقيتك المحلي.",
-  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "هجوم واحد لتجاوز {name}|{n} هجمات لتجاوز {name}|{n} هجومًا لتجاوز {name}"
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "هجوم واحد لتجاوز {name}|{n} هجمات لتجاوز {name}|{n} هجومًا لتجاوز {name}",
+  "Attack!": "هجوم!",
+  "Revenge": "انتقام",
+  "Help": "النجدة"
 }

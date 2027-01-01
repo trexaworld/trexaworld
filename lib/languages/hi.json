@@ -449,5 +449,8 @@
   "The name says it all": "नाम ही सब कुछ बता देता है",
   "New missions": "नए मिशन",
   "Every time shown is your local time.": "सभी समय आपके स्थानीय समय में हैं।",
-  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{name} से आगे निकलने के लिए {n} हमला और|{name} से आगे निकलने के लिए {n} हमले और"
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{name} से आगे निकलने के लिए {n} हमला और|{name} से आगे निकलने के लिए {n} हमले और",
+  "Attack!": "हमला!",
+  "Revenge": "बदला",
+  "Help": "मदद"
 }

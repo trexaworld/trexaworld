@@ -23,6 +23,7 @@ import { COUNTRIES, getCountryByCode } from "@/data/countries";
 import { useChat } from "@/hooks/useChat";
 import { CHAT_MAX_LENGTH } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
+import { cryInEnglish, readCry } from "@/lib/cries";
 import { cn, formatRelativeTime } from "@/lib/utils";
 
 const COUNTRY_KEY = "ms_chat_country_v1";
@@ -191,7 +192,7 @@ function Composer({
     event.preventDefault();
     if (!canSend) return;
     const sent = await onSend({
-      body,
+      body: cryInEnglish(t, body.trim()),
       countryCode: country?.code ?? null,
     });
     if (sent) setBody("");
@@ -233,7 +234,9 @@ function Composer({
       {body ? null : (
         // Something to say in one tap, in words every country reads.
         <div className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] low:hidden">
-          {(country ? [`${country.flag} #1`, ...CRIES] : CRIES).map((cry) => (
+          {(country ? [`${country.flag} #1`, ...CRIES] : CRIES)
+            .map((line) => readCry(t, line) ?? line)
+            .map((cry) => (
             <button
               key={cry}
               type="button"
@@ -391,7 +394,7 @@ function ChatDrawerComponent({
       isNearBottomRef.current = false;
     }
     lastTopRef.current = list.scrollTop;
-    const rows = list.querySelectorAll<HTMLElement>("[role=log] > li");
+    const rows = list.querySelectorAll<HTMLElement>("[role=log] li");
     const row = [...rows].find(
       (item) => item.offsetTop + item.offsetHeight > list.scrollTop,
     );
@@ -455,17 +458,19 @@ function ChatDrawerComponent({
               </p>
             </div>
           ) : (
-            <ul role="log" aria-label={t("Messages")} className="mt-auto">
-              {chat.messages.map((message, index) => (
-                <MessageRow
-                  key={message.id}
-                  message={message}
-                  isOwn={message.name === nickname}
-                  isGoingOn={goesOn(message, chat.messages[index - 1])}
-                  onShowPlayer={onShowPlayer}
-                />
-              ))}
-            </ul>
+            <div role="log" aria-label={t("Messages")} className="mt-auto">
+              <ul>
+                {chat.messages.map((message, index) => (
+                  <MessageRow
+                    key={message.id}
+                    message={message}
+                    isOwn={message.name === nickname}
+                    isGoingOn={goesOn(message, chat.messages[index - 1])}
+                    onShowPlayer={onShowPlayer}
+                  />
+                ))}
+              </ul>
+            </div>
           )}
         </div>
         <button

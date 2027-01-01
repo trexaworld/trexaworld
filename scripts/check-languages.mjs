@@ -34,6 +34,7 @@ const LISTED = {
   "components/LeaderboardDrawer.tsx": /^label$/,
   "app/page.tsx": /^(browse|home|target)$/,
   "lib/career.ts": /^title$/,
+  "lib/cries.ts": /^text$/,
   "lib/complaints.ts": /^certificate$/,
   "lib/missions.ts": /^label$/,
   "lib/readyAnswers.ts": /^text$/,

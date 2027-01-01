@@ -45,7 +45,7 @@ function TopHudComponent({
       <div className="flex items-center gap-2.5">
         <BrandLogo size={42} className="rounded-[12px]" />
         <div className="min-w-0 flex-1">
-          <h1 lang="en" className="board truncate text-[28px] leading-[0.95] text-ink max-[350px]:text-[24px]">
+          <h1 lang="en" className="board truncate text-[28px] leading-[0.95] text-ink max-[389px]:text-[24px] max-[350px]:text-[21px]">
             {BRAND_NAME}
           </h1>
           {/* One after the other on a phone, which has no room for both. */}

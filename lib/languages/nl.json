@@ -449,5 +449,8 @@
   "The name says it all": "De naam zegt genoeg",
   "New missions": "Nieuwe missies",
   "Every time shown is your local time.": "Alle tijden zijn in jouw lokale tijd.",
-  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "Nog {n} aanval om {name} in te halen|Nog {n} aanvallen om {name} in te halen"
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "Nog {n} aanval om {name} in te halen|Nog {n} aanvallen om {name} in te halen",
+  "Attack!": "Aanvallen!",
+  "Revenge": "Wraak",
+  "Help": "Help"
 }

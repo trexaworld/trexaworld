@@ -240,7 +240,8 @@ input:focus-visible {
   --deep: 5px;
   margin-bottom: var(--deep);
   border-radius: 18px !important;
-  background: #ee4518;
+  /* Deeper below, where the small line stands: white reads well on it. */
+  background: linear-gradient(#ee4518 20%, #d6380e 62%);
   box-shadow:
     inset 0 2px 0 rgb(255 255 255 / 0.28),
     0 var(--deep) 0 #8f2205;

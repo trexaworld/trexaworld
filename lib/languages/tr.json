@@ -449,5 +449,8 @@
   "The name says it all": "Adı zaten her şeyi söylüyor",
   "New missions": "Yeni görevler",
   "Every time shown is your local time.": "Saatler senin yerel saatine göre.",
-  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{n} saldırı daha, {name} geride kalır"
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{n} saldırı daha, {name} geride kalır",
+  "Attack!": "Saldırın!",
+  "Revenge": "İntikam",
+  "Help": "İmdat"
 }

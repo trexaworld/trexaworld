@@ -449,5 +449,8 @@
   "The name says it all": "Το όνομα τα λέει όλα",
   "New missions": "Νέες αποστολές",
   "Every time shown is your local time.": "Οι ώρες είναι στην τοπική σου ώρα.",
-  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{n} ακόμα επίθεση για να περάσεις: {name}|{n} ακόμα επιθέσεις για να περάσεις: {name}"
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{n} ακόμα επίθεση για να περάσεις: {name}|{n} ακόμα επιθέσεις για να περάσεις: {name}",
+  "Attack!": "Επίθεση!",
+  "Revenge": "Εκδίκηση",
+  "Help": "Βοήθεια"
 }

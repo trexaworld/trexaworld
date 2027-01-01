@@ -449,5 +449,8 @@
   "The name says it all": "A neve mindent elmond",
   "New missions": "Új küldetések",
   "Every time shown is your local time.": "Az időpontok a te helyi idődben vannak.",
-  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "Még {n} támadás, és megelőzöd: {name}"
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "Még {n} támadás, és megelőzöd: {name}",
+  "Attack!": "Támadás!",
+  "Revenge": "Bosszú",
+  "Help": "Segítség"
 }

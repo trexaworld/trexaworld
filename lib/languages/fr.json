@@ -449,5 +449,8 @@
   "The name says it all": "Tout est dans le nom",
   "New missions": "Nouvelles missions",
   "Every time shown is your local time.": "Toutes les heures sont à ton heure locale.",
-  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "Encore {n} attaque pour dépasser {name}|Encore {n} attaques pour dépasser {name}"
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "Encore {n} attaque pour dépasser {name}|Encore {n} attaques pour dépasser {name}",
+  "Attack!": "À l’attaque !",
+  "Revenge": "Vengeance",
+  "Help": "À l’aide"
 }

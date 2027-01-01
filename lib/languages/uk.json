@@ -449,5 +449,8 @@
   "The name says it all": "Назва говорить сама за себе",
   "New missions": "Нові місії",
   "Every time shown is your local time.": "Час указано за твоїм часовим поясом.",
-  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "Ще {n} атака, щоб обійти {name}|Ще {n} атаки, щоб обійти {name}|Ще {n} атак, щоб обійти {name}"
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "Ще {n} атака, щоб обійти {name}|Ще {n} атаки, щоб обійти {name}|Ще {n} атак, щоб обійти {name}",
+  "Attack!": "В атаку!",
+  "Revenge": "Помста",
+  "Help": "Допоможіть"
 }

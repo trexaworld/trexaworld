@@ -449,5 +449,8 @@
   "The name says it all": "名前がすべてを物語っている",
   "New missions": "新しいミッション",
   "Every time shown is your local time.": "時刻はすべて現地時間です。",
-  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "あと{n}回の攻撃で{name}を抜く"
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "あと{n}回の攻撃で{name}を抜く",
+  "Attack!": "攻撃！",
+  "Revenge": "リベンジ",
+  "Help": "助けて"
 }

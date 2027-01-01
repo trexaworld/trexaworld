@@ -449,5 +449,8 @@
   "The name says it all": "اسمش همه چیز را می‌گوید",
   "New missions": "مأموریت‌های جدید",
   "Every time shown is your local time.": "زمان‌ها به وقت محلی توست.",
-  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{n} حملهٔ دیگر تا رد شدن از {name}"
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{n} حملهٔ دیگر تا رد شدن از {name}",
+  "Attack!": "حمله!",
+  "Revenge": "انتقام",
+  "Help": "کمک"
 }
