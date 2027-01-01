@@ -937,6 +937,15 @@ a {
 .chat-peek {
   animation: peek-out 420ms ease 5180ms both;
 }
+/* Next to the panel, over the middle of the globe: never on the panel's clock
+   or its close button. */
+@media (min-width: 43.75rem) {
+  [data-sonner-toaster][data-x-position="center"] {
+    --width: min(380px, calc(100vw - 424px)) !important;
+    left: calc(50vw + 196px) !important;
+    right: auto !important;
+  }
+}
 /* Their own points come before any news. */
 .moment-pop {
   transition: opacity 160ms ease-out;
