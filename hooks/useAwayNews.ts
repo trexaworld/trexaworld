@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import type { CountryDefinition } from "@/data/countries";
+import { realNow } from "@/lib/clock";
 import { getRound, ROUND_MS, type RoundWinner } from "@/lib/rounds";
 import type { WarTallies } from "@/lib/war";
 
@@ -60,7 +61,7 @@ export function useAwayNews(
       const now: Left = {
         at: Date.now(),
         country: country.code,
-        round: getRound().startsAt,
+        round: getRound(realNow()).startsAt,
         hits: tallies[country.code]?.hits ?? 0,
       };
       try {
@@ -80,8 +81,10 @@ export function useAwayNews(
     left.current = null;
     if (since.country !== home.code) return;
     const taken = war[home.code]?.hits ?? 0;
-    const hits = since.round === getRound().startsAt ? taken - since.hits : taken;
-    const missed = winners.filter(({ startsAt }) => Date.parse(startsAt) + ROUND_MS > since.at);
+    const hits = since.round === getRound(realNow()).startsAt ? taken - since.hits : taken;
+    // When they left is kept in the time of the device.
+    const leftAt = since.at - (Date.now() - realNow());
+    const missed = winners.filter(({ startsAt }) => Date.parse(startsAt) + ROUND_MS > leftAt);
     const hoursWon = missed.filter(({ countryCode }) => countryCode === home.code).length;
     const rival = hits > 0 || hoursWon > 0 ? null : (missed[0]?.countryCode ?? null);
     if (hits > 0 || hoursWon > 0 || rival) onNews({ hits, hoursWon, rival });

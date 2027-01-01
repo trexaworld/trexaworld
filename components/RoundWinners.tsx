@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Flag } from "@/components/Flag";
 import { useT } from "@/components/LanguageProvider";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
+import { realNow } from "@/lib/clock";
 import { ROUND_MS, type RoundWinner } from "@/lib/rounds";
 
 const SHOWN_AT_FIRST = 5;
@@ -16,7 +17,7 @@ const dayOf = (atMs: number) => new Date(atMs).setHours(0, 0, 0, 0);
 function describeHour(language: string, startsAt: string): string {
   const clock = new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit" });
   const atMs = Date.parse(startsAt);
-  const daysAgo = Math.round((dayOf(Date.now()) - dayOf(atMs)) / (24 * ROUND_MS));
+  const daysAgo = Math.round((dayOf(realNow()) - dayOf(atMs)) / (24 * ROUND_MS));
   const span = `${clock.format(atMs)} – ${clock.format(atMs + ROUND_MS)}`;
   if (daysAgo <= 0) return span;
   const day = new Intl.RelativeTimeFormat(language, { numeric: "auto" });

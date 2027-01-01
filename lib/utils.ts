@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+import { realNow } from "@/lib/clock";
 import type { Translate } from "@/lib/languages/translate";
 
 /**
@@ -89,7 +90,7 @@ export function scoreToHeatColor(
 }
 
 export function formatRelativeTime(t: Translate, iso: string): string {
-  const delta = Date.now() - Date.parse(iso);
+  const delta = realNow() - Date.parse(iso);
   if (!Number.isFinite(delta)) return "";
   if (delta < 45_000) return t("now");
   if (delta < 3_600_000) {

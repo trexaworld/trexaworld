@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CountryDefinition } from "@/data/countries";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import type { AttackStream } from "@/lib/attackStream";
+import { realNow } from "@/lib/clock";
 import { isNewYearOver, NEW_YEAR, newYearAt } from "@/lib/newYear";
 import { playAlarm, playCrown, playVictory } from "@/lib/sound";
 
@@ -89,7 +90,7 @@ export function useWarMoments({
   const isRunning = !isOff && first !== undefined && first.votes > 0;
   useEffect(() => {
     if (!isRunning || !roundEndsAt) return;
-    const wait = Date.parse(roundEndsAt) - Date.now() - LAST_MINUTE_MS;
+    const wait = Date.parse(roundEndsAt) - realNow() - LAST_MINUTE_MS;
     // Whoever opens the page in it sees the clock glow already.
     if (!(wait > 0)) return;
     const timer = window.setTimeout(() => {

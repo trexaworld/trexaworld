@@ -18,6 +18,7 @@ import {
   type CountryDefinition,
 } from "@/data/countries";
 import type { ThemeMode } from "@/hooks/useTheme";
+import { learnTime, realNow } from "@/lib/clock";
 import { fetchEarly } from "@/lib/early";
 import { inTime } from "@/lib/inTime";
 import { ROUND_MS } from "@/lib/rounds";
@@ -106,9 +107,11 @@ function getVisitorId(): string {
 async function fetchWorld(): Promise<SharedWorld | null> {
   try {
     return await inTime(
-      fetchEarly("/api/votes").then((response) =>
-        response.ok ? (response.json() as Promise<SharedWorld>) : null,
-      ),
+      fetchEarly("/api/votes").then((response) => {
+        if (!response.ok) return null;
+        learnTime(response);
+        return response.json() as Promise<SharedWorld>;
+      }),
     );
   } catch {
     return null; // Offline for a moment: keep the last real numbers.
@@ -347,6 +350,9 @@ export function useVoteWorld(
       strike(world.recentAttacks, REFRESH_MS * 0.9);
     };
 
+    let bellTimers: number[] = [];
+    /** How wrong the clock was thought to be when the bell was set. */
+    let bellAheadMs = 0;
     const refresh = async () => {
       if (isFetching || document.visibilityState !== "visible") return;
       isFetching = true;
@@ -354,6 +360,7 @@ export function useVoteWorld(
       const world = await (warmWorld ?? fetchWorld());
       warmWorld = null;
       isFetching = false;
+      if (!cancelled && Math.abs(Date.now() - realNow() - bellAheadMs) > 1_000) waitForBell();
       // Unreachable: say nothing rather than "no attacks".
       if (world && !cancelled) receiveWorld(world);
     };
@@ -393,9 +400,10 @@ export function useVoteWorld(
     };
 
     // Everybody waits for the winner, so nobody waits for the next round of news.
-    let bellTimers: number[] = [];
     const waitForBell = () => {
-      const left = ROUND_MS - (Date.now() % ROUND_MS);
+      bellTimers.forEach((timer) => window.clearTimeout(timer));
+      bellAheadMs = Date.now() - realNow();
+      const left = ROUND_MS - (realNow() % ROUND_MS);
       // Not all phones in the very same instant.
       const spread = Math.random() * 500;
       bellTimers = BELL_CHECKS_MS.map((delay) =>
