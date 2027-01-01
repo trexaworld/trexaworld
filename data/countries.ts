@@ -1871,11 +1871,16 @@ export function getCountryByIso2(code: string): CountryDefinition | undefined {
 
 const ENGLISH_NAMES = new Map(COUNTRIES.map(({ code, name }) => [code, name]));
 
-/** So a search finds a country by its English name too. */
-export const englishName = (code: string) => ENGLISH_NAMES.get(code) ?? "";
+/** The browser's names that a shorter one took the place of. */
+const LONG_NAMES = new Map<string, string>();
 
-/** The two the browser has no name for. */
+/** So a search finds a country by its English name too, and by its long one. */
+export const otherNames = (code: string) =>
+  `${ENGLISH_NAMES.get(code) ?? ""} ${LONG_NAMES.get(code) ?? ""}`;
+
+/** Two the browser has no name for, and one that fits nowhere written out. */
 const UNLISTED_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  CAF: { ru: "ЦАР", uk: "ЦАР", bg: "ЦАР" },
   CYN: {
     de: "Nordzypern", es: "Chipre del Norte", pt: "Chipre do Norte", fr: "Chypre du Nord",
     ru: "Северный Кипр", tr: "Kuzey Kıbrıs", zh: "北塞浦路斯", ja: "北キプロス", ko: "북키프로스",
@@ -1910,7 +1915,10 @@ export function nameCountriesIn(language: string) {
   }
   for (const [code, unlisted] of Object.entries(UNLISTED_NAMES)) {
     const country = COUNTRIES_BY_CODE[code];
-    if (country) country.name = unlisted[language] ?? country.name;
+    const name = unlisted[language];
+    if (!country || !name) continue;
+    LONG_NAMES.set(code, country.name);
+    country.name = name;
   }
 }
 

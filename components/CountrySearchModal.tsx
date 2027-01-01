@@ -6,14 +6,14 @@ import { Search } from "lucide-react";
 import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { Sheet, SheetBody } from "@/components/Sheet";
-import { COUNTRIES, englishName, type CountryDefinition } from "@/data/countries";
+import { COUNTRIES, otherNames, type CountryDefinition } from "@/data/countries";
 import { foldText } from "@/lib/utils";
 
 const LEADERS_SHOWN = 5;
 const indexIn = (language: string) =>
   COUNTRIES.map((country) => ({
     country,
-    text: foldText(`${country.name} ${englishName(country.code)} ${country.code}`),
+    text: foldText(`${country.name} ${otherNames(country.code)} ${country.code}`),
   })).sort((a, b) => a.country.name.localeCompare(b.country.name, language));
 
 function CountryRow({
@@ -35,7 +35,7 @@ function CountryRow({
           <Flag country={country} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[17px] text-ink">{country.name}</span>
+          <span className="line-clamp-3 text-[17px] leading-snug break-words hyphens-auto text-ink">{country.name}</span>
           {isHere ? (
             <span className="block text-[13px] leading-snug text-sub">{t("You are here")}</span>
           ) : null}
