@@ -300,6 +300,8 @@ function Composer({
           <input
             ref={inputRef}
             value={body}
+            // Empty, the hint keeps the direction of the page.
+            dir={body ? "auto" : undefined}
             onChange={(event) => {
               setBody(event.target.value);
               if (error) onClearError();

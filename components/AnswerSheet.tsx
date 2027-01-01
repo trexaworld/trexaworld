@@ -131,6 +131,7 @@ export function AnswerSheet({
           <input
             id="answer"
             value={draft}
+            dir={draft ? "auto" : undefined}
             onChange={(event) => {
               setDraft(event.target.value);
               setError(null);

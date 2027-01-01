@@ -175,7 +175,7 @@ export function ModerationPanel() {
                       message.hidden && "opacity-50",
                     )}
                   >
-                    {message.body}
+                    <bdi>{message.body}</bdi>
                   </p>
                   <div className="mt-2.5 flex gap-2">
                     <button
