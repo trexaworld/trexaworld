@@ -89,21 +89,18 @@ export async function POST(request: NextRequest) {
   const blocked = whyBlocked(request);
   if (blocked) return fail(403, blocked);
 
-  if (parsed.data?.isFirst) {
-    const player = await getPlayer(request).catch(() => undefined);
-    if (player === undefined) return fail(...CLAIM_ERRORS.unavailable);
-    if (player) return NextResponse.json({ name: player.name }, { headers: NO_STORE });
-  }
-
   const token = readVisitorToken(request) ?? createVisitorToken();
   const { voterKey, areaKey } = await detectNetworkIdentity(request);
-  // Only somebody new counts: changing a nickname is free.
-  if (
-    !readVisitorToken(request) &&
-    !(await mayJoin(areaKey, hashVisitorToken(token)).catch(() => false))
-  ) {
-    return fail(...CLAIM_ERRORS.limit);
-  }
+  // At the same time: somebody is waiting for their first strike.
+  const [player, isWelcome] = await Promise.all([
+    parsed.data?.isFirst ? getPlayer(request).catch(() => undefined) : null,
+    // Only somebody new counts: changing a nickname is free.
+    readVisitorToken(request) ||
+      mayJoin(areaKey, hashVisitorToken(token)).catch(() => false),
+  ]);
+  if (player === undefined) return fail(...CLAIM_ERRORS.unavailable);
+  if (player) return NextResponse.json({ name: player.name }, { headers: NO_STORE });
+  if (!isWelcome) return fail(...CLAIM_ERRORS.limit);
   const result = await claimNickname({
     name,
     ownerKey: hashVisitorToken(token),

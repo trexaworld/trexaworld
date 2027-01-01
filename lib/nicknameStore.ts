@@ -200,10 +200,12 @@ export async function claimNickname(input: {
 }): Promise<ClaimResult> {
   let previous: string | null;
   try {
-    previous = await getNicknameOf(input.ownerKey);
-    if (!previous && (await getPlayerOnNetwork(input.networkKey))) {
-      return "network";
-    }
+    const [name, neighbour] = await Promise.all([
+      getNicknameOf(input.ownerKey),
+      getPlayerOnNetwork(input.networkKey),
+    ]);
+    previous = name;
+    if (!previous && neighbour) return "network";
   } catch (error) {
     console.error(error);
     return "unavailable";
