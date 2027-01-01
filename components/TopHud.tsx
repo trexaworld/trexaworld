@@ -5,6 +5,7 @@ import { Moon, Pin, Search, Sun, Volume2, VolumeX } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
 import { BrandLogo } from "@/components/BrandLogo";
+import { FitLine } from "@/components/FitLine";
 import { OnlineCount } from "@/components/OnlineCount";
 import { useIsSoundOn } from "@/hooks/useSound";
 import { BRAND_NAME, COIN_TICKER } from "@/lib/brand";
@@ -46,7 +47,7 @@ function TopHudComponent({
         <BrandLogo size={42} className="rounded-[12px]" />
         <div className="min-w-0 flex-1">
           <h1 lang="en" className="board truncate text-[28px] leading-[0.95] text-ink max-[389px]:text-[24px] max-[350px]:text-[21px]">
-            {BRAND_NAME}
+            <FitLine>{BRAND_NAME}</FitLine>
           </h1>
           {/* One after the other on a phone, which has no room for both. */}
           <p
