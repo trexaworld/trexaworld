@@ -88,6 +88,8 @@ function CountryDrawerComponent({
     setShown(current);
   }
   const { country } = shown;
+  // Until the scores are here, nobody is "unranked" or without points.
+  const isKnown = roundEndsAt !== null;
   if (!country) return null;
 
   const isHome = home?.code === country.code;
@@ -114,15 +116,19 @@ function CountryDrawerComponent({
               {country.name}
             </h2>
             <p className="truncate text-[15px] font-semibold text-white/80 tabular-nums">
-              {shown.standing}
+              {isKnown ? shown.standing : t("Loading the war")}
             </p>
           </div>
           <div className="shrink-0 text-end leading-none tabular-nums">
             <p className="board text-[52px] leading-[0.85]">
-              {formatCompactNumber(shown.score)}
+              {isKnown ? formatCompactNumber(shown.score) : "–"}
             </p>
             <p className="mt-1.5 text-[13px] font-semibold text-white/80">
-              {shown.rank > 0 ? t("Rank #{rank}", { rank: String(shown.rank) }) : t("Unranked")}
+              {!isKnown
+                ? null
+                : shown.rank > 0
+                  ? t("Rank #{rank}", { rank: String(shown.rank) })
+                  : t("Unranked")}
             </p>
           </div>
         </div>
@@ -133,10 +139,12 @@ function CountryDrawerComponent({
           {[
             {
               label: t("This hour"),
-              value: t("{n} attack, hit {hits}×|{n} attacks, hit {hits}×", {
-                n: shown.attacks,
-                hits: shown.hits,
-              }),
+              value: isKnown
+                ? t("{n} attack, hit {hits}×|{n} attacks, hit {hits}×", {
+                    n: shown.attacks,
+                    hits: shown.hits,
+                  })
+                : "–",
             },
             ...(shown.wins > 0 && roundEndsAt
               ? [
