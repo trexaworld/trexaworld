@@ -951,6 +951,31 @@ a {
     right: auto !important;
   }
 }
+/* Who is here, then what happened today, in the same line. */
+@media (max-width: 43.7rem) {
+  .hud-turns > span:last-child {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hud-turns > span:first-child,
+    .hud-turns > span:last-child {
+      animation: hud-turn 12s linear infinite;
+    }
+    .hud-turns > span:last-child {
+      animation-delay: -6s;
+    }
+  }
+}
+@keyframes hud-turn {
+  0%,
+  47% {
+    opacity: 1;
+  }
+  50%,
+  97% {
+    opacity: 0;
+  }
+}
 /* Their own points come before any news. */
 .moment-pop {
   transition: opacity 160ms ease-out;

@@ -48,13 +48,25 @@ function TopHudComponent({
           <h1 lang="en" className="board truncate text-[28px] leading-[0.95] text-ink max-[350px]:text-[24px]">
             {BRAND_NAME}
           </h1>
-          <p className="truncate text-[13px] leading-tight text-sub tabular-nums">
-            <OnlineCount count={activeUsers} />
+          {/* One after the other on a phone, which has no room for both. */}
+          <p
+            className={cn(
+              "text-[13px] leading-tight text-sub tabular-nums max-lg:grid lg:truncate",
+              attacksToday > 0 && "hud-turns",
+            )}
+          >
+            <span className="max-lg:col-start-1 max-lg:row-start-1 max-lg:truncate">
+              <OnlineCount count={activeUsers} />
+            </span>
             {attacksToday > 0 ? (
-              <span className="max-lg:hidden">
-                {" · "}
-                {t("{n} attack|{n} attacks", { n: attacksToday })} {t("in 24h")}
-              </span>
+              <>
+                <span className="max-lg:hidden">{" · "}</span>
+                <span className="max-lg:col-start-1 max-lg:row-start-1 max-lg:truncate max-[389px]:text-[12px] max-[350px]:text-[11px] max-[389px]:[&:lang(vi)]:tracking-[-0.045em]">
+                  {t("{n} attack|{n} attacks", { n: attacksToday })}
+                  <span className="max-lg:hidden"> {t("in 24h")}</span>
+                  <span className="lg:hidden"> · 24h</span>
+                </span>
+              </>
             ) : null}
           </p>
         </div>
