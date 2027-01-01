@@ -108,10 +108,12 @@ function getVisitorId(): string {
 async function fetchWorld(): Promise<SharedWorld | null> {
   try {
     return await inTime(
-      fetchEarly("/api/votes").then((response) => {
+      fetchEarly("/api/votes").then(async (response) => {
         if (!response.ok) return null;
         learnTime(response);
-        return response.json() as Promise<SharedWorld>;
+        const world = (await response.json()) as Partial<SharedWorld>;
+        // Half an answer is none: the last real numbers stay.
+        return world.recentAttacks && world.war ? (world as SharedWorld) : null;
       }),
     );
   } catch {
