@@ -106,7 +106,9 @@ function readWelcomed(): string | null {
 /** The country of the link that was followed here, if it was one. */
 function readLinked() {
   if (typeof window === "undefined") return null;
-  const slug = /^\/w\/([\w-]+)/.exec(window.location.pathname)?.[1];
+  const { pathname, hash } = window.location;
+  // After the "#" once they were sent on to their own language.
+  const slug = /^[/#]w\/([\w-]+)/.exec(hash || pathname)?.[1];
   return slug ? parseWarSlug(slug) : null;
 }
 
