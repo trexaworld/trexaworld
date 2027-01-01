@@ -59,11 +59,11 @@ function TopCountriesComponent({
   return (
     <>
       {/* A phone: the clock, and every country in the war, to swipe through. */}
-      <div className="pointer-events-auto flex h-[62px] w-full shrink-0 items-end gap-3 short:ms-14 short:h-12 short:w-auto short:items-center lg:hidden flat:flex flat:h-12 flat:items-center">
+      <div className="pointer-events-auto flex max-h-[74px] min-h-[62px] w-full shrink-0 items-end gap-3 short:ms-14 short:h-12 short:min-h-0 short:w-auto short:items-center lg:hidden flat:flex flat:h-12 flat:min-h-0 flat:items-center">
         <button
           type="button"
           onClick={onOpen}
-          className="press board shrink-0 text-start text-[44px] leading-none text-ink max-[350px]:text-[36px] flat:text-[38px]"
+          className="press board shrink-0 text-start text-[44px] leading-none! text-ink max-[350px]:text-[36px] flat:text-[38px]"
         >
           <span className="mb-1 block font-sans text-[12px] leading-none font-semibold tracking-normal text-sub normal-case short:sr-only flat:sr-only">
             {t("Winner in")}
