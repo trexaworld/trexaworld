@@ -90,6 +90,8 @@ const CountrySearchModal = dynamic(loadSearch, { ssr: false, loading: PanelOnIts
 
 const HOME_KEY = "ms_home_v1";
 const EARLY_CHECK_MS = 400;
+/** A globe that takes longer no longer holds up the bot check. */
+const SLOW_MAP_MS = 2_000;
 /** The points have jumped out of the blast by then, and nothing covers them. */
 const AFTER_HIT_MS = 3_300;
 /** And after the crown, when the hit took it: see MomentPop. */
@@ -375,13 +377,21 @@ export default function HomePage() {
     setMounted((prev) => (prev.has(panel) ? prev : new Set(prev).add(panel)));
   }, []);
 
-  // The bot check, out of the way before the first attack. After the globe, so
-  // neither makes the other stutter.
+  // The bot check, out of the way before the first attack: it takes several
+  // seconds, and many press sooner. Behind the welcome nobody sees a stutter;
+  // otherwise it lets the globe go first, but not for long.
+  const isCheckDue = useRef(true);
   useEffect(() => {
-    if (!isMapReady || !needsCheck) return;
-    const timer = window.setTimeout(() => void proveHumanEarly(), EARLY_CHECK_MS);
+    if (!needsCheck || !isCheckDue.current) return;
+    const timer = window.setTimeout(
+      () => {
+        isCheckDue.current = false;
+        void proveHumanEarly();
+      },
+      isMapReady || isWelcoming ? EARLY_CHECK_MS : SLOW_MAP_MS,
+    );
     return () => window.clearTimeout(timer);
-  }, [isMapReady, needsCheck]);
+  }, [isMapReady, isWelcoming, needsCheck]);
 
   // Build the closed panels once the globe is up, so the first tap only has to
   // slide something into view. The country card comes first, the rest one by
