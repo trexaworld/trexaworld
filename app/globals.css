@@ -2,6 +2,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 /* Too few rows of screen for a list: the site inside another app, mostly. */
 @custom-variant low (@media (max-height: 700px));
+/* Upright, but a column of three buttons would reach down to the chat. */
+@custom-variant squat (@media (max-width: 43.74rem) and (min-height: 32rem) and (max-height: 46rem));
+/* And here one of two does already, just before the chat shrinks to a button. */
+@custom-variant tight (@media (max-width: 43.74rem) and (min-height: 37.5rem) and (max-height: 40.5rem));
 /* A phone on its side: room for the button and little else. */
 @custom-variant flat (@media (min-width: 43.75rem) and (max-height: 31rem));
 /* Any phone on its side, a small one too: two columns fit, two blocks do not. */

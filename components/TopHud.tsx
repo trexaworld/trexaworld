@@ -113,7 +113,7 @@ function TopHudComponent({
         )}
       </button>
       {/* Used now and then: down the side, clear of the globe. */}
-      <div className="mt-2 flex flex-col items-end gap-2 lg:absolute lg:top-6 lg:right-(--side-right) lg:mt-14">
+      <div className="mt-2 flex flex-col items-end gap-2 tight:flex-row-reverse lg:absolute lg:top-6 lg:right-(--side-right) lg:mt-14">
         <button
           type="button"
           onClick={onSearchClick}
@@ -140,7 +140,12 @@ function TopHudComponent({
           onClick={onTogglePin}
           aria-label={isPinned ? t("Unpin the menu") : t("Pin the menu")}
           aria-pressed={isPinned}
-          className={cn(ICON_BUTTON, "lg:hidden", isPinned ? "text-ink" : "text-sub")}
+          className={cn(
+            ICON_BUTTON,
+            // On a low screen a third one down this side would lie on the chat.
+            "lg:hidden squat:absolute squat:start-4 squat:mt-13 tight:start-17 tight:mt-0",
+            isPinned ? "text-ink" : "text-sub",
+          )}
         >
           <Pin
             className={cn("h-5 w-5", isPinned ? "fill-current" : "rotate-45")}
