@@ -31,7 +31,7 @@ export function MomentPop({
           ? { animationDelay: `${NEW_YEAR_SHOWN_MS - 380}ms` }
           : undefined
       }
-      className="moment-pop pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+15vh)] z-30 flex flex-col items-center px-6 text-center text-white lg:left-[392px]"
+      className="moment-pop pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+13vh)] z-30 flex flex-col items-center px-6 text-center text-white low:max-lg:top-[calc(var(--safe-top)+3.5rem)] lg:top-[15vh] lg:left-[392px]"
     >
       {moment.kind === "newYear" ? (
         <>
@@ -44,15 +44,18 @@ export function MomentPop({
         </>
       ) : moment.kind === "crown" ? (
         <>
-          <Crown
-            aria-hidden="true"
-            className="moment-crown h-14 w-14 fill-[#ffcf4a] text-[#ffcf4a]"
-            strokeWidth={1.5}
-          />
-          <span className="hit-points mt-1 text-[64px] leading-none">
-            <Flag country={moment.country} />
+          {/* Side by side where the clock leaves little room. */}
+          <span className="flex flex-col items-center low:max-lg:flex-row low:max-lg:gap-2">
+            <Crown
+              aria-hidden="true"
+              className="moment-crown h-14 w-14 fill-[#ffcf4a] text-[#ffcf4a] max-lg:-mb-1 max-lg:h-12 max-lg:w-12 low:max-lg:mb-0 low:max-lg:h-10 low:max-lg:w-10"
+              strokeWidth={1.5}
+            />
+            <span className="hit-points mt-1 text-[64px] leading-none max-lg:mt-0 max-lg:text-[58px] low:max-lg:text-[48px]">
+              <Flag country={moment.country} />
+            </span>
           </span>
-          <p className="hit-points mt-3 board text-[42px] leading-[0.9] text-balance">
+          <p className="hit-points mt-3 board text-[42px] leading-[0.9] text-balance max-lg:mt-2 max-lg:text-[40px] low:max-lg:mt-1.5 low:max-lg:text-[33px]">
             {moment.isTakenFromHome
               ? t("{country} took your crown", { country: moment.country.name })
               : t("{country} takes the crown", { country: moment.country.name })}
@@ -60,12 +63,12 @@ export function MomentPop({
         </>
       ) : (
         <>
-          <Timer aria-hidden="true" className="moment-crown h-14 w-14" strokeWidth={2.2} />
-          <p className="hit-points mt-2 board text-[58px] leading-none">
+          <Timer aria-hidden="true" className="moment-crown h-14 w-14 low:max-lg:h-9 low:max-lg:w-9" strokeWidth={2.2} />
+          <p className="hit-points mt-2 board text-[58px] leading-none low:max-lg:mt-1 low:max-lg:text-[44px]">
             {t("Last minute!")}
           </p>
           {home ? (
-            <p className="hit-points mt-3 text-[19px] leading-tight font-bold text-balance">
+            <p className="hit-points mt-3 text-[19px] leading-tight font-bold text-balance low:max-lg:mt-1.5 low:max-lg:text-[16px]">
               {goalFor(t, home, homePoints, top)}
             </p>
           ) : null}
