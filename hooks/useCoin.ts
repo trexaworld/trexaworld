@@ -45,12 +45,15 @@ export function useCoinStats(isOpen: boolean): CoinStats | null {
 /** Every range at once, so switching between them never waits. */
 export function useCoinCharts(isOpen: boolean): CoinCharts | null {
   const [charts, setCharts] = useState<CoinCharts | null>(null);
-  const [onData] = useState(() => (data: { charts: CoinCharts }) => {
+  const [onData] = useState(() => (data: { charts?: CoinCharts }) => {
+    const { charts: latest } = data;
+    // A side show never takes the war down with it.
+    if (!latest) return;
     setCharts((previous) => ({
-      "1D": data.charts["1D"] ?? previous?.["1D"] ?? null,
-      "1W": data.charts["1W"] ?? previous?.["1W"] ?? null,
-      "1M": data.charts["1M"] ?? previous?.["1M"] ?? null,
-      "6M": data.charts["6M"] ?? previous?.["6M"] ?? null,
+      "1D": latest["1D"] ?? previous?.["1D"] ?? null,
+      "1W": latest["1W"] ?? previous?.["1W"] ?? null,
+      "1M": latest["1M"] ?? previous?.["1M"] ?? null,
+      "6M": latest["6M"] ?? previous?.["6M"] ?? null,
     }));
   });
   usePolling("/api/coin/chart", isOpen ? CHART_POLL_MS : 10 * CHART_POLL_MS, onData);
