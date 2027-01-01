@@ -1091,6 +1091,21 @@ html.switching body * {
   }
 }
 
+/* The narrowest phones: a long country's name needs the room of the button. */
+@media (max-width: 22.4rem) {
+  [data-sonner-toast][data-styled="true"]:has([data-button]) {
+    flex-wrap: wrap;
+  }
+  [data-sonner-toast][data-styled="true"] [data-content] {
+    flex-basis: 60%;
+  }
+  [data-sonner-toast][data-styled="true"] [data-button] {
+    width: 100%;
+    justify-content: center;
+    margin: 0;
+  }
+}
+
 /* The little bar at the bottom says it can be pushed away. */
 [data-sonner-toast][data-styled="true"] {
   cursor: pointer;

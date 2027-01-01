@@ -87,6 +87,8 @@ const CountrySearchModal = dynamic(loadSearch, { ssr: false });
 
 const HOME_KEY = "ms_home_v1";
 const EARLY_CHECK_MS = 400;
+/** The points have jumped out of the blast by then, and nothing covers them. */
+const AFTER_HIT_MS = 3_300;
 const WELCOMED_KEY = "ms_welcomed_v2";
 
 function readWelcomed(): string | null {
@@ -621,9 +623,14 @@ export default function HomePage() {
         // Their very first: only the offer of a shorter wait, no ranks or missions.
         if (readCareer().attacks === 1) return;
         const [mission] = finished;
+        // One message at a time: what else there is to say waits for the mission.
+        const sayLater = (say: () => void) =>
+          window.setTimeout(
+            say,
+            AFTER_HIT_MS + (mission ? (done === MISSIONS.length ? 8_400 : 5_400) : 0),
+          );
         if (mission) {
           const isAll = done === MISSIONS.length;
-          // After the points have jumped out of the blast.
           window.setTimeout(
             () =>
               toast(isAll ? t("All missions done. Here is your star.") : t("Mission done"), {
@@ -651,47 +658,51 @@ export default function HomePage() {
                 ),
                 duration: isAll ? 8_000 : 5_000,
               }),
-            3_300,
+            AFTER_HIT_MS,
           );
         }
         // Something to be proud of, or every fifth attack: a moment to tell others.
         const isLead = takesLead(rankedCountries, home.code, target.code);
         const { attacks } = readCareer();
         if ((isLead || (attacks > 0 && attacks % 5 === 0)) && mayAskToShare()) {
-          toast(
-            isLead
-              ? t("You put {country} in first place", { country: home.name })
-              : t("Direct hit on {country}", { country: target.name }),
-            {
-              icon: <Flag country={isLead ? home : target} />,
-              description: promotion
-                ? t("You are now {rank}", { rank: t(promotion.title) })
-                : isLead
-                  ? t("Let everybody know.")
-                  : t("Call your friends for backup."),
-              duration: 10_000,
-              action: {
-                label: t("Post"),
-                onClick: () =>
-                  postOnX(
-                    `${strikeLine(home.flag, made.ammo ?? "rocket", target.flag)}\n${
-                      isLead
-                        ? t("I put {country} in first place.", { country: home.name })
-                        : t("{country} needs backup.", { country: home.name })
-                    }\n\n${t("One tap to attack, a new winner every hour.")} @${X_HANDLE}`,
-                    warPath(home, isLead ? "lead" : undefined),
-                  ),
+          sayLater(() =>
+            toast(
+              isLead
+                ? t("You put {country} in first place", { country: home.name })
+                : t("Direct hit on {country}", { country: target.name }),
+              {
+                icon: <Flag country={isLead ? home : target} />,
+                description: promotion
+                  ? t("You are now {rank}", { rank: t(promotion.title) })
+                  : isLead
+                    ? t("Let everybody know.")
+                    : t("Call your friends for backup."),
+                duration: 10_000,
+                action: {
+                  label: t("Post"),
+                  onClick: () =>
+                    postOnX(
+                      `${strikeLine(home.flag, made.ammo ?? "rocket", target.flag)}\n${
+                        isLead
+                          ? t("I put {country} in first place.", { country: home.name })
+                          : t("{country} needs backup.", { country: home.name })
+                      }\n\n${t("One tap to attack, a new winner every hour.")} @${X_HANDLE}`,
+                      warPath(home, isLead ? "lead" : undefined),
+                    ),
+                },
               },
-            },
+            ),
           );
           return;
         }
         // The points themselves jump out of the blast, see HitPop.
         if (promotion) {
-          toast(t("You are now {rank}", { rank: t(promotion.title) }), {
-            icon: <Flag country={home} />,
-            duration: 5_000,
-          });
+          sayLater(() =>
+            toast(t("You are now {rank}", { rank: t(promotion.title) }), {
+              icon: <Flag country={home} />,
+              duration: 5_000,
+            }),
+          );
         }
       };
       await launch();
