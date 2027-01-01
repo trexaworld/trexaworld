@@ -1021,6 +1021,8 @@ export default function HomePage() {
           rank={selectedRank}
           attacks={(selectedCode && war[selectedCode]?.attacks) || 0}
           hits={(selectedCode && war[selectedCode]?.hits) || 0}
+          wins={week.find(({ countryCode }) => countryCode === selectedCode)?.wins ?? 0}
+          roundEndsAt={roundEndsAt}
           standing={standing}
           nextAttackAt={nextAttackAt}
           isBusy={isBusy || isJoining}

@@ -10,6 +10,7 @@ import { Sheet, SheetBody, titleSize } from "@/components/Sheet";
 import { TopAttackers } from "@/components/TopAttackers";
 import { XLogo } from "@/components/XLogo";
 import type { CountryDefinition } from "@/data/countries";
+import { getWeekNumber, hoursWon } from "@/lib/rounds";
 import { formatCompactNumber } from "@/lib/utils";
 import { ATTACK_POINTS } from "@/lib/war";
 
@@ -28,6 +29,8 @@ function CountryDrawerComponent({
   rank,
   attacks,
   hits,
+  wins,
+  roundEndsAt,
   standing,
   nextAttackAt,
   isBusy,
@@ -51,6 +54,9 @@ function CountryDrawerComponent({
   /** Made and taken this hour. */
   attacks: number;
   hits: number;
+  /** Hours won this week. */
+  wins: number;
+  roundEndsAt: string | null;
   /** One line about the race, e.g. "3 points behind Germany". */
   standing: string;
   nextAttackAt: string | null;
@@ -66,7 +72,7 @@ function CountryDrawerComponent({
   onSpeedUp: () => void;
 }) {
   const t = useT();
-  const current = { country: selected, score, rank, attacks, hits, standing };
+  const current = { country: selected, score, rank, attacks, hits, wins, standing };
   // Keep showing the last country while the sheet slides away.
   const [shown, setShown] = useState(current);
   if (
@@ -76,6 +82,7 @@ function CountryDrawerComponent({
       shown.rank !== rank ||
       shown.attacks !== attacks ||
       shown.hits !== hits ||
+      shown.wins !== wins ||
       shown.standing !== standing)
   ) {
     setShown(current);
@@ -131,6 +138,14 @@ function CountryDrawerComponent({
                 hits: shown.hits,
               }),
             },
+            ...(shown.wins > 0 && roundEndsAt
+              ? [
+                  {
+                    label: t("Week {n}", { n: getWeekNumber(Date.parse(roundEndsAt) - 1) }),
+                    value: hoursWon(t, shown.wins),
+                  },
+                ]
+              : []),
           ].map(({ label, value }) => (
             <div key={label} className="flex justify-between gap-4 py-2.5">
               <dt className="shrink-0 text-sub">{label}</dt>
