@@ -3,9 +3,10 @@
 /* Too few rows of screen for a list: the site inside another app, mostly. */
 @custom-variant low (@media (max-height: 700px));
 /* Upright, but a column of three buttons would reach down to the chat. */
-@custom-variant squat (@media (max-width: 43.74rem) and (min-height: 32rem) and (max-height: 46rem));
-/* And here one of two does already, just before the chat shrinks to a button. */
-@custom-variant tight (@media (max-width: 43.74rem) and (min-height: 37.5rem) and (max-height: 40.5rem));
+@custom-variant squat (@media (max-width: 34.99rem) and (max-height: 46rem), @media (max-width: 43.74rem) and (min-height: 31.01rem) and (max-height: 46rem));
+/* And here one of two does already: just before the chat shrinks to a button,
+   and where there is hardly any map left. */
+@custom-variant tight (@media (max-width: 43.74rem) and (min-height: 37.5rem) and (max-height: 42rem), @media (max-width: 34.99rem) and (max-height: 32rem));
 /* A phone on its side: room for the button and little else. */
 @custom-variant flat (@media (min-width: 43.75rem) and (max-height: 31rem));
 /* Any phone on its side, a small one too: two columns fit, two blocks do not. */
@@ -346,7 +347,8 @@ input:focus-visible {
 .duel {
   --slash: 26px;
   position: relative;
-  height: 88px;
+  /* Taller only where the phone is set to larger letters. */
+  height: max(88px, 5.2em);
 }
 /* What to throw: one row like a switch, the chosen one lit. */
 .ammo-row {
@@ -452,7 +454,7 @@ html:not(.dark) .ammo-row [aria-checked="true"] {
 }
 @container room (height < 600px) {
   .duel {
-    height: 64px;
+    height: max(64px, 4em);
   }
   .ammo-row {
     height: 40px;
