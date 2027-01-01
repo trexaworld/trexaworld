@@ -1021,13 +1021,14 @@ a {
     }
   }
 }
+/* One is gone before the other comes, or they would be read through each other. */
 @keyframes hud-turn {
   0%,
-  47% {
+  46% {
     opacity: 1;
   }
-  50%,
-  97% {
+  48.2%,
+  98.2% {
     opacity: 0;
   }
 }
