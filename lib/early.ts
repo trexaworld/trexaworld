@@ -11,6 +11,12 @@ declare global {
   }
 }
 
+/**
+ * Two things that phones from before 2022 lack and the framework does not add.
+ * Without the first every attack fails there, without the second the page breaks.
+ */
+export const FILL_GAPS = `AbortSignal.timeout||(AbortSignal.timeout=function(ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return c.signal});Array.prototype.findLast||Object.defineProperty(Array.prototype,"findLast",{configurable:true,writable:true,value:function(f,o){for(var i=this.length-1;i>=0;i--)if(f.call(o,this[i],i,this))return this[i]}})`;
+
 /** In the head of the page. Only the game itself asks: "/", "/tr" and the links people post.
     Not from a page that is about to make way for the one in their language.
     The map's data comes along behind the scripts, so the globe is there sooner. */

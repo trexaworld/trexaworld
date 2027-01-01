@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Sofia_Sans_Extra_Condensed } from "next/font/google";
 
 import { Messages } from "@/components/Messages";
-import { ASK_EARLY } from "@/lib/early";
+import { ASK_EARLY, FILL_GAPS } from "@/lib/early";
 import { LANGUAGES, OPEN_IN_LANGUAGE } from "@/lib/languages/list";
 import { BRAND_DESCRIPTION, BRAND_NAME, X_HANDLE, X_URL } from "@/lib/brand";
 import { resolveSiteUrl } from "@/lib/siteUrl";
@@ -120,7 +120,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* The bot check comes from there, and everybody needs it before the first attack. */}
         <link rel="preconnect" href="https://challenges.cloudflare.com" />
         {/* Before the first paint, so the page never changes colour or language while it opens. */}
-        <script dangerouslySetInnerHTML={{ __html: [OPEN_BY_DAY, OPEN_IN_LANGUAGE, ASK_EARLY].join(";") }} />
+        <script dangerouslySetInnerHTML={{ __html: [FILL_GAPS, OPEN_BY_DAY, OPEN_IN_LANGUAGE, ASK_EARLY].join(";") }} />
       </head>
       <body className="flex min-h-full flex-col bg-ground text-ink">
         {children}
