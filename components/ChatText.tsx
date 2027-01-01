@@ -1,7 +1,6 @@
 import { useT } from "@/components/LanguageProvider";
-import { ANSWER_SIGN, ANSWER_TITLE } from "@/lib/boost";
 import { readCry } from "@/lib/cries";
-import { ANSWER_PREFIX, isReadyAnswer } from "@/lib/readyAnswers";
+import { ANSWER_PREFIX, ANSWER_SIGN, ANSWER_TITLE, isReadyAnswer } from "@/lib/readyAnswers";
 
 /** What somebody wrote, in the direction of their language and not of the page. An answer to the question keeps its title apart, or loses it where room is short. */
 export function ChatText({ body, isShort = false }: { body: string; isShort?: boolean }) {

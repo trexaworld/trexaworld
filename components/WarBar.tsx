@@ -36,7 +36,6 @@ function WarBarComponent({
   fighting,
   winners,
   roundEndsAt,
-  isHolder,
   isBusy,
   isCovered,
   onShowProfile,
@@ -77,7 +76,6 @@ function WarBarComponent({
   /** Newest first. */
   winners: readonly RoundWinner[];
   roundEndsAt: string | null;
-  isHolder: boolean;
   isBusy: boolean;
   /** A page or a country card takes this place. */
   isCovered: boolean;
@@ -147,7 +145,6 @@ function WarBarComponent({
           nextAttackAt={nextAttackAt}
           isLocating={isLocating}
           isBusy={isBusy}
-          isHolder={isHolder}
           boostPace={boostPace}
           boostEndsAt={boostEndsAt}
           blocked={blocked}

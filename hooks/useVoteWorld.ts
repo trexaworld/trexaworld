@@ -29,7 +29,6 @@ import { AttackStream } from "@/lib/attackStream";
 import { HUMAN_NEEDED, NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { explainCheck, proveHuman } from "@/lib/humanCheck";
 import type { Boost } from "@/lib/boost";
-import { forgetInviter, getInviter } from "@/lib/invite";
 import {
   connectLive,
   HAS_LIVE,
@@ -525,7 +524,6 @@ export function useVoteWorld(
       setIsBusy(true);
       toast.dismiss();
       explainCheck(t("Quick bot check. Tap the box and your attack goes off."));
-      const invitedBy = getInviter();
       const { attack: made, boost, error, code, nextAt, isUnsure } = await post<{
         attack: Attack;
         boost: Boost | null;
@@ -533,7 +531,6 @@ export function useVoteWorld(
         countryCode: country.code,
         targetCode: target.code,
         ammo: readAmmo(),
-        ...(invitedBy && { invitedBy }),
       });
       setIsBusy(false);
       if (code === NICKNAME_NEEDED) return NICKNAME_NEEDED;
@@ -549,7 +546,6 @@ export function useVoteWorld(
         return null;
       }
       isSecondTry.current = false;
-      if (invitedBy) forgetInviter();
       onBoost(boost);
       addNews({ attacks: [made] });
       lastNumberRef.current = Math.max(lastNumberRef.current ?? 0, made.number);
@@ -559,10 +555,10 @@ export function useVoteWorld(
     [addNews, isBusy, launch, onBoost, waitToAttack, t],
   );
 
-  /** A faster pace for an answer. Says what went wrong, or null. */
-  const answer = useCallback(
+  /** A faster pace for a comment on X. Says what went wrong, or null. */
+  const comment = useCallback(
     async (country: CountryDefinition, body: string): Promise<string | null> => {
-      const { boost, error, code, nextAt } = await post<{ boost: Boost | null }>("/api/answer", {
+      const { boost, error, code, nextAt } = await post<{ boost: Boost | null }>("/api/comment", {
         countryCode: country.code,
         body,
       });
@@ -596,6 +592,6 @@ export function useVoteWorld(
     isLoading,
     isBusy,
     attack,
-    answer,
+    comment,
   };
 }

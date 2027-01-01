@@ -35,14 +35,15 @@ import { useNickname } from "@/hooks/useNickname";
 import { strikeLine } from "@/lib/ammo";
 import { keepHumanPass, proveHumanEarly } from "@/lib/humanCheck";
 import { getSuggestedWords, suggestName } from "@/lib/suggestName";
-import { ANSWER_MINUTES, ANSWER_PACE_SECONDS } from "@/lib/boost";
+import { BOOST_MINUTES, BOOST_PACE_SECONDS } from "@/lib/boost";
+import { readPendingComment } from "@/lib/pendingComment";
 import { MISSIONS, recordMissions } from "@/lib/missions";
 import { useCountriesInNewYear } from "@/lib/newYear";
 import { useNewYearNews } from "@/hooks/useNewYearNews";
 import { useWarMoments } from "@/hooks/useWarMoments";
 import { useAwayNews, type AwayNews } from "@/hooks/useAwayNews";
 import { useFreshPage } from "@/hooks/useFreshPage";
-import { useBoost, useBoostOver, useOwnCode, useSpeedHint } from "@/hooks/useInvite";
+import { useBoost, useBoostOver, useSpeedHint } from "@/hooks/useBoost";
 import { useReadyAlert } from "@/hooks/useReadyAlert";
 import { useWarSounds } from "@/hooks/useSound";
 import { useTheme } from "@/hooks/useTheme";
@@ -64,12 +65,11 @@ import { parseWarSlug, warPath } from "@/lib/warLink";
 const loadCountryDrawer = keepTrying(() => import("@/components/CountryDrawer"));
 const loadLeaderboard = keepTrying(() => import("@/components/LeaderboardDrawer"));
 const loadAsk = keepTrying(() => import("@/components/AskDrawer"));
-const loadAnswer = keepTrying(() => import("@/components/AnswerSheet"));
+const loadComment = keepTrying(() => import("@/components/CommentSheet"));
 const loadChat = keepTrying(() => import("@/components/ChatDrawer"));
 const loadCoin = keepTrying(() => import("@/components/CoinDrawer"));
 const loadAbout = keepTrying(() => import("@/components/AboutDrawer"));
 const loadInstall = keepTrying(() => import("@/components/InstallSheet"));
-const loadHolder = keepTrying(() => import("@/components/HolderSheet"));
 const loadNickname = keepTrying(() => import("@/components/NicknameSheet"));
 const loadProfile = keepTrying(() => import("@/components/ProfileSheet"));
 const loadPlayer = keepTrying(() => import("@/components/PlayerSheet"));
@@ -78,12 +78,11 @@ const loadSearch = keepTrying(() => import("@/components/CountrySearchModal"));
 const CountryDrawer = dynamic(loadCountryDrawer, { ssr: false, loading: PanelOnItsWay });
 const LeaderboardDrawer = dynamic(loadLeaderboard, { ssr: false, loading: PanelOnItsWay });
 const AskDrawer = dynamic(loadAsk, { ssr: false, loading: PanelOnItsWay });
-const AnswerSheet = dynamic(loadAnswer, { ssr: false, loading: PanelOnItsWay });
+const CommentSheet = dynamic(loadComment, { ssr: false, loading: PanelOnItsWay });
 const ChatDrawer = dynamic(loadChat, { ssr: false, loading: PanelOnItsWay });
 const CoinDrawer = dynamic(loadCoin, { ssr: false, loading: PanelOnItsWay });
 const AboutDrawer = dynamic(loadAbout, { ssr: false, loading: PanelOnItsWay });
 const InstallSheet = dynamic(loadInstall, { ssr: false, loading: PanelOnItsWay });
-const HolderSheet = dynamic(loadHolder, { ssr: false, loading: PanelOnItsWay });
 const NicknameSheet = dynamic(loadNickname, { ssr: false, loading: PanelOnItsWay });
 const ProfileSheet = dynamic(loadProfile, { ssr: false, loading: PanelOnItsWay });
 const PlayerSheet = dynamic(loadPlayer, { ssr: false, loading: PanelOnItsWay });
@@ -162,14 +161,13 @@ const PANELS = [
   "country",
   "leaderboard",
   "ask",
-  "answer",
+  "comment",
   "chat",
   "coin",
   "about",
   "install",
   "nickname",
   "profile",
-  "holder",
   "player",
   "search",
 ] as const;
@@ -178,14 +176,13 @@ const PANEL_LOADERS: Record<LazyPanel, () => Promise<unknown>> = {
   country: loadCountryDrawer,
   leaderboard: loadLeaderboard,
   ask: loadAsk,
-  answer: loadAnswer,
+  comment: loadComment,
   chat: loadChat,
   coin: loadCoin,
   about: loadAbout,
   install: loadInstall,
   nickname: loadNickname,
   profile: loadProfile,
-  holder: loadHolder,
   player: loadPlayer,
   search: loadSearch,
 };
@@ -298,15 +295,13 @@ export default function HomePage() {
     isLoading,
     isBusy,
     attack,
-    answer,
+    comment,
   } = useVoteWorld(theme, receiveBoost);
 
   useReadyAlert(nextAttackAt);
   useFreshPage();
   const {
     nickname,
-    isHolder,
-    setIsHolder,
     locatedCode,
     blocked,
     needsCheck,
@@ -314,7 +309,6 @@ export default function HomePage() {
     joinAs,
     forgetNickname,
   } = useNickname(receiveBoost);
-  useOwnCode(nickname);
   // What waits for a nickname; the sheet is open while it is set.
   const [pending, setPending] = useState<{ run: () => void } | null>(null);
   // Everyone starts for the country they are in. They may switch, but where
@@ -529,41 +523,50 @@ export default function HomePage() {
     },
     [forgetNickname, mountPanel],
   );
-  const [isAnswerOpen, setIsAnswerOpen] = useState(false);
-  const closeAnswer = useCallback(() => setIsAnswerOpen(false), []);
-  const openAnswer = useCallback(() => {
+  const [isCommentOpen, setIsCommentOpen] = useState(false);
+  const closeComment = useCallback(() => setIsCommentOpen(false), []);
+  const openComment = useCallback(() => {
     const show = () => {
-      // A message on top would cover the question on a small phone.
+      // A message on top would cover the sheet on a small phone.
       toast.dismiss();
-      mountPanel("answer");
-      setIsAnswerOpen(true);
+      mountPanel("comment");
+      setIsCommentOpen(true);
     };
-    // An answer carries a name, so that comes first.
+    // A comment carries a name, so that comes first.
     if (nickname) show();
     else askNickname(show);
   }, [askNickname, mountPanel, nickname]);
-  useBoostOver(boostPace, isHolder, openAnswer);
-  useSpeedHint(nextAttackAt, !isHolder && boostPace === null && !isAnswerOpen, openAnswer);
-  const sendAnswer = useCallback(
+  // X opened in place of the site, and now they are back.
+  const canGoOn = nickname !== null && home !== null;
+  useEffect(() => {
+    if (!canGoOn || !readPendingComment()) return;
+    const timer = window.setTimeout(openComment, 0);
+    return () => window.clearTimeout(timer);
+    // Only when the site starts: later on the sheet is open already.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canGoOn]);
+  useBoostOver(boostPace, openComment);
+  useSpeedHint(nextAttackAt, boostPace === null && !isCommentOpen, openComment);
+  const sendComment = useCallback(
     async (text: string) => {
       if (!home) return "Pick your country";
-      const problem = await answer(home, text);
+      const problem = await comment(home, text);
       if (problem === NICKNAME_NEEDED) {
         askNickname(() => undefined);
         return "Pick a nickname first.";
       }
       if (problem) return problem;
-      setIsAnswerOpen(false);
+      setIsCommentOpen(false);
       toast.success(
         t("You attack every {seconds} seconds for {minutes} minutes", {
-          seconds: ANSWER_PACE_SECONDS,
-          minutes: ANSWER_MINUTES,
+          seconds: BOOST_PACE_SECONDS,
+          minutes: BOOST_MINUTES,
         }),
         { icon: "⚡", duration: 6_000 },
       );
       return null;
     },
-    [answer, askNickname, home, t],
+    [askNickname, comment, home, t],
   );
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const openProfile = useCallback(() => {
@@ -571,21 +574,6 @@ export default function HomePage() {
     setIsProfileOpen(true);
   }, [mountPanel]);
   const closeProfile = useCallback(() => setIsProfileOpen(false), []);
-  const [isHolderOpen, setIsHolderOpen] = useState(false);
-  const closeHolder = useCallback(() => setIsHolderOpen(false), []);
-  const openHolder = useCallback(() => {
-    const show = () => {
-      mountPanel("holder");
-      setIsHolderOpen(true);
-    };
-    // The wallet goes with a nickname, so that comes first.
-    if (nickname) show();
-    else askNickname(show);
-  }, [askNickname, mountPanel, nickname]);
-  const goToHolder = useCallback(() => {
-    setIsAnswerOpen(false);
-    openHolder();
-  }, [openHolder]);
   const [player, setPlayer] = useState<ShownPlayer | null>(null);
   const showPlayer = useCallback(
     (next: ShownPlayer | null) => {
@@ -1065,7 +1053,6 @@ export default function HomePage() {
           fighting={fighting}
           winners={winners}
           roundEndsAt={roundEndsAt}
-          isHolder={isHolder}
           isBusy={isBusy || isJoining}
           isCovered={selectedCountry !== null || activeTab !== "map"}
           onShowProfile={openProfile}
@@ -1075,7 +1062,7 @@ export default function HomePage() {
           onAttack={attackCountry}
           hitter={hitBy[0] && hitBy[0].code !== target?.code ? hitBy[0] : null}
           onHitBack={aimAt}
-          onSpeedUp={openAnswer}
+          onSpeedUp={openComment}
           onOpenRanking={openRanking}
           onOpenWinners={openWinners}
         />
@@ -1105,8 +1092,8 @@ export default function HomePage() {
           onAttack={attackCountry}
           onAim={aimAt}
           onPickTarget={pickTarget}
-          canSpeedUp={!isHolder && !boostPace}
-          onSpeedUp={openAnswer}
+          canSpeedUp={!boostPace}
+          onSpeedUp={openComment}
           onCallBackup={callBackup}
         />
       ) : null}
@@ -1143,12 +1130,11 @@ export default function HomePage() {
         />
       ) : null}
 
-      {mounted.has("answer") ? (
-        <AnswerSheet
-          open={isAnswerOpen}
-          onClose={closeAnswer}
-          onAnswer={sendAnswer}
-          onHolderClick={goToHolder}
+      {mounted.has("comment") ? (
+        <CommentSheet
+          open={isCommentOpen}
+          onClose={closeComment}
+          onComment={sendComment}
         />
       ) : null}
 
@@ -1171,8 +1157,6 @@ export default function HomePage() {
         <CoinDrawer
           open={activeTab === "coin"}
           stats={coinStats}
-          isHolder={isHolder}
-          onHolderClick={openHolder}
           instant={isTabSwap}
           onClose={backToMap}
         />
@@ -1183,7 +1167,6 @@ export default function HomePage() {
           open={activeTab === "about"}
           instant={isTabSwap}
           onClose={backToMap}
-          onHolderClick={openHolder}
         />
       ) : null}
 
@@ -1213,14 +1196,6 @@ export default function HomePage() {
           onPickCountry={pickHome}
           onGoBack={goBack}
           onToggleTheme={toggleTheme}
-        />
-      ) : null}
-
-      {mounted.has("holder") ? (
-        <HolderSheet
-          open={isHolderOpen}
-          onClose={closeHolder}
-          onChange={setIsHolder}
         />
       ) : null}
 

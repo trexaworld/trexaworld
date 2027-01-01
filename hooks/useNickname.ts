@@ -12,9 +12,6 @@ const FIRST_ANSWER_MS = 6_000;
 export function useNickname(onBoost: (boost: Boost | null | undefined) => void) {
   const [nickname, setNickname] = useState<string | null>(null);
 
-  /** Whether holding the coin makes their wait shorter. */
-  const [isHolder, setIsHolder] = useState(false);
-
   /** Null when the server cannot tell, undefined until it has answered. */
   const [locatedCode, setLocatedCode] = useState<string | null>();
 
@@ -42,14 +39,12 @@ export function useNickname(onBoost: (boost: Boost | null | undefined) => void) 
         data: {
           name: string | null;
           countryCode: string | null;
-          isHolder?: boolean;
           blocked?: string | null;
           needsCheck?: boolean;
           boost?: Boost | null;
         } | null,
       ) => {
         setLocatedCode(data?.countryCode ?? null);
-        setIsHolder(data?.isHolder === true);
         setBlocked(data?.blocked ?? null);
         setNeedsCheck(data?.needsCheck === true);
         onBoost(data?.boost);
@@ -107,8 +102,6 @@ export function useNickname(onBoost: (boost: Boost | null | undefined) => void) 
 
   return {
     nickname,
-    isHolder,
-    setIsHolder,
     locatedCode,
     blocked,
     needsCheck,

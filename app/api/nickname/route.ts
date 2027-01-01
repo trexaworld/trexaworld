@@ -5,8 +5,7 @@ import { checkChatName } from "@/lib/chatFilter";
 import { mayJoin } from "@/lib/connection";
 import { hasHumanPass } from "@/lib/humanPass";
 import { detectNetworkIdentity } from "@/lib/networkIdentity";
-import { getBoost } from "@/lib/inviteStore";
-import { isHolder } from "@/lib/holderStore";
+import { getBoost } from "@/lib/boostStore";
 import { locateVisitor, whyBlocked } from "@/lib/player";
 import { claimNickname, getOtherNames, getPlayer, nicknameKey } from "@/lib/nicknameStore";
 import {
@@ -58,14 +57,12 @@ export async function GET(request: NextRequest) {
       getPlayer(request),
       detectNetworkIdentity(request),
     ]);
-    const isHolding = player ? await isHolder(player.ownerKey) : false;
     return NextResponse.json({
       name: player?.name ?? null,
       countryCode,
       blocked,
       needsCheck: !blocked && !hasHumanPass(request, voterKey),
-      isHolder: isHolding,
-      boost: player && !isHolding ? await getBoost(player.ownerKey) : null,
+      boost: player ? await getBoost(player.ownerKey) : null,
     }, { headers: NO_STORE });
   } catch (error) {
     console.error(error);

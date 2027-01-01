@@ -16,7 +16,6 @@ import { useLoadedShot } from "@/hooks/useLoadedShot";
 import type { Translate } from "@/lib/languages/translate";
 import { cn } from "@/lib/utils";
 import { COOLDOWN_SECONDS } from "@/lib/complaints";
-import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
 import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
 
 /** Further than this from the lead, the next country up is the better goal. */
@@ -196,7 +195,6 @@ function AttackConsoleComponent({
   nextAttackAt,
   isLocating,
   isBusy,
-  isHolder,
   boostPace,
   boostEndsAt,
   blocked,
@@ -220,7 +218,6 @@ function AttackConsoleComponent({
   nextAttackAt: string | null;
   isLocating: boolean;
   isBusy: boolean;
-  isHolder: boolean;
   /** Seconds between two attacks while they are fast. */
   boostPace: number | null;
   /** When the usual wait is back. */
@@ -355,22 +352,20 @@ function AttackConsoleComponent({
                   : waitingFor(t, home, homePoints, top)}
             </span>
           </span>
-          {boostPace || isHolder ? (
+          {boostPace ? (
             <span dir="ltr" className="pointer-events-none relative flex shrink-0 flex-col items-end gap-1 pe-2">
               <span
                 className="flex items-center gap-1.5 board text-[30px] leading-none text-ink"
               >
                 <Zap aria-hidden="true" className="h-5 w-5 fill-current text-gold" strokeWidth={2} />
-                <span aria-label={t("Attack every {seconds} seconds", { seconds: boostPace ?? HOLDER_COOLDOWN_SECONDS })}>
-                  {boostPace ?? HOLDER_COOLDOWN_SECONDS}
+                <span aria-label={t("Attack every {seconds} seconds", { seconds: boostPace })}>
+                  {boostPace}
                   <span className="normal-case">s</span>
                 </span>
               </span>
-              {boostPace ? (
-                <span className="text-[12px] leading-none font-semibold text-sub tabular-nums">
-                  <CooldownText endsAt={boostEndsAt} />
-                </span>
-              ) : null}
+              <span className="text-[12px] leading-none font-semibold text-sub tabular-nums">
+                <CooldownText endsAt={boostEndsAt} />
+              </span>
             </span>
           ) : (
             <button

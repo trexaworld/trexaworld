@@ -50,7 +50,7 @@ for (const file of files) {
     }
     // What the server refuses with is shown as it comes. Moderators read English.
     const isRefusal =
-      /^(app\/api\/(answer|chat|holder|nickname|votes|war)\/route|lib\/(chatFilter|player)|hooks\/use(Chat|Nickname|VoteWorld)|components\/WalletButtons)\.tsx?$/.test(file);
+      /^(app\/api\/(chat|comment|nickname|votes|war)\/route|lib\/(chatFilter|player)|hooks\/use(Chat|Nickname|VoteWorld)|components\/CommentSheet)\.tsx?$/.test(file);
     if (isRefusal && (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) && /^.[A-Z][a-z']+ .*[.?!].$/s.test(node.getText())) {
       if (ts.isTemplateExpression(node)) console.log(`with a value inside, ${file}: ${node.getText()}`);
       else keys.add(node.text);

@@ -8,7 +8,6 @@ import {
   type ComplaintReasonId,
   type ResolvedComplaint,
 } from "@/lib/complaints";
-import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
 import { countLocalVisitors, ONLINE_SECONDS } from "@/lib/presenceStore";
 import {
   getRound,
@@ -526,7 +525,6 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
       targetCode: row.target_code,
       name: row.author_name,
       originCode: row.origin_code,
-      isHolder: row.is_holder === true,
       at: row.created_at,
     })),
     winners: realWinners,
@@ -716,20 +714,6 @@ export async function getCountryWait(countryCode: string): Promise<string | null
   return oldest ? new Date(Date.parse(oldest) + PACE_MS).toISOString() : null;
 }
 
-/** How many attacks somebody has made in all. */
-export async function countAttacks(name: string): Promise<number> {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
-    return (await getLocalState()).attacks.filter((attack) => attack.name === name).length;
-  }
-  const { count, error } = await supabase
-    .from("war_attacks")
-    .select("id", { count: "exact", head: true })
-    .eq("author_name", name);
-  if (error) throw new Error(`[world] ${error.message}`);
-  return count ?? 0;
-}
-
 interface Player {
   countryCode: string;
   originCode: string | null;
@@ -829,18 +813,16 @@ export async function shortenWait(
 }
 
 export async function attackCountry(
-  input: Player & { targetCode: string; isHolder: boolean; boostPace: number | null },
+  input: Player & { targetCode: string; boostPace: number | null },
 ): Promise<AttackResult> {
-  const { countryCode, originCode, targetCode, isHolder } = input;
-  const waitSeconds =
-    isHolder ? HOLDER_COOLDOWN_SECONDS : (input.boostPace ?? COOLDOWN_SECONDS);
+  const { countryCode, originCode, targetCode } = input;
+  const waitSeconds = input.boostPace ?? COOLDOWN_SECONDS;
   const name = maskName(input.name);
   const describe = (number: number, at: string): Attack => ({
     number,
     countryCode,
     targetCode,
     originCode,
-    isHolder,
     name,
     at,
   });
@@ -848,7 +830,6 @@ export async function attackCountry(
     const turn = await callTurn("attack_country", input, {
       p_target_code: targetCode,
       p_cooldown_seconds: waitSeconds,
-      ...(isHolder && { p_is_holder: true }),
     });
     if ("error" in turn) return turn;
     return {

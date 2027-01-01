@@ -20,8 +20,6 @@ export interface Attack {
   name: string | null;
   /** Where the attacker is connected from, when that is another country. */
   originCode: string | null;
-  /** Attacks more often, for holding the coin. Everyone sees why. */
-  isHolder?: boolean;
   /** What they threw. Only known while it flies, nothing keeps it. */
   ammo?: Ammo;
   at: string;

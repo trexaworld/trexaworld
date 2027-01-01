@@ -1,12 +1,10 @@
-import { NextRequest, NextResponse, after, connection } from "next/server";
+import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
 import { getCountryByCode } from "@/data/countries";
 import { AMMO } from "@/lib/ammo";
 import { noteAmmo } from "@/lib/ammoStore";
-import { isHolder } from "@/lib/holderStore";
-import { INVITE_CODE } from "@/lib/boost";
-import { creditInviter, getBoost } from "@/lib/inviteStore";
+import { getBoost } from "@/lib/boostStore";
 import { announce } from "@/lib/liveServer";
 import { identifyPlayer, NO_STORE, refuse, refuseTurn } from "@/lib/player";
 import { attackCountry, getCountryWait } from "@/lib/voteStore";
@@ -15,8 +13,6 @@ const code = z.string().trim().min(2).max(3);
 const bodySchema = z.object({
   countryCode: code,
   targetCode: code,
-  /** Whose link they came through. */
-  invitedBy: z.string().regex(INVITE_CODE).nullish().catch(null),
   ammo: z.enum(AMMO).optional().catch(undefined),
 });
 
@@ -39,21 +35,17 @@ export async function POST(request: NextRequest) {
   if (player.originCode === target.code) {
     return refuse(400, "You can't attack the country you are in.");
   }
-  const [isHolding, countryWait] = await Promise.all([
-    isHolder(player.ownerKey),
-    getCountryWait(country.code),
-  ]);
+  const countryWait = await getCountryWait(country.code);
   // Before anything is used up: neither their own turn nor a faster pace is lost.
   if (countryWait) {
     return refuse(429, "Your country has used its 8 attacks this minute. Your turn is next.", {
       nextAt: countryWait,
     });
   }
-  const boost = isHolding ? null : await getBoost(player.ownerKey);
+  const boost = await getBoost(player.ownerKey);
   const result = await attackCountry({
     ...player,
     targetCode: target.code,
-    isHolder: isHolding,
     boostPace: boost?.pace ?? null,
   });
   if ("error" in result) {
@@ -64,15 +56,10 @@ export async function POST(request: NextRequest) {
         : "Too soon. Even the fast ones have to wait.",
     );
   }
-  const { invitedBy, ammo } = parsed.data;
+  const { ammo } = parsed.data;
   const attack = { ...result.attack, ammo };
   await noteAmmo(attack.number, ammo);
   announce({ attacks: [attack] });
-  if (!player.isShared) {
-    after(() =>
-      creditInviter(invitedBy ?? null, player).catch((error: unknown) => console.error(error)),
-    );
-  }
   return NextResponse.json(
     { ...result, attack, boost },
     { headers: NO_STORE },

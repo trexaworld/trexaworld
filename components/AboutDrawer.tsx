@@ -2,15 +2,14 @@
 
 import { memo } from "react";
 import { useT } from "@/components/LanguageProvider";
-import { ArrowRight, ChevronDown, ChevronRight, ChevronsUpDown, Crown, Zap } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronsUpDown, Crown } from "lucide-react";
 
 import { AmmoIcon } from "@/components/AmmoIcon";
 import { Flag } from "@/components/Flag";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import { getCountryByCode } from "@/data/countries";
 import { AMMO } from "@/lib/ammo";
-import { ANSWER_MINUTES, ANSWER_PACE_SECONDS } from "@/lib/boost";
-import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
+import { BOOST_MINUTES, BOOST_PACE_SECONDS } from "@/lib/boost";
 import {
   LANGUAGES,
   LANGUAGE_STORAGE_KEY,
@@ -114,12 +113,10 @@ function openIn(language: Language) {
 const NUMBERS = {
   points: ATTACK_POINTS,
   hit: HIT_POINTS,
-  minutes: ANSWER_MINUTES,
+  minutes: BOOST_MINUTES,
   wait: COOLDOWN_SECONDS,
-  pause: ANSWER_PACE_SECONDS,
+  pause: BOOST_PACE_SECONDS,
   pace: COUNTRY_ATTACKS_PER_MINUTE,
-  usd: HOLDER_MIN_USD,
-  seconds: HOLDER_COOLDOWN_SECONDS,
 };
 
 const NOTES = [
@@ -134,11 +131,7 @@ const NOTES = [
   { what: "Colors", how: "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns." },
   {
     what: "Attack faster",
-    how: "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.",
-  },
-  {
-    what: "Holders",
-    how: "Hold ${usd} of the coin and attack every {seconds} seconds. Set it up under Coin.",
+    how: "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.",
   },
   { what: "Ask Misanthropic", how: "Claude's grumpy twin. Post its answers on X." },
   { what: "Chat", how: "Talk to everyone. Swearing gets starred out." },
@@ -149,12 +142,10 @@ function AboutDrawerComponent({
   open,
   instant,
   onClose,
-  onHolderClick,
 }: {
   open: boolean;
   instant: boolean;
   onClose: () => void;
-  onHolderClick: () => void;
 }) {
   const t = useT();
   return (
@@ -222,17 +213,6 @@ function AboutDrawerComponent({
                 </p>
               ) : null}
               <p className="px-4 pb-3.5 text-[15px] leading-snug text-pretty text-sub">{t(how, NUMBERS)}</p>
-              {what === "Holders" ? (
-                <button
-                  type="button"
-                  onClick={onHolderClick}
-                  className="press mx-4 mb-4 flex min-h-[48px] w-[calc(100%-2rem)] items-center gap-2.5 rounded-[14px] bg-fill-strong px-3.5 py-2 text-start text-[16px] font-semibold text-ink"
-                >
-                  <Zap className="h-5 w-5 shrink-0 text-gold-text" strokeWidth={2.2} />
-                  <span className="min-w-0 flex-1">{t("Attack every {seconds} seconds", NUMBERS)}</span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-sub rtl:rotate-180" strokeWidth={2.6} />
-                </button>
-              ) : null}
             </details>
           ))}
         </div>

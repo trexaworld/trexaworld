@@ -113,33 +113,6 @@ async function getNicknameOf(ownerKey: string): Promise<string | null> {
   );
 }
 
-/** Since when, and on which connection, somebody has their nickname. */
-export async function getNicknameDetails(
-  ownerKey: string,
-): Promise<{ networkKey: string; createdAt: number } | null> {
-  const supabase = getSupabaseAdmin();
-  if (supabase) {
-    const { data, error } = await supabase
-      .from("nicknames")
-      .select("network_key, created_at")
-      .eq("owner_key", ownerKey)
-      .maybeSingle();
-    if (error) throw new Error(`[nickname] ${error.message}`);
-    return data
-      ? {
-          networkKey: String(data.network_key),
-          createdAt: Date.parse(String(data.created_at)),
-        }
-      : null;
-  }
-  const entry = Object.values(await getLocalNicknames()).find(
-    (other) => other.ownerKey === ownerKey,
-  );
-  return entry
-    ? { networkKey: entry.networkKey ?? "", createdAt: entry.createdAt ?? 0 }
-    : null;
-}
-
 async function getOwnerOf(nameKey: string): Promise<string | null> {
   const supabase = getSupabaseAdmin();
   if (supabase) {

@@ -99,7 +99,6 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: `/${LANGUAGE}`, destination: "/in/:language" },
-      { source: `/${LANGUAGE}/verify`, destination: "/in/:language/verify" },
     ];
   },
   async headers() {

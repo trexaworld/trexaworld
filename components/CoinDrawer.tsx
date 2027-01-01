@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useState } from "react";
-import { Check, ChevronRight, Copy, LineChart, Zap } from "lucide-react";
+import { Check, ChevronRight, Copy, LineChart } from "lucide-react";
 import { toast } from "sonner";
 
 import { useT } from "@/components/LanguageProvider";
@@ -20,7 +20,6 @@ import {
   X_URL,
 } from "@/lib/brand";
 import type { CoinStats } from "@/lib/coin";
-import { HOLDER_COOLDOWN_SECONDS, HOLDER_MIN_USD } from "@/lib/holder";
 import { postOnX } from "@/lib/share";
 import { formatCompactNumber } from "@/lib/utils";
 
@@ -48,15 +47,11 @@ function CoinDrawerComponent({
   open,
   instant,
   stats,
-  isHolder,
-  onHolderClick,
   onClose,
 }: {
   open: boolean;
   instant: boolean;
   stats: CoinStats | null;
-  isHolder: boolean;
-  onHolderClick: () => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -112,25 +107,6 @@ function CoinDrawerComponent({
         >
           {t("Buy on {site}", { site: "pump.fun" })}
         </a>
-
-        <button
-          type="button"
-          onClick={onHolderClick}
-          className="press mt-2.5 flex w-full items-center gap-3.5 rounded-[18px] bg-cell px-4 py-3.5 text-start"
-        >
-          <Zap className="h-6 w-6 shrink-0 text-gold-text" strokeWidth={2.2} />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[17px] leading-snug font-semibold text-ink">
-              {t("Attack every {seconds} seconds", { seconds: HOLDER_COOLDOWN_SECONDS })}
-            </span>
-            <span className="block text-[15px] leading-snug text-sub">
-              {isHolder
-                ? t("On. You hold enough.")
-                : t("Hold ${usd} and prove it, free", { usd: HOLDER_MIN_USD })}
-            </span>
-          </span>
-          <Arrow />
-        </button>
 
         <button
           type="button"

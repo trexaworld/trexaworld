@@ -8,7 +8,6 @@ import {
 
 import { useT } from "@/components/LanguageProvider";
 import { AmmoIcon } from "@/components/AmmoIcon";
-import { BrandLogo } from "@/components/BrandLogo";
 import { Flag } from "@/components/Flag";
 import type { ShownPlayer } from "@/components/PlayerSheet";
 import { getCountryByCode } from "@/data/countries";
@@ -68,21 +67,6 @@ function playerOf({
   return name ? { name, countryCode, originCode } : null;
 }
 
-/** Next to whoever attacks more often for holding the coin. */
-function HolderMark() {
-  const t = useT();
-  return (
-    <span
-      role="img"
-      aria-label={t("Holds the coin")}
-      title={t("Holds the coin, attacks every 30 seconds")}
-    >
-      {" "}
-      <BrandLogo size={14} className="inline-block align-[-2px]" />
-    </span>
-  );
-}
-
 /** With what, when it was more than a rocket. */
 function Thrown({ attack: { ammo } }: { attack: Attack }) {
   return ammo && ammo !== "rocket" ? (
@@ -111,11 +95,6 @@ export function AttackLine({ attack }: { attack: Attack }) {
           {attack.name ?? from.name}
         </span>
         <span className="min-w-0 truncate">
-          {attack.isHolder ? (
-            <>
-              <HolderMark />{" "}
-            </>
-          ) : null}
           {origin ? (
             <>({t.rich("from {flag}", { flag: <Flag country={origin} /> })}) </>
           ) : null}
@@ -242,7 +221,7 @@ export const AttackList = memo(function AttackList({
                     <span className="font-semibold">
                       {attack.name ?? from.name}
                     </span>
-                    {attack.isHolder ? <HolderMark /> : null}{" "}
+                    {" "}
                     {t("hit {country}", { country: to.name })}
                     <Thrown attack={attack} />
                   </span>
