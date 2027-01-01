@@ -22,8 +22,9 @@ const NEWS: Record<string, string> = {
 };
 
 export function parseWarSlug(slug: string) {
-  const match = /^([A-Z]{3})(-won|-week|-lead)?$/.exec(slug);
-  const country = match && getCountryByCode(match[1] ?? "");
+  // Typed by hand, it is often in small letters.
+  const match = /^([a-z]{3})(-won|-week|-lead)?$/.exec(slug.toLowerCase());
+  const country = match && getCountryByCode((match[1] ?? "").toUpperCase());
   if (!country) return null;
   const news = NEWS[match[2] ?? ""] ?? "";
   return { country, news, kind: (match[2]?.slice(1) ?? "backup") as WarNews, needsBackup: !match[2], title: `${country.name} ${news}` };
