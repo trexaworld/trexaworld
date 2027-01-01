@@ -14,6 +14,8 @@ port.onmessage = ({ data }) => {
     return;
   }
   const [canvas, setup] = data.args;
+  // Opening the canvas can take seconds on a weak computer.
+  port.postMessage({ name: "alive", args: [] });
   try {
     globe = new Globe(
       canvas,

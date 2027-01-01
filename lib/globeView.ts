@@ -39,7 +39,7 @@ export type ToGlobe =
   | { name: "start"; args: [OffscreenCanvas, GlobeSetup] };
 export type FromGlobe =
   | Message<GlobeHandlers>
-  | { name: "started" | "failed"; args: [] };
+  | { name: "alive" | "started" | "failed"; args: [] };
 
 const SHARPNESS_KEY = "ms_sharpness_v1";
 /** Then it may try again: maybe the phone was only hot that day. */
@@ -65,8 +65,10 @@ function saveSharpness(ratio: number) {
 
 /** How often a globe that keeps its own time hears when the screen draws. */
 const BEAT_MS = 500;
-/** A worker that has not answered by then never will. */
+/** A worker that has not said a word by then never will. */
 const START_MS = 5_000;
+/** One that did is only slow: starting over on the page would take as long again. */
+const SLOW_START_MS = 20_000;
 /** Those that broke, maybe before anybody was there to listen. */
 const broken = new WeakSet<Worker>();
 /** Said again to the globe that takes over from a worker that failed. */
@@ -220,7 +222,10 @@ export class GlobeView {
     worker.onmessage = ({ data }: MessageEvent<FromGlobe>) => {
       if (data.name === "failed") giveUp();
       else if (data.name === "started") window.clearTimeout(this.startTimer);
-      else this.receive(data as Message<GlobeHandlers>);
+      else if (data.name === "alive") {
+        window.clearTimeout(this.startTimer);
+        this.startTimer = window.setTimeout(giveUp, SLOW_START_MS);
+      } else this.receive(data as Message<GlobeHandlers>);
     };
     this.startTimer = window.setTimeout(giveUp, START_MS);
     const canvas = this.canvas.transferControlToOffscreen();
