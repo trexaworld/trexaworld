@@ -306,7 +306,7 @@ function Composer({
       <button
         type="button"
         onClick={() => setIsRenaming(true)}
-        className="press mt-1 flex h-8 items-center px-2 text-[13px] text-sub"
+        className="press mt-1 flex h-8 items-center px-2 text-[13px] text-sub flat:hidden"
       >
         {t("Chatting as")}&nbsp;<span className="font-semibold text-ink">{nickname}</span>
       </button>

@@ -245,10 +245,12 @@ export function Sheet({
           isTab
             ? "z-30 h-[calc(100dvh-var(--safe-top)-4.5rem)] lg:h-auto"
             : "z-50",
+          // Nor for the tab bar below: closing the page brings it back.
+          (isTab || isClear) && "flat:!bottom-[max(0.5rem,var(--safe-bottom))] flat:!z-50 flat:w-[400px]",
           className,
         )}
       >
-        <div className={cn("relative shrink-0 px-5 pt-2 pb-3 lg:pt-5", banner && "mb-3 pb-4 text-white")}>
+        <div className={cn("relative shrink-0 px-5 pt-2 pb-3 lg:pt-5 flat:pt-3 flat:pb-2", banner && "mb-3 pb-4 text-white")}>
           {banner ? (
             <div aria-hidden="true" className="banner">
               <span className="soft-flag" style={{ backgroundPosition: flagPosition(banner) }} />
@@ -347,7 +349,7 @@ export function SheetTitle({
       <h2
         style={{ fontSize: titleSize(title) }}
         className={cn(
-          "board [--title:46px] leading-[0.88] text-balance break-words text-ink lg:[--title:38px]",
+          "board [--title:46px] leading-[0.88] text-balance break-words text-ink lg:[--title:38px] flat:[--title:28px]",
           isName && "normal-case",
         )}
       >
@@ -356,7 +358,7 @@ export function SheetTitle({
           part === "Misanthropic" ? <span key={index} lang="en">{part}</span> : part,
         )}
       </h2>
-      <p className="mt-1.5 text-[15px] leading-tight text-sub tabular-nums">{subtitle}</p>
+      <p className="mt-1.5 text-[15px] leading-tight text-sub tabular-nums flat:mt-1 flat:text-[13px]">{subtitle}</p>
     </div>
   );
 }
