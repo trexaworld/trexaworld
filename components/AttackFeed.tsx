@@ -158,6 +158,8 @@ export const AttackTicker = memo(function AttackTicker({
             <button
               type="button"
               disabled={!attack.name}
+              // The attack button comes after these: a keyboard should not have to pass them all.
+              tabIndex={index < 3 ? undefined : -1}
               onClick={() => onShowPlayer(playerOf(attack))}
               className="press flex w-full justify-between gap-2 text-start text-[14px] leading-snug text-sub"
             >
