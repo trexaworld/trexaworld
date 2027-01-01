@@ -10,7 +10,7 @@ import { Flag } from "@/components/Flag";
 import type { CountryDefinition } from "@/data/countries";
 import { chooseAmmo, useAmmo } from "@/hooks/useAmmo";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
-import { AMMO, AMMO_EMOJI } from "@/lib/ammo";
+import { AMMO, ammoSign } from "@/lib/ammo";
 import { useSpaceKey } from "@/hooks/useSpaceKey";
 import { useLoadedShot } from "@/hooks/useLoadedShot";
 import type { Translate } from "@/lib/languages/translate";
@@ -161,7 +161,7 @@ function AmmoRow() {
           type="button"
           role="radio"
           aria-checked={ammo === chosen}
-          aria-label={AMMO_EMOJI[ammo] ?? ammo}
+          aria-label={ammoSign(ammo)}
           onClick={() => chooseAmmo(ammo)}
         >
           <AmmoIcon ammo={ammo} />

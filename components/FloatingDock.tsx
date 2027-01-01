@@ -47,7 +47,6 @@ function FloatingDockComponent({
   return (
     <nav
       dir="ltr"
-      aria-label="Main"
       className="dock chrome fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ground pb-[calc(var(--safe-bottom)*0.6)] lg:right-auto lg:bottom-6 lg:left-6 lg:w-[360px] lg:rounded-[24px] lg:border-0 lg:bg-panel lg:px-2 lg:pb-0 lg:shadow-float"
     >
       <div className="mx-auto max-w-[26rem]">

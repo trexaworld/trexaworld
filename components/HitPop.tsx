@@ -72,12 +72,12 @@ function HitPopComponent({
     <div
       key={hit.id}
       role="status"
-      className="hit-pop pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+20vh)] z-30 flex flex-col items-center lg:left-[392px]"
+      className="hit-pop pointer-events-none fixed inset-x-0 top-[calc(var(--safe-top)+14vh)] z-30 flex flex-col items-center low:max-lg:top-[calc(var(--safe-top)+3.75rem)] lg:top-[20vh] lg:left-[392px]"
     >
-      <p className="hit-points flex items-center gap-3 board text-[96px] leading-none text-white">
-        <span className="text-[48px]"><Flag country={hit.from} /></span>+{ATTACK_POINTS}
+      <p className="hit-points flex items-center gap-3 board text-[96px] leading-none text-white low:max-lg:text-[72px]">
+        <span className="text-[48px] low:max-lg:text-[38px]"><Flag country={hit.from} /></span>+{ATTACK_POINTS}
       </p>
-      <p className="hit-points mt-2 text-[19px] leading-none font-bold text-white">
+      <p className="hit-points mt-2 text-[19px] low:max-lg:mt-1 leading-none font-bold text-white">
         {hit.ammo && hit.ammo !== "rocket" ? (
           <span className="me-1 inline-block text-[34px] align-[-6px]">
             <AmmoIcon ammo={hit.ammo} />
@@ -88,7 +88,7 @@ function HitPopComponent({
       {hit.climb ? (
         <p
           dir="ltr"
-          className="hit-points mt-3 flex items-center gap-2 rounded-full bg-gold px-4 py-1.5 board text-[30px] leading-none text-black"
+          className="hit-points mt-3 flex items-center gap-2 rounded-full bg-gold px-4 py-1.5 board text-[30px] low:max-lg:mt-2 low:max-lg:text-[26px] leading-none text-black"
           style={{ textShadow: "none" }}
         >
           {hit.climb.to === 1 ? <Crown className="h-5 w-5" aria-hidden="true" /> : null}
@@ -97,19 +97,19 @@ function HitPopComponent({
         </p>
       ) : (
         // One thing at a time: the way to the next rank waits for a hit without a climb.
-      <div className="surface mt-4 w-52 rounded-[20px] px-4 py-3">
-        <p className="flex items-center gap-2 text-[13px] leading-none font-semibold text-ink">
-          <RankMedal level={levelOf(rank.title)} className="h-6 w-[22px]" />
-          <span className="min-w-0 flex-1 truncate py-0.5">{t(rank.title)}</span>
-          {next ? <span className="min-w-0 truncate py-0.5 text-sub">{t(next.title)}</span> : null}
-        </p>
-        <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-fill-strong">
-          <span
-            className="hit-bar block h-full w-full origin-left rtl:origin-right rounded-full bg-accent"
-            style={{ transform: `scaleX(${Math.max(0.04, part)})` }}
-          />
-        </span>
-      </div>
+        <div className="surface mt-4 w-52 rounded-[20px] px-4 py-3 low:max-lg:mt-2 low:max-lg:py-2 max-lg:[@media(max-height:640px)]:hidden">
+          <p className="flex items-center gap-2 text-[13px] leading-none font-semibold text-ink">
+            <RankMedal level={levelOf(rank.title)} className="h-6 w-[22px]" />
+            <span className="min-w-0 flex-1 truncate py-0.5">{t(rank.title)}</span>
+            {next ? <span className="min-w-0 truncate py-0.5 text-sub">{t(next.title)}</span> : null}
+          </p>
+          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-fill-strong">
+            <span
+              className="hit-bar block h-full w-full origin-left rtl:origin-right rounded-full bg-accent"
+              style={{ transform: `scaleX(${Math.max(0.04, part)})` }}
+            />
+          </span>
+        </div>
       )}
     </div>
   );
