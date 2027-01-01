@@ -110,6 +110,11 @@ export function useWarMoments({
         timer = window.setTimeout(greet, 3_000);
         return;
       }
+      const hitFor = ownHitAt.current + OWN_HIT_MS - Date.now();
+      if (hitFor > 0) {
+        timer = window.setTimeout(greet, hitFor);
+        return;
+      }
       try {
         if (window.localStorage.getItem(NEW_YEAR_KEY) === String(NEW_YEAR)) return;
         window.localStorage.setItem(NEW_YEAR_KEY, String(NEW_YEAR));
