@@ -922,6 +922,11 @@ a {
   vertical-align: -0.1em;
   border-radius: 0.15em;
   background: url("/flags.webp?v=2") no-repeat;
+  /* Half the weight, where it is understood. */
+  background-image: image-set(
+    url("/flags.avif") type("image/avif"),
+    url("/flags.webp?v=2") type("image/webp")
+  );
   background-size: 1400% 1300%;
 }
 /* A hairline, so white flags keep their edge on white. */
