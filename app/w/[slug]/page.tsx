@@ -17,7 +17,7 @@ export async function generateMetadata({
   if (!link) return { robots: { index: false } };
   const title = `${link.country.flag} ${link.title}`;
   const image = {
-    url: `/api/war-card/${slug}?v=3`,
+    url: `/api/war-card/${slug}?v=4`,
     width: 1200,
     height: 630,
     alt: link.title,

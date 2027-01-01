@@ -16,15 +16,9 @@ export function parseWarSlug(slug: string) {
   const match = /^([A-Z]{3})(-won|-week)?$/.exec(slug);
   const country = match && getCountryByCode(match[1] ?? "");
   if (!country) return null;
-  return {
-    country,
-    title:
-      match[2] === "-week"
-        ? `${country.name} won the week`
-        : match[2]
-          ? `${country.name} won the hour`
-          : `${country.name} needs backup`,
-  };
+  const news =
+    match[2] === "-week" ? "won the week" : match[2] ? "won the hour" : "needs backup";
+  return { country, news, title: `${country.name} ${news}` };
 }
 
 export function listWarSlugs() {

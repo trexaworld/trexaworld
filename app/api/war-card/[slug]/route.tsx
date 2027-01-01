@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { BOARD, SHARE_CARD, ShareCard } from "@/components/ShareCard";
+import { FlagCard, SHARE_CARD } from "@/components/ShareCard";
 import { parseWarSlug } from "@/lib/warLink";
 
 export async function GET(
@@ -12,20 +12,12 @@ export async function GET(
 
   return new ImageResponse(
     (
-      <ShareCard note="One tap to attack. A new winner every hour.">
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 112, lineHeight: 1 }}>{link.country.flag}</div>
-          <div
-            style={{
-              ...BOARD,
-              marginTop: 14,
-              fontSize: link.title.length > 26 ? 74 : 98,
-            }}
-          >
-            {link.title}
-          </div>
-        </div>
-      </ShareCard>
+      <FlagCard
+        flag={link.country.flag}
+        name={link.country.name}
+        news={link.news}
+        note="One tap to attack. A new winner every hour."
+      />
     ),
     {
       ...SHARE_CARD,
