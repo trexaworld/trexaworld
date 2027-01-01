@@ -1,3 +1,4 @@
+import { inTime } from "@/lib/inTime";
 import {
   Globe,
   type GlobeHandlers,
@@ -106,6 +107,9 @@ function startWorker(): Worker | null {
 
 // Started with the script, before React has rendered anything.
 let warmWorker = startWorker();
+
+/** For the first word of the answer; the map itself gets three times as long. */
+const LOAD_LIMIT_MS = 15_000;
 
 /**
  * The page's side of the globe. The globe draws in a worker, so nothing the page
@@ -288,13 +292,23 @@ export class GlobeView {
   }
 
   private async load() {
-    try {
-      const response = await fetch(this.dataUrl, { signal: this.abort.signal });
-      if (!response.ok) throw new Error(`Globe data: ${response.status}`);
-      const buffer = await response.arrayBuffer();
-      this.send({ name: "load", args: [buffer] }, [buffer]);
-    } catch (error) {
-      if (!this.abort.signal.aborted) console.error(error);
+    // Without it there is no world at all, so it is worth asking until it comes.
+    for (let pause = 1_000; ; pause = Math.min(pause * 2, 10_000)) {
+      try {
+        const response = await inTime(
+          fetch(this.dataUrl, { signal: this.abort.signal }),
+          LOAD_LIMIT_MS,
+        );
+        if (!response.ok) throw new Error(`Globe data: ${response.status}`);
+        const buffer = await inTime(response.arrayBuffer(), LOAD_LIMIT_MS * 3);
+        this.send({ name: "load", args: [buffer] }, [buffer]);
+        return;
+      } catch (error) {
+        if (this.abort.signal.aborted) return;
+        console.warn(error);
+      }
+      await new Promise((resolve) => window.setTimeout(resolve, pause));
+      if (this.abort.signal.aborted) return;
     }
   }
 
