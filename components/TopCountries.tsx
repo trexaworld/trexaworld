@@ -6,9 +6,9 @@ import { ChevronRight } from "lucide-react";
 import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { PastWinners } from "@/components/PastWinners";
-import { CooldownText } from "@/components/CooldownText";
+import { RoundClock } from "@/components/CooldownText";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
-import { LAST_CALL_MS, type RoundWinner } from "@/lib/rounds";
+import type { RoundWinner } from "@/lib/rounds";
 import { cn, formatCompactNumber } from "@/lib/utils";
 
 /** More than fits on any screen, less than would slow it down. */
@@ -54,11 +54,7 @@ function TopCountriesComponent({
       ]
     : entries.slice(0, ROWS_SHOWN);
 
-  const timer = endsAt ? (
-    <CooldownText endsAt={endsAt} urgentMs={LAST_CALL_MS} />
-  ) : (
-    <span aria-hidden="true" className="text-sub">--:--</span>
-  );
+  const timer = <RoundClock endsAt={endsAt} />;
 
   return (
     <>

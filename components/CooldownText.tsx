@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useState } from "react";
 
+import { LAST_CALL_MS } from "@/lib/rounds";
 import { cn, formatCooldown } from "@/lib/utils";
 
 function remaining(endsAt: string | null): number {
@@ -41,3 +42,9 @@ export const CooldownText = memo(function CooldownText({
     </span>
   );
 });
+
+/** What is left of the hour. Dashes until that is known, never a made up 00:00. */
+export function RoundClock({ endsAt }: { endsAt: string | null }) {
+  if (!endsAt) return <span aria-hidden="true" className="text-sub">--:--</span>;
+  return <CooldownText endsAt={endsAt} urgentMs={LAST_CALL_MS} />;
+}

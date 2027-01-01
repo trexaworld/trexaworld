@@ -9,7 +9,7 @@ import type { ShownPlayer } from "@/components/PlayerSheet";
 import { PastWinners } from "@/components/PastWinners";
 import { PlayerRanking } from "@/components/PlayerRanking";
 import { RoundWinners } from "@/components/RoundWinners";
-import { CooldownText } from "@/components/CooldownText";
+import { RoundClock } from "@/components/CooldownText";
 import { Segments } from "@/components/Segments";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
 import { XLogo } from "@/components/XLogo";
@@ -20,7 +20,6 @@ import {
   getWeek,
   getWeekNumber,
   hoursWon,
-  LAST_CALL_MS,
   ROUND_MS,
   type PastWeek,
   type RoundWinner,
@@ -409,7 +408,7 @@ function LeaderboardDrawerComponent({
               ) : (
                 <>
                   {t("Ends in")}{" "}
-                  <CooldownText endsAt={roundEndsAt} urgentMs={LAST_CALL_MS} />
+                  <RoundClock endsAt={roundEndsAt} />
                 </>
               )
             }
@@ -444,11 +443,13 @@ function LeaderboardDrawerComponent({
         {fighting.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="board text-[27px] leading-none text-ink">
-              {t("World peace, apparently")}
+              {roundEndsAt ? t("World peace, apparently") : t("Loading the war")}
             </p>
-            <p className="mt-1 text-[15px] text-sub">
-              {t("The first attack takes first place.")}
-            </p>
+            {roundEndsAt ? (
+              <p className="mt-1 text-[15px] text-sub">
+                {t("The first attack takes first place.")}
+              </p>
+            ) : null}
           </div>
         ) : null}
 
@@ -524,11 +525,13 @@ function LeaderboardDrawerComponent({
         ) : (
           <div className="px-6 py-12 text-center">
             <p className="board text-[27px] leading-none text-ink">
-              {t("No hour won yet")}
+              {roundEndsAt ? t("No hour won yet") : t("Loading the war")}
             </p>
-            <p className="mt-1 text-[15px] text-sub">
-              {t("Win an hour and your country leads the week.")}
-            </p>
+            {roundEndsAt ? (
+              <p className="mt-1 text-[15px] text-sub">
+                {t("Win an hour and your country leads the week.")}
+              </p>
+            ) : null}
           </div>
         )}
         <button
