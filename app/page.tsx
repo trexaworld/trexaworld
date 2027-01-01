@@ -90,6 +90,8 @@ const HOME_KEY = "ms_home_v1";
 const EARLY_CHECK_MS = 400;
 /** The points have jumped out of the blast by then, and nothing covers them. */
 const AFTER_HIT_MS = 3_300;
+/** And after the crown, when the hit took it: see MomentPop. */
+const AFTER_CROWN_MS = 6_500;
 const WELCOMED_KEY = "ms_welcomed_v2";
 
 function readWelcomed(): string | null {
@@ -220,7 +222,7 @@ function climbOf(
   return to < from ? { from, to } : null;
 }
 
-/** Whether one more attack brings a country to the top, alone. */
+/** Whether one more attack brings a country to the top, alone; the first of an hour does. */
 function takesLead(
   ranked: readonly RankedCountryItem[],
   code: string,
@@ -237,7 +239,7 @@ function takesLead(
     before = Math.max(before, votes);
     after = Math.max(after, country.code === targetCode ? votes - HIT_POINTS : votes);
   }
-  return before > 0 && own <= before && own + ATTACK_POINTS > after;
+  return own <= before && own + ATTACK_POINTS > after;
 }
 
 export default function HomePage() {
@@ -650,11 +652,13 @@ export default function HomePage() {
         // Their very first: only the offer of a shorter wait, no ranks or missions.
         if (readCareer().attacks === 1) return;
         const [mission] = finished;
+        const isLead = takesLead(rankedCountries, home.code, target.code);
+        const clearAt = isLead ? AFTER_CROWN_MS : AFTER_HIT_MS;
         // One message at a time: what else there is to say waits for the mission.
         const sayLater = (say: () => void) =>
           window.setTimeout(
             say,
-            AFTER_HIT_MS + (mission ? (done === MISSIONS.length ? 8_400 : 5_400) : 0),
+            clearAt + (mission ? (done === MISSIONS.length ? 8_400 : 5_400) : 0),
           );
         if (mission) {
           const isAll = done === MISSIONS.length;
@@ -685,11 +689,10 @@ export default function HomePage() {
                 ),
                 duration: isAll ? 8_000 : 5_000,
               }),
-            AFTER_HIT_MS,
+            clearAt,
           );
         }
         // Something to be proud of, or every fifth attack: a moment to tell others.
-        const isLead = takesLead(rankedCountries, home.code, target.code);
         const { attacks } = readCareer();
         if ((isLead || (attacks > 0 && attacks % 5 === 0)) && mayAskToShare()) {
           sayLater(() =>

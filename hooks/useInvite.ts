@@ -78,8 +78,14 @@ export function useSpeedHint(nextAttackAt: string | null, canSpeedUp: boolean, o
   const t = useT();
   useEffect(() => {
     if (!nextAttackAt || !canSpeedUp) return;
-    const timer = window.setTimeout(() => {
+    let timer = 0;
+    const say = () => {
       if (document.visibilityState !== "visible") return;
+      // The crown they just won comes first.
+      if (document.querySelector(".moment-pop")) {
+        timer = window.setTimeout(say, 400);
+        return;
+      }
       if (Date.parse(nextAttackAt) - Date.now() < WORTH_IT_MS) return;
       // Never over other news: the next wait will do.
       if (document.querySelector("[data-sonner-toast][data-visible=true]")) return;
@@ -100,7 +106,8 @@ export function useSpeedHint(nextAttackAt: string | null, canSpeedUp: boolean, o
         duration: 14_000,
         action: { label: t("Speed up"), onClick: onSpeedUp },
       });
-    }, SPEED_HINT_MS);
+    };
+    timer = window.setTimeout(say, SPEED_HINT_MS);
     return () => window.clearTimeout(timer);
   }, [canSpeedUp, nextAttackAt, onSpeedUp, t]);
 }
