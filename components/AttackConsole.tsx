@@ -322,6 +322,14 @@ function AttackConsoleComponent({
             <span aria-hidden="true" className="loaded-ammo pointer-events-none relative -ms-1 text-[30px] leading-none">
               <AmmoIcon ammo={chosen} />
             </span>
+          ) : isNew ? (
+            // An empty place asks to be filled, before anybody reads the line next to it.
+            <span
+              aria-hidden="true"
+              className="empty-slot pointer-events-none relative -ms-1.5 grid h-11 w-11 shrink-0 place-items-center rounded-[13px] border-2 border-dashed border-ink/60 text-[24px] leading-none max-[350px]:h-9 max-[350px]:w-9 max-[350px]:text-[20px]"
+            >
+              <AmmoIcon ammo={chosen} />
+            </span>
           ) : null}
           <span className="pointer-events-none relative min-w-0 flex-1 text-[13px] leading-tight text-sub tabular-nums min-[360px]:flex min-[360px]:flex-col">
             <span className="block min-[360px]:flex min-[360px]:items-baseline min-[360px]:gap-1.5">

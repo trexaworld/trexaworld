@@ -303,6 +303,21 @@ input:focus-visible {
   animation: hit-in 380ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 
+.empty-slot {
+  animation: slot-calls 1.5s ease-in-out infinite alternate;
+}
+.empty-slot > * {
+  opacity: 0.55;
+}
+@keyframes slot-calls {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
 /* Only where there is a keyboard. */
 .space-key {
   display: none;
@@ -864,6 +879,8 @@ a {
   ::before,
   ::after {
     animation-duration: 1ms !important;
+    /* Over and over in 1ms would be a flicker. */
+    animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
