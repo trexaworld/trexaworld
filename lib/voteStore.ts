@@ -38,6 +38,8 @@ const MAX_WINNERS = 24;
 const MAX_RECENT_ATTACKS = 20;
 const MAX_LOCAL_VOTES = 5_000;
 const CACHE_MS = 3_000;
+/** The database crowns an hour half a second after it ended, see world_snapshot. */
+const CROWNED_AFTER_MS = 800;
 const DISK_FLUSH_DEBOUNCE_MS = 120;
 
 export interface VoteEvent {
@@ -466,6 +468,9 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
   if (!supabase) return getLocalSnapshot();
 
   const round = getRound();
+  // Asked any sooner, everybody would see the new hour without its winner.
+  const early = Date.parse(round.startsAt) + CROWNED_AFTER_MS - Date.now();
+  if (early > 0) await new Promise((resolve) => setTimeout(resolve, early));
   const { data, error } = await supabase.rpc("world_snapshot", {
     p_round_start: round.startsAt,
     p_online_seconds: ONLINE_SECONDS,
@@ -554,7 +559,11 @@ export async function getWorldSnapshot(): Promise<WorldSnapshot | null> {
       const data = read && withMaskedWords(read);
       if (data) data.recentAttacks = await withAmmo(data.recentAttacks);
       if (data) data.activeUsers = (await countLiveVisitors()) ?? data.activeUsers;
-      if (data) cached = { data, expiresAt: Date.now() + CACHE_MS };
+      if (data) {
+        // Not a moment into the next hour.
+        const expiresAt = Math.min(Date.now() + CACHE_MS, Date.parse(data.roundEndsAt));
+        cached = { data, expiresAt };
+      }
       return data;
     })
     .finally(() => {
