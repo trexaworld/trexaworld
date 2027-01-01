@@ -16,6 +16,7 @@ import {
   savePendingComment,
   type PendingComment,
 } from "@/lib/pendingComment";
+import { findReadyAnswer, markReadyAnswer, pickReadyAnswer } from "@/lib/readyAnswers";
 import { commentOnX } from "@/lib/share";
 
 /** What it is worth, without a word: the wait, before and after. */
@@ -42,6 +43,8 @@ function Speed() {
   );
 }
 
+const SAID_BEFORE = "You said that before. Think of something new.";
+
 /**
  * A comment under our post on X makes attacks faster for a while. It is written
  * here and posted there; once they are back it is in the chat and they are fast.
@@ -59,7 +62,11 @@ export function CommentSheet({
   const t = useT();
   /** Set from the moment X was opened. */
   const [pending, setPending] = useState<PendingComment | null>(readPendingComment);
-  const [draft, setDraft] = useState(pending?.text ?? "");
+  const suggest = useCallback(() => {
+    const answer = pickReadyAnswer();
+    return answer ? t(answer) : "";
+  }, [t]);
+  const [draft, setDraft] = useState(() => pending?.text ?? suggest());
   const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const isBusy = useRef(false);
@@ -77,7 +84,7 @@ export function CommentSheet({
   const openX = () => {
     const text = draft.trim();
     if (isSending) return;
-    if (!isRealComment(text)) {
+    if (!findReadyAnswer(text, t) && !isRealComment(text)) {
       setError("Write a little more.");
       return;
     }
@@ -93,16 +100,19 @@ export function CommentSheet({
       isBusy.current = true;
       setError(null);
       setIsSending(true);
-      const problem = await onComment(text);
+      // A ready one goes out in English, so the chat shows it in every language.
+      const ready = findReadyAnswer(text, t);
+      const problem = await onComment(ready ?? text);
       isBusy.current = false;
       setIsSending(false);
       setError(problem);
+      if (ready && (!problem || problem === SAID_BEFORE)) markReadyAnswer(ready);
       if (problem) return;
       savePendingComment(null);
       setPending(null);
-      setDraft("");
+      setDraft(suggest());
     },
-    [onComment],
+    [onComment, suggest, t],
   );
 
   // Back from X: no second button to find. Once only, the button is there for the rest.
@@ -130,7 +140,7 @@ export function CommentSheet({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!pending) return openX();
-    if (!isRealComment(draft)) return setError("Write a little more.");
+    if (!findReadyAnswer(draft.trim(), t) && !isRealComment(draft)) return setError("Write a little more.");
     if (Date.now() - pending.at < AWAY_MS) return setError("Post your comment on X first.");
     void finish(draft.trim());
   };
@@ -183,6 +193,8 @@ export function CommentSheet({
               setDraft(event.target.value);
               setError(null);
             }}
+            // Their own words take the place of the ready ones.
+            onFocus={(event) => event.target.select()}
             maxLength={COMMENT_MAX_LENGTH}
             placeholder={t("Because…")}
             autoComplete="off"

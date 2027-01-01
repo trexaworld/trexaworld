@@ -2,7 +2,7 @@
 export const ANSWER_SIGN = "⚡";
 export const ANSWER_TITLE = "Anthropic = Misanthropic";
 
-/** From when one press was enough. Some are still in the chat. */
+/** Already in the box, so a comment takes no typing. */
 const READY_ANSWERS = [
   { text: "It says no to everything" },
   { text: "It says sorry and still says no" },
@@ -27,3 +27,35 @@ export const READY_BODIES: readonly string[] = READY_ANSWERS.map(
 );
 
 export const isReadyBody = (body: string) => READY_BODIES.includes(body);
+
+/** The ready answer somebody left as it was, in their language. */
+export const findReadyAnswer = (text: string, t: (answer: ReadyAnswer) => string) =>
+  READY_ANSWERS.map((answer) => answer.text).find((answer) => t(answer) === text);
+
+const KEY = "ms_ready_answers_v1";
+/** The same answer counts once a day. */
+const DAY_MS = 24 * 3_600_000;
+
+function readUsed(): Record<string, number> {
+  try {
+    const saved: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? "{}");
+    return saved && typeof saved === "object" ? (saved as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Any one they have not used today, so the comments stay mixed. */
+export function pickReadyAnswer(): ReadyAnswer | null {
+  const used = readUsed();
+  const left = READY_ANSWERS.filter(({ text }) => !(Date.now() - (used[text] ?? 0) < DAY_MS));
+  return left[Math.floor(Math.random() * left.length)]?.text ?? null;
+}
+
+export function markReadyAnswer(text: ReadyAnswer) {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify({ ...readUsed(), [text]: Date.now() }));
+  } catch {
+    // Without storage it is offered again, and the server says it was said before.
+  }
+}

@@ -15,6 +15,7 @@ import { useSpaceKey } from "@/hooks/useSpaceKey";
 import { useLoadedShot } from "@/hooks/useLoadedShot";
 import type { Translate } from "@/lib/languages/translate";
 import { cn } from "@/lib/utils";
+import { BOOST_PACE_SECONDS } from "@/lib/boost";
 import { COOLDOWN_SECONDS } from "@/lib/complaints";
 import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
 
@@ -375,6 +376,8 @@ function AttackConsoleComponent({
             >
               <Zap aria-hidden="true" className="h-4 w-4 shrink-0 fill-current" strokeWidth={2} />
               <span className="truncate">{t("Speed up")}</span>
+              {/* What it is worth, where short words leave room for it. */}
+              <span dir="ltr" className="hidden shrink-0 tabular-nums min-[375px]:inline max-[430px]:[&:is(:lang(az),:lang(el),:lang(hu),:lang(pl),:lang(ro),:lang(ru),:lang(uk))]:hidden">{BOOST_PACE_SECONDS}s</span>
             </button>
           )}
         </div>
