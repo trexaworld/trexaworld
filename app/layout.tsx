@@ -5,6 +5,7 @@ import { Messages } from "@/components/Messages";
 import { ASK_EARLY } from "@/lib/early";
 import { OPEN_IN_LANGUAGE } from "@/lib/languages/list";
 import { BRAND_DESCRIPTION, BRAND_NAME, X_HANDLE } from "@/lib/brand";
+import { resolveSiteUrl } from "@/lib/siteUrl";
 
 import "./globals.css";
 
@@ -28,32 +29,12 @@ const board = Sofia_Sans_Extra_Condensed({
   subsets: ["latin"],
 });
 
-function resolveMetadataBase(): URL {
-  const explicitSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (explicitSiteUrl) {
-    try {
-      return new URL(explicitSiteUrl);
-    } catch {
-      // Fallback to default below
-    }
-  }
-  // The production domain first: per-deployment URLs can sit behind a login,
-  // which would break link previews.
-  const vercelUrl =
-    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
-    process.env.VERCEL_URL?.trim();
-  if (vercelUrl) {
-    return new URL(`https://${vercelUrl}`);
-  }
-  return new URL("http://localhost:3000");
-}
-
 const APP_TITLE = BRAND_NAME;
 const APP_OG_TITLE = `${BRAND_NAME}: Countries at War`;
 const APP_DESCRIPTION = BRAND_DESCRIPTION;
 
 export const metadata: Metadata = {
-  metadataBase: resolveMetadataBase(),
+  metadataBase: resolveSiteUrl(),
   title: APP_OG_TITLE,
   description: APP_DESCRIPTION,
   applicationName: APP_TITLE,

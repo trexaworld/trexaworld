@@ -56,6 +56,7 @@ export const pathIn = (language: Language, path = "/") =>
  * Runs before anything is painted. Names the page's language, and sends whoever
  * opens the game in English on to their own: the language they picked, or else the
  * one their phone speaks. Pages of the game are the same for everyone, so they
- * stay in the cache; only the browser knows the reader.
+ * stay in the cache; only the browser knows the reader. Addresses typed by hand,
+ * such as /en, /TR or /pt-br, find their language too.
  */
-export const OPEN_IN_LANGUAGE = `(function(){var a=${JSON.stringify(TRANSLATED)},p=location.pathname,m=p.split("/")[1];if(a.indexOf(m)>=0){var d=document.documentElement;d.lang=m;if(${JSON.stringify(RIGHT_TO_LEFT)}.indexOf(m)>=0)d.dir="rtl";return}if(p!=="/"&&m!=="w"&&m!=="a")return;var c=null;try{c=localStorage.getItem("${LANGUAGE_STORAGE_KEY}")}catch(e){}if(!c)c=(navigator.language||"en").split("-")[0].toLowerCase();if(c==="tl")c="fil";if(a.indexOf(c)>=0)location.replace("/"+c+location.search+location.hash)})()`;
+export const OPEN_IN_LANGUAGE = `(function(){var a=${JSON.stringify(TRANSLATED)},p=location.pathname,m=p.split("/")[1];if(a.indexOf(m)>=0){var d=document.documentElement;d.lang=m;if(${JSON.stringify(RIGHT_TO_LEFT)}.indexOf(m)>=0)d.dir="rtl";return}if(/^\\/[a-z]{2,3}([-_][a-z]+)?\\/?$/i.test(p)){var l=m.toLowerCase().split(/[-_]/)[0];if(l==="tl")l="fil";if(l==="en"){try{localStorage.setItem("${LANGUAGE_STORAGE_KEY}","en")}catch(e){}location.replace("/"+location.search+location.hash);return}if(a.indexOf(l)>=0){location.replace("/"+l+location.search+location.hash);return}}if(p!=="/"&&m!=="w"&&m!=="a")return;var c=null;try{c=localStorage.getItem("${LANGUAGE_STORAGE_KEY}")}catch(e){}if(!c)c=(navigator.language||"en").split("-")[0].toLowerCase();if(c==="tl")c="fil";if(a.indexOf(c)>=0)location.replace("/"+c+location.search+location.hash)})()`;
