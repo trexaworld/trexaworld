@@ -25,7 +25,7 @@ export async function generateMetadata({
   const title = `“${t(link.ask)}”`;
   const description = t(link.answer, { rank: link.rank });
   const image = {
-    url: `/api/ask-card/${slug}`,
+    url: `/api/ask-card/${slug}?v=2`,
     width: 1200,
     height: 630,
     alt: description,

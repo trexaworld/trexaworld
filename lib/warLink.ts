@@ -7,22 +7,28 @@ import {
 /** A link that shows one country's flag when it is posted. */
 export function warPath(
   country: CountryDefinition,
-  won?: "won" | "week",
+  news?: "won" | "week" | "lead",
 ): string {
-  return `/w/${country.code}${won ? `-${won}` : ""}`;
+  return `/w/${country.code}${news ? `-${news}` : ""}`;
 }
 
+const NEWS: Record<string, string> = {
+  "": "needs backup",
+  "-won": "won the hour",
+  "-week": "won the week",
+  "-lead": "is in first place",
+};
+
 export function parseWarSlug(slug: string) {
-  const match = /^([A-Z]{3})(-won|-week)?$/.exec(slug);
+  const match = /^([A-Z]{3})(-won|-week|-lead)?$/.exec(slug);
   const country = match && getCountryByCode(match[1] ?? "");
   if (!country) return null;
-  const news =
-    match[2] === "-week" ? "won the week" : match[2] ? "won the hour" : "needs backup";
+  const news = NEWS[match[2] ?? ""] ?? "";
   return { country, news, title: `${country.name} ${news}` };
 }
 
 export function listWarSlugs() {
   return COUNTRIES.flatMap(({ code }) =>
-    [code, `${code}-won`, `${code}-week`].map((slug) => ({ slug })),
+    Object.keys(NEWS).map((news) => ({ slug: `${code}${news}` })),
   );
 }

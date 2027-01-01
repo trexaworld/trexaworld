@@ -667,7 +667,7 @@ export default function HomePage() {
                         ? t("I put {country} in first place.", { country: home.name })
                         : t("{country} needs backup.", { country: home.name })
                     }\n\n${t("One tap to attack, a new winner every hour.")} @${X_HANDLE}`,
-                    warPath(home),
+                    warPath(home, isLead ? "lead" : undefined),
                   ),
               },
             },
