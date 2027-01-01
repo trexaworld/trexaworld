@@ -19,6 +19,7 @@ import {
 } from "@/data/countries";
 import type { ThemeMode } from "@/hooks/useTheme";
 import { learnTime, realNow } from "@/lib/clock";
+import { loadShot } from "@/lib/nextShot";
 import { fetchEarly } from "@/lib/early";
 import { inTime } from "@/lib/inTime";
 import { ROUND_MS } from "@/lib/rounds";
@@ -209,6 +210,9 @@ function useWait(storageKey: string) {
 /** A phone between two masts is back in a moment. */
 const RECONNECT_MS = 900;
 
+/** A wait somebody still stands in front of. */
+const SOON_MS = 90_000;
+
 /** Long enough to read, and no shorter than the others. */
 const readingMs = (text: string) => Math.max(4_000, 1_500 + text.length * 65);
 
@@ -259,6 +263,7 @@ export function useVoteWorld(
   const [nextAttackAt, waitToAttack] = useWait(NEXT_ATTACK_KEY);
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
+  const isSecondTry = useRef(false);
   const [attackStream] = useState(() => new AttackStream());
   const lastShownAtRef = useRef(0);
   const lastNumberRef = useRef<number | null>(null);
@@ -533,8 +538,14 @@ export function useVoteWorld(
       if (!made) {
         const text = t(error ?? "The attack didn't launch. Try again.");
         toast.error(text, { duration: readingMs(text) });
+        // Somebody else took the turn: the press still counts, as soon as it can.
+        // Only once, so a page left open does not go on asking.
+        const isSoon = nextAt !== undefined && Date.parse(nextAt) - Date.now() < SOON_MS;
+        isSecondTry.current = isSoon && !isSecondTry.current;
+        if (isSecondTry.current) loadShot();
         return null;
       }
+      isSecondTry.current = false;
       if (invitedBy) forgetInviter();
       onBoost(boost);
       addNews({ attacks: [made] });
