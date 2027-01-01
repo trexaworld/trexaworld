@@ -26,8 +26,10 @@ export const ANSWER_MAX_LENGTH = 120;
 export const ANSWER_SIGN = "⚡";
 export const ANSWER_TITLE = "Anthropic = Misanthropic";
 
-/** Seven Latin consonants in a row: rare in any language, all over the place in "whsnwnwnw". */
-const CONSONANT_RUN = /[bcdfghjklmnpqrstvwxzðñþßłđ]{7,}/g;
+/** Nine Latin consonants in a row: one more than in "Angstschweiß", and as many as in "whsnwnwnw". */
+const CONSONANT_RUN = /[bcdfghjklmnpqrstvwxzðñþßłđ]{9,}/g;
+/** "asdasdasd" says as much as "asd". */
+const REPEATED = /([\p{L}\p{M}]{1,3})\1{2,}/giu;
 
 /** Fingers dropped on the keyboard rather than words. */
 function isMashed(text: string, letterCount: number): boolean {
@@ -37,7 +39,8 @@ function isMashed(text: string, letterCount: number): boolean {
 
 /** "asdf", "......" and "no no no no" are no answers; a few Chinese characters can be one. */
 export function isRealAnswer(text: string): boolean {
-  const letters = text.match(/\p{L}/gu) ?? [];
+  // Hindi, Bengali and Thai write their vowels as marks on the letter before.
+  const letters = text.normalize("NFC").replace(REPEATED, "$1").match(/[\p{L}\p{M}]/gu) ?? [];
   const isDense =
     /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text);
   const different = new Set(letters.map((letter) => letter.toLowerCase())).size;
