@@ -221,7 +221,7 @@ async function post<T>(
   body: object,
   isProven = false,
   isReconnected = false,
-): Promise<Partial<T> & { error?: string; code?: string; nextAt?: string }> {
+): Promise<Partial<T> & { error?: string; code?: string; nextAt?: string; isUnsure?: boolean }> {
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -245,7 +245,8 @@ async function post<T>(
     // The server lets one through per wait, so asking again can't hit twice.
     if (!isReconnected && error instanceof TypeError) {
       await new Promise((resolve) => window.setTimeout(resolve, RECONNECT_MS));
-      return await post<T>(url, body, isProven, true);
+      // The first one may have got through, with only its answer lost.
+      return { ...(await post<T>(url, body, isProven, true)), isUnsure: true };
     }
     return { error: "Network error. Even the war is down." } as Partial<T> & {
       error: string;
@@ -523,7 +524,7 @@ export function useVoteWorld(
       toast.dismiss();
       explainCheck(t("Quick bot check. Tap the box and your attack goes off."));
       const invitedBy = getInviter();
-      const { attack: made, boost, error, code, nextAt } = await post<{
+      const { attack: made, boost, error, code, nextAt, isUnsure } = await post<{
         attack: Attack;
         boost: Boost | null;
       }>("/api/war", {
@@ -540,7 +541,7 @@ export function useVoteWorld(
         toast.error(text, { duration: readingMs(text) });
         // Somebody else took the turn: the press still counts, as soon as it can.
         // Only once, so a page left open does not go on asking.
-        const isSoon = nextAt !== undefined && Date.parse(nextAt) - Date.now() < SOON_MS;
+        const isSoon = !isUnsure && nextAt !== undefined && Date.parse(nextAt) - Date.now() < SOON_MS;
         isSecondTry.current = isSoon && !isSecondTry.current;
         if (isSecondTry.current) loadShot();
         return null;
