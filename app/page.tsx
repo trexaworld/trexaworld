@@ -34,7 +34,7 @@ import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
 import { strikeLine } from "@/lib/ammo";
 import { proveHumanEarly } from "@/lib/humanCheck";
-import { suggestName } from "@/lib/suggestName";
+import { getSuggestedWords, suggestName } from "@/lib/suggestName";
 import { ANSWER_MINUTES, ANSWER_PACE_SECONDS } from "@/lib/boost";
 import { MISSIONS, recordMissions } from "@/lib/missions";
 import { useCountriesInNewYear } from "@/lib/newYear";
@@ -95,6 +95,18 @@ const AFTER_HIT_MS = 3_300;
 /** And after the crown, when the hit took it: see MomentPop. */
 const AFTER_CROWN_MS = 6_500;
 const WELCOMED_KEY = "ms_welcomed_v2";
+const NAME_HINT_KEY = "ms_name_hint_v1";
+
+/** True once per browser: the site named them, and they may not know it. */
+function mayShowName(): boolean {
+  try {
+    if (window.localStorage.getItem(NAME_HINT_KEY)) return false;
+    window.localStorage.setItem(NAME_HINT_KEY, "1");
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function readWelcomed(): string | null {
   try {
@@ -737,11 +749,20 @@ export default function HomePage() {
               duration: 5_000,
             }),
           );
+        } else if (nickname && getSuggestedWords(nickname) && mayShowName()) {
+          sayLater(() =>
+            toast(t("Your nickname"), {
+              icon: <Flag country={home} />,
+              description: <bdi>{nickname}</bdi>,
+              duration: 7_000,
+              action: { label: t("Change"), onClick: openProfile },
+            }),
+          );
         }
       };
       await launch();
     },
-    [askNickname, attack, claimNickname, home, rankedCountries, refuseOwn, t, openProfile],
+    [askNickname, attack, claimNickname, home, nickname, rankedCountries, refuseOwn, t, openProfile],
   );
   // There is always somebody to hit, so a first visit takes one press: whoever
   // leads, else the last winner, else a country that attacked lately.

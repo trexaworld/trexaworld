@@ -5,7 +5,7 @@ import { Dices, Loader2 } from "lucide-react";
 
 import { CHAT_NAME_MAX_LENGTH, CHAT_NAME_MIN_LENGTH } from "@/lib/chatLimits";
 import { useT } from "@/components/LanguageProvider";
-import { suggestName } from "@/lib/suggestName";
+import { getSuggestedWords, suggestName } from "@/lib/suggestName";
 
 /** Used by the chat and by the first complaint. */
 export function NicknameForm({
@@ -45,7 +45,7 @@ export function NicknameForm({
           value={draft}
           // One tap and typing replaces the suggestion.
           onFocus={(event) => {
-            if (!current) event.target.select();
+            if (!current || getSuggestedWords(current)) event.target.select();
           }}
           onChange={(event) => {
             setDraft(event.target.value);
