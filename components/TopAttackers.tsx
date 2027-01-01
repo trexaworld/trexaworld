@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { useT } from "@/components/LanguageProvider";
+import { getJson } from "@/lib/getJson";
 import type { TopAttacker } from "@/lib/voteStore";
 
 /** One line of names. Remount it with a key to ask again. */
@@ -11,10 +12,8 @@ export function TopAttackers({ countryCode }: { countryCode: string }) {
   const [top, setTop] = useState<TopAttacker[] | null>(null);
   useEffect(() => {
     const stop = new AbortController();
-    fetch(`/api/war/top?country=${countryCode}`, { signal: stop.signal })
-      .then(async (response) =>
-        setTop(response.ok ? ((await response.json()) as { top: TopAttacker[] }).top : []),
-      )
+    getJson<{ top: TopAttacker[] }>(`/api/war/top?country=${countryCode}`, { signal: stop.signal })
+      .then(({ top }) => setTop(top))
       .catch(() => {
         if (!stop.signal.aborted) setTop([]);
       });

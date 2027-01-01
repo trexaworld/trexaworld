@@ -1,3 +1,4 @@
+import { getJson } from "@/lib/getJson";
 import { INVITE_CODE } from "@/lib/boost";
 
 /** In every link a player shares, so whoever comes counts for them. */
@@ -57,9 +58,7 @@ export async function prepareOwnCode(nickname: string) {
     // Asked for again.
   }
   try {
-    const response = await fetch("/api/invite", { method: "POST" });
-    if (!response.ok) return;
-    const { code } = (await response.json()) as { code: string };
+    const { code } = await getJson<{ code: string }>("/api/invite", { method: "POST" });
     ownCode = code;
     window.localStorage.setItem(OWN_KEY, JSON.stringify({ code, nickname, at: Date.now() }));
   } catch {

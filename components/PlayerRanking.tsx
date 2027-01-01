@@ -6,6 +6,7 @@ import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import type { ShownPlayer } from "@/components/PlayerSheet";
 import { getCountryByCode } from "@/data/countries";
+import { getJson } from "@/lib/getJson";
 import { cn } from "@/lib/utils";
 import type { PlayerStandings } from "@/lib/voteStore";
 
@@ -71,11 +72,11 @@ export function PlayerRanking({
   const [hasFailed, setHasFailed] = useState(false);
   useEffect(() => {
     const stop = new AbortController();
-    fetch("/api/war/players", { signal: stop.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        setStandings((await response.json()) as PlayerStandings);
-      })
+    getJson<PlayerStandings>("/api/war/players", {
+      signal: stop.signal,
+      onTrouble: () => setHasFailed(true),
+    })
+      .then(setStandings)
       .catch(() => {
         if (!stop.signal.aborted) setHasFailed(true);
       });

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { getJson } from "@/lib/getJson";
 import type { OtherNames } from "@/lib/nicknameStore";
 import { useT } from "@/components/LanguageProvider";
 
@@ -11,10 +12,8 @@ export function OldNames({ url, note }: { url: string; note?: string }) {
   const [names, setNames] = useState<OtherNames | "failed" | null>(null);
   useEffect(() => {
     const stop = new AbortController();
-    fetch(url, { signal: stop.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        const names = (await response.json()) as OtherNames;
+    getJson<OtherNames>(url, { signal: stop.signal, onTrouble: () => setNames("failed") })
+      .then((names) => {
         if (!Array.isArray(names.old)) throw new Error("No names");
         setNames(names);
       })

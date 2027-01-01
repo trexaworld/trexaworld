@@ -7,6 +7,7 @@ import { Flag } from "@/components/Flag";
 import { FlagLabel } from "@/components/FlagLabel";
 import { OldNames } from "@/components/OldNames";
 import { Sheet, SheetBody } from "@/components/Sheet";
+import { getJson } from "@/lib/getJson";
 import { cn } from "@/lib/utils";
 import { getCountryByCode, type CountryDefinition } from "@/data/countries";
 import type { TopPlayer } from "@/lib/voteStore";
@@ -26,11 +27,10 @@ function DayRow({ name }: { name: string }) {
   const [found, setFound] = useState<{ place: number; attacks: number } | null>(null);
   useEffect(() => {
     const stop = new AbortController();
-    fetch("/api/war/players", { signal: stop.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { players: TopPlayer[] } | null) => {
-        const index = data?.players.findIndex((player) => player.name === name) ?? -1;
-        const player = data?.players[index];
+    getJson<{ players: TopPlayer[] }>("/api/war/players", { signal: stop.signal })
+      .then(({ players }) => {
+        const index = players.findIndex((player) => player.name === name);
+        const player = players[index];
         if (player) setFound({ place: index + 1, attacks: player.attacks });
       })
       .catch(() => undefined);
