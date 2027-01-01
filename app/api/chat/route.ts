@@ -2,7 +2,7 @@ import { NextRequest, NextResponse, connection } from "next/server";
 import { z } from "zod";
 
 import { getCountryByCode } from "@/data/countries";
-import { sharedFor } from "@/lib/cacheHeaders";
+import { shareJson } from "@/lib/cacheHeaders";
 import {
   CHAT_REJECTION_TEXT,
   checkChatText,
@@ -34,10 +34,7 @@ const POST_ERRORS = {
 /** The same list for everyone, so the CDN can answer while chat is busy. */
 export async function GET() {
   await connection();
-  return NextResponse.json(
-    { messages: withNotices(await listChatMessages()) },
-    { headers: sharedFor(2, 4) },
-  );
+  return shareJson({ messages: withNotices(await listChatMessages()) }, 2, 4);
 }
 
 export async function POST(request: NextRequest) {
