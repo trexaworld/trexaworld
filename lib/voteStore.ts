@@ -32,9 +32,8 @@ import { getTiedLeaders, warScore, withAttack, type Attack, type WarTally,
   COUNTRY_ATTACKS_PER_MINUTE,
   PLAYER_ATTACKS_PER_ROUND,
 } from "@/lib/war";
-import { maskName, maskText } from "@/lib/maskName";
+import { maskName } from "@/lib/maskName";
 
-const MAX_RECENT_VOTES = 50;
 const MAX_WINNERS = 24;
 const MAX_RECENT_ATTACKS = 20;
 const MAX_LOCAL_VOTES = 5_000;
@@ -70,9 +69,6 @@ export interface WorldSnapshot {
   lastWeek: WeekStanding | null;
   /** The weeks before this one that somebody won, newest first. */
   pastWeeks: PastWeek[];
-  /** All complaints ever filed; they have nothing to do with the war. */
-  reasonsByCountry: Record<string, Record<string, number>>;
-  recentVotes: VoteEvent[];
   activeUsers: number;
   /** Real attacks in the last 24 hours. */
   attacksToday: number;
@@ -196,7 +192,7 @@ const listPastWeeks = () =>
   ).filter((atMs) => getWeekNumber(atMs) >= 1);
 
 async function getLocalSnapshot(): Promise<WorldSnapshot> {
-  const { votes, attacks } = await getLocalState();
+  const { attacks } = await getLocalState();
   const round = getRound();
   const winners = findLocalWinners(attacks, round.startsAt);
   const rankWeekOf = (atMs: number) => {
@@ -211,11 +207,6 @@ async function getLocalSnapshot(): Promise<WorldSnapshot> {
       war = withAttack(war, attack);
     }
   }
-  const reasonsByCountry: Record<string, Record<string, number>> = {};
-  for (const { countryCode, reason } of votes) {
-    const reasons = (reasonsByCountry[countryCode] ??= {});
-    reasons[reason ?? ""] = (reasons[reason ?? ""] ?? 0) + 1;
-  }
   return {
     roundStartsAt: round.startsAt,
     roundEndsAt: round.endsAt,
@@ -228,8 +219,6 @@ async function getLocalSnapshot(): Promise<WorldSnapshot> {
       const top = rankWeekOf(atMs).slice(0, PAST_WEEK_TOP);
       return top.length > 0 ? [{ startsAt: getWeek(atMs).startsAt, top }] : [];
     }),
-    reasonsByCountry,
-    recentVotes: votes.slice(0, MAX_RECENT_VOTES),
     activeUsers: countLocalVisitors(),
     attacksToday: attacks.filter(
       ({ at }) => Date.parse(at) > Date.now() - DAY_MS,
@@ -486,17 +475,6 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
     return null;
   }
   const raw = data as {
-    country_reasons: Record<string, Record<string, number>>;
-    recent: Array<{
-      id: string;
-      country_code: string;
-      reason: string | null;
-      note: string | null;
-      author_name: string | null;
-      origin_code: string | null;
-      complaint_no: number | null;
-      created_at: string;
-    }>;
     war: Record<string, WarTally>;
     attacks: Array<{
       id: number;
@@ -546,17 +524,6 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
       isHolder: row.is_holder === true,
       at: row.created_at,
     })),
-    reasonsByCountry: raw.country_reasons,
-    recentVotes: raw.recent.map((row) => ({
-      id: row.id,
-      countryCode: row.country_code,
-      reason: getComplaintReason(row.reason)?.id ?? null,
-      note: row.note,
-      name: row.author_name,
-      originCode: row.origin_code,
-      number: row.complaint_no,
-      votedAt: row.created_at,
-    })),
     winners: realWinners,
     week: week ?? raw.week.map(toStanding),
     lastWeek:
@@ -576,10 +543,6 @@ function withMaskedWords(snapshot: WorldSnapshot): WorldSnapshot {
   return {
     ...snapshot,
     recentAttacks: snapshot.recentAttacks.map(mask),
-    recentVotes: snapshot.recentVotes.map((vote) => ({
-      ...mask(vote),
-      note: vote.note && maskText(vote.note),
-    })),
   };
 }
 
