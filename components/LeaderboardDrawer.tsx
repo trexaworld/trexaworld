@@ -237,10 +237,11 @@ function WeekRanking({
 }) {
   const t = useT();
   const [showAll, setShowAll] = useState(false);
+  const champion = !endsAt && standings[0] ? getCountryByCode(standings[0].countryCode) : null;
   return (
     <section className="mb-6">
       <h3 className="flex items-baseline justify-between px-4 pb-2.5">
-        <span className="board text-[27px] leading-none text-ink">
+        <span className="board shrink-0 text-[27px] leading-none text-ink">
           {t("Week {n}", { n: number })}
         </span>
         {endsAt ? (
@@ -252,6 +253,10 @@ function WeekRanking({
                 minute: "2-digit",
               }).format(Date.parse(endsAt)),
             })}
+          </span>
+        ) : champion ? (
+          <span className="min-w-0 ps-3 text-end text-[13px] font-semibold text-balance text-gold-text">
+            {t("{country} won the week", { country: champion.name })}
           </span>
         ) : null}
       </h3>
