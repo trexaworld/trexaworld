@@ -1,34 +1,14 @@
 import crypto from "node:crypto";
-import dns from "node:dns";
 import type { NextRequest } from "next/server";
 
 import { isBehindCloudflare } from "@/lib/cloudflare";
 import { getServerEnv } from "@/lib/env";
 
-const REVERSE_DNS_TIMEOUT_MS = 180;
-const REVERSE_DNS_CACHE_TTL_MS = 15 * 60 * 1_000;
-const MAX_DNS_CACHE_ENTRIES = 5_000;
-
-interface CachedDnsEntry {
-  hostname: string | null;
-  expiresAt: number;
-}
-
-const reverseDnsCache = new Map<string, CachedDnsEntry>();
-
 export interface NetworkVoterIdentity {
-  /** Stable HMAC-SHA256 key derived from the normalized client network/DNS identity */
+  /** Stable HMAC-SHA256 key derived from the normalized address */
   voterKey: string;
   /** The same for the addresses around it. */
   areaKey: string;
-  /** Short hash tag shown cleanly in UI (e.g. "DNS-7F2A") */
-  shortTag: string;
-  /** Human-readable privacy-masked DNS / network label */
-  dnsLabel: string;
-  /** Reverse DNS PTR hostname if resolved */
-  resolvedHost: string | null;
-  /** Privacy-masked IP string */
-  maskedIp: string;
 }
 
 function getHmacSecret(): string {
@@ -127,109 +107,19 @@ function getNeighbourhood(ip: string): string {
     : `ipv4:${ip.split(".").slice(0, 3).join(".")}`;
 }
 
-function isPrivateOrLoopbackIp(ip: string): boolean {
-  return (
-    ip === "127.0.0.1" ||
-    ip.startsWith("10.") ||
-    ip.startsWith("192.168.") ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(ip)
-  );
-}
-
-function maskIpForDisplay(ip: string): string {
-  if (ip === "127.0.0.1") {
-    return "127.0.0.1";
-  }
-  if (ip.includes(".")) {
-    const octets = ip.split(".");
-    if (octets.length === 4) {
-      return `${octets[0]}.${octets[1]}.x.x`;
-    }
-  }
-  if (ip.includes(":")) {
-    const segs = ip.split(":");
-    return `${segs.slice(0, 2).join(":")}::x`;
-  }
-  return "0.0.x.x";
-}
-
-async function resolveReverseDnsCached(ip: string): Promise<string | null> {
-  if (isPrivateOrLoopbackIp(ip)) {
-    return ip === "127.0.0.1" ? "localhost.dns" : "lan.local";
-  }
-
-  const now = Date.now();
-  const cached = reverseDnsCache.get(ip);
-  if (cached && cached.expiresAt > now) {
-    return cached.hostname;
-  }
-
-  let hostname: string | null = null;
-  try {
-    const lookupPromise = dns.promises.reverse(ip);
-    const timeoutPromise = new Promise<string[]>((_, reject) =>
-      setTimeout(() => reject(new Error("dns-timeout")), REVERSE_DNS_TIMEOUT_MS),
-    );
-    const hosts = await Promise.race([lookupPromise, timeoutPromise]);
-    hostname = hosts[0]?.trim() || null;
-  } catch {
-    hostname = null;
-  }
-
-  if (reverseDnsCache.size >= MAX_DNS_CACHE_ENTRIES) {
-    const firstKey = reverseDnsCache.keys().next().value;
-    if (firstKey !== undefined) reverseDnsCache.delete(firstKey);
-  }
-  reverseDnsCache.set(ip, {
-    hostname,
-    expiresAt: now + REVERSE_DNS_CACHE_TTL_MS,
-  });
-
-  return hostname;
-}
-
-/**
- * Automatically detects the visitor's client IP and derives a deterministic
- * HMAC network key for the per-network limits without blocking on PTR DNS timeouts.
- */
+/** Which line the visitor is on, as keys that do not give the address away. */
 export async function detectNetworkIdentity(
   request: NextRequest,
 ): Promise<NetworkVoterIdentity> {
   const ip = extractClientIp(request);
-  const now = Date.now();
-  let resolvedHost: string | null = null;
-  if (isPrivateOrLoopbackIp(ip)) {
-    resolvedHost = ip === "127.0.0.1" ? "localhost.dns" : "lan.local";
-  } else {
-    const cached = reverseDnsCache.get(ip);
-    if (cached && cached.expiresAt > now) {
-      resolvedHost = cached.hostname;
-    } else {
-      // Warm reverse-DNS cache asynchronously so votes and polls return in <1ms.
-      void resolveReverseDnsCached(ip);
-    }
-  }
-  const maskedIp = maskIpForDisplay(ip);
-
-  const fingerprintSeed = normalizeNetworkFingerprint(ip);
   const hash = (seed: string) =>
     crypto
       .createHmac("sha256", getHmacSecret())
       .update(seed)
       .digest("hex")
       .slice(0, 24);
-  const voterKey = hash(fingerprintSeed);
-  const areaKey = hash(`area:${getNeighbourhood(ip)}`);
-
-  const shortTag = maskedIp;
-  const dnsLabel = maskedIp;
-
   return {
-    voterKey,
-    areaKey,
-    shortTag,
-    dnsLabel,
-    resolvedHost,
-    maskedIp,
+    voterKey: hash(normalizeNetworkFingerprint(ip)),
+    areaKey: hash(`area:${getNeighbourhood(ip)}`),
   };
 }
