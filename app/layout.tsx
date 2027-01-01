@@ -3,8 +3,8 @@ import { Geist, Geist_Mono, Sofia_Sans_Extra_Condensed } from "next/font/google"
 
 import { Messages } from "@/components/Messages";
 import { ASK_EARLY } from "@/lib/early";
-import { OPEN_IN_LANGUAGE } from "@/lib/languages/list";
-import { BRAND_DESCRIPTION, BRAND_NAME, X_HANDLE } from "@/lib/brand";
+import { LANGUAGES, OPEN_IN_LANGUAGE } from "@/lib/languages/list";
+import { BRAND_DESCRIPTION, BRAND_NAME, X_HANDLE, X_URL } from "@/lib/brand";
 import { resolveSiteUrl } from "@/lib/siteUrl";
 
 import "./globals.css";
@@ -38,6 +38,8 @@ export const metadata: Metadata = {
   title: APP_OG_TITLE,
   description: APP_DESCRIPTION,
   applicationName: APP_TITLE,
+  // Every link a player shares carries a code of its own; it is one page to a search.
+  alternates: { canonical: "./" },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -82,6 +84,30 @@ export const viewport: Viewport = {
 
 const OPEN_BY_DAY = `try{if(localStorage.getItem("wt_theme_mode_v1")==="light"){var r=document.documentElement;r.classList.remove("dark");r.style.colorScheme="light"}}catch(e){}`;
 
+/** For search engines: what this is, in their own words. */
+const ABOUT = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: BRAND_NAME, url: resolveSiteUrl().href },
+    {
+      "@type": ["VideoGame", "WebApplication"],
+      name: APP_OG_TITLE,
+      url: resolveSiteUrl().href,
+      description: APP_DESCRIPTION,
+      image: new URL("/opengraph-image", resolveSiteUrl()).href,
+      genre: ["Strategy", "Parody"],
+      gamePlatform: "Web browser",
+      applicationCategory: "GameApplication",
+      operatingSystem: "Any",
+      playMode: "MultiPlayer",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      inLanguage: LANGUAGES.map(({ code }) => code),
+      sameAs: X_URL,
+    },
+  ],
+}).replaceAll("<", "\\u003c");
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -97,6 +123,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-ground text-ink">
         {children}
         <Messages />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ABOUT }} />
       </body>
     </html>
   );
