@@ -148,17 +148,21 @@ export async function listChatMessages(): Promise<ChatMessage[]> {
         .eq("hidden", false)
         .order("seq", { ascending: false });
     const [typed, ready] = await Promise.all([
-      newest()
-        .not("body", "in", READY_LIST)
-        .limit(VISIBLE_MESSAGES),
+      newest().not("body", "in", READY_LIST).limit(VISIBLE_MESSAGES),
       newest().filter("body", "in", READY_LIST).limit(VISIBLE_READY),
     ]);
-    const error = typed.error ?? ready.error;
-    if (error) {
-      console.error("[chat] Supabase read failed:", error.message);
-      return listCache?.messages ?? [];
+    let rows = [...(typed.data ?? []), ...(ready.data ?? [])] as ChatRow[];
+    if (typed.error || ready.error) {
+      // An unsorted chat is better than an empty one.
+      const all = await newest().limit(VISIBLE_MESSAGES);
+      if (all.error) {
+        console.error("[chat] Supabase read failed:", all.error.message);
+        return listCache?.messages ?? [];
+      }
+      console.warn("[chat] Could not split the list:", (typed.error ?? ready.error)?.message);
+      rows = all.data as ChatRow[];
     }
-    const messages = [...(typed.data as ChatRow[]), ...(ready.data as ChatRow[])]
+    const messages = rows
       // Written before the filter knew better.
       .filter(({ body }) => !isHateful(body))
       .map(chatRowToMessage)

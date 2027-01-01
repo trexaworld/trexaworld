@@ -49,7 +49,7 @@ const SHARPNESS_KEPT_MS = 3 * 86_400_000;
 function readSharpness(): number | null {
   try {
     const [ratio, at] = (window.localStorage.getItem(SHARPNESS_KEY) ?? "").split(" ").map(Number);
-    return ratio && at && Date.now() - at < SHARPNESS_KEPT_MS ? Math.max(1, ratio) : null;
+    return ratio && at && Date.now() - at < SHARPNESS_KEPT_MS ? ratio : null;
   } catch {
     return null;
   }

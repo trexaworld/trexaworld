@@ -181,6 +181,8 @@ const MAX_STRIKES = 16;
 const COLOR_SLOTS = 256;
 /** As sharp as the screen, then less if the device can't keep up. */
 const PIXEL_RATIOS = [2, 1.6, 1.25, 1] as const;
+/** A computer's plain screen starts at 1: without these it had nothing to give. */
+const COMPUTER_PIXEL_RATIOS = [...PIXEL_RATIOS, 0.75] as const;
 const FRAME_MS = 1_000 / 60;
 /** A whole 4K screen. */
 const MAX_CANVAS_PIXELS = 3840 * 2160;
@@ -557,7 +559,7 @@ void main() {
   float len = max(length(along), 0.0001);
   along /= len;
   float side = float(gl_VertexID & 1) * 2.0 - 1.0;
-  float end = float(gl_VertexID >> 1);
+  float end = float((gl_VertexID >> 1) & 1);
   float half_ = u_width * 0.5 + 0.5;
   vec2 p = mix(pa, pb, end) + vec2(-along.y, along.x) * side * half_
     + along * (end * 2.0 - 1.0) * u_width * 0.35;
@@ -875,6 +877,24 @@ interface Gpu {
   ammo: WebGLTexture | null;
 }
 
+/**
+ * Every border as two triangles in one big piece. Thousands of tiny instances
+ * look simpler but took most of each frame on a computer with a weak chip.
+ * The corner's place in its stroke is its index, so four in a row belong together.
+ */
+function toStrokes(edges: Float32Array) {
+  const count = edges.length / 6;
+  const corners = new Float32Array(count * 24);
+  const indices = new Uint32Array(count * 6);
+  for (let i = 0; i < count; i += 1) {
+    const edge = edges.subarray(i * 6, i * 6 + 6);
+    for (let corner = 0; corner < 4; corner += 1) corners.set(edge, (i * 4 + corner) * 6);
+    const first = i * 4;
+    indices.set([first, first + 1, first + 2, first + 2, first + 1, first + 3], i * 6);
+  }
+  return { corners, indices };
+}
+
 /** The last moves of a flick: two at least, however rarely a slow phone reports. */
 function endOf<T extends { time: number }>(trail: readonly T[], now: number): T[] {
   const last = trail.at(-1);
@@ -1055,6 +1075,7 @@ export class Globe {
   private lastTime = 0;
   private readonly reducedMotion: boolean;
   private readonly isSelfPaced: boolean;
+  private readonly pixelRatios: readonly number[];
   /** Reached once the graphics chip has finished the last frame. */
   private fence: WebGLSync | null = null;
 
@@ -1067,7 +1088,8 @@ export class Globe {
     // struggles with most: every coast has a smooth line on it.
     const gl = canvas.getContext("webgl2", {
       alpha: false,
-      antialias: !isPhone && pixelRatio < 1.5,
+      // Smooth edges cost the most on the chips that can spare the least.
+      antialias: !isPhone && pixelRatio < 1.5 && (sharpness ?? 1) >= 1,
       depth: false,
       stencil: false,
       powerPreference: "high-performance",
@@ -1077,6 +1099,7 @@ export class Globe {
     this.screenRatio = pixelRatio;
     this.isPhone = isPhone;
     this.isSelfPaced = isSelfPaced;
+    this.pixelRatios = isPhone ? PIXEL_RATIOS : COMPUTER_PIXEL_RATIOS;
     this.reducedMotion = isStill;
     if (isStill) this.isSpinning = false;
     // Three times the pixels of a small screen cost a phone its smoothness.
@@ -2010,9 +2033,11 @@ export class Globe {
 
     const borders = gl.createVertexArray();
     gl.bindVertexArray(borders);
-    buffer(gl.ARRAY_BUFFER, mesh.borders, gl.STATIC_DRAW);
-    attribute(0, 3, 24, 0, 1);
-    attribute(1, 3, 24, 12, 1);
+    const strokes = toStrokes(mesh.borders);
+    buffer(gl.ARRAY_BUFFER, strokes.corners, gl.STATIC_DRAW);
+    attribute(0, 3, 24, 0, 0);
+    attribute(1, 3, 24, 12, 0);
+    buffer(gl.ELEMENT_ARRAY_BUFFER, strokes.indices, gl.STATIC_DRAW);
 
     const lines = gl.createVertexArray();
     gl.bindVertexArray(lines);
@@ -2063,7 +2088,7 @@ export class Globe {
     this.height = height;
     this.screenRatio = screenRatio;
     this.pixelRatio = Math.max(
-      1,
+      Math.min(1, this.maxPixelRatio),
       Math.min(
         this.screenRatio,
         this.maxPixelRatio,
@@ -2272,7 +2297,7 @@ export class Globe {
    */
   private watchFrameRate(elapsed: number) {
     if (this.isSharpnessSettled) return;
-    if (elapsed > 21 && elapsed < 100) {
+    if (elapsed > 21 && elapsed < 250) {
       this.slowFrames += 1;
       if (elapsed > 31 && elapsed < 36) this.cappedFrames += 1;
     } else {
@@ -2285,7 +2310,7 @@ export class Globe {
     const isCapped = this.cappedFrames > this.slowFrames * 0.8;
     this.slowFrames = 0;
     this.cappedFrames = 0;
-    const lower = PIXEL_RATIOS.find((ratio) => ratio < this.pixelRatio);
+    const lower = this.pixelRatios.find((ratio) => ratio < this.pixelRatio);
     if (isCapped || !lower) this.isSharpnessSettled = true;
     else this.nextPixelRatio = lower;
   }
@@ -2309,7 +2334,7 @@ export class Globe {
     this.lateFrames = Math.max(0, this.lateFrames + (isLate ? 1 : -0.5));
     if (this.lateFrames < 8) return;
     this.lateFrames = 0;
-    const lower = PIXEL_RATIOS.find((ratio) => ratio < this.pixelRatio);
+    const lower = this.pixelRatios.find((ratio) => ratio < this.pixelRatio);
     if (lower) this.nextPixelRatio = lower;
     else this.isSharpnessSettled = true;
   }
@@ -2389,13 +2414,13 @@ export class Globe {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     const line = bind("line");
-    const drawLines = (count: number, width: number, color: Rgb) => {
+    const setLine = (width: number, color: Rgb) => {
       gl.uniform1f(line.uniform("u_width"), width);
       gl.uniform4f(line.uniform("u_color"), ...color, 1);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     };
     gl.bindVertexArray(gpu.borders);
-    drawLines(mesh.borders.length / 6, clamp(0.45 + zoom * 0.18, 0.6, 1.4), tones.border);
+    setLine(clamp(0.45 + zoom * 0.18, 0.6, 1.4), tones.border);
+    gl.drawElements(gl.TRIANGLES, mesh.borders.length, gl.UNSIGNED_INT, 0);
     const shape = this.selected
       ? mesh.countries[this.slotByCode.get(this.selected) ?? -1]
       : undefined;
@@ -2404,7 +2429,8 @@ export class Globe {
       gl.bindBuffer(gl.ARRAY_BUFFER, gpu.lineBuffer);
       gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, shape.lineStart * 24);
       gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, shape.lineStart * 24 + 12);
-      drawLines(shape.lineCount, 2.25, hexToRgb(palette.outline));
+      setLine(2.25, hexToRgb(palette.outline));
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, shape.lineCount);
     }
 
     const dot = bind("dot");
