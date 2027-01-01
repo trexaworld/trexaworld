@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronDown, Crosshair, Pencil, Repeat, Space, Zap } from "lucide-react";
 
 import { useT } from "@/components/LanguageProvider";
@@ -21,6 +21,10 @@ import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
 
 /** Further than this from the lead, the next country up is the better goal. */
 const NEAR_LEAD = 5 * (ATTACK_POINTS + HIT_POINTS);
+
+/** Names with more letters take two lines, which have to stay clear of the
+    button on the edge of the flag. The others get one, as large as it goes. */
+const ONE_LINE = 16;
 
 /** What pressing the button is good for, as the race stands. */
 export function goalFor(
@@ -129,16 +133,20 @@ function Side({
       <span aria-hidden="true" className="duel-shade" />
       <span
         className={cn(
-          "absolute inset-x-0 bottom-0 pb-2.5 short:pb-1.5",
+          "@container absolute inset-x-0 bottom-0 pb-2 short:pb-1",
           isRight ? "pe-3.5 ps-3" : "pe-7 ps-3.5",
         )}
       >
-        <span className="board line-clamp-2 text-[27px] leading-[0.88] break-words short:text-[20px]">
+        <span
+          data-long={name.length > ONE_LINE || undefined}
+          style={{ "--letters": name.length > ONE_LINE ? Math.max(...name.split(/[\s-]+/).map((word) => word.length)) : name.length } as CSSProperties}
+          className="duel-name board line-clamp-2 leading-[0.88] break-words"
+        >
           {name}
         </span>
         <span
           className={cn(
-            "mt-1 flex items-center gap-1 text-[13px] leading-tight font-semibold text-white/80",
+            "mt-1 flex items-center gap-1 text-[13px] leading-tight font-semibold text-white/80 short:mt-0.5",
             isRight && "justify-end",
           )}
         >
