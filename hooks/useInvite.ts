@@ -81,6 +81,8 @@ export function useSpeedHint(nextAttackAt: string | null, canSpeedUp: boolean, o
     const timer = window.setTimeout(() => {
       if (document.visibilityState !== "visible") return;
       if (Date.parse(nextAttackAt) - Date.now() < WORTH_IT_MS) return;
+      // Never over other news: the next wait will do.
+      if (document.querySelector("[data-sonner-toast][data-visible=true]")) return;
       try {
         const shownAt = Number(window.localStorage.getItem(SPEED_HINT_KEY)) || 0;
         if (Date.now() - shownAt < SPEED_HINT_AGAIN_MS) return;

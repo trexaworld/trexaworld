@@ -16,6 +16,8 @@ export function Messages() {
   return (
     <Toaster
       position="top-center"
+      // One at a time: a pile hides the globe and nobody reads it.
+      visibleToasts={1}
       offset={24}
       mobileOffset={{ top: "calc(var(--safe-top) + 12px)" }}
       swipeDirections={["top", "left", "right"]}

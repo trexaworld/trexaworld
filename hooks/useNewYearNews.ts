@@ -1,5 +1,6 @@
 "use client";
 
+import { readCareer } from "@/lib/career";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
@@ -33,6 +34,8 @@ export function useNewYearNews(
       }
     }
     if (!isFirst && joined.length === 0) return;
+    // Somebody new has enough to read; the offer after their first attack comes first.
+    if (isFirst && readCareer().attacks === 0) return;
     // Only a few fit: their own country is never the one left out.
     joined.sort((a, b) => Number(b === homeCode) - Number(a === homeCode));
     const flags = joined.slice(0, 8).map((code) => getCountryByCode(code)?.flag ?? "");
