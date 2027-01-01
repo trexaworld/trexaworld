@@ -154,5 +154,5 @@ export function parseAskSlug(slug: string) {
   const answer = question?.answers[Number(match?.[3])];
   if (!match || !question || !answer) return null;
   if (answer.includes(NEEDS_RANK) !== (match[4] !== undefined)) return null;
-  return { language: match[1] ?? "en", ask: question.ask, answer, rank: match[4] ?? "" };
+  return { language: match[1] ?? "en", question, index: Number(match[3]), ask: question.ask, answer, rank: match[4] ?? "" };
 }

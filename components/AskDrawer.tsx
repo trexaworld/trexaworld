@@ -27,15 +27,18 @@ function AskDrawerComponent({
   instant,
   onClose,
   rank,
+  first,
 }: {
   open: boolean;
   instant: boolean;
   onClose: () => void;
   /** Of the country they fight for; 0 while it has no points. */
   rank: number;
+  /** The answer of the link that brought them here. */
+  first: Said | null;
 }) {
   const t = useT();
-  const [said, setSaid] = useState<Said | null>(null);
+  const [said, setSaid] = useState<Said | null>(first);
   const [isThinking, setIsThinking] = useState(false);
   const turns = useRef<Record<string, number>>({});
   const cardRef = useRef<HTMLDivElement | null>(null);

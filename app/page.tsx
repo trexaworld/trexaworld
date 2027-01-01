@@ -55,6 +55,7 @@ import type { Translate } from "@/lib/languages/translate";
 import { playVictory } from "@/lib/sound";
 import { mayAskToShare, postOnX } from "@/lib/share";
 import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
+import { parseAskSlug } from "@/lib/ask";
 import { parseWarSlug, warPath } from "@/lib/warLink";
 
 const loadCountryDrawer = () => import("@/components/CountryDrawer");
@@ -103,13 +104,25 @@ function readWelcomed(): string | null {
 
 
 
-/** The country of the link that was followed here, if it was one. */
-function readLinked() {
+/** What comes after /w/ or /a/ in the link that was followed here. */
+function readSlug(kind: "w" | "a"): string | null {
   if (typeof window === "undefined") return null;
   const { pathname, hash } = window.location;
   // After the "#" once they were sent on to their own language.
-  const slug = /^[/#]w\/([\w-]+)/.exec(hash || pathname)?.[1];
+  const [, found, slug] = /^[/#]([wa])\/([\w-]+)/.exec(hash || pathname) ?? [];
+  return found === kind && slug ? slug : null;
+}
+
+function readLinked() {
+  const slug = readSlug("w");
   return slug ? parseWarSlug(slug) : null;
+}
+
+/** The answer somebody posted, to be read on and asked again. */
+function readLinkedAnswer() {
+  const slug = readSlug("a");
+  const link = slug ? parseAskSlug(slug) : null;
+  return link && { question: link.question, answer: link.index, rank: Number(link.rank) };
 }
 
 const PANELS = [
@@ -311,6 +324,7 @@ export default function HomePage() {
   const coinStats = useCoinStats(activeTab === "coin");
   /** The country they chose last; the attack button follows it. */
   const [linked] = useState(readLinked);
+  const [linkedAnswer] = useState(readLinkedAnswer);
   // Whoever comes from "Poland won the hour" starts by aiming at Poland.
   const [aim, setAim] = useState<CountryDefinition | null>(
     linked && !linked.needsBackup ? linked.country : null,
@@ -350,6 +364,17 @@ export default function HomePage() {
     const pause = (ms: number) =>
       new Promise((resolve) => window.setTimeout(resolve, ms));
     const build = async () => {
+      if (linkedAnswer && readSlug("a")) {
+        await loadAsk().catch(() => undefined);
+        if (isStopped) return;
+        mountPanel("ask");
+        // Only once: a reload later on is somebody in the middle of the game.
+        const { pathname, search, hash } = window.location;
+        window.history.replaceState(window.history.state, "", (hash ? pathname : "/") + search);
+        await pause(PANEL_GAP_MS);
+        if (isStopped) return;
+        setActiveTab((tab) => (tab === "map" ? "ask" : tab));
+      }
       for (const panel of PANELS) {
         await PANEL_LOADERS[panel]().catch(() => undefined);
         if (isStopped) return;
@@ -362,7 +387,7 @@ export default function HomePage() {
     return () => {
       isStopped = true;
     };
-  }, [isMapReady, mountPanel]);
+  }, [isMapReady, linkedAnswer, mountPanel]);
 
   // The world appears by day, then night falls.
   const openInstall = useCallback(() => {
@@ -1029,6 +1054,7 @@ export default function HomePage() {
           instant={isTabSwap}
           onClose={backToMap}
           rank={homeRank}
+          first={linkedAnswer}
         />
       ) : null}
 
