@@ -338,7 +338,10 @@ function AttackConsoleComponent({
           ) : null}
           <span className="pointer-events-none relative min-w-0 flex-1 text-[13px] leading-tight text-sub tabular-nums min-[360px]:flex min-[360px]:flex-col">
             <span className="block min-[360px]:flex min-[360px]:items-baseline min-[360px]:gap-1.5">
-              <span className="block min-w-0 truncate">{t("Attack in")}</span>{" "}
+              {/* Next to the rocket or its empty place, a narrow phone has no room for these words. */}
+              <span className={cn("block min-w-0 truncate", (isNew || isLoaded) && "min-[360px]:max-[389px]:hidden")}>
+                {t("Attack in")}
+              </span>{" "}
               <span className="board block shrink-0 text-[34px] leading-[0.95] text-ink min-[360px]:text-[31px]">
                 <CooldownText endsAt={nextAttackAt} />
               </span>
