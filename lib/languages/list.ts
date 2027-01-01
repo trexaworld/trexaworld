@@ -46,6 +46,12 @@ export const TRANSLATED = LANGUAGES.map(({ code }) => code).filter(
 export const isTranslated = (code: string): code is Exclude<Language, "en"> =>
   (TRANSLATED as readonly string[]).includes(code);
 
+/**
+ * /TR is the same page as /tr. As a 404 of its own it would be kept in the cache,
+ * and a cache that ignores capitals would then serve it for both.
+ */
+export const inLowerCase = (code: string) => code.toLowerCase();
+
 export const LANGUAGE_STORAGE_KEY = "ms_language_v1";
 
 /** The same page in another language. */
