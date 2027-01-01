@@ -7,6 +7,20 @@ import { Flag } from "@/components/Flag";
 import { XLogo } from "@/components/XLogo";
 import { postVictory, type Victory } from "@/hooks/useWinnerNews";
 
+/** How many lines a name takes when its longest word fills one. */
+function countLines(name: string, longest: number): number {
+  let lines = 1;
+  let used = 0;
+  for (const word of name.split(/\s+/)) {
+    if (used > 0 && used + 1 + word.length > longest) {
+      lines += 1;
+      used = 0;
+    }
+    used += (used > 0 ? 1 : 0) + word.length;
+  }
+  return lines;
+}
+
 const SHOWN_MS = { won: 6_500, week: 9_000 } as const;
 
 /** Who won, under the fireworks. A tap anywhere goes back to the war. */
@@ -21,6 +35,7 @@ function VictoryMomentComponent({
   const { country, won, description } = victory;
   // The name fills the width, whether it is Chad or Liechtenstein.
   const longest = Math.max(4, ...country.name.split(/[\s-]+/).map((word) => word.length));
+  const lines = countLines(country.name, longest);
   useEffect(() => {
     const timer = window.setTimeout(onDone, SHOWN_MS[won]);
     return () => window.clearTimeout(timer);
@@ -46,7 +61,10 @@ function VictoryMomentComponent({
           country: (
             <span
               className="block pb-1 leading-[0.95] break-words"
-              style={{ fontSize: `min(104px, calc((100vw - 48px) / ${(longest * 0.45).toFixed(2)}))` }}
+              style={{
+                // Never higher than the flag behind it, however many words it has.
+                fontSize: `min(104px, calc((100vw - 48px) / ${(longest * 0.45).toFixed(2)}), ${(34 / lines).toFixed(1)}vh)`,
+              }}
             >
               {country.name}
             </span>
