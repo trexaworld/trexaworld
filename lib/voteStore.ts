@@ -652,12 +652,18 @@ export interface TopPlayer extends TopAttacker {
   originCode: string | null;
 }
 const TOP_PLAYERS = 25;
+const MORE_PLAYERS = 500;
+export interface PlayerStandings {
+  players: TopPlayer[];
+  /** Everyone after them, in order: name and attacks, so all can find themselves. */
+  others: Array<[name: string, attacks: number]>;
+}
 /** The database hands out this many rows at a time. */
 const PAGE = 1_000;
 const PAGES = 4;
 
 /** Who attacked most in the last day. Null when nobody can tell. */
-export async function getTopPlayers(): Promise<TopPlayer[] | null> {
+export async function getTopPlayers(): Promise<PlayerStandings | null> {
   const since = new Date(Date.now() - DAY_MS).toISOString();
   const supabase = getSupabaseAdmin();
   let attacks: Array<{ name: string | null; countryCode: string; originCode: string | null; at: string }>;
@@ -699,10 +705,14 @@ export async function getTopPlayers(): Promise<TopPlayer[] | null> {
     // Newest first, so this is the country they fight for now.
     else players.set(name, { name, countryCode, originCode, attacks: 1 });
   }
-  return [...players.values()]
+  const ranked = [...players.values()]
     .sort((a, b) => b.attacks - a.attacks)
-    .slice(0, TOP_PLAYERS)
+    .slice(0, TOP_PLAYERS + MORE_PLAYERS)
     .map((player) => ({ ...player, name: maskName(player.name) }));
+  return {
+    players: ranked.slice(0, TOP_PLAYERS),
+    others: ranked.slice(TOP_PLAYERS).map(({ name, attacks }) => [name, attacks]),
+  };
 }
 
 /** When the country may attack again, or null when it may right now. */

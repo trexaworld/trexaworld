@@ -448,5 +448,6 @@
   "One question and my limit was gone": "ถามคำถามเดียว ลิมิตก็หมดแล้ว",
   "The name says it all": "ชื่อก็บอกทุกอย่างแล้ว",
   "New missions": "ภารกิจใหม่",
-  "Every time shown is your local time.": "เวลาทั้งหมดเป็นเวลาท้องถิ่นของคุณ"
+  "Every time shown is your local time.": "เวลาทั้งหมดเป็นเวลาท้องถิ่นของคุณ",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "โจมตีอีก {n} ครั้งเพื่อแซง {name}"
 }

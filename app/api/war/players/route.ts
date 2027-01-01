@@ -7,9 +7,9 @@ import { getTopPlayers } from "@/lib/voteStore";
 /** Who attacked most in the last day, whatever their country. The same for everyone. */
 export async function GET() {
   await connection();
-  const players = await getTopPlayers();
-  return NextResponse.json({ players: players ?? [] }, {
-    status: players ? 200 : 503,
-    headers: players ? sharedFor(60, 120) : NO_STORE,
+  const standings = await getTopPlayers();
+  return NextResponse.json(standings ?? { players: [], others: [] }, {
+    status: standings ? 200 : 503,
+    headers: standings ? sharedFor(60, 120) : NO_STORE,
   });
 }

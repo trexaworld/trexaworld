@@ -448,5 +448,6 @@
   "One question and my limit was gone": "একটা প্রশ্নেই আমার লিমিট শেষ",
   "The name says it all": "নামটাই সব বলে দেয়",
   "New missions": "নতুন মিশন",
-  "Every time shown is your local time.": "সব সময় আপনার স্থানীয় সময় অনুযায়ী।"
+  "Every time shown is your local time.": "সব সময় আপনার স্থানীয় সময় অনুযায়ী।",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{name}-কে ছাড়াতে আর {n}টি আক্রমণ"
 }

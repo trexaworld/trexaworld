@@ -448,5 +448,6 @@
   "One question and my limit was gone": "Bir sual verdim, limitim bitdi",
   "The name says it all": "Adı hər şeyi deyir",
   "New missions": "Yeni tapşırıqlar",
-  "Every time shown is your local time.": "Saatlar sənin yerli vaxtınladır."
+  "Every time shown is your local time.": "Saatlar sənin yerli vaxtınladır.",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{name} ötmək üçün daha {n} hücum"
 }

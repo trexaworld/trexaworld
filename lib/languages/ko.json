@@ -448,5 +448,6 @@
   "One question and my limit was gone": "질문 하나에 한도가 끝났어요",
   "The name says it all": "이름이 모든 걸 말해 줘요",
   "New missions": "새 임무",
-  "Every time shown is your local time.": "모든 시간은 현지 시간이에요."
+  "Every time shown is your local time.": "모든 시간은 현지 시간이에요.",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{n}번 더 공격하면 {name} 추월"
 }

@@ -448,5 +448,6 @@
   "One question and my limit was gone": "问了一个问题额度就没了",
   "The name says it all": "名字已经说明了一切",
   "New missions": "新任务",
-  "Every time shown is your local time.": "所有时间均为你的当地时间。"
+  "Every time shown is your local time.": "所有时间均为你的当地时间。",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "再攻击 {n} 次就能超过 {name}"
 }

@@ -448,5 +448,6 @@
   "One question and my limit was gone": "O întrebare și mi s-a terminat limita",
   "The name says it all": "Numele spune totul",
   "New missions": "Misiuni noi",
-  "Every time shown is your local time.": "Orele sunt în ora ta locală."
+  "Every time shown is your local time.": "Orele sunt în ora ta locală.",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "Încă {n} atac ca să depășești pe {name}|Încă {n} atacuri ca să depășești pe {name}|Încă {n} de atacuri ca să depășești pe {name}"
 }

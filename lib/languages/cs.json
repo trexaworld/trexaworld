@@ -448,5 +448,6 @@
   "One question and my limit was gone": "Jedna otázka a můj limit byl pryč",
   "The name says it all": "Jméno mluví za vše",
   "New missions": "Nové mise",
-  "Every time shown is your local time.": "Časy jsou v tvém místním čase."
+  "Every time shown is your local time.": "Časy jsou v tvém místním čase.",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "Ještě {n} útok a předběhneš: {name}|Ještě {n} útoky a předběhneš: {name}|Ještě {n} útoků a předběhneš: {name}"
 }

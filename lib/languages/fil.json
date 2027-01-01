@@ -448,5 +448,6 @@
   "One question and my limit was gone": "Isang tanong lang, ubos na ang limit ko",
   "The name says it all": "Nasa pangalan na ang lahat",
   "New missions": "Mga bagong misyon",
-  "Every time shown is your local time.": "Lokal na oras mo ang lahat ng oras dito."
+  "Every time shown is your local time.": "Lokal na oras mo ang lahat ng oras dito.",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{n} atake pa para malampasan si {name}"
 }

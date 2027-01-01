@@ -448,5 +448,6 @@
   "One question and my limit was gone": "Один вопрос, и мой лимит кончился",
   "The name says it all": "Название говорит само за себя",
   "New missions": "Новые задания",
-  "Every time shown is your local time.": "Время указано по вашему часовому поясу."
+  "Every time shown is your local time.": "Время указано по вашему часовому поясу.",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "Ещё {n} атака, чтобы обойти {name}|Ещё {n} атаки, чтобы обойти {name}|Ещё {n} атак, чтобы обойти {name}"
 }

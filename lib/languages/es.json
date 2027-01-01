@@ -448,5 +448,6 @@
   "One question and my limit was gone": "Una pregunta y se acabó mi límite",
   "The name says it all": "El nombre lo dice todo",
   "New missions": "Nuevas misiones",
-  "Every time shown is your local time.": "Las horas están en tu hora local."
+  "Every time shown is your local time.": "Las horas están en tu hora local.",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{n} ataque más para superar a {name}|{n} ataques más para superar a {name}"
 }

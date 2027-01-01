@@ -448,5 +448,6 @@
   "One question and my limit was gone": "سؤال واحد وانتهى حدّي",
   "The name says it all": "الاسم يقول كل شيء",
   "New missions": "مهام جديدة",
-  "Every time shown is your local time.": "الأوقات حسب توقيتك المحلي."
+  "Every time shown is your local time.": "الأوقات حسب توقيتك المحلي.",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "هجوم واحد لتجاوز {name}|{n} هجمات لتجاوز {name}|{n} هجومًا لتجاوز {name}"
 }

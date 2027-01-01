@@ -448,5 +448,6 @@
   "One question and my limit was gone": "En fråga och min gräns var nådd",
   "The name says it all": "Namnet säger allt",
   "New missions": "Nya uppdrag",
-  "Every time shown is your local time.": "Alla tider är i din lokala tid."
+  "Every time shown is your local time.": "Alla tider är i din lokala tid.",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{n} anfall till för att passera {name}"
 }

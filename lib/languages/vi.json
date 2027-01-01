@@ -448,5 +448,6 @@
   "One question and my limit was gone": "Hỏi một câu là hết giới hạn",
   "The name says it all": "Cái tên đã nói lên tất cả",
   "New missions": "Nhiệm vụ mới",
-  "Every time shown is your local time.": "Mọi giờ đều theo giờ địa phương của bạn."
+  "Every time shown is your local time.": "Mọi giờ đều theo giờ địa phương của bạn.",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "Thêm {n} đòn để vượt {name}"
 }

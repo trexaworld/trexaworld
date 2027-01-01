@@ -448,5 +448,6 @@
   "One question and my limit was gone": "Satu pertanyaan dan limitku habis",
   "The name says it all": "Namanya sudah menjelaskan semuanya",
   "New missions": "Misi baru",
-  "Every time shown is your local time.": "Semua jam memakai waktu setempatmu."
+  "Every time shown is your local time.": "Semua jam memakai waktu setempatmu.",
+  "{n} more attack to pass {name}|{n} more attacks to pass {name}": "{n} serangan lagi untuk melewati {name}"
 }
