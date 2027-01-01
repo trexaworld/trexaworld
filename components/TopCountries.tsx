@@ -71,7 +71,7 @@ function TopCountriesComponent({
           {timer}
         </button>
         {entries.length === 0 ? (
-          <span className="min-w-0 flex-1 text-[14px] leading-tight font-semibold text-balance text-sub">
+          <span className="min-w-0 flex-1 line-clamp-2 text-[14px] leading-tight font-semibold text-balance text-sub">
             {isLoading
               ? t("Loading the war")
               : `${t("A new war just started.")} ${t("Strike first.")}`}
