@@ -34,6 +34,7 @@ export function goalFor(
   top: readonly RankedCountryItem[],
 ): string {
   const rival = top.find(({ country }) => country.code !== home.code)?.votes ?? 0;
+  if (points >= 0 && top.length === 0) return t("The first attack takes first place.");
   if (points === 0) {
     return t("+{points} points for {country}", { points: ATTACK_POINTS, country: home.name });
   }

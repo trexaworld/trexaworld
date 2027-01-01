@@ -935,8 +935,15 @@ a {
   }
 }
 
+/* With room for a single line, that line is an attack. */
+@container feed (height < 46px) {
+  .round-divider {
+    display: none;
+  }
+}
 /* The attack feed scrolls; its last line fades to say there is more. */
 .attack-ticker {
+  container: feed / size;
   touch-action: pan-y;
   scrollbar-width: none;
 }
