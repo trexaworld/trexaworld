@@ -86,10 +86,10 @@ function CoinDrawerComponent({
             <BrandLogo size={46} className="rounded-full" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 lang="en" className="board truncate text-[34px] leading-[0.95] text-ink">
+            <h2 lang="en" className="board truncate text-[34px] leading-[0.95] text-ink max-[350px]:text-[28px]">
               {COIN_TICKER}
             </h2>
-            <p className="truncate text-[15px] text-sub">
+            <p className="truncate text-[15px] text-sub max-[350px]:text-[13px]">
               {COIN_TAGLINE}
             </p>
           </div>

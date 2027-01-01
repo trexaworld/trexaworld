@@ -27,7 +27,7 @@ function CareerCard() {
       <div className="flex items-center gap-3.5">
         <RankMedal level={level} className="h-14 w-[51px]" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate board text-[28px] leading-none text-ink">
+          <span className="block truncate board text-[28px] max-[350px]:text-[23px] leading-none text-ink">
             {t(rank.title)}
           </span>
           <span className="block text-[13px] leading-snug text-sub tabular-nums">
@@ -159,7 +159,7 @@ function ProfileSheetComponent({
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[13px] text-sub">{t("You fight for")}</span>
-              <span className="block truncate text-[17px] leading-tight font-semibold text-ink">
+              <span className="block text-[17px] leading-tight text-balance break-words hyphens-auto font-semibold text-ink">
                 {home?.name ?? t("Nobody yet")}
               </span>
             </span>
