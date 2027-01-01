@@ -3,7 +3,8 @@ import { shareUrl } from "@/lib/invite";
 /** Opens X with a ready-made post. The visitor still presses Post. */
 export function postOnX(text: string, path = "/") {
   const params = new URLSearchParams({
-    text,
+    // X takes a post that begins with a name for a reply, and shows it to few.
+    text: text.startsWith("@") ? `⚔️ ${text}` : text,
     url: shareUrl(path),
   });
   window.open(
