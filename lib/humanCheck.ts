@@ -1,4 +1,5 @@
 import { TURNSTILE_SITE_KEY } from "@/lib/brand";
+import type { HumanFailure } from "@/lib/humanFailures";
 
 /** The page's side of the bot check. Most people never see any of it. */
 const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -9,7 +10,11 @@ const PATIENCE_MS = 4_000;
 /** What is left of the early check when they press. */
 const GRACE_MS = 1_500;
 const SHOWN_MS = 60_000;
+/** Whoever still taps the attack button when the box comes up does not mean no. */
+const STRAY_TAPS_MS = 1_500;
 const LOAD_MS = 10_000;
+/** Why the last check came to nothing. */
+let failure: HumanFailure = "error";
 const REQUEST_MS = 10_000;
 /** A pass is good for half an hour. */
 const RENEW_MS = 27 * 60 * 1_000;
@@ -68,15 +73,17 @@ function askCloudflare(
     let id = "";
     let timer = 0;
     let isDone = false;
+    let askedAt = 0;
     const clear = () => {
       window.clearTimeout(timer);
       if (id) turnstile.remove(id);
       id = "";
       cover.replaceChildren();
     };
-    const finish = (token: string | null) => {
+    const finish = (token: string | null, why: HumanFailure = "error") => {
       if (isDone) return;
       isDone = true;
+      if (!token) failure = why;
       clear();
       cover.remove();
       signal?.removeEventListener("abort", stop);
@@ -86,9 +93,11 @@ function askCloudflare(
     signal?.addEventListener("abort", stop);
     // Tapping beside the box means no.
     cover.addEventListener("click", (event) => {
-      if (event.target === cover) finish(null);
+      if (event.target !== cover || Date.now() - askedAt < STRAY_TAPS_MS) return;
+      finish(null, "closed");
     });
     const ask = () => {
+      askedAt = Date.now();
       cover.dataset.asking = "";
       const text = document.createElement("p");
       text.textContent = note;
@@ -100,14 +109,15 @@ function askCloudflare(
       const box = document.createElement("div");
       cover.append(box);
       let isOver = false;
-      const fail = () => {
+      const fail = (why: HumanFailure = "error") => {
         // A box that was taken away may still have something to say.
         if (isOver) return;
         isOver = true;
-        if (isQuiet || isShown) finish(null);
+        if (isQuiet || isShown) finish(null, why);
         else start(true);
       };
-      timer = window.setTimeout(fail, isQuiet ? SILENT_MS : isShown ? SHOWN_MS : PATIENCE_MS);
+      const limit = isQuiet ? SILENT_MS : isShown ? SHOWN_MS : PATIENCE_MS;
+      timer = window.setTimeout(fail, limit, "timeout");
       if (isShown) ask();
       id = turnstile.render(box, {
         sitekey: TURNSTILE_SITE_KEY,
@@ -119,12 +129,12 @@ function askCloudflare(
           window.setTimeout(fail);
           return true;
         },
-        "unsupported-callback": () => finish(null),
+        "unsupported-callback": () => finish(null, "unsupported"),
         "before-interactive-callback": () => {
           // They have not asked for anything yet: later, when they attack.
           if (isQuiet) return finish(null);
           window.clearTimeout(timer);
-          timer = window.setTimeout(() => finish(null), SHOWN_MS);
+          timer = window.setTimeout(() => finish(null, "timeout"), SHOWN_MS);
           if (!isShown) ask();
         },
       });
@@ -134,10 +144,27 @@ function askCloudflare(
   });
 }
 
+/** So a check that turns real people away does not go unnoticed. Only the reason is sent. */
+function report(why: HumanFailure) {
+  void fetch("/api/human", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ failure: why }),
+    keepalive: true,
+  }).catch(() => undefined);
+}
+
 async function prove(isQuiet: boolean, signal?: AbortSignal): Promise<boolean> {
   try {
-    const token = await askCloudflare(await loadTurnstile(), isQuiet, signal);
-    if (!token) return false;
+    const turnstile = await loadTurnstile().catch((error) => {
+      if (!isQuiet && !signal?.aborted) report("blocked");
+      throw error;
+    });
+    const token = await askCloudflare(turnstile, isQuiet, signal);
+    if (!token) {
+      if (!isQuiet && !signal?.aborted) report(failure);
+      return false;
+    }
     const response = await fetch("/api/human", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
