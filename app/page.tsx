@@ -822,7 +822,7 @@ export default function HomePage() {
     },
     [isWelcoming, t],
   );
-  useWinnerNews(winners, week, lastWeek, isLoading, showVictory);
+  useWinnerNews(winners, week, lastWeek, roundEndsAt, isLoading, showVictory);
 
   const moment = useWarMoments({
     ranked: rankedCountries,

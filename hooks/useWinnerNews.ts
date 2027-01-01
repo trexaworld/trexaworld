@@ -50,17 +50,47 @@ export function announceVictory(t: Translate, victory: Victory) {
   });
 }
 
+/** The winner of a week's last hour may be written down a moment after the bell. */
+const WEEK_WAIT_MS = 12_000;
+
 /** Tells who won, to everyone who was there at the bell. */
 export function useWinnerNews(
   winners: readonly RoundWinner[],
   week: readonly WeekStanding[],
   lastWeek: WeekStanding | null,
+  roundEndsAt: string | null,
   isLoading: boolean,
   onVictory: (victory: Victory) => void,
 ) {
   const t = useT();
   const tell = useEffectEvent(onVictory);
   const lastRoundRef = useRef<string | null>(null);
+  const weekRef = useRef<string | null>(null);
+  /** The new week whose champion has been told. */
+  const toldWeekRef = useRef<string | null>(null);
+
+  const tellWeek = useEffectEvent((newWeek: string) => {
+    const champion = lastWeek && getCountryByCode(lastWeek.countryCode);
+    if (!champion || toldWeekRef.current === newWeek) return false;
+    toldWeekRef.current = newWeek;
+    tell({
+      country: champion,
+      won: "week",
+      description: `${hoursWon(t, lastWeek.wins)}. ${t("A new week has started.")}`,
+    });
+    return true;
+  });
+
+  // Nobody may have attacked in the week's last hour; the week still has a winner.
+  useEffect(() => {
+    if (isLoading || !roundEndsAt) return;
+    const { startsAt } = getWeek(Date.parse(roundEndsAt) - 1);
+    const known = weekRef.current;
+    weekRef.current = startsAt;
+    if (known === null || startsAt <= known) return;
+    const timer = window.setTimeout(() => tellWeek(startsAt), WEEK_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [isLoading, roundEndsAt]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -73,17 +103,9 @@ export function useWinnerNews(
 
     // The first bell of a week ends the week before it.
     const wonAt = Date.parse(winner.startsAt);
-    const isLastHour = getWeek(wonAt).endsAt === new Date(wonAt + ROUND_MS).toISOString();
-    const champion =
-      isLastHour && lastWeek ? getCountryByCode(lastWeek.countryCode) : undefined;
-    if (champion && lastWeek) {
-      tell({
-        country: champion,
-        won: "week",
-        description: `${hoursWon(t, lastWeek.wins)}. ${t("A new week has started.")}`,
-      });
-      return;
-    }
+    const { endsAt } = getWeek(wonAt);
+    const isLastHour = endsAt === new Date(wonAt + ROUND_MS).toISOString();
+    if (isLastHour && tellWeek(endsAt)) return;
     const wins =
       week.find(({ countryCode }) => countryCode === winner.countryCode)?.wins ?? 0;
     tell({
@@ -96,5 +118,5 @@ export function useWinnerNews(
         .filter(Boolean)
         .join(" "),
     });
-  }, [isLoading, lastWeek, t, week, winners]);
+  }, [isLoading, t, week, winners]);
 }
