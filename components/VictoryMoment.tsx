@@ -44,7 +44,7 @@ function VictoryMomentComponent({
   return (
     <section
       role="status"
-      className="victory fixed inset-0 z-[65] flex flex-col items-center justify-end px-8 text-center"
+      className="victory fixed inset-0 z-[65] flex flex-col items-center justify-end px-8 text-center side:justify-center"
     >
       <button
         type="button"

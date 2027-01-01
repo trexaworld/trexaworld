@@ -31,8 +31,8 @@ function WelcomeFlagComponent({
       aria-label={t("How to play")}
       className="fixed inset-0 z-[70] overflow-y-auto bg-ground"
     >
-      <div className="mx-auto flex min-h-full max-w-[26rem] flex-col justify-center px-6 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,calc(env(safe-area-inset-bottom)+12px))] low:pt-[max(12px,env(safe-area-inset-top))] low:pb-[max(12px,env(safe-area-inset-bottom))]">
-        <div className="text-center">
+      <div className="mx-auto flex min-h-full max-w-[26rem] flex-col justify-center px-6 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,calc(env(safe-area-inset-bottom)+12px))] low:pt-[max(12px,env(safe-area-inset-top))] low:pb-[max(12px,env(safe-area-inset-bottom))] side:grid side:max-w-[46rem] side:grid-cols-2 side:grid-rows-[1fr_auto] side:content-center side:gap-x-6">
+        <div className="self-center text-center side:self-end">
           <span
             aria-hidden="true"
             className="welcome-flag block text-[min(34vw,19vh)] low:text-[16vh] leading-none"
@@ -51,7 +51,7 @@ function WelcomeFlagComponent({
             </h1>
           </div>
         </div>
-        <ol className="welcome-text mt-6 flex flex-col gap-2 low:mt-3">
+        <ol className="welcome-text mt-6 flex flex-col gap-2 low:mt-3 side:col-start-2 side:row-span-2 side:row-start-1 side:mt-0 side:self-center">
           {RULES.map(({ icon: Icon, text }) => (
             <li
               key={text}
@@ -69,7 +69,7 @@ function WelcomeFlagComponent({
         <button
           type="button"
           onClick={onDone}
-          className="press attack-button sticky bottom-4 mt-5 mb-[5px] block h-16 w-full shrink-0 board text-[34px] leading-none text-white low:mt-3 low:h-14"
+          className="press attack-button sticky bottom-4 mt-5 mb-[5px] block h-16 w-full shrink-0 board text-[34px] leading-none text-white low:mt-3 low:h-14 side:self-start"
         >
           {t("Start")}
         </button>

@@ -4,6 +4,8 @@
 @custom-variant low (@media (max-height: 700px));
 /* A phone on its side: room for the button and little else. */
 @custom-variant flat (@media (min-width: 43.75rem) and (max-height: 31rem));
+/* Any phone on its side, a small one too: two columns fit, two blocks do not. */
+@custom-variant side (@media (min-width: 35rem) and (max-height: 31rem));
 /* A phone with little room between its bars: a small one, or the site opened
    inside another app with a post still showing underneath. */
 @custom-variant short {
@@ -865,6 +867,20 @@ a {
   line-height: 0;
   clip-path: polygon(0 64px, 100% 0, 100% 100%, 0 100%);
   animation: victory-in 620ms var(--glide) both;
+}
+/* On its side a phone has no "above": the flag takes it all. */
+@media (min-width: 35rem) and (max-height: 31rem) {
+  .victory {
+    padding-bottom: 0;
+  }
+  .victory-flag {
+    height: 100%;
+    clip-path: none;
+  }
+  /* The name stands over the middle of the flag here, white parts and all. */
+  .victory-flag .duel-shade {
+    background: rgb(0 0 0 / 0.5);
+  }
 }
 .victory-flag .flag {
   position: absolute;
