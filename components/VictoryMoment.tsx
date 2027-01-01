@@ -3,6 +3,7 @@
 import { memo, useEffect } from "react";
 
 import { useT } from "@/components/LanguageProvider";
+import { FitLine } from "@/components/FitLine";
 import { Flag } from "@/components/Flag";
 import { XLogo } from "@/components/XLogo";
 import { postVictory, type Victory } from "@/hooks/useWinnerNews";
@@ -77,18 +78,18 @@ function VictoryMomentComponent({
       <p className="welcome-text pointer-events-none relative mt-2 text-[17px] leading-snug font-semibold text-balance text-white/85">
         {description}
       </p>
-      <div className="welcome-text relative mt-5 flex w-full max-w-[22rem] items-center justify-center gap-2.5">
+      <div className="welcome-text relative mt-5 flex w-full max-w-[22rem] flex-wrap items-center justify-center gap-2.5">
         {onStrike ? (
           <button
             type="button"
             onClick={onStrike}
-            className="attack-button press flex h-14 min-w-0 flex-1 flex-col items-center justify-center px-2 text-white"
+            className="attack-button press flex h-14 min-w-0 flex-[1_1_9rem] flex-col items-center justify-center px-2 text-white"
           >
-            <span className="board block max-w-full truncate pt-0.5 text-[26px] leading-[0.9]">
-              {t("Attack")}
+            <span className="board block w-full truncate pt-0.5 text-[26px] leading-[0.9]">
+              <FitLine>{t("Attack")}</FitLine>
             </span>
-            <span className="block max-w-full truncate text-[13px] leading-tight font-semibold">
-              {t("Strike first.")}
+            <span className="block w-full truncate text-[13px] leading-tight font-semibold">
+              <FitLine>{t("Strike first.")}</FitLine>
             </span>
           </button>
         ) : null}
