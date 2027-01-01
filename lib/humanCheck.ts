@@ -18,6 +18,9 @@ let failure: HumanFailure = "error";
 const REQUEST_MS = 10_000;
 /** A pass is good for half an hour. */
 const RENEW_MS = 27 * 60 * 1_000;
+const SETTLE_MS = 1_500;
+/** When the pass of this browser is due, for the next page that is opened. */
+const RENEW_AT_KEY = "ms_human_renew_v1";
 
 interface Turnstile {
   render: (container: HTMLElement, options: Record<string, unknown>) => string;
@@ -171,7 +174,14 @@ async function prove(isQuiet: boolean, signal?: AbortSignal): Promise<boolean> {
       body: JSON.stringify({ token }),
       signal: AbortSignal.timeout(REQUEST_MS),
     });
-    if (response.ok) renewInTime();
+    if (response.ok) {
+      renewInTime();
+      try {
+        window.localStorage.setItem(RENEW_AT_KEY, String(Date.now() + RENEW_MS));
+      } catch {
+        // See keepHumanPass.
+      }
+    }
     return response.ok;
   } catch {
     return false;
@@ -179,13 +189,48 @@ async function prove(isQuiet: boolean, signal?: AbortSignal): Promise<boolean> {
 }
 
 let renewal = 0;
+/** The pass has run out, or belongs to the connection they had before. */
+let isStale = false;
+let isWatching = false;
 
-/** Somebody who stays never waits for it again. */
-function renewInTime() {
+/** Does it over as soon as they are looking: before that it may never finish. */
+function renewWhenSeen() {
+  if (!isStale || document.visibilityState !== "visible" || !navigator.onLine) return;
+  isStale = false;
+  void proveHumanEarly();
+}
+
+/** From Wi-Fi to mobile data, or back: the new address settles first. */
+function renewSoon() {
+  isStale = true;
+  window.clearTimeout(renewal);
+  renewal = window.setTimeout(renewWhenSeen, SETTLE_MS);
+}
+
+/** Somebody who stays, or comes back to an open page, never waits for it again. */
+function renewInTime(inMs = RENEW_MS) {
+  isStale = false;
   window.clearTimeout(renewal);
   renewal = window.setTimeout(() => {
-    if (document.visibilityState === "visible") void proveHumanEarly();
-  }, RENEW_MS);
+    isStale = true;
+    renewWhenSeen();
+  }, inMs);
+  if (isWatching) return;
+  isWatching = true;
+  document.addEventListener("visibilitychange", renewWhenSeen);
+  window.addEventListener("online", renewSoon);
+}
+
+/** For a page opened with a pass from before, which may have minutes left. */
+export function keepHumanPass() {
+  let left = RENEW_MS;
+  try {
+    const renewAt = Number(window.localStorage.getItem(RENEW_AT_KEY));
+    if (renewAt) left = Math.min(RENEW_MS, Math.max(SETTLE_MS, renewAt - Date.now()));
+  } catch {
+    // Private mode: at worst they wait for the check once.
+  }
+  renewInTime(left);
 }
 
 let early: Promise<boolean> | null = null;

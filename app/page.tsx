@@ -33,7 +33,7 @@ import { useCoinStats } from "@/hooks/useCoin";
 import { useMenuPin } from "@/hooks/useMenuPin";
 import { useNickname } from "@/hooks/useNickname";
 import { strikeLine } from "@/lib/ammo";
-import { proveHumanEarly } from "@/lib/humanCheck";
+import { keepHumanPass, proveHumanEarly } from "@/lib/humanCheck";
 import { getSuggestedWords, suggestName } from "@/lib/suggestName";
 import { ANSWER_MINUTES, ANSWER_PACE_SECONDS } from "@/lib/boost";
 import { MISSIONS, recordMissions } from "@/lib/missions";
@@ -392,6 +392,10 @@ export default function HomePage() {
     );
     return () => window.clearTimeout(timer);
   }, [isMapReady, isWelcoming, needsCheck]);
+  const hasPass = locatedCode !== undefined && !needsCheck && !blocked;
+  useEffect(() => {
+    if (hasPass) keepHumanPass();
+  }, [hasPass]);
 
   // Build the closed panels once the globe is up, so the first tap only has to
   // slide something into view. The country card comes first, the rest one by
