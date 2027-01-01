@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { Boost } from "@/lib/boost";
 import { fetchEarly } from "@/lib/early";
+import { ANSWER_LIMIT_MS, inTime } from "@/lib/inTime";
+
+const FIRST_ANSWER_MS = 6_000;
 
 /** Who the visitor is and where they are. The server decides both. */
 export function useNickname(onBoost: (boost: Boost | null | undefined) => void) {
@@ -22,8 +25,19 @@ export function useNickname(onBoost: (boost: Boost | null | undefined) => void) 
 
   useEffect(() => {
     const abort = new AbortController();
-    fetchEarly("/api/nickname", { cache: "no-store", signal: abort.signal })
-      .then((response) => (response.ok ? response.json() : null))
+    const ask = () =>
+      inTime(
+        fetchEarly("/api/nickname", { cache: "no-store", signal: abort.signal }).then(
+          (response) => (response.ok ? response.json() : null),
+        ),
+        FIRST_ANSWER_MS,
+      );
+    ask()
+      // The button waits for this one, so it gets a second chance.
+      .catch((error: unknown) => {
+        if (abort.signal.aborted) throw error;
+        return ask();
+      })
       .then((
         data: {
           name: string | null;
@@ -55,6 +69,7 @@ export function useNickname(onBoost: (boost: Boost | null | undefined) => void) 
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name }),
+        signal: AbortSignal.timeout(ANSWER_LIMIT_MS),
       });
       const data = (await response.json()) as { name?: string; error?: string };
       if (!response.ok || !data.name) {

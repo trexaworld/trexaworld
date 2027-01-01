@@ -30,6 +30,8 @@ export async function callHolder<T>(
       method,
       headers: { "Content-Type": "application/json" },
       body: body && JSON.stringify(body),
+      // It asks the blockchain, which can take its time.
+      signal: AbortSignal.timeout(25_000),
     });
     return await response.json();
   } catch {

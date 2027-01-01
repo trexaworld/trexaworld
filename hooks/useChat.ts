@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CHAT_GAP_SECONDS, NICKNAME_NEEDED } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
+import { ANSWER_LIMIT_MS } from "@/lib/inTime";
 import { HAS_LIVE, isLive, onLive } from "@/lib/live";
 import { subscribeToInserts } from "@/lib/supabaseClient";
 import { maskName, maskText } from "@/lib/maskName";
@@ -133,6 +134,8 @@ export function useChat(open: boolean, onNicknameNeeded: () => void) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(input),
+          // A request that hangs would keep the button locked for good.
+          signal: AbortSignal.timeout(ANSWER_LIMIT_MS),
         });
         const data = (await response.json()) as {
           message?: ChatMessage;
