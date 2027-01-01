@@ -884,12 +884,17 @@ a {
 .victory-flag {
   position: absolute;
   inset: auto 0 0;
-  height: 60%;
+  /* On a small phone two lines of name need more than that. */
+  height: max(60%, min(26rem, 80%));
   overflow: hidden;
-  font-size: max(82vw, 66vh);
+  font-size: max(82vw, 66vh, 30rem);
   line-height: 0;
   clip-path: polygon(0 64px, 100% 0, 100% 100%, 0 100%);
   animation: victory-in 620ms var(--glide) both;
+}
+/* White letters, and half of the flags are white just where they stand. */
+.victory-flag .duel-shade {
+  background: linear-gradient(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.5) 34%, rgb(0 0 0 / 0.62));
 }
 /* On its side a phone has no "above": the flag takes it all. */
 @media (min-width: 35rem) and (max-height: 31rem) {
