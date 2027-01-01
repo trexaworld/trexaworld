@@ -41,13 +41,13 @@ function TopCountriesComponent({
   return (
     <>
       {/* A phone: the clock, and every country in the war, to swipe through. */}
-      <div className="pointer-events-auto flex h-[62px] w-full shrink-0 items-end gap-3 short:ms-14 short:h-12 short:w-auto short:items-center lg:hidden">
+      <div className="pointer-events-auto flex h-[62px] w-full shrink-0 items-end gap-3 short:ms-14 short:h-12 short:w-auto short:items-center lg:hidden flat:flex flat:h-12 flat:items-center">
         <button
           type="button"
           onClick={onOpen}
-          className="press board shrink-0 text-start text-[44px] leading-none text-ink max-[350px]:text-[36px]"
+          className="press board shrink-0 text-start text-[44px] leading-none text-ink max-[350px]:text-[36px] flat:text-[38px]"
         >
-          <span className="mb-1 block font-sans text-[12px] leading-none font-semibold tracking-normal text-sub normal-case short:sr-only">
+          <span className="mb-1 block font-sans text-[12px] leading-none font-semibold tracking-normal text-sub normal-case short:sr-only flat:sr-only">
             {t("Winner in")}
           </span>
           {timer}
@@ -60,15 +60,15 @@ function TopCountriesComponent({
           </span>
         ) : (
           <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-end text-[12px] leading-none font-semibold text-sub short:sr-only">
+            <span className="text-end text-[12px] leading-none font-semibold text-sub short:sr-only flat:sr-only">
               {t("Points this hour")}
             </span>
-            <span className="war-scores -me-4 flex overflow-x-auto pe-4">
+            <span className="war-scores -me-4 flex overflow-x-auto pe-4 flat:me-0 flat:pe-0">
               <button
                 type="button"
                 onClick={onOpen}
                 aria-label={t("Open the ranking")}
-                className="ms-auto flex shrink-0 gap-1.5"
+                className="ms-auto flex shrink-0 gap-1.5 flat:ms-0"
               >
                 {entries.slice(0, SCORES_SHOWN).map(({ country, votes, rank }) => (
                   <span
@@ -89,7 +89,7 @@ function TopCountriesComponent({
           </span>
         )}
       </div>
-      <div className="pointer-events-auto hidden shrink-0 lg:block">
+      <div className="pointer-events-auto hidden shrink-0 lg:block flat:hidden">
         <button
           type="button"
           onClick={onOpen}

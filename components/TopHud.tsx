@@ -40,7 +40,7 @@ function TopHudComponent({
   const t = useT();
   const isLoud = useIsSoundOn();
   return (
-    <header className="chrome pointer-events-none fixed inset-x-0 top-0 z-20 px-4 pt-[calc(var(--safe-top)+0.625rem)] pb-10 lg:px-6 lg:pt-6">
+    <header className="chrome pointer-events-none fixed inset-x-0 top-0 z-20 px-4 pt-[calc(var(--safe-top)+0.625rem)] pb-10 lg:pt-6 lg:pr-(--side-right) lg:pl-(--side-left)">
       <div aria-hidden="true" className="hud-fade absolute inset-x-0 top-0 -z-10 h-[calc(var(--safe-top)+6rem)] lg:hidden" />
       <div className="flex items-center gap-2.5">
         <BrandLogo size={42} className="rounded-[12px]" />
@@ -60,8 +60,8 @@ function TopHudComponent({
             </span>
             {attacksToday > 0 ? (
               <>
-                <span className="max-lg:hidden">{" · "}</span>
-                <span className="max-lg:col-start-1 max-lg:row-start-1 max-lg:truncate max-[389px]:text-[12px] max-[350px]:text-[11px] max-[389px]:[&:lang(vi)]:tracking-[-0.045em]">
+                <span className="max-lg:hidden flat:hidden">{" · "}</span>
+                <span className="max-lg:col-start-1 max-lg:row-start-1 max-lg:truncate flat:hidden max-[389px]:text-[12px] max-[350px]:text-[11px] max-[389px]:[&:lang(vi)]:tracking-[-0.045em]">
                   {t("{n} attack|{n} attacks", { n: attacksToday })}
                   <span className="max-lg:hidden"> {t("in 24h")}</span>
                   <span className="lg:hidden"> · 24h</span>
@@ -113,7 +113,7 @@ function TopHudComponent({
         )}
       </button>
       {/* Used now and then: down the side, clear of the globe. */}
-      <div className="mt-2 flex flex-col items-end gap-2 lg:absolute lg:top-6 lg:right-6 lg:mt-14">
+      <div className="mt-2 flex flex-col items-end gap-2 lg:absolute lg:top-6 lg:right-(--side-right) lg:mt-14">
         <button
           type="button"
           onClick={onSearchClick}

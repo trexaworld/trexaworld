@@ -17,6 +17,9 @@
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* A wide screen's margins, clear of the notch of a phone on its side. */
+  --side-left: max(24px, env(safe-area-inset-left, 0px));
+  --side-right: max(24px, env(safe-area-inset-right, 0px));
   /* Cool and quiet all over. Orange is for attacking, gold for whoever leads. */
   --ground: #edf2f8; /* behind the globe */
   --page: #f0f4f9; /* sheets */

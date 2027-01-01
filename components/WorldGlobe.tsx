@@ -381,7 +381,7 @@ function WorldGlobeComponent({
       <div
         role="group"
         aria-label={t("Globe controls")}
-        className="surface fixed right-6 bottom-7 z-20 hidden flex-col overflow-hidden rounded-full lg:flex"
+        className="surface fixed right-(--side-right) bottom-7 z-20 hidden flex-col overflow-hidden rounded-full lg:flex"
       >
         <button
           type="button"

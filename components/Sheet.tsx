@@ -237,7 +237,7 @@ export function Sheet({
           "sheet fixed flex flex-col overflow-hidden bg-page",
           "inset-x-0 bottom-0 mx-auto max-w-xl rounded-t-[24px] pb-[var(--safe-bottom)]",
           "max-h-[calc(100dvh-var(--safe-top)-1rem)]",
-          "lg:inset-x-auto lg:top-[92px] lg:left-6 lg:mx-0 lg:max-h-[calc(100dvh-196px)] lg:w-[360px] lg:rounded-[24px] lg:border lg:border-line lg:pb-0 lg:shadow-float",
+          "lg:inset-x-auto lg:top-[92px] lg:left-(--side-left) lg:mx-0 lg:max-h-[calc(100dvh-196px)] lg:w-[360px] lg:rounded-[24px] lg:border lg:border-line lg:pb-0 lg:shadow-float",
           // On its side a phone has no rows to spare for the logo above.
           "flat:!top-2 flat:!max-h-[calc(100dvh-1rem)]",
           // Pages and country cards fill the panel's place, small sheets float on it.

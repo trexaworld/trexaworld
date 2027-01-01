@@ -97,19 +97,20 @@ function WarBarComponent({
       aria-label={t("War")}
       className={cn(
         "chrome pointer-events-none fixed inset-x-0 bottom-[calc(var(--safe-bottom)*0.6+4.25rem)] z-10 mx-auto flex max-w-[26rem] flex-col gap-2 px-4",
-        "lg:top-[92px] lg:right-auto lg:bottom-[6.5rem] lg:left-6 lg:mx-0 lg:w-[360px] lg:max-w-none lg:px-0",
+        "lg:top-[92px] lg:right-auto lg:bottom-[6.5rem] lg:left-(--side-left) lg:mx-0 lg:w-[360px] lg:max-w-none lg:px-0",
         // Not just see-through: unseen buttons would still take the taps.
         isCovered && "invisible opacity-0",
       )}
     >
-      <div className="short:absolute short:top-0 short:left-4 lg:relative lg:order-last flat:hidden">{chat}</div>
+      <div className="short:absolute short:top-0 short:left-4 lg:relative lg:order-last flat:absolute flat:-top-[70px] flat:left-[204px] rtl:flat:left-[150px]">{chat}</div>
       <div className="relative flex min-h-0 flex-col gap-2 lg:static lg:flex-1 flat:mt-auto flat:flex-none lg:rounded-[24px] lg:bg-panel lg:p-2 lg:shadow-(--float)">
         {/* Behind the chat's line too, but not behind what pops up above it. */}
         <div
           aria-hidden="true"
           className="war-fade absolute -inset-x-[50vw] -top-[4.5rem] -bottom-40 -z-10 short:-top-8 lg:hidden"
         />
-        <div className="flat:hidden">
+        {/* On its side a phone has its free row at the top, between the name and the coin. */}
+        <div className="flat:absolute flat:-top-[70px] flat:left-[256px] flat:w-[calc(100vw-422px-var(--side-left)-var(--side-right))] rtl:flat:left-[202px]">
           <TopCountries
             entries={fighting}
             winners={winners}
