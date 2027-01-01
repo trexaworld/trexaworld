@@ -113,7 +113,7 @@ export const PHRASES = [
   "kurwa mac", "pusi kurac", "jebem ti", "te qifsha", "sugi pula", "futu ti",
   "kos omak", "kos ommak", "kuss ummak", "kos nanat", "kir to",
   "suka blyat", "yob tvoyu mat", "idi nahui", "poshel nahui",
-  "كس امك", "كس اختك", "ابن الكلب", "ابن القحبه", "ابن الشرموطه", "کس ننت", "مادر جنده",
+  "كس امك", "كس اختك", "ابن الكلب", "ابن القحبه", "ابن الشرموطه", "کس ننت", "کس کش", "کس خل", "مادر جنده",
   "בן זונה", "כוס אמק", "בת זונה", "твою мать", "иди нахуи",
 ];
 
@@ -133,6 +133,15 @@ export const FINE = split(`
   peniston pornic dicken medick jebediah chingachgook パチンコ ロマンコメディ 시발점 시발역 jebidiah
   götürü götür götürdü götürüyor götürmek götürür götüren
 `);
+
+/**
+ * Ordinary words that only look rude once their accents are gone: Turkish
+ * "boring", "pass" and "tightened", Hungarian "managed to", Romanian "foot",
+ * Vietnamese "a little", Bhutan in Greek, and Persian "someone", which is a
+ * swear word with the Arabic k. Compared as they are written.
+ */
+export const FINE_AS_WRITTEN =
+  /^(?:sık(?:$|ı$|ıc|ıl|ın|ış|ıs|tı(?!r)|ma|ça)|geçi[cglmnrştyz]|siker(?:ü|es|tel)|picio(?:r|are)|tádzsik|μπουτ|μπούτ|chút$|کسی?$)/u;
 
 /**
  * Hate and threats: a message with one of these is refused, not starred out.

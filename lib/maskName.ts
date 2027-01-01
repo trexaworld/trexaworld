@@ -3,6 +3,7 @@ import {
   EXACT,
   EXACT_STARTS,
   FINE,
+  FINE_AS_WRITTEN,
   HATE_ANYWHERE,
   HATE_PHRASES,
   HATE_WORDS,
@@ -149,6 +150,9 @@ function tokenize(chars: readonly string[]): Token[] {
   return tokens;
 }
 
+/** How many characters at the start are an ordinary word; what is glued to it still counts. */
+const fineLength = (raw: string) => Array.from(FINE_AS_WRITTEN.exec(raw)?.[0] ?? "").length;
+
 /** Which characters to hide, as [first, last] of each rude word. */
 function findRude(chars: readonly string[], net: Net): Array<[number, number]> {
   const found: Array<[number, number]> = [];
@@ -166,20 +170,23 @@ function findRude(chars: readonly string[], net: Net): Array<[number, number]> {
     linePlaces.push(...places, last);
     if (IS_FINE.test(letters)) continue;
     const raw = chars.slice(first, last + 1).join("").toLowerCase();
+    const fineUntil = first + fineLength(raw);
     // "amk31" and "sh1t": digits can be letters or just digits.
     const bare = /\d$/.test(raw)
       ? foldAll(raw.replace(/\d+$/, ""))
       : letters;
     if (
-      net.word.test(letters) ||
-      net.word.test(bare) ||
-      EXACT_WORDS.has(raw) ||
-      EXACT_STARTS.some((start) => raw.startsWith(start))
+      fineUntil === first &&
+      (net.word.test(letters) ||
+        net.word.test(bare) ||
+        EXACT_WORDS.has(raw) ||
+        EXACT_STARTS.some((start) => raw.startsWith(start)))
     ) {
       add(first, last);
       continue;
     }
     for (const match of letters.matchAll(net.anywhere)) {
+      if ((places[match.index] ?? 0) < fineUntil) continue;
       add(places[match.index], places[match.index + match[0].length - 1]);
     }
   }
@@ -217,10 +224,11 @@ function findInName(chars: readonly string[]): Array<[number, number]> {
   });
   const joined = letters.join("");
   if (IS_FINE.test(joined)) return found;
+  const fineUntil = fineLength(chars.join("").toLowerCase());
   for (const match of joined.matchAll(NAME_NET.anywhere)) {
     const first = places[match.index];
     const last = places[match.index + match[0].length - 1];
-    if (first !== undefined && last !== undefined) found.push([first, last]);
+    if (first !== undefined && last !== undefined && first >= fineUntil) found.push([first, last]);
   }
   return found;
 }
