@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, type ReactNode } from "react";
+import { memo, useRef, type ReactNode } from "react";
 
 import { useT } from "@/components/LanguageProvider";
 import { AttackConsole } from "@/components/AttackConsole";
@@ -9,6 +9,7 @@ import { WinnersLine } from "@/components/PastWinners";
 import type { ShownPlayer } from "@/components/PlayerSheet";
 import { TopCountries } from "@/components/TopCountries";
 import type { CountryDefinition } from "@/data/countries";
+import { useLargeLetters } from "@/hooks/useLargeLetters";
 import type { RankedCountryItem } from "@/hooks/useVoteWorld";
 import type { AttackStream } from "@/lib/attackStream";
 import type { RoundWinner } from "@/lib/rounds";
@@ -92,6 +93,9 @@ function WarBarComponent({
   onOpenWinners: () => void;
 }) {
   const t = useT();
+  const scores = useRef<HTMLDivElement | null>(null);
+  // Then the chat would end up on the buttons above: what is only nice to know makes room.
+  const isLarge = useLargeLetters(scores);
   return (
     <section
       aria-label={t("War")}
@@ -110,7 +114,7 @@ function WarBarComponent({
           className="war-fade absolute -inset-x-[50vw] -top-[4.5rem] -bottom-40 -z-10 short:-top-8 lg:hidden"
         />
         {/* On its side a phone has its free row at the top, between the name and the coin. */}
-        <div className="flat:absolute flat:-top-[70px] flat:left-[256px] flat:w-[calc(100vw-422px-var(--side-left)-var(--side-right))] rtl:flat:left-[202px]">
+        <div ref={scores} className={cn("flat:absolute flat:-top-[70px] flat:left-[256px] flat:w-[calc(100vw-422px-var(--side-left)-var(--side-right))] rtl:flat:left-[202px]", isLarge && "[--clock-most:none]")}>
           <TopCountries
             entries={fighting}
             homeCode={home?.code ?? null}
@@ -121,10 +125,10 @@ function WarBarComponent({
             onOpenWinners={onOpenWinners}
           />
         </div>
-        <div className="shrink-0 short:hidden lg:hidden flat:hidden">
+        <div className={cn("shrink-0 short:hidden lg:hidden flat:hidden", isLarge && "hidden")}>
           <WinnersLine winners={winners} onOpen={onOpenWinners} />
         </div>
-        <div className="h-[22px] shrink-0 px-0.5 short:hidden lg:px-4 lg:h-auto lg:min-h-0 lg:flex-1 lg:border-t lg:border-line lg:pt-2 lg:[@media(max-height:675px)]:hidden flat:hidden">
+        <div className={cn("h-[22px] shrink-0 px-0.5 short:hidden lg:px-4 lg:h-auto lg:min-h-0 lg:flex-1 lg:border-t lg:border-line lg:pt-2 lg:[@media(max-height:675px)]:hidden flat:hidden", isLarge && "max-lg:hidden")}>
           <AttackTicker
             attacks={attacks}
             winners={winners}

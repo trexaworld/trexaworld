@@ -59,7 +59,7 @@ function TopCountriesComponent({
   return (
     <>
       {/* A phone: the clock, and every country in the war, to swipe through. */}
-      <div className="pointer-events-auto flex max-h-[74px] min-h-[62px] w-full shrink-0 items-end gap-3 short:ms-14 short:h-12 short:min-h-0 short:w-auto short:items-center lg:hidden flat:flex flat:h-12 flat:min-h-0 flat:items-center">
+      <div className="pointer-events-auto flex max-h-(--clock-most,74px) min-h-[62px] w-full shrink-0 items-end gap-3 short:ms-14 short:h-12 short:min-h-0 short:w-auto short:items-center lg:hidden flat:flex flat:h-12 flat:min-h-0 flat:items-center">
         <button
           type="button"
           onClick={onOpen}
