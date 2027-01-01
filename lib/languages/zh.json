@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "回答一个问题，{minutes} 分钟内每 {pause} 秒攻击一次。之后可以再答。",
   "Winners": "赢家",
   "Games before that": "之前的比赛",
-  "Attack again when the clock runs out.": "倒计时结束后再次进攻。",
+  "Tap the clock and the next attack fires at zero.": "点击倒计时，归零时自动发起下一次攻击。",
   "From now on your points go here: {country}. The ones you made stay.": "从现在起，你的得分归{country}。之前的得分保持不变。",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "每 {wait} 秒攻击一次。你的国家 +{points} 分，对方 −{hit} 分。",
   "Every {seconds} seconds instead of 30": "每 {seconds} 秒一次，而不是 30 秒",

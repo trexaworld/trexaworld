@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Απάντησε σε μια ερώτηση και επιτέσου κάθε {pause} δευτερόλεπτα για {minutes} λεπτά. Μετά απάντησε ξανά.",
   "Winners": "Νικητές",
   "Games before that": "Προηγούμενα παιχνίδια",
-  "Attack again when the clock runs out.": "Επιτέσου ξανά όταν τελειώσει ο χρόνος.",
+  "Tap the clock and the next attack fires at zero.": "Πάτα το χρονόμετρο και η επόμενη επίθεση φεύγει στο μηδέν.",
   "From now on your points go here: {country}. The ones you made stay.": "Από εδώ και πέρα οι πόντοι σου πάνε εδώ: {country}. Οι παλιοί μένουν.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Επίθεση κάθε {wait} δευτερόλεπτα. +{points} πόντοι για τη χώρα σου, −{hit} για τη δική τους.",
   "Every {seconds} seconds instead of 30": "Κάθε {seconds} δευτερόλεπτα αντί για 30",

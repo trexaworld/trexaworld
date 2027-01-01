@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "질문에 답하면 {minutes}분 동안 {pause}초마다 공격할 수 있어요. 끝나면 또 답하세요.",
   "Winners": "승자",
   "Games before that": "이전 게임",
-  "Attack again when the clock runs out.": "시간이 다 되면 다시 공격하세요.",
+  "Tap the clock and the next attack fires at zero.": "타이머를 누르면 0초에 다음 공격이 나가요.",
   "From now on your points go here: {country}. The ones you made stay.": "이제부터 점수는 {country}에 쌓여요. 이미 얻은 점수는 그대로예요.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "{wait}초마다 공격. 내 나라는 +{points}점, 상대는 −{hit}점.",
   "Every {seconds} seconds instead of 30": "30초 대신 {seconds}초마다",

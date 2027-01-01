@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Svara på en fråga och attackera var {pause}:e sekund i {minutes} minuter. Svara sedan igen.",
   "Winners": "Vinnare",
   "Games before that": "Tidigare spel",
-  "Attack again when the clock runs out.": "Anfall igen när tiden är ute.",
+  "Tap the clock and the next attack fires at zero.": "Tryck på klockan så går nästa attack vid noll.",
   "From now on your points go here: {country}. The ones you made stay.": "Från och med nu går dina poäng hit: {country}. De gamla ligger kvar.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Anfall var {wait}:e sekund. +{points} poäng till ditt land, −{hit} till deras.",
   "Every {seconds} seconds instead of 30": "Var {seconds}:e sekund i stället för var 30:e",

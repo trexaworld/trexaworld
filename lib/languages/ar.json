@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "أجب عن سؤال وهاجم كل {pause} ثانية لمدة {minutes} دقائق. ثم أجب من جديد.",
   "Winners": "الفائزون",
   "Games before that": "الألعاب السابقة",
-  "Attack again when the clock runs out.": "هاجم من جديد عندما ينتهي الوقت.",
+  "Tap the clock and the next attack fires at zero.": "اضغط على العدّاد لينطلق الهجوم التالي عند الصفر.",
   "From now on your points go here: {country}. The ones you made stay.": "من الآن تذهب نقاطك إلى {country}. أما القديمة فتبقى مكانها.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "هاجم كل {wait} ثانية. ⁦+{points}⁩ نقطة لدولتك، ⁦−{hit}⁩ لخصمها.",
   "Every {seconds} seconds instead of 30": "كل {seconds} ثانية بدلًا من 30",

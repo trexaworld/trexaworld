@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Responda a uma pergunta e ataque a cada {pause} segundos por {minutes} minutos. Depois responda de novo.",
   "Winners": "Vencedores",
   "Games before that": "Partidas anteriores",
-  "Attack again when the clock runs out.": "Ataque de novo quando o tempo acabar.",
+  "Tap the clock and the next attack fires at zero.": "Toque no relógio e o próximo ataque sai no zero.",
   "From now on your points go here: {country}. The ones you made stay.": "A partir de agora seus pontos vão para cá: {country}. Os antigos ficam.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Ataque a cada {wait} segundos. +{points} pontos para o seu país, −{hit} para o outro.",
   "Every {seconds} seconds instead of 30": "A cada {seconds} segundos em vez de 30",

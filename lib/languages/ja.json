@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "質問に答えると{minutes}分間、{pause}秒ごとに攻撃できます。終わったらまた答えられます。",
   "Winners": "勝者",
   "Games before that": "これまでのゲーム",
-  "Attack again when the clock runs out.": "時間になったら、また攻撃しよう。",
+  "Tap the clock and the next attack fires at zero.": "タイマーをタップすると、ゼロで次の攻撃が出るよ。",
   "From now on your points go here: {country}. The ones you made stay.": "これからのポイントは{country}に入ります。これまでの分はそのままです。",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "{wait}秒ごとに攻撃。自分の国に+{points}、相手の国に−{hit}ポイント。",
   "Every {seconds} seconds instead of 30": "30秒ではなく{seconds}秒ごと",

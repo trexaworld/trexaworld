@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Jawab satu soalan dan serang setiap {pause} saat selama {minutes} minit. Kemudian jawab lagi.",
   "Winners": "Pemenang",
   "Games before that": "Permainan sebelumnya",
-  "Attack again when the clock runs out.": "Serang lagi apabila masa tamat.",
+  "Tap the clock and the next attack fires at zero.": "Ketik jam, serangan seterusnya dilancar pada sifar.",
   "From now on your points go here: {country}. The ones you made stay.": "Mulai sekarang mata anda masuk ke {country}. Mata lama kekal.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Serang setiap {wait} saat. +{points} mata untuk negara anda, −{hit} untuk lawan.",
   "Every {seconds} seconds instead of 30": "Setiap {seconds} saat, bukan 30",

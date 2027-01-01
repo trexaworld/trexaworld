@@ -165,7 +165,7 @@ function AboutDrawerComponent({
       onClose={onClose}
       label={t("Rules")}
       header={
-        <SheetTitle title={t("How to play")} subtitle={t("Attack again when the clock runs out.")} />
+        <SheetTitle title={t("How to play")} subtitle={t("Tap the clock and the next attack fires at zero.")} />
       }
     >
       <SheetBody isTab>

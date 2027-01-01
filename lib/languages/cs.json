@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Odpověz na otázku a útoč každých {pause} sekund po dobu {minutes} minut. Pak odpověz znovu.",
   "Winners": "Vítězové",
   "Games before that": "Předchozí hry",
-  "Attack again when the clock runs out.": "Až čas vyprší, zaútoč znovu.",
+  "Tap the clock and the next attack fires at zero.": "Klepni na odpočet a další útok vyrazí na nule.",
   "From now on your points go here: {country}. The ones you made stay.": "Odteď jdou tvoje body sem: {country}. Ty staré zůstávají.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Útok každých {wait} sekund. +{points} body tvé zemi, −{hit} soupeři.",
   "Every {seconds} seconds instead of 30": "Každých {seconds} sekund místo 30",

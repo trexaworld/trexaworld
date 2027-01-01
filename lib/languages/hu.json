@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Válaszolj egy kérdésre, és {minutes} percig {pause} másodpercenként támadhatsz. Aztán válaszolj újra.",
   "Winners": "Győztesek",
   "Games before that": "Korábbi játékok",
-  "Attack again when the clock runs out.": "Támadj újra, amikor lejár az idő.",
+  "Tap the clock and the next attack fires at zero.": "Koppints az órára, és a következő támadás nullánál indul.",
   "From now on your points go here: {country}. The ones you made stay.": "Mostantól ide mennek a pontjaid: {country}. A régiek maradnak.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Támadás {wait} másodpercenként. +{points} pont az országodnak, −{hit} az övéknek.",
   "Every {seconds} seconds instead of 30": "{seconds} másodpercenként 30 helyett",

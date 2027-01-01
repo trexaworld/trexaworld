@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "ตอบคำถามหนึ่งข้อ แล้วโจมตีได้ทุก {pause} วินาทีนาน {minutes} นาที จากนั้นตอบใหม่ได้อีก",
   "Winners": "ผู้ชนะ",
   "Games before that": "เกมก่อนหน้า",
-  "Attack again when the clock runs out.": "หมดเวลาแล้วโจมตีอีกครั้ง",
+  "Tap the clock and the next attack fires at zero.": "แตะนาฬิกา แล้วการโจมตีครั้งต่อไปจะยิงเมื่อถึงศูนย์",
   "From now on your points go here: {country}. The ones you made stay.": "จากนี้คะแนนของคุณจะเป็นของ {country} คะแนนเดิมยังอยู่ที่เดิม",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "โจมตีทุก {wait} วินาที ประเทศคุณ +{points} คะแนน อีกฝ่าย −{hit}",
   "Every {seconds} seconds instead of 30": "ทุก {seconds} วินาที แทน 30",

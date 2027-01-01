@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "একটি প্রশ্নের উত্তর দাও, {minutes} মিনিট ধরে প্রতি {pause} সেকেন্ডে আক্রমণ করো। তারপর আবার উত্তর দাও।",
   "Winners": "বিজয়ী",
   "Games before that": "আগের খেলা",
-  "Attack again when the clock runs out.": "সময় শেষ হলে আবার আক্রমণ করো।",
+  "Tap the clock and the next attack fires at zero.": "ঘড়িতে চাপুন, পরের আক্রমণ শূন্যে নিজেই ছুটবে।",
   "From now on your points go here: {country}. The ones you made stay.": "এখন থেকে তোমার পয়েন্ট এখানে যাবে: {country}। আগেরগুলো থেকে যাবে।",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "প্রতি {wait} সেকেন্ডে আক্রমণ। আপনার দেশ +{points} পয়েন্ট, প্রতিপক্ষ −{hit}।",
   "Every {seconds} seconds instead of 30": "৩০-এর বদলে প্রতি {seconds} সেকেন্ডে",

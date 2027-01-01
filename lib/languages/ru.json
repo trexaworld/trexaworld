@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Ответь на вопрос и атакуй каждые {pause} секунд в течение {minutes} минут. Потом отвечай снова.",
   "Winners": "Победы",
   "Games before that": "Прошлые игры",
-  "Attack again when the clock runs out.": "Атакуй снова, когда время выйдет.",
+  "Tap the clock and the next attack fires at zero.": "Нажми на таймер, и следующая атака пойдёт на нуле.",
   "From now on your points go here: {country}. The ones you made stay.": "Теперь твои очки идут сюда: {country}. Прежние остаются на месте.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Атака каждые {wait} секунд. +{points} очка вашей стране, −{hit} чужой.",
   "Every {seconds} seconds instead of 30": "Каждые {seconds} секунд вместо 30",

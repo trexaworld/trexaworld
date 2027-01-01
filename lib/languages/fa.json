@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "به یک سؤال جواب بده و {minutes} دقیقه هر {pause} ثانیه حمله کن. بعد دوباره جواب بده.",
   "Winners": "برنده‌ها",
   "Games before that": "بازی‌های قبلی",
-  "Attack again when the clock runs out.": "وقتی زمان تمام شد دوباره حمله کن.",
+  "Tap the clock and the next attack fires at zero.": "روی زمان‌سنج بزن تا حملهٔ بعدی روی صفر شلیک شود.",
   "From now on your points go here: {country}. The ones you made stay.": "از حالا امتیازهایت به اینجا می‌رود: {country}. قبلی‌ها سر جایشان می‌مانند.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "حمله هر {wait} ثانیه. ⁦+{points}⁩ امتیاز برای کشورت، ⁦−{hit}⁩ برای حریف.",
   "Every {seconds} seconds instead of 30": "هر {seconds} ثانیه به جای 30",

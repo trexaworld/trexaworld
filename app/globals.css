@@ -937,6 +937,13 @@ a {
 .chat-peek {
   animation: peek-out 420ms ease 5180ms both;
 }
+/* Their own points come before any news. */
+.moment-pop {
+  transition: opacity 160ms ease-out;
+}
+body:has(.hit-pop) .moment-pop {
+  opacity: 0 !important;
+}
 /* Big news has that spot to itself. */
 body:has(.moment-pop) .chat-peek {
   visibility: hidden;

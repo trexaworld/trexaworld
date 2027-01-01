@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Beantwoord een vraag en val {minutes} minuten lang elke {pause} seconden aan. Antwoord daarna opnieuw.",
   "Winners": "Winnaars",
   "Games before that": "Eerdere spellen",
-  "Attack again when the clock runs out.": "Val weer aan als de tijd om is.",
+  "Tap the clock and the next attack fires at zero.": "Tik op de klok en de volgende aanval gaat af bij nul.",
   "From now on your points go here: {country}. The ones you made stay.": "Vanaf nu gaan je punten hierheen: {country}. De oude blijven staan.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Val elke {wait} seconden aan. +{points} punten voor jouw land, −{hit} voor het andere.",
   "Every {seconds} seconds instead of 30": "Elke {seconds} seconden in plaats van 30",

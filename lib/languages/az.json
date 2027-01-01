@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Bir suala cavab ver, {minutes} dəqiqə ərzində {pause} saniyədən bir hücum et. Sonra yenə cavab ver.",
   "Winners": "Qaliblər",
   "Games before that": "Əvvəlki oyunlar",
-  "Attack again when the clock runs out.": "Vaxt bitəndə yenə hücum et.",
+  "Tap the clock and the next attack fires at zero.": "Saata toxun, növbəti hücum sıfırda özü getsin.",
   "From now on your points go here: {country}. The ones you made stay.": "Bundan sonra xalların bura yazılır: {country}. Köhnələr yerində qalır.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Hər {wait} saniyədə hücum. Ölkənə +{points} xal, rəqibə −{hit}.",
   "Every {seconds} seconds instead of 30": "30 əvəzinə hər {seconds} saniyədə",

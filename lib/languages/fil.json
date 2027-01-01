@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Sumagot ng isang tanong at umatake bawat {pause} segundo sa loob ng {minutes} minuto. Tapos sumagot ulit.",
   "Winners": "Nanalo",
   "Games before that": "Mga nakaraang laro",
-  "Attack again when the clock runs out.": "Umatake ulit kapag naubos ang oras.",
+  "Tap the clock and the next attack fires at zero.": "Pindutin ang orasan at puputok ang susunod na atake sa zero.",
   "From now on your points go here: {country}. The ones you made stay.": "Mula ngayon, dito na mapupunta ang puntos mo: {country}. Mananatili ang mga dati.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Umatake kada {wait} segundo. +{points} puntos sa bansa mo, −{hit} sa kalaban.",
   "Every {seconds} seconds instead of 30": "Kada {seconds} segundo sa halip na 30",

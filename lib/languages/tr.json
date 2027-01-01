@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Bir soruyu cevapla, {minutes} dakika boyunca {pause} saniyede bir saldır. Sonra yine cevapla.",
   "Winners": "Kazananlar",
   "Games before that": "Önceki oyunlar",
-  "Attack again when the clock runs out.": "Süre bitince yine saldır.",
+  "Tap the clock and the next attack fires at zero.": "Süreye dokun, sıradaki saldırı sıfırda kendiliğinden gitsin.",
   "From now on your points go here: {country}. The ones you made stay.": "Bundan sonra puanların buraya yazılır: {country}. Eskiler yerinde kalır.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "{wait} saniyede bir saldır. Ülkene +{points} puan, karşı tarafa −{hit}.",
   "Every {seconds} seconds instead of 30": "30 yerine {seconds} saniyede bir",

@@ -432,7 +432,7 @@
   "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Trả lời một câu hỏi và tấn công mỗi {pause} giây trong {minutes} phút. Rồi lại trả lời tiếp.",
   "Winners": "Thắng",
   "Games before that": "Các ván trước",
-  "Attack again when the clock runs out.": "Hết giờ thì tấn công tiếp.",
+  "Tap the clock and the next attack fires at zero.": "Chạm vào đồng hồ, đòn tiếp theo sẽ bắn khi về 0.",
   "From now on your points go here: {country}. The ones you made stay.": "Từ giờ điểm của bạn tính cho {country}. Điểm cũ giữ nguyên.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Tấn công mỗi {wait} giây. +{points} điểm cho nước bạn, −{hit} cho đối thủ.",
   "Every {seconds} seconds instead of 30": "Mỗi {seconds} giây thay vì 30",
