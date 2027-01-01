@@ -73,7 +73,7 @@ export function AnswerSheet({
   };
   const sendReady = async (answer: ReadyAnswer) => {
     if (isSending) return;
-    const problem = await post(t(answer));
+    const problem = await post(answer);
     if (problem && problem !== "You said that before. Think of something new.") return;
     markReadyAnswer(answer);
     setReady(pickReadyAnswers());

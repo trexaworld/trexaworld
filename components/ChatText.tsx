@@ -1,11 +1,15 @@
+import { useT } from "@/components/LanguageProvider";
 import { ANSWER_SIGN, ANSWER_TITLE } from "@/lib/boost";
+import { isReadyAnswer } from "@/lib/readyAnswers";
 
 const PREFIX = `${ANSWER_SIGN} ${ANSWER_TITLE}: `;
 
 /** What somebody wrote. An answer to the question keeps its title apart, or loses it where room is short. */
 export function ChatText({ body, isShort = false }: { body: string; isShort?: boolean }) {
+  const t = useT();
   if (!body.startsWith(PREFIX)) return body;
-  const answer = body.slice(PREFIX.length);
+  const said = body.slice(PREFIX.length);
+  const answer = isReadyAnswer(said) ? t(said) : said;
   if (isShort) return `${ANSWER_SIGN} ${answer}`;
   return (
     <>

@@ -9,6 +9,11 @@ const READY_ANSWERS = [
 ] as const;
 export type ReadyAnswer = (typeof READY_ANSWERS)[number]["text"];
 
+/** Sent and kept in English, so everybody reads it in their own language. */
+export function isReadyAnswer(text: string): text is ReadyAnswer {
+  return READY_ANSWERS.some((answer) => answer.text === text);
+}
+
 const KEY = "ms_ready_answers_v1";
 /** The same answer counts once a day. */
 const DAY_MS = 24 * 3_600_000;

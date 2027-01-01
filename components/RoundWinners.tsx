@@ -54,7 +54,7 @@ export function RoundWinners({
           <span className="block text-[13px] leading-tight font-semibold opacity-75">
             {t("Last winner")}
           </span>
-          <span className="board mt-1 line-clamp-2 text-[30px] leading-[0.95] break-words">
+          <span className="board mt-1.5 line-clamp-2 text-[30px] leading-none break-words">
             {last.country.name}
           </span>
           <span className="mt-1 block text-[13px] leading-tight font-semibold tabular-nums opacity-75">
