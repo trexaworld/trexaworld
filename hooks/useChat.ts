@@ -7,7 +7,6 @@ import type { ChatMessage } from "@/lib/chatStore";
 import { ANSWER_LIMIT_MS } from "@/lib/inTime";
 import { HAS_LIVE, isLive, onLive } from "@/lib/live";
 import { subscribeToInserts } from "@/lib/supabaseClient";
-import { maskName, maskText } from "@/lib/maskName";
 
 const POLL_MS = 2_500;
 /** With realtime on, polling only reconciles messages a moderator removed. */
@@ -94,19 +93,12 @@ export function useChat(open: boolean, onNicknameNeeded: () => void) {
     const unsubscribe = subscribeToInserts({
       channelName: "misanthropic-chat",
       table: "chat_messages",
-      onRow: (row) =>
-        setMessages((prev) =>
-          mergeMessages(prev, [
-            {
-              id: String(row.id),
-              seq: Number(row.seq),
-              name: maskName(String(row.author_name)),
-              countryCode: row.country_code as string | null,
-              body: maskText(String(row.body)),
-              createdAt: String(row.created_at),
-            },
-          ]),
-        ),
+      // Asked for again rather than read from the row: only the server masks words.
+      // Once more at the next tick, in case the CDN's list was a moment too old.
+      onRow: () => {
+        void refresh();
+        lastFetch = 0;
+      },
       onStatus: (isLive) => {
         isRealtime = isLive;
         // Catch up on anything said while the connection was opening.
