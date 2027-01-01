@@ -199,10 +199,17 @@ function useWait(storageKey: string) {
   return [until, waitUntil] as const;
 }
 
+/** A phone between two masts is back in a moment. */
+const RECONNECT_MS = 900;
+
+/** Long enough to read, and no shorter than the others. */
+const readingMs = (text: string) => Math.max(4_000, 1_500 + text.length * 65);
+
 async function post<T>(
   url: string,
   body: object,
-  isRetry = false,
+  isProven = false,
+  isReconnected = false,
 ): Promise<Partial<T> & { error?: string; code?: string; nextAt?: string }> {
   try {
     const response = await fetch(url, {
@@ -213,8 +220,8 @@ async function post<T>(
       signal: AbortSignal.timeout(POST_TIMEOUT_MS),
     });
     const data = await response.json();
-    if (data.code === HUMAN_NEEDED && !isRetry && (await proveHuman())) {
-      return await post<T>(url, body, true);
+    if (data.code === HUMAN_NEEDED && !isProven && (await proveHuman())) {
+      return await post<T>(url, body, true, isReconnected);
     }
     // A phone whose clock is off would count down from the wrong moment.
     const serverNow = Date.parse(response.headers.get("date") ?? "");
@@ -223,7 +230,12 @@ async function post<T>(
       data.nextAt = new Date(Date.now() + waitMs).toISOString();
     }
     return data;
-  } catch {
+  } catch (error) {
+    // The server lets one through per wait, so asking again can't hit twice.
+    if (!isReconnected && error instanceof TypeError) {
+      await new Promise((resolve) => window.setTimeout(resolve, RECONNECT_MS));
+      return await post<T>(url, body, isProven, true);
+    }
     return { error: "Network error. Even the war is down." } as Partial<T> & {
       error: string;
     };
@@ -507,7 +519,8 @@ export function useVoteWorld(
       if (code === NICKNAME_NEEDED) return NICKNAME_NEEDED;
       if (nextAt) waitToAttack(nextAt);
       if (!made) {
-        toast.error(t(error ?? "The attack didn't launch. Try again."));
+        const text = t(error ?? "The attack didn't launch. Try again.");
+        toast.error(text, { duration: readingMs(text) });
         return null;
       }
       if (invitedBy) forgetInviter();
