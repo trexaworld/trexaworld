@@ -161,6 +161,9 @@ function describeStanding(
   if (score < 0) return t("No points this hour");
   const runnerUp = ranked.find((entry) => entry.country.code !== code);
   const lead = score - (runnerUp?.votes ?? 0);
+  if (lead === 0 && ranked[0]?.country.code !== code) {
+    return t("{n} more attack takes the lead|{n} more attacks take the lead", { n: 1 });
+  }
   return lead > 0
     ? t("Winning by {n} point|Winning by {n} points", { n: lead })
     : t("Tied for first with {country}", { country: runnerUp?.country.name ?? "" });
@@ -172,15 +175,21 @@ function climbOf(
   code: string,
   targetCode: string,
 ): Climb | null {
-  const own = ranked.find(({ country }) => country.code === code)?.votes ?? 0;
-  let from = 1;
+  const entry = ranked.find(({ country }) => country.code === code);
+  const own = entry?.votes ?? 0;
+  const from = entry?.rank ?? 0;
   let to = 1;
+  let best = 0;
+  let level = 0;
   for (const { country, votes } of ranked) {
     if (country.code === code) continue;
-    if (votes > Math.max(0, own)) from += 1;
     const after = country.code === targetCode ? votes - HIT_POINTS : votes;
     if (after > Math.max(0, own + ATTACK_POINTS)) to += 1;
+    if (after === own + ATTACK_POINTS) level += 1;
+    best = Math.max(best, after);
   }
+  // Level with the first is behind it: they were there before.
+  if (best === own + ATTACK_POINTS) to += level;
   if (own + ATTACK_POINTS <= 0) return null;
   // Without points there was no place to climb from.
   if (own <= 0) return { from: null, to };

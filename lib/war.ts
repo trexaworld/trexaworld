@@ -9,6 +9,8 @@ export interface WarTally {
   attacks: number;
   /** Attacks aimed at this country. */
   hits: number;
+  /** Its own last attack. Only filled in where it decides who is first. */
+  lastAt?: string;
 }
 
 export interface Attack {
@@ -44,16 +46,32 @@ export function warScore({ attacks, hits }: WarTally): number {
   return attacks * ATTACK_POINTS - hits * HIT_POINTS;
 }
 
+/**
+ * Most points first. On a tie whoever got there first, which is how the hour is
+ * won; without a time, a country attacked longer ago than the ones that have one.
+ */
+export function compareInRace(a: WarTally, b: WarTally): number {
+  const [aAt, bAt] = [Date.parse(a.lastAt ?? "") || 0, Date.parse(b.lastAt ?? "") || 0];
+  return warScore(b) - warScore(a) || aAt - bAt;
+}
+
+/** The countries sharing first place, if more than one does. */
+export function getTiedLeaders(war: WarTallies): string[] {
+  const top = Math.max(0, ...Object.values(war).map(warScore));
+  const leaders = Object.keys(war).filter((code) => warScore(war[code]) === top);
+  return top > 0 && leaders.length > 1 ? leaders : [];
+}
+
 /** Adds one attack to the totals, without touching the original. */
 export function withAttack(
   war: Readonly<Record<string, WarTally>>,
-  { countryCode, targetCode }: Pick<Attack, "countryCode" | "targetCode">,
+  { countryCode, targetCode, at }: Pick<Attack, "countryCode" | "targetCode" | "at">,
 ): Record<string, WarTally> {
   const own = war[countryCode] ?? { attacks: 0, hits: 0 };
   const target = war[targetCode] ?? { attacks: 0, hits: 0 };
   return {
     ...war,
-    [countryCode]: { ...own, attacks: own.attacks + 1 },
+    [countryCode]: { ...own, attacks: own.attacks + 1, lastAt: at },
     [targetCode]: { ...target, hits: target.hits + 1 },
   };
 }

@@ -28,7 +28,7 @@ import {
 } from "@/lib/rounds";
 import { countLiveVisitors } from "@/lib/liveServer";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import { warScore, withAttack, type Attack, type WarTally,
+import { getTiedLeaders, warScore, withAttack, type Attack, type WarTally,
   COUNTRY_ATTACKS_PER_MINUTE,
   PLAYER_ATTACKS_PER_ROUND,
 } from "@/lib/war";
@@ -426,6 +426,31 @@ const toStanding = ({ country_code, wins, score }: RawStanding): WeekStanding =>
   score,
 });
 
+/** Says when those sharing first place last attacked, which decides between them. */
+async function withTiesDated(
+  war: Record<string, WarTally>,
+  startsAt: string,
+): Promise<Record<string, WarTally>> {
+  const supabase = getSupabaseAdmin();
+  const tied = supabase ? getTiedLeaders(war) : [];
+  // A crowd of ones at the start of the hour is no race yet.
+  if (!supabase || tied.length === 0 || tied.length > 6) return war;
+  const dated = await Promise.all(
+    tied.map(async (code) => {
+      const { data, error } = await supabase
+        .from("war_attacks")
+        .select("created_at")
+        .eq("country_code", code)
+        .gte("created_at", startsAt)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (error) console.error("[world] Tie failed:", error.message);
+      return [code, { ...war[code], lastAt: data?.[0]?.created_at as string | undefined }] as const;
+    }),
+  );
+  return { ...war, ...Object.fromEntries(dated) };
+}
+
 const DAY_MS = 24 * 60 * 60 * 1_000;
 const PACE_MS = 60_000;
 const DAY_COUNT_CACHE_MS = 60_000;
@@ -503,17 +528,15 @@ async function fetchSnapshot(): Promise<WorldSnapshot | null> {
   // Better the last good numbers than the bots' for a moment.
   if (!corrected) return null;
   const [week, lastWeek, realWinners, recounted] = corrected;
+  const war = recounted
+    ? Object.fromEntries(
+        recounted.map(({ country_code, attacks, hits }) => [country_code, { attacks, hits }]),
+      )
+    : raw.war;
   return {
     roundStartsAt: round.startsAt,
     roundEndsAt: round.endsAt,
-    war: recounted
-      ? Object.fromEntries(
-          recounted.map(({ country_code, attacks, hits }) => [
-            country_code,
-            { attacks, hits },
-          ]),
-        )
-      : raw.war,
+    war: await withTiesDated(war, round.startsAt),
     recentAttacks: raw.attacks.map((row) => ({
       number: row.id,
       countryCode: row.country_code,

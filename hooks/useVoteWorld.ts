@@ -38,7 +38,7 @@ import {
 import type { LiveNews } from "@/lib/liveServer";
 import { hitsToDamageColor, scoreToHeatColor } from "@/lib/utils";
 import { cleanVisitorId } from "@/lib/visitorId";
-import { warScore, withAttack, type Attack } from "@/lib/war";
+import { compareInRace, warScore, withAttack, type Attack } from "@/lib/war";
 import type { WorldSnapshot } from "@/lib/voteStore";
 
 export interface RankedCountryItem {
@@ -429,18 +429,24 @@ export function useVoteWorld(
   );
 
   const { rankedCountries, rankByCode, maxScore } = useMemo(() => {
-    // Already alphabetical, and the sort is stable, so ties stay in name order.
+    // Already alphabetical, and the sort is stable, so the rest stays in name order.
+    const none = { attacks: 0, hits: 0 };
     const scored = COUNTRIES_BY_NAME.map((country) => ({
       country,
       votes: scoresByCode[country.code] ?? 0,
-    })).sort((a, b) => b.votes - a.votes);
+    })).sort((a, b) =>
+      compareInRace(war?.[a.country.code] ?? none, war?.[b.country.code] ?? none),
+    );
 
     const ranks: Record<string, number> = {};
     const list: RankedCountryItem[] = [];
     let rank = 1;
     for (const [index, { country, votes }] of scored.entries()) {
       if (votes > 0) {
-        if (votes < (scored[index - 1]?.votes ?? votes)) rank = index + 1;
+        // Only one can win the hour, so first place is never shared.
+        if (index > 0 && (votes < scored[index - 1].votes || votes === scored[0].votes)) {
+          rank = index + 1;
+        }
         ranks[country.code] = rank;
       }
       list.push({ country, votes, rank: votes > 0 ? rank : 0 });
@@ -450,7 +456,7 @@ export function useVoteWorld(
       rankByCode: ranks,
       maxScore: scored[0]?.votes ?? 0,
     };
-  }, [scoresByCode]);
+  }, [scoresByCode, war]);
 
   const countryVisuals = useMemo<Record<string, CountryVoteVisual>>(
     () => {
