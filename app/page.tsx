@@ -1190,7 +1190,12 @@ export default function HomePage() {
         />
       ) : null}
       {isWelcoming && home ? (
-        <WelcomeFlag key={home.code} country={home} onDone={endWelcome} />
+        <WelcomeFlag
+          key={home.code}
+          country={home}
+          news={linked && linked.country.code !== home.code ? linked : null}
+          onDone={endWelcome}
+        />
       ) : null}
     </main>
   );

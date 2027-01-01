@@ -7,7 +7,9 @@ import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { titleSize } from "@/components/Sheet";
 import type { CountryDefinition } from "@/data/countries";
+import type { Translate } from "@/lib/languages/translate";
 import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
+import type { WarNews } from "@/lib/warLink";
 
 const RULES = [
   { icon: Crosshair, text: "Press the orange button. +{points} points for you, −{hit} for them." },
@@ -15,12 +17,28 @@ const RULES = [
   { icon: Crown, text: "The country with the most points wins the hour." },
 ] as const;
 
+/** What the post said that brought them here. */
+function newsLine(t: Translate, { country: { name }, kind }: LinkedNews): string {
+  if (kind === "won") return t("{country} won the hour", { country: name });
+  if (kind === "week") return t("{country} won the week", { country: name });
+  if (kind === "backup") return t("{country} needs backup.", { country: name });
+  return `${name} · ${t("Rank #{rank}", { rank: "1" })}`;
+}
+
+interface LinkedNews {
+  country: CountryDefinition;
+  kind: WarNews;
+}
+
 /** The first thing a visitor sees: whose side they are on, and the whole game. */
 function WelcomeFlagComponent({
   country,
+  news,
   onDone,
 }: {
   country: CountryDefinition;
+  /** Of the link they followed, if it was about another country. */
+  news: LinkedNews | null;
   onDone: () => void;
 }) {
   const t = useT();
@@ -33,6 +51,12 @@ function WelcomeFlagComponent({
     >
       <div className="mx-auto flex min-h-full max-w-[26rem] flex-col justify-center px-6 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,calc(env(safe-area-inset-bottom)+12px))] low:pt-[max(12px,env(safe-area-inset-top))] low:pb-[max(12px,env(safe-area-inset-bottom))] side:grid side:max-w-[46rem] side:grid-cols-2 side:grid-rows-[1fr_auto] side:content-center side:gap-x-6">
         <div className="self-center text-center side:self-end">
+          {news ? (
+            <p className="welcome-text mx-auto mb-5 flex w-fit max-w-full items-center gap-2 rounded-full bg-cell py-2 ps-3 pe-4 text-[15px] leading-tight font-semibold text-ink low:mb-2 low:py-1.5 low:text-[13px]">
+              <span className="shrink-0 text-[18px] leading-none"><Flag country={news.country} /></span>
+              <span className="min-w-0">{newsLine(t, news)}</span>
+            </p>
+          ) : null}
           <span
             aria-hidden="true"
             className="welcome-flag block text-[min(34vw,19vh)] low:text-[16vh] leading-none"

@@ -28,6 +28,7 @@ import {
 } from "@/lib/rounds";
 import { postOnX } from "@/lib/share";
 import { cn, formatCompactNumber } from "@/lib/utils";
+import { warPath } from "@/lib/warLink";
 import {
   ATTACK_POINTS,
   HIT_POINTS,
@@ -380,6 +381,7 @@ function LeaderboardDrawerComponent({
       .join("\n");
     postOnX(
       `${t("Winning the war on {handle} right now:", { handle: `@${X_HANDLE}` })}\n\n${top}\n\n${t("Is your country just going to watch?")}`,
+      leader && warPath(leader.country, "lead"),
     );
   };
 

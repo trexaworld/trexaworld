@@ -12,6 +12,8 @@ export function warPath(
   return `/w/${country.code}${news ? `-${news}` : ""}`;
 }
 
+export type WarNews = "backup" | "won" | "week" | "lead";
+
 const NEWS: Record<string, string> = {
   "": "needs backup",
   "-won": "won the hour",
@@ -24,7 +26,7 @@ export function parseWarSlug(slug: string) {
   const country = match && getCountryByCode(match[1] ?? "");
   if (!country) return null;
   const news = NEWS[match[2] ?? ""] ?? "";
-  return { country, news, needsBackup: !match[2], title: `${country.name} ${news}` };
+  return { country, news, kind: (match[2]?.slice(1) ?? "backup") as WarNews, needsBackup: !match[2], title: `${country.name} ${news}` };
 }
 
 export function listWarSlugs() {
