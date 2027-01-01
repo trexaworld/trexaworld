@@ -961,6 +961,15 @@ a {
   scrollbar-width: none;
   overscroll-behavior-x: contain;
 }
+/* Your own side waits at the edge until the row is swiped to its place. */
+.own-score {
+  position: sticky;
+  inset-inline: 0;
+  z-index: 1;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, currentColor 55%, transparent),
+    0 0 0 6px var(--page);
+}
 .war-scores::-webkit-scrollbar,
 .attack-ticker::-webkit-scrollbar {
   display: none;

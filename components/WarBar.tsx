@@ -113,6 +113,7 @@ function WarBarComponent({
         <div className="flat:absolute flat:-top-[70px] flat:left-[256px] flat:w-[calc(100vw-422px-var(--side-left)-var(--side-right))] rtl:flat:left-[202px]">
           <TopCountries
             entries={fighting}
+            homeCode={home?.code ?? null}
             winners={winners}
             endsAt={roundEndsAt}
             isLoading={isLoading}

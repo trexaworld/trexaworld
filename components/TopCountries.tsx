@@ -14,10 +14,17 @@ import { cn, formatCompactNumber } from "@/lib/utils";
 /** More than fits on any screen, less than would slow it down. */
 const SCORES_SHOWN = 20;
 const ROWS_SHOWN = 5;
+/** A lower window gives up one row at a time, so two lines of attacks always fit below. */
+const ROW_LEAVES =
+  "[@media(max-height:629px)]:nth-[n+3]:hidden low:nth-[n+4]:hidden [@media(max-height:723px)]:nth-[n+4]:hidden [@media(max-height:759px)]:nth-[n+5]:hidden [@media(max-height:795px)]:nth-[n+6]:hidden";
+/** The same number of rows, with the last one kept for the visitor's own side. */
+const ROW_LEAVES_FOR_OWN =
+  "[@media(max-height:629px)]:nth-[n+3]:hidden [@media(min-height:630px)_and_(max-height:723px)]:nth-[n+3]:hidden [@media(max-height:759px)]:nth-[n+4]:hidden [@media(max-height:795px)]:nth-[n+5]:hidden";
 
 /** The race as it stands, and who won the last ones. */
 function TopCountriesComponent({
   entries,
+  homeCode,
   winners,
   endsAt,
   isLoading,
@@ -26,6 +33,8 @@ function TopCountriesComponent({
 }: {
   /** Best first: every country that attacked or was hit. */
   entries: readonly RankedCountryItem[];
+  /** The visitor's own side, which never drops out of sight. */
+  homeCode: string | null;
   /** Newest first. */
   winners: readonly RoundWinner[];
   endsAt: string | null;
@@ -35,6 +44,15 @@ function TopCountriesComponent({
 }) {
   const t = useT();
   const topScore = Math.max(1, entries[0]?.votes ?? 1);
+
+  // Below the first four, their own side takes the last row.
+  const isHomeBelow = entries.slice(ROWS_SHOWN - 1).some(({ country }) => country.code === homeCode);
+  const rows = isHomeBelow
+    ? [
+        ...entries.slice(0, ROWS_SHOWN - 1),
+        ...entries.filter(({ country }) => country.code === homeCode),
+      ]
+    : entries.slice(0, ROWS_SHOWN);
 
   const timer = <CooldownText endsAt={endsAt} urgentMs={LAST_CALL_MS} />;
 
@@ -76,6 +94,7 @@ function TopCountriesComponent({
                     className={cn(
                       "flex h-11 items-center gap-1.5 rounded-[12px] px-2",
                       rank === 1 ? "bg-gold text-black" : "bg-cell text-ink",
+                      country.code === homeCode && "own-score",
                     )}
                   >
                     <span className="text-[22px] leading-none"><Flag country={country} /></span>
@@ -113,13 +132,17 @@ function TopCountriesComponent({
                 : `${t("A new war just started.")} ${t("Strike first.")}`}
             </span>
           ) : null}
-          {entries.slice(0, ROWS_SHOWN).map(({ country, votes, rank }) => (
+          {rows.map(({ country, votes, rank }) => (
             <span
               key={country.code}
               className={cn(
                 "relative flex h-9 items-center gap-2.5 overflow-hidden rounded-[10px] px-3 text-[15px] leading-none text-ink",
-                // A lower window gives up one row at a time, so two lines of attacks always fit below.
-                "[@media(max-height:629px)]:nth-[n+3]:hidden low:nth-[n+4]:hidden [@media(max-height:723px)]:nth-[n+4]:hidden [@media(max-height:759px)]:nth-[n+5]:hidden [@media(max-height:795px)]:nth-[n+6]:hidden",
+                !isHomeBelow
+                  ? ROW_LEAVES
+                  : country.code === homeCode
+                    ? "[@media(max-height:629px)]:hidden"
+                    : ROW_LEAVES_FOR_OWN,
+                country.code === homeCode && "ring-2 ring-ink/50 ring-inset",
               )}
             >
               <span
