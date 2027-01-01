@@ -24,6 +24,7 @@ import { useChat } from "@/hooks/useChat";
 import { CHAT_MAX_LENGTH } from "@/lib/chatLimits";
 import type { ChatMessage } from "@/lib/chatStore";
 import { cryInEnglish, readCry } from "@/lib/cries";
+import { isReadyBody } from "@/lib/readyAnswers";
 import { cn, formatRelativeTime } from "@/lib/utils";
 
 const COUNTRY_KEY = "ms_chat_country_v1";
@@ -50,6 +51,7 @@ function writeStorage(key: string, value: string) {
 const SAME_BREATH_MS = 5 * 60_000;
 const goesOn = (message: ChatMessage, previous: ChatMessage | undefined) =>
   previous !== undefined &&
+  !isReadyBody(previous.body) &&
   previous.name === message.name &&
   previous.countryCode === message.countryCode &&
   Date.parse(message.createdAt) - Date.parse(previous.createdAt) < SAME_BREATH_MS;
@@ -73,6 +75,27 @@ const MessageRow = memo(function MessageRow({
       countryCode: message.countryCode,
       messageId: message.id,
     });
+  // Picked, not typed: one quiet line, so it never drowns the talk.
+  if (isReadyBody(message.body)) {
+    return (
+      <li className="rise-in px-4">
+        <button
+          type="button"
+          onClick={showPlayer}
+          className="press flex min-h-9 w-full items-center gap-2 py-1 text-start text-[14px] leading-tight text-sub"
+        >
+          <span className="flex w-[35px] shrink-0 justify-center text-[17px] leading-none">
+            <Flag country={getCountryByCode(message.countryCode ?? "")} />
+          </span>
+          <span className="min-w-0 flex-1 text-pretty">
+            <span className="font-semibold text-ink">{message.name}</span>{" "}
+            <ChatText body={message.body} isShort />
+          </span>
+          <span className="shrink-0 text-[12px]">{formatRelativeTime(t, message.createdAt)}</span>
+        </button>
+      </li>
+    );
+  }
   if (isOwn) {
     return (
       <li className={cn("rise-in flex flex-col items-end px-4", isGoingOn ? "py-0.5" : "pt-2 pb-0.5")}>

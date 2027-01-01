@@ -3,10 +3,16 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import { CHAT_GAP_SECONDS } from "@/lib/chatLimits";
+import { isReadyBody, READY_BODIES } from "@/lib/readyAnswers";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { isHateful, maskName, maskText } from "@/lib/maskName";
 
+/** What people typed themselves. */
 const VISIBLE_MESSAGES = 60;
+/** Ready answers come by the dozen: more of them would push the talk out. */
+const VISIBLE_READY = 8;
+/** Quoted: the colon in them means something to the database's address. */
+const READY_LIST = `(${READY_BODIES.map((body) => `"${body}"`).join(",")})`;
 const MODERATION_MESSAGES = 200;
 const MAX_LOCAL_MESSAGES = 500;
 const LIST_CACHE_MS = 1_000;
@@ -122,29 +128,41 @@ export async function listChatMessages(): Promise<ChatMessage[]> {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     const state = await getLocalChat();
-    return state.messages
-      .filter((message) => !message.hidden && !isHateful(message.body))
-      .slice(-VISIBLE_MESSAGES)
+    const visible = state.messages.filter(
+      (message) => !message.hidden && !isHateful(message.body),
+    );
+    return [
+      ...visible.filter(({ body }) => !isReadyBody(body)).slice(-VISIBLE_MESSAGES),
+      ...visible.filter(({ body }) => isReadyBody(body)).slice(-VISIBLE_READY),
+    ]
+      .sort((a, b) => a.seq - b.seq)
       .map(toPublic);
   }
 
   if (listCache && listCache.expiresAt > Date.now()) return listCache.messages;
   inflightList ??= (async () => {
-    const { data, error } = await supabase
-      .from("chat_messages")
-      .select("id, seq, author_name, country_code, body, created_at")
-      .eq("hidden", false)
-      .order("seq", { ascending: false })
-      .limit(VISIBLE_MESSAGES);
+    const newest = () =>
+      supabase
+        .from("chat_messages")
+        .select("id, seq, author_name, country_code, body, created_at")
+        .eq("hidden", false)
+        .order("seq", { ascending: false });
+    const [typed, ready] = await Promise.all([
+      newest()
+        .not("body", "in", READY_LIST)
+        .limit(VISIBLE_MESSAGES),
+      newest().filter("body", "in", READY_LIST).limit(VISIBLE_READY),
+    ]);
+    const error = typed.error ?? ready.error;
     if (error) {
       console.error("[chat] Supabase read failed:", error.message);
       return listCache?.messages ?? [];
     }
-    const messages = (data as ChatRow[])
+    const messages = [...(typed.data as ChatRow[]), ...(ready.data as ChatRow[])]
       // Written before the filter knew better.
       .filter(({ body }) => !isHateful(body))
       .map(chatRowToMessage)
-      .reverse();
+      .sort((a, b) => a.seq - b.seq);
     listCache = { messages, expiresAt: Date.now() + LIST_CACHE_MS };
     return messages;
   })().finally(() => {

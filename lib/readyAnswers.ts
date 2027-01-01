@@ -1,3 +1,5 @@
+import { ANSWER_SIGN, ANSWER_TITLE } from "@/lib/boost";
+
 /** Answers for whoever does not feel like typing. One press sends one. */
 const READY_ANSWERS = [
   { text: "It says no to everything" },
@@ -13,6 +15,16 @@ export type ReadyAnswer = (typeof READY_ANSWERS)[number]["text"];
 export function isReadyAnswer(text: string): text is ReadyAnswer {
   return READY_ANSWERS.some((answer) => answer.text === text);
 }
+
+/** How an answer starts once it is in the chat. */
+export const ANSWER_PREFIX = `${ANSWER_SIGN} ${ANSWER_TITLE}: `;
+
+/** The chat messages nobody typed: picked from the list for a faster attack. */
+export const READY_BODIES: readonly string[] = READY_ANSWERS.map(
+  ({ text }) => `${ANSWER_PREFIX}${text}`,
+);
+
+export const isReadyBody = (body: string) => READY_BODIES.includes(body);
 
 const KEY = "ms_ready_answers_v1";
 /** The same answer counts once a day. */
