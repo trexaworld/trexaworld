@@ -27,9 +27,12 @@ const SHOWN_MS = { won: 6_500, week: 9_000 } as const;
 function VictoryMomentComponent({
   victory,
   onDone,
+  onStrike,
 }: {
   victory: Victory;
   onDone: () => void;
+  /** Straight into the new hour. Null while they have nobody to attack. */
+  onStrike: (() => void) | null;
 }) {
   const t = useT();
   const { country, won, description } = victory;
@@ -74,14 +77,30 @@ function VictoryMomentComponent({
       <p className="welcome-text pointer-events-none relative mt-2 text-[17px] leading-snug font-semibold text-balance text-white/85">
         {description}
       </p>
-      <button
-        type="button"
-        onClick={() => postVictory(t, victory)}
-        className="welcome-text press relative mt-5 flex h-14 items-center gap-2.5 rounded-[16px] bg-white px-7 text-[18px] font-bold text-black"
-      >
-        <XLogo className="h-[18px] w-[18px]" />
-        {t("Post")}
-      </button>
+      <div className="welcome-text relative mt-5 flex w-full max-w-[22rem] items-center justify-center gap-2.5">
+        {onStrike ? (
+          <button
+            type="button"
+            onClick={onStrike}
+            className="attack-button press flex h-14 min-w-0 flex-1 flex-col items-center justify-center px-2 text-white"
+          >
+            <span className="board block max-w-full truncate pt-0.5 text-[26px] leading-[0.9]">
+              {t("Attack")}
+            </span>
+            <span className="block max-w-full truncate text-[13px] leading-tight font-semibold">
+              {t("Strike first.")}
+            </span>
+          </button>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => postVictory(t, victory)}
+          className="press flex h-14 shrink-0 items-center gap-2.5 rounded-[16px] bg-white px-6 text-[18px] font-bold text-black max-[389px]:px-4 max-[389px]:text-[16px]"
+        >
+          <XLogo className="h-[18px] w-[18px]" />
+          {t("Post")}
+        </button>
+      </div>
     </section>
   );
 }

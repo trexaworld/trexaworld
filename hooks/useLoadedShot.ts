@@ -2,6 +2,8 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 
+import { onLoadShot } from "@/lib/nextShot";
+
 const KNOWN_KEY = "ms_loaded_v1";
 /** The page redraws first, so the clock is seen to reach zero. */
 const FIRE_MS = 120;
@@ -29,6 +31,8 @@ export function useLoadedShot(isWaiting: boolean, fire: (() => void) | null) {
     setIsLoaded(false);
     fire?.();
   });
+
+  useEffect(() => onLoadShot(() => setIsLoaded(true)), []);
 
   const isDue = isLoaded && !isWaiting;
   useEffect(() => {

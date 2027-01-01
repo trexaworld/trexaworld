@@ -53,6 +53,7 @@ import { NICKNAME_NEEDED } from "@/lib/chatLimits";
 import { X_HANDLE } from "@/lib/brand";
 import { readCareer, recordAttack } from "@/lib/career";
 import type { Translate } from "@/lib/languages/translate";
+import { loadShot } from "@/lib/nextShot";
 import { playVictory } from "@/lib/sound";
 import { keepTrying } from "@/lib/keepTrying";
 import { mayAskToShare, postOnX } from "@/lib/share";
@@ -877,6 +878,10 @@ export default function HomePage() {
   // Fireworks for whoever is looking at the globe, a line for everybody else.
   const [victory, setVictory] = useState<Victory | null>(null);
   const endVictory = useCallback(() => setVictory(null), []);
+  const strikeAgain = useCallback(() => {
+    setVictory(null);
+    loadShot();
+  }, []);
   const showVictory = useCallback(
     (won: Victory) => {
       const isBusyElsewhere =
@@ -1267,6 +1272,7 @@ export default function HomePage() {
           key={victory.country.code}
           victory={victory}
           onDone={endVictory}
+          onStrike={home && target ? strikeAgain : null}
         />
       ) : null}
       {isWelcoming && home ? (
