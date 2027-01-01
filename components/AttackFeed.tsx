@@ -1,4 +1,10 @@
-import { Fragment, memo, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  Fragment,
+  memo,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { useT } from "@/components/LanguageProvider";
 import { AmmoIcon } from "@/components/AmmoIcon";
@@ -54,7 +60,11 @@ function RoundDivider({
   );
 }
 
-function playerOf({ name, countryCode, originCode }: Attack): ShownPlayer | null {
+function playerOf({
+  name,
+  countryCode,
+  originCode,
+}: Attack): ShownPlayer | null {
   return name ? { name, countryCode, originCode } : null;
 }
 
@@ -62,8 +72,11 @@ function playerOf({ name, countryCode, originCode }: Attack): ShownPlayer | null
 function HolderMark() {
   const t = useT();
   return (
-    <span role="img" aria-label={t("Holds the coin")}
-      title={t("Holds the coin, attacks every 30 seconds")}>
+    <span
+      role="img"
+      aria-label={t("Holds the coin")}
+      title={t("Holds the coin, attacks every 30 seconds")}
+    >
       {" "}
       <BrandLogo size={14} className="inline-block align-[-2px]" />
     </span>
@@ -89,20 +102,29 @@ export function AttackLine({ attack }: { attack: Attack }) {
   if (!from || !to) return null;
   return (
     <>
-      <span className="min-w-0 truncate">
-        <Flag country={from} /> {attack.name ?? from.name}
-        {attack.isHolder ? <HolderMark /> : null}
-        {origin ? (
-          <>
-            {" "}
-            ({t.rich("from {flag}", { flag: <Flag country={origin} /> })})
-          </>
-        ) : null}{" "}
-        {t.rich("hit {flag} {country}", {
-          flag: <Flag country={to} />,
-          country: <span className="font-semibold text-ink">{to.name}</span>,
-        })}
-        <Thrown attack={attack} />
+      <span className="flex min-w-0 gap-1">
+        <span className="shrink-0">
+          <Flag country={from} />
+        </span>
+        {/* A long name gives way first, so the country that was hit stays in sight. */}
+        <span className="min-w-0 shrink-3 truncate">
+          {attack.name ?? from.name}
+        </span>
+        <span className="min-w-0 truncate">
+          {attack.isHolder ? (
+            <>
+              <HolderMark />{" "}
+            </>
+          ) : null}
+          {origin ? (
+            <>({t.rich("from {flag}", { flag: <Flag country={origin} /> })}) </>
+          ) : null}
+          {t.rich("hit {flag} {country}", {
+            flag: <Flag country={to} />,
+            country: <span className="font-semibold text-ink">{to.name}</span>,
+          })}
+          <Thrown attack={attack} />
+        </span>
       </span>
       <span className="shrink-0 tabular-nums">
         {formatRelativeTime(t, attack.at)}
@@ -151,21 +173,21 @@ export const AttackTicker = memo(function AttackTicker({
           round !== (previous ? roundOf(previous.at) : (currentRound ?? round));
         return (
           <Fragment key={attack.number}>
-          {isNewRound ? <RoundDivider round={round} winners={winners} /> : null}
-          <li
-            className="rise-in"
-          >
-            <button
-              type="button"
-              disabled={!attack.name}
-              // The attack button comes after these: a keyboard should not have to pass them all.
-              tabIndex={index < 3 ? undefined : -1}
-              onClick={() => onShowPlayer(playerOf(attack))}
-              className="press flex w-full justify-between gap-2 text-start text-[14px] leading-snug text-sub"
-            >
-              <AttackLine attack={attack} />
-            </button>
-          </li>
+            {isNewRound ? (
+              <RoundDivider round={round} winners={winners} />
+            ) : null}
+            <li className="rise-in">
+              <button
+                type="button"
+                disabled={!attack.name}
+                // The attack button comes after these: a keyboard should not have to pass them all.
+                tabIndex={index < 3 ? undefined : -1}
+                onClick={() => onShowPlayer(playerOf(attack))}
+                className="press flex w-full justify-between gap-2 text-start text-[14px] leading-snug text-sub"
+              >
+                <AttackLine attack={attack} />
+              </button>
+            </li>
           </Fragment>
         );
       })}
@@ -187,14 +209,18 @@ export const AttackList = memo(function AttackList({
   return (
     <section className="mt-5">
       <h3 className="flex items-center gap-1.5 px-4 pb-1.5 text-[13px] text-sub">
-        <span aria-hidden="true" className="live-dot h-2 w-2 rounded-full bg-live" />
+        <span
+          aria-hidden="true"
+          className="live-dot h-2 w-2 rounded-full bg-live"
+        />
         {t("Live attacks")}
       </h3>
       <ol className="group-list">
         {attacks.map((attack) => {
           const from = getCountryByCode(attack.countryCode);
           const to = getCountryByCode(attack.targetCode);
-          const origin = attack.originCode && getCountryByCode(attack.originCode);
+          const origin =
+            attack.originCode && getCountryByCode(attack.originCode);
           if (!from || !to) return null;
           return (
             <li key={attack.number} className="cv-row">
@@ -204,31 +230,34 @@ export const AttackList = memo(function AttackList({
                 onClick={() => onShowPlayer(playerOf(attack))}
                 className="row"
               >
-              <span className="shrink-0 text-[24px] leading-none">
-                <Flag country={from} />
-                <span className="inline-block px-1.5 text-[15px] text-sub rtl:-scale-x-100">→</span>
-                <Flag country={to} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] text-ink">
-                  <span className="font-semibold">{attack.name ?? from.name}</span>
-                  {attack.isHolder ? <HolderMark /> : null}
-                  {" "}
-                  {t("hit {country}", { country: to.name })}
-                  <Thrown attack={attack} />
-                </span>
-                {origin ? (
-                  <span className="block text-[13px] leading-snug text-pretty text-sub">
-                    {t("For {country}, connected from {origin}", {
-                      country: from.name,
-                      origin: `${origin.flag} ${origin.name}`,
-                    })}
+                <span className="shrink-0 text-[24px] leading-none">
+                  <Flag country={from} />
+                  <span className="inline-block px-1.5 text-[15px] text-sub rtl:-scale-x-100">
+                    →
                   </span>
-                ) : null}
-              </span>
-              <span className="shrink-0 text-[13px] text-sub tabular-nums">
-                {formatRelativeTime(t, attack.at)}
-              </span>
+                  <Flag country={to} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-2 text-[15px] leading-snug break-words text-ink">
+                    <span className="font-semibold">
+                      {attack.name ?? from.name}
+                    </span>
+                    {attack.isHolder ? <HolderMark /> : null}{" "}
+                    {t("hit {country}", { country: to.name })}
+                    <Thrown attack={attack} />
+                  </span>
+                  {origin ? (
+                    <span className="block text-[13px] leading-snug text-pretty text-sub">
+                      {t("For {country}, connected from {origin}", {
+                        country: from.name,
+                        origin: `${origin.flag} ${origin.name}`,
+                      })}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="shrink-0 text-[13px] text-sub tabular-nums">
+                  {formatRelativeTime(t, attack.at)}
+                </span>
               </button>
             </li>
           );
