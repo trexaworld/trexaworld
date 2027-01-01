@@ -238,7 +238,7 @@ export const AttackList = memo(function AttackList({
                   <Flag country={to} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 text-[15px] leading-snug break-words text-ink">
+                  <span className="block text-[15px] leading-snug [overflow-wrap:anywhere] text-ink">
                     <span className="font-semibold">
                       {attack.name ?? from.name}
                     </span>
