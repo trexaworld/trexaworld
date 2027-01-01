@@ -563,12 +563,14 @@ export default function HomePage() {
     } catch {
       // Private mode: the side just won't survive a reload.
     }
+    // The first side they pick gets the welcome instead.
+    if (!homeCode) return;
     toast(t("You fight for {country}", { country: country.name }), {
       icon: <Flag country={country} />,
       description: t("From now on your points go here: {country}. The ones you made stay.", { country: country.name }),
       duration: 6_000,
     });
-  }, [t]);
+  }, [homeCode, t]);
   const joinCountry = useCallback(
     (country: CountryDefinition) => {
       if (country.code === homeCode) {

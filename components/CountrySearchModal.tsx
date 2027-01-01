@@ -6,7 +6,7 @@ import { Search } from "lucide-react";
 import { useT } from "@/components/LanguageProvider";
 import { Flag } from "@/components/Flag";
 import { Sheet, SheetBody } from "@/components/Sheet";
-import { COUNTRIES, otherNames, type CountryDefinition } from "@/data/countries";
+import { COUNTRIES, getCountryByIso2, otherNames, type CountryDefinition } from "@/data/countries";
 import { foldText } from "@/lib/utils";
 
 const LEADERS_SHOWN = 5;
@@ -15,6 +15,17 @@ const indexIn = (language: string) =>
     country,
     text: foldText(`${country.name} ${otherNames(country.code)} ${country.code}`),
   })).sort((a, b) => a.country.name.localeCompare(b.country.name, language));
+
+/** Where their phone is set up, as a guess for whoever cannot be located. */
+function guessCode(): string | null {
+  if (typeof navigator === "undefined") return null;
+  try {
+    const region = new Intl.Locale(navigator.language).maximize().region;
+    return (region && getCountryByIso2(region)?.code) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 function CountryRow({
   country,
@@ -87,6 +98,7 @@ function CountrySearchModalComponent({
   }, [open]);
 
   const index = useMemo(() => indexIn(t.language), [t]);
+  const firstCode = hereCode ?? (leadersFirst ? null : guessCode());
   const results = useMemo(() => {
     const clean = foldText(query.trim());
     return index
@@ -94,10 +106,10 @@ function CountrySearchModalComponent({
       .sort(
         (a, b) =>
           Number(b.text.startsWith(clean)) - Number(a.text.startsWith(clean)) ||
-          Number(b.country.code === hereCode) - Number(a.country.code === hereCode),
+          Number(b.country.code === firstCode) - Number(a.country.code === firstCode),
       )
       .map((entry) => entry.country);
-  }, [hereCode, index, query]);
+  }, [firstCode, index, query]);
 
   const choose = (country: CountryDefinition) => {
     inputRef.current?.blur();
