@@ -9,6 +9,7 @@ import type { ShownPlayer } from "@/components/PlayerSheet";
 import { PastWinners } from "@/components/PastWinners";
 import { PlayerRanking } from "@/components/PlayerRanking";
 import { RoundWinners } from "@/components/RoundWinners";
+import { goalFor, NEAR_LEAD } from "@/components/AttackConsole";
 import { RoundClock } from "@/components/CooldownText";
 import { Segments } from "@/components/Segments";
 import { Sheet, SheetBody, SheetTitle } from "@/components/Sheet";
@@ -114,9 +115,12 @@ function Rule({ children }: { children: ReactNode }) {
 function OwnCountry({
   entry,
   lead,
+  scoring,
   onSelectCountry,
 }: {
   entry: RankedCountryItem;
+  /** Best first, only countries with points. */
+  scoring: readonly RankedCountryItem[];
   /** How many points the first one is ahead of it, or it of the second. */
   lead: number;
   onSelectCountry: (country: CountryDefinition) => void;
@@ -144,9 +148,11 @@ function OwnCountry({
             ? lead > 0
               ? t("Winning by {n} point|Winning by {n} points", { n: lead })
               : t("Winning now")
-            : t("{n} more attack takes the lead|{n} more attacks take the lead", {
-                n: Math.floor(lead / ATTACK_POINTS) + 1,
-              })}
+            : lead > NEAR_LEAD
+              ? goalFor(t, country, votes, scoring)
+              : t("{n} more attack takes the lead|{n} more attacks take the lead", {
+                  n: Math.floor(lead / ATTACK_POINTS) + 1,
+                })}
         </span>
       </span>
       <span className="board shrink-0 text-[40px] leading-none">{formatCompactNumber(votes)}</span>
@@ -438,7 +444,7 @@ function LeaderboardDrawerComponent({
         {period === "hour" ? (
           <>
         {own && leader ? (
-          <OwnCountry entry={own} lead={ownLead} onSelectCountry={onSelectCountry} />
+          <OwnCountry entry={own} lead={ownLead} scoring={scoring} onSelectCountry={onSelectCountry} />
         ) : null}
         {fighting.length === 0 ? (
           <div className="px-6 py-12 text-center">

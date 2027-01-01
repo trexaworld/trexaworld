@@ -20,7 +20,7 @@ import { HOLDER_COOLDOWN_SECONDS } from "@/lib/holder";
 import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
 
 /** Further than this from the lead, the next country up is the better goal. */
-const NEAR_LEAD = 5 * (ATTACK_POINTS + HIT_POINTS);
+export const NEAR_LEAD = 5 * (ATTACK_POINTS + HIT_POINTS);
 
 /** Names with more letters take two lines, which have to stay clear of the
     button on the edge of the flag. The others get one, as large as it goes. */
