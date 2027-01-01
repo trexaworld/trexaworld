@@ -27,7 +27,15 @@ function CareerCard() {
       <div className="flex items-center gap-3.5">
         <RankMedal level={level} className="h-14 w-[51px]" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate board text-[28px] max-[350px]:text-[23px] leading-none text-ink">
+          <span
+            className={cn(
+              "block truncate board leading-none text-ink",
+              // A Greek colonel takes twice the room of an English one.
+              t(rank.title).length > 11
+                ? "text-[24px] max-[350px]:text-[18px]"
+                : "text-[28px] max-[350px]:text-[23px]",
+            )}
+          >
             {t(rank.title)}
           </span>
           <span className="block text-[13px] leading-snug text-sub tabular-nums">
