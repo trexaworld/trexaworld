@@ -81,9 +81,9 @@ function AskDrawerComponent({
     >
       <SheetBody isTab>
         <div ref={cardRef} className="scroll-mt-4 rounded-[18px] bg-cell p-4">
-          <div className="flex items-start gap-3" aria-live="polite">
+          <div className={cn("flex gap-3", said ? "items-start" : "items-center")} aria-live="polite">
             <BrandLogo size={40} className="shrink-0 rounded-full" />
-            <div className="flex min-h-[72px] min-w-0 flex-1 flex-col justify-center">
+            <div className="flex min-h-[72px] low:min-h-12 min-w-0 flex-1 flex-col justify-center">
               {said ? (
                 <p className="text-[13px] leading-snug text-sub">{t(said.question.ask)}</p>
               ) : null}

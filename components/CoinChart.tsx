@@ -119,7 +119,7 @@ function CoinChartComponent({
       </p>
 
       <div
-        className="relative -mx-5 mt-4 h-44 cursor-crosshair touch-pan-y select-none"
+        className="relative -mx-5 mt-4 h-44 low:mt-2 low:h-28 cursor-crosshair touch-pan-y select-none"
         onPointerDown={handlePointer}
         onPointerMove={handlePointer}
         onPointerUp={(event) => event.pointerType === "touch" && release()}

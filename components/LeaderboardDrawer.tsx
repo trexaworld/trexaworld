@@ -431,20 +431,9 @@ function LeaderboardDrawerComponent({
 
         {period === "hour" ? (
           <>
-        <Rule>
-          {t("Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.", {
-            points: ATTACK_POINTS,
-            hit: HIT_POINTS,
-          })}
-        </Rule>
         {own && leader ? (
           <OwnCountry entry={own} lead={ownLead} onSelectCountry={onSelectCountry} />
         ) : null}
-        <PastWinners
-          winners={winners}
-          onOpen={() => onPeriodChange("winners")}
-          className="mb-5 w-full rounded-[18px] bg-cell px-4"
-        />
         {fighting.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="board text-[27px] leading-none text-ink">
@@ -472,6 +461,21 @@ function LeaderboardDrawerComponent({
             />
           ))}
         </ol>
+
+        {/* Who is ahead comes first; what it means and who won before, below. */}
+        <div className="pt-5 pb-3">
+          <PastWinners
+            winners={winners}
+            onOpen={() => onPeriodChange("winners")}
+            className="w-full rounded-[18px] bg-cell px-4"
+          />
+        </div>
+        <Rule>
+          {t("Every attack is +{points} for your country and −{hit} for theirs. When the clock hits zero, first place wins the hour.", {
+            points: ATTACK_POINTS,
+            hit: HIT_POINTS,
+          })}
+        </Rule>
 
         <AttackList attacks={roundAttacks} onShowPlayer={onShowPlayer} />
 
