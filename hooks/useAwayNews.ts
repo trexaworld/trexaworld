@@ -21,6 +21,8 @@ export interface AwayNews {
   /** Hits taken this hour that the visitor has not seen. */
   hits: number;
   hoursWon: number;
+  /** Who took the last hour, when there is nothing to tell about their own side. */
+  rival: string | null;
 }
 
 function readLeft(): Left | null {
@@ -77,14 +79,11 @@ export function useAwayNews(
     if (!since || !home || isLoading || war === staleWar.current) return;
     left.current = null;
     if (since.country !== home.code) return;
-    const hits = war[home.code]?.hits ?? 0;
-    const news = {
-      hits: since.round === getRound().startsAt ? hits - since.hits : hits,
-      hoursWon: winners.filter(
-        ({ countryCode, startsAt }) =>
-          countryCode === home.code && Date.parse(startsAt) + ROUND_MS > since.at,
-      ).length,
-    };
-    if (news.hits > 0 || news.hoursWon > 0) onNews(news);
+    const taken = war[home.code]?.hits ?? 0;
+    const hits = since.round === getRound().startsAt ? taken - since.hits : taken;
+    const missed = winners.filter(({ startsAt }) => Date.parse(startsAt) + ROUND_MS > since.at);
+    const hoursWon = missed.filter(({ countryCode }) => countryCode === home.code).length;
+    const rival = hits > 0 || hoursWon > 0 ? null : (missed[0]?.countryCode ?? null);
+    if (hits > 0 || hoursWon > 0 || rival) onNews({ hits, hoursWon, rival });
   }, [home, isLoading, onNews, war, winners]);
 }

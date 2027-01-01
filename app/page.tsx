@@ -777,16 +777,20 @@ export default function HomePage() {
 
   const homeRank = (homeCode && rankByCode[homeCode]) || 0;
   const showAwayNews = useCallback(
-    ({ hits, hoursWon }: AwayNews) => {
+    ({ hits, hoursWon, rival }: AwayNews) => {
       // Already back in the fight: the button could do nothing.
       if (!home || nextAttackAt) return;
-      const revenge = hitBy[0] ?? target;
+      const winner = rival ? getCountryByCode(rival) : null;
+      const isWinnerOpen =
+        winner && winner.code !== home.code && winner.code !== originCode;
+      const revenge = isWinnerOpen ? winner : (hitBy[0] ?? target);
       toast(t("While you were away"), {
-        icon: <Flag country={home} />,
+        icon: <Flag country={winner ?? home} />,
         description: [
+          winner && t("{country} won the hour", { country: winner.name }),
           hoursWon > 0 && t("Won {n} hour|Won {n} hours", { n: hoursWon }),
           hits > 0 && t("Hit {n} time|Hit {n} times", { n: hits }),
-          homeRank > 0 && t("Rank #{rank}", { rank: String(homeRank) }),
+          !winner && homeRank > 0 && t("Rank #{rank}", { rank: String(homeRank) }),
         ]
           .filter(Boolean)
           .join(" · "),
@@ -796,7 +800,7 @@ export default function HomePage() {
           : undefined,
       });
     },
-    [attackCountry, hitBy, home, homeRank, nextAttackAt, t, target],
+    [attackCountry, hitBy, home, homeRank, nextAttackAt, originCode, t, target],
   );
   useAwayNews(home, war, winners, isLoading, showAwayNews);
 
