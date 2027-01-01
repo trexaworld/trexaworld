@@ -103,7 +103,7 @@ function WarBarComponent({
       )}
     >
       <div className="short:absolute short:top-0 short:left-4 lg:relative lg:order-last flat:absolute flat:-top-[70px] flat:left-[204px] rtl:flat:left-[150px]">{chat}</div>
-      <div className="relative flex min-h-0 flex-col gap-2 lg:static lg:flex-1 flat:mt-auto flat:flex-none lg:rounded-[24px] lg:bg-panel lg:p-2 lg:shadow-(--float)">
+      <div className="relative flex min-h-0 flex-col gap-2 lg:static lg:flex-1 lg:[@media(max-height:675px)]:grow-0 lg:[@media(max-height:675px)]:basis-auto flat:mt-auto flat:flex-none lg:rounded-[24px] lg:bg-panel lg:p-2 lg:shadow-(--float)">
         {/* Behind the chat's line too, but not behind what pops up above it. */}
         <div
           aria-hidden="true"
@@ -123,7 +123,7 @@ function WarBarComponent({
         <div className="shrink-0 short:hidden lg:hidden flat:hidden">
           <WinnersLine winners={winners} onOpen={onOpenWinners} />
         </div>
-        <div className="h-[22px] shrink-0 px-0.5 short:hidden lg:px-4 lg:h-auto lg:min-h-0 lg:flex-1 lg:border-t lg:border-line lg:pt-2 flat:hidden">
+        <div className="h-[22px] shrink-0 px-0.5 short:hidden lg:px-4 lg:h-auto lg:min-h-0 lg:flex-1 lg:border-t lg:border-line lg:pt-2 lg:[@media(max-height:675px)]:hidden flat:hidden">
           <AttackTicker
             attacks={attacks}
             winners={winners}

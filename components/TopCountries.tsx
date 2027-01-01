@@ -116,7 +116,11 @@ function TopCountriesComponent({
           {entries.slice(0, ROWS_SHOWN).map(({ country, votes, rank }) => (
             <span
               key={country.code}
-              className="relative flex h-9 items-center gap-2.5 overflow-hidden rounded-[10px] px-3 text-[15px] leading-none text-ink low:nth-[n+4]:hidden"
+              className={cn(
+                "relative flex h-9 items-center gap-2.5 overflow-hidden rounded-[10px] px-3 text-[15px] leading-none text-ink",
+                // A lower window gives up one row at a time, so two lines of attacks always fit below.
+                "[@media(max-height:629px)]:nth-[n+3]:hidden low:nth-[n+4]:hidden [@media(max-height:723px)]:nth-[n+4]:hidden [@media(max-height:759px)]:nth-[n+5]:hidden [@media(max-height:795px)]:nth-[n+6]:hidden",
+              )}
             >
               <span
                 aria-hidden="true"
@@ -132,7 +136,7 @@ function TopCountriesComponent({
             </span>
           ))}
         </button>
-        <PastWinners winners={winners} onOpen={onOpenWinners} className="w-full px-3 [@media(max-height:830px)]:hidden" />
+        <PastWinners winners={winners} onOpen={onOpenWinners} className="w-full px-3 [@media(max-height:845px)]:hidden" />
       </div>
     </>
   );
