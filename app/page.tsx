@@ -92,6 +92,8 @@ const HOME_KEY = "ms_home_v1";
 const EARLY_CHECK_MS = 400;
 /** A globe that takes longer no longer holds up the bot check. */
 const SLOW_MAP_MS = 2_000;
+/** Some devices cannot draw it at all. By then the rest goes on without it. */
+const NO_MAP_MS = 9_000;
 /** The points have jumped out of the blast by then, and nothing covers them. */
 const AFTER_HIT_MS = 3_300;
 /** And after the crown, when the hit took it: see MomentPop. */
@@ -372,6 +374,13 @@ export default function HomePage() {
   const [rankingPeriod, setRankingPeriod] = useState<RankingPeriod>("hour");
   const [isInstallOpen, setIsInstallOpen] = useState(false);
   const [isMapReady, setIsMapReady] = useState(false);
+  const [isMapLate, setIsMapLate] = useState(false);
+  useEffect(() => {
+    if (isMapReady) return;
+    const timer = window.setTimeout(() => setIsMapLate(true), NO_MAP_MS);
+    return () => window.clearTimeout(timer);
+  }, [isMapReady]);
+  const canBuildPanels = isMapReady || isMapLate;
   const [mounted, setMounted] = useState<ReadonlySet<LazyPanel>>(new Set());
 
   const mountPanel = useCallback((panel: LazyPanel) => {
@@ -402,7 +411,7 @@ export default function HomePage() {
   // slide something into view. The country card comes first, the rest one by
   // one: all at once would freeze a phone just as someone starts tapping.
   useEffect(() => {
-    if (!isMapReady) return;
+    if (!canBuildPanels) return;
     let isStopped = false;
     const pause = (ms: number) =>
       new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -430,7 +439,7 @@ export default function HomePage() {
     return () => {
       isStopped = true;
     };
-  }, [isMapReady, linkedAnswer, mountPanel]);
+  }, [canBuildPanels, linkedAnswer, mountPanel]);
 
   // The world appears by day, then night falls.
   const openInstall = useCallback(() => {
