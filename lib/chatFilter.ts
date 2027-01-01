@@ -47,11 +47,18 @@ const LINK_PATTERNS = [
   /[1-9A-HJ-NP-Za-km-z]{32,}/,
 ];
 
+/** Sites people complain about here by name. Only the bare name, never a page on it. */
+const KNOWN_SITES =
+  /(?<![\p{L}\p{N}.@/_-])(?:claude\.ai|claude\.com|anthropic\.com|getmisanthropic\.xyz|openai\.com|character\.ai)(?![\p{L}\p{N}/:@_?#-]|\.[\p{L}\p{N}])/giu;
+/** Persian writes it inside words: without it "نمی‌شود" runs together. */
+const LOOSE_JOINER = /(?<!\p{Script=Arabic})\u200C|\u200C(?!\p{Script=Arabic})/gu;
+
 /** Removes control, zero-width and direction-override characters. */
 export function cleanChatText(raw: string, maxLength: number): string {
   const cleaned = raw
     .replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, " ")
-    .replace(/[\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00AD]/g, "")
+    .replace(/[\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00AD]/g, "")
+    .replace(LOOSE_JOINER, "")
     // Cap stacked combining marks ("zalgo" text)
     .replace(/(\p{M}{2})\p{M}+/gu, "$1")
     .replace(/\s+/g, " ")
@@ -61,7 +68,8 @@ export function cleanChatText(raw: string, maxLength: number): string {
 
 export function checkChatText(text: string): ChatRejection | null {
   if (!text) return "empty";
-  if (LINK_PATTERNS.some((pattern) => pattern.test(text.normalize("NFKC")))) {
+  const plain = text.normalize("NFKC").replace(KNOWN_SITES, " ");
+  if (LINK_PATTERNS.some((pattern) => pattern.test(plain))) {
     return "link";
   }
   if (isHateful(text)) return "language";
@@ -76,7 +84,7 @@ const RESERVED_NAMES =
 export function checkChatName(
   raw: string,
 ): { name: string } | { error: string } {
-  const name = cleanChatText(raw, CHAT_NAME_MAX_LENGTH);
+  const name = cleanChatText(raw.replace(/\u200C/g, ""), CHAT_NAME_MAX_LENGTH);
   const rejection = checkChatText(name);
   if (rejection === "language" || isRudeName(name)) {
     return { error: "That nickname is too rude. Change it and try again." };

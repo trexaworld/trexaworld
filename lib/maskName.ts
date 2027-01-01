@@ -30,6 +30,8 @@ const SAME_LETTERS: Record<string, string> = {
   ı: "i", ß: "ss", ł: "l", đ: "d", ø: "o", æ: "ae", œ: "oe", ς: "σ",
   ə: "e", ǝ: "e", ɛ: "e", ɑ: "a", ɡ: "g", ɩ: "i", ŋ: "n",
   أ: "ا", إ: "ا", آ: "ا", ى: "ي", ی: "ي", ک: "ك", ة: "ه", ـ: "",
+  // Persian's invisible joiner: no letter.
+  "\u200C": "",
 };
 /** ɴɪᴄᴋɴᴀᴍᴇ */
 const SMALL_CAPS = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘʀꜱᴛᴜᴠᴡʏᴢ";
@@ -100,7 +102,7 @@ interface Token {
   letters: string;
 }
 
-const WORD_CHAR = /[\p{L}\p{N}\p{M}@$!€|]/u;
+const WORD_CHAR = /[\p{L}\p{N}\p{M}\u200C@$!€|]/u;
 const LETTER = /\p{L}|\p{M}/u;
 
 const mixesScripts = (text: string) =>
