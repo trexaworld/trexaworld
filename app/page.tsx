@@ -308,6 +308,7 @@ export default function HomePage() {
     blocked,
     needsCheck,
     claimNickname,
+    joinAs,
     forgetNickname,
   } = useNickname(receiveBoost);
   useOwnCode(nickname);
@@ -661,20 +662,22 @@ export default function HomePage() {
   const attackCountry = useCallback(
     async (target: CountryDefinition) => {
       if (!home || refuseOwn(target)) return;
+      // Somebody new: the first press strikes, under a name they can change
+      // whenever they like. A form in between only drives people away.
+      const join = async () => {
+        const joined = await joinAs(suggestName());
+        if (joined === "new") rememberNamed();
+        return joined !== null;
+      };
       const launch = async (isNamed = false) => {
         const made = await attack(home, target);
         if (made === NICKNAME_NEEDED) {
-          // Somebody new: the first press strikes, under a name they can change
-          // whenever they like. A form in between only drives people away.
           if (!isNamed) {
             setIsJoining(true);
-            const problem = await claimNickname(suggestName());
-            if (!problem) {
-              rememberNamed();
-              await launch(true);
-            }
+            const hasJoined = await join();
+            if (hasJoined) await launch(true);
             setIsJoining(false);
-            if (!problem) return;
+            if (hasJoined) return;
           }
           askNickname(() => void launch(true));
           return;
@@ -789,9 +792,14 @@ export default function HomePage() {
           );
         }
       };
-      await launch();
+      if (nickname) return void (await launch());
+      // Named before they strike: asking without a name costs them a round trip.
+      setIsJoining(true);
+      const hasJoined = await join();
+      await launch(hasJoined);
+      setIsJoining(false);
     },
-    [askNickname, attack, claimNickname, home, nickname, rankedCountries, refuseOwn, t, openProfile],
+    [askNickname, attack, home, joinAs, nickname, rankedCountries, refuseOwn, t, openProfile],
   );
   // There is always somebody to hit, so a first visit takes one press: whoever
   // leads, else the last winner, else a country that attacked lately.

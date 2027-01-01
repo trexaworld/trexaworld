@@ -82,6 +82,27 @@ export function useNickname(onBoost: (boost: Boost | null | undefined) => void) 
     }
   }, []);
 
+  /**
+   * For the first press of somebody who seems new. "known" if the server had a
+   * name for them after all, null if it gave none.
+   */
+  const joinAs = useCallback(async (name: string): Promise<"new" | "known" | null> => {
+    try {
+      const response = await fetch("/api/nickname", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, isFirst: true }),
+        signal: AbortSignal.timeout(ANSWER_LIMIT_MS),
+      });
+      const data = (await response.json()) as { name?: string };
+      if (!response.ok || !data.name) return null;
+      setNickname(data.name);
+      return data.name === name ? "new" : "known";
+    } catch {
+      return null;
+    }
+  }, []);
+
   const forgetNickname = useCallback(() => setNickname(null), []);
 
   return {
@@ -92,6 +113,7 @@ export function useNickname(onBoost: (boost: Boost | null | undefined) => void) 
     blocked,
     needsCheck,
     claimNickname,
+    joinAs,
     forgetNickname,
   };
 }

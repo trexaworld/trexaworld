@@ -17,7 +17,11 @@ import {
 } from "@/lib/visitor";
 
 const NO_STORE = { "Cache-Control": "no-store" };
-const bodySchema = z.object({ name: z.string().max(100) });
+const bodySchema = z.object({
+  name: z.string().max(100),
+  /** Made up by the site for somebody new: never in place of a name they have. */
+  isFirst: z.boolean().optional(),
+});
 
 const CLAIM_ERRORS = {
   taken: [409, "Someone already has that nickname."],
@@ -84,6 +88,12 @@ export async function POST(request: NextRequest) {
 
   const blocked = whyBlocked(request);
   if (blocked) return fail(403, blocked);
+
+  if (parsed.data?.isFirst) {
+    const player = await getPlayer(request).catch(() => undefined);
+    if (player === undefined) return fail(...CLAIM_ERRORS.unavailable);
+    if (player) return NextResponse.json({ name: player.name }, { headers: NO_STORE });
+  }
 
   const token = readVisitorToken(request) ?? createVisitorToken();
   const { voterKey, areaKey } = await detectNetworkIdentity(request);
