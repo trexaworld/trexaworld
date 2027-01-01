@@ -112,15 +112,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Before the first paint, so the page never changes colour or language while it opens. */}
         <script dangerouslySetInnerHTML={{ __html: [OPEN_BY_DAY, OPEN_IN_LANGUAGE, ASK_EARLY].join(";") }} />
-        {/* Behind the scripts: a button that works comes before a flag. */}
-        <link rel="preload" href="/flags.webp?v=2" as="image" fetchPriority="low" />
-        <link
-          rel="preload"
-          href="/globe.bin"
-          as="fetch"
-          crossOrigin="anonymous"
-          fetchPriority="low"
-        />
       </head>
       <body className="flex min-h-full flex-col bg-ground text-ink">
         {children}
