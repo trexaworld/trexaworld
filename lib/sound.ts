@@ -179,12 +179,13 @@ export function playCrown(isGood: boolean) {
   });
 }
 
-/** Loaded: a click and a short rise. */
+/** Loaded: a click and a short rise. It calls people back, so it is louder than
+    a strike far away. */
 export function playReady() {
   if (!canPlay() || !context) return;
   const at = context.currentTime;
-  playNoise(at, 0.06, "highpass", [2_400, 1_800], [0.2, 0.25]);
-  playTone(at + 0.05, 0.22, "triangle", [440, 880], 0.22);
+  playNoise(at, 0.06, "highpass", [2_400, 1_800], [0.3, 0.4]);
+  playTone(at + 0.05, 0.22, "triangle", [440, 880], 0.5);
 }
 
 /** The last minute of an hour. */
@@ -192,7 +193,7 @@ export function playAlarm() {
   if (!canPlay() || !context) return;
   const at = context.currentTime;
   [0, 0.22, 0.44].forEach((delay) => {
-    playTone(at + delay, 0.16, "square", [880, 880], 0.1);
+    playTone(at + delay, 0.16, "square", [880, 880], 0.2);
   });
 }
 
