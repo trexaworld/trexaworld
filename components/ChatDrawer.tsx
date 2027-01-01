@@ -218,7 +218,8 @@ function Composer({
       body: cryInEnglish(t, body.trim()),
       countryCode: country?.code ?? null,
     });
-    if (sent) setBody("");
+    // What was typed while this one was on its way is the next message.
+    if (sent) setBody((now) => (now === body ? "" : now));
   };
 
   if (!nickname || isRenaming) {
