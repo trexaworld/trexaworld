@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "اضغط على العدّاد لينطلق الهجوم التالي عند الصفر.",
   "From now on your points go here: {country}. The ones you made stay.": "من الآن تذهب نقاطك إلى {country}. أما القديمة فتبقى مكانها.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "هاجم كل {wait} ثانية. ⁦+{points}⁩ نقطة لدولتك، ⁦−{hit}⁩ لخصمها.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "كل {seconds} ثانية بدلًا من 30، لمدة {minutes} دقائق",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "كل {seconds} ثانية بدلًا من {usual}، لمدة {minutes} دقائق",
   "Your country has used its 8 attacks this minute. Your turn is next.": "استخدمت دولتك هجماتها الثماني لهذه الدقيقة. دورك التالي.",
   "Quick bot check. Tap the box and your attack goes off.": "فحص سريع للروبوتات. المس المربع وينطلق هجومك.",
   "Speed-up over": "انتهى التسريع",

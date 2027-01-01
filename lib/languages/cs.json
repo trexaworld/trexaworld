@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "Klepni na odpočet a další útok vyrazí na nule.",
   "From now on your points go here: {country}. The ones you made stay.": "Odteď jdou tvoje body sem: {country}. Ty staré zůstávají.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Útok každých {wait} sekund. +{points} body tvé zemi, −{hit} soupeři.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "Každých {seconds} sekund místo 30, po dobu {minutes} minut",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "Každých {seconds} sekund místo {usual}, po dobu {minutes} minut",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Tvoje země už použila 8 útoků v této minutě. Další jsi ty.",
   "Quick bot check. Tap the box and your attack goes off.": "Rychlá kontrola proti botům. Ťukni na políčko a útok vyrazí.",
   "Speed-up over": "Zrychlení skončilo",

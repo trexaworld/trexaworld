@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "روی زمان‌سنج بزن تا حملهٔ بعدی روی صفر شلیک شود.",
   "From now on your points go here: {country}. The ones you made stay.": "از حالا امتیازهایت به اینجا می‌رود: {country}. قبلی‌ها سر جایشان می‌مانند.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "حمله هر {wait} ثانیه. ⁦+{points}⁩ امتیاز برای کشورت، ⁦−{hit}⁩ برای حریف.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "هر {seconds} ثانیه به‌جای ۳۰، به مدت {minutes} دقیقه",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "هر {seconds} ثانیه به‌جای {usual}، به مدت {minutes} دقیقه",
   "Your country has used its 8 attacks this minute. Your turn is next.": "کشورت 8 حملهٔ این دقیقه را استفاده کرد. نوبت بعدی توست.",
   "Quick bot check. Tap the box and your attack goes off.": "بررسی سریع ربات. روی کادر بزن تا حمله‌ات شروع شود.",
   "Speed-up over": "سرعت تمام شد",

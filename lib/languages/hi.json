@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "घड़ी दबाएँ, अगला हमला शून्य पर अपने आप होगा।",
   "From now on your points go here: {country}. The ones you made stay.": "अब से आपके अंक यहाँ जाएँगे: {country}। पुराने वहीं रहेंगे।",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "हर {wait} सेकंड में हमला। आपके देश को +{points} अंक, सामने वाले को −{hit}।",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "{minutes} मिनट तक 30 की जगह हर {seconds} सेकंड",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "{minutes} मिनट तक {usual} की जगह हर {seconds} सेकंड",
   "Your country has used its 8 attacks this minute. Your turn is next.": "आपके देश ने इस मिनट के 8 हमले कर लिए। अगली बारी आपकी है।",
   "Quick bot check. Tap the box and your attack goes off.": "छोटी सी बॉट जाँच। बॉक्स पर टैप करें और आपका हमला निकल पड़ेगा।",
   "Speed-up over": "तेज़ी खत्म",

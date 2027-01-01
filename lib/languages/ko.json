@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "타이머를 누르면 0초에 다음 공격이 나가요.",
   "From now on your points go here: {country}. The ones you made stay.": "이제부터 점수는 {country}에 쌓여요. 이미 얻은 점수는 그대로예요.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "{wait}초마다 공격. 내 나라는 +{points}점, 상대는 −{hit}점.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "{minutes}분 동안 30초 대신 {seconds}초마다",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "{minutes}분 동안 {usual}초 대신 {seconds}초마다",
   "Your country has used its 8 attacks this minute. Your turn is next.": "우리 나라가 이번 1분의 공격 8번을 다 썼어요. 곧 차례가 와요.",
   "Quick bot check. Tap the box and your attack goes off.": "간단한 봇 확인이에요. 상자를 누르면 바로 공격해요.",
   "Speed-up over": "가속 끝",

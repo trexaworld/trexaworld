@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "Saata toxun, növbəti hücum sıfırda özü getsin.",
   "From now on your points go here: {country}. The ones you made stay.": "Bundan sonra xalların bura yazılır: {country}. Köhnələr yerində qalır.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Hər {wait} saniyədə hücum. Ölkənə +{points} xal, rəqibə −{hit}.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "{minutes} dəqiqə ərzində 30 əvəzinə {seconds} saniyədən bir",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "{minutes} dəqiqə ərzində {usual} əvəzinə {seconds} saniyədən bir",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Ölkən bu dəqiqənin 8 hücumunu işlətdi. Tezliklə növbə sənindir.",
   "Quick bot check. Tap the box and your attack goes off.": "Qısa bot yoxlaması. Qutuya toxun, hücumun dərhal getsin.",
   "Speed-up over": "Sürətlənmə bitdi",

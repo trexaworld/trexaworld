@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { useT } from "@/components/LanguageProvider";
 import { BOOST_MINUTES, BOOST_PACE_SECONDS, type Boost } from "@/lib/boost";
+import { COOLDOWN_SECONDS } from "@/lib/complaints";
 
 /** How fast a comment makes them right now. */
 export function useBoost() {
@@ -39,8 +40,9 @@ export function useBoostOver(boostPace: number | null, onSpeedUp: () => void) {
     toast(t("Speed-up over"), {
       id: "boost",
       icon: "⚡",
-      description: t("Every {seconds} seconds instead of 30, for {minutes} minutes", {
+      description: t("Every {seconds} seconds instead of {usual}, for {minutes} minutes", {
         seconds: BOOST_PACE_SECONDS,
+        usual: COOLDOWN_SECONDS,
         minutes: BOOST_MINUTES,
       }),
       duration: 12_000,
@@ -83,8 +85,9 @@ export function useSpeedHint(nextAttackAt: string | null, canSpeedUp: boolean, o
       toast(t("Attack faster"), {
         id: "boost",
         icon: "⚡",
-        description: t("Every {seconds} seconds instead of 30, for {minutes} minutes", {
+        description: t("Every {seconds} seconds instead of {usual}, for {minutes} minutes", {
           seconds: BOOST_PACE_SECONDS,
+          usual: COOLDOWN_SECONDS,
           minutes: BOOST_MINUTES,
         }),
         duration: 14_000,

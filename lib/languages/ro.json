@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "Atinge ceasul și următorul atac pleacă la zero.",
   "From now on your points go here: {country}. The ones you made stay.": "De acum punctele tale merg aici: {country}. Cele vechi rămân.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Atacă la {wait} de secunde. +{points} puncte pentru țara ta, −{hit} pentru cealaltă.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "La fiecare {seconds} de secunde în loc de 30, timp de {minutes} minute",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "La fiecare {seconds} de secunde în loc de {usual}, timp de {minutes} minute",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Țara ta și-a folosit cele 8 atacuri din minutul ăsta. Urmezi tu.",
   "Quick bot check. Tap the box and your attack goes off.": "Verificare rapidă anti-bot. Atinge căsuța și atacul tău pornește.",
   "Speed-up over": "Gata cu viteza",

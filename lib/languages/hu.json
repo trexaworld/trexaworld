@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "Koppints az órára, és a következő támadás nullánál indul.",
   "From now on your points go here: {country}. The ones you made stay.": "Mostantól ide mennek a pontjaid: {country}. A régiek maradnak.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Támadás {wait} másodpercenként. +{points} pont az országodnak, −{hit} az övéknek.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "30 helyett {seconds} másodpercenként, {minutes} percig",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "{usual} helyett {seconds} másodpercenként, {minutes} percig",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Az országod elhasználta a perc 8 támadását. Te következel.",
   "Quick bot check. Tap the box and your attack goes off.": "Gyors botellenőrzés. Koppints a négyzetre, és indul a támadásod.",
   "Speed-up over": "Vége a gyorsításnak",

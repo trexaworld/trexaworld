@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "Tik op de klok en de volgende aanval gaat af bij nul.",
   "From now on your points go here: {country}. The ones you made stay.": "Vanaf nu gaan je punten hierheen: {country}. De oude blijven staan.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Val elke {wait} seconden aan. +{points} punten voor jouw land, −{hit} voor het andere.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "Elke {seconds} seconden in plaats van 30, {minutes} minuten lang",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "Elke {seconds} seconden in plaats van {usual}, {minutes} minuten lang",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Je land heeft zijn 8 aanvallen van deze minuut gebruikt. Jij bent hierna.",
   "Quick bot check. Tap the box and your attack goes off.": "Snelle botcheck. Tik op het vakje en je aanval begint.",
   "Speed-up over": "Versnelling voorbij",

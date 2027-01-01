@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "Chạm vào đồng hồ, đòn tiếp theo sẽ bắn khi về 0.",
   "From now on your points go here: {country}. The ones you made stay.": "Từ giờ điểm của bạn tính cho {country}. Điểm cũ giữ nguyên.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Tấn công mỗi {wait} giây. +{points} điểm cho nước bạn, −{hit} cho đối thủ.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "Mỗi {seconds} giây thay vì 30, trong {minutes} phút",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "Mỗi {seconds} giây thay vì {usual}, trong {minutes} phút",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Nước bạn đã dùng 8 đòn của phút này. Lượt sau là của bạn.",
   "Quick bot check. Tap the box and your attack goes off.": "Kiểm tra bot nhanh. Chạm vào ô và đòn của bạn sẽ bay đi.",
   "Speed-up over": "Hết tăng tốc",

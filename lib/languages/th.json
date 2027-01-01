@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "แตะนาฬิกา แล้วการโจมตีครั้งต่อไปจะยิงเมื่อถึงศูนย์",
   "From now on your points go here: {country}. The ones you made stay.": "จากนี้คะแนนของคุณจะเป็นของ {country} คะแนนเดิมยังอยู่ที่เดิม",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "โจมตีทุก {wait} วินาที ประเทศคุณ +{points} คะแนน อีกฝ่าย −{hit}",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "ทุก {seconds} วินาทีแทน 30 นาน {minutes} นาที",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "ทุก {seconds} วินาทีแทน {usual} นาน {minutes} นาที",
   "Your country has used its 8 attacks this minute. Your turn is next.": "ประเทศของคุณใช้ 8 การโจมตีของนาทีนี้แล้ว ตาต่อไปเป็นของคุณ",
   "Quick bot check. Tap the box and your attack goes off.": "ตรวจบอตสั้นๆ แตะที่ช่อง แล้วการโจมตีของคุณจะเริ่มทันที",
   "Speed-up over": "หมดเวลาเร่งแล้ว",

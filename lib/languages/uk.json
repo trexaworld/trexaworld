@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "Натисни на таймер, і наступна атака піде на нулі.",
   "From now on your points go here: {country}. The ones you made stay.": "Тепер твої очки йдуть сюди: {country}. Попередні лишаються на місці.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Атака кожні {wait} секунд. +{points} очки твоїй країні, −{hit} суперникові.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "Кожні {seconds} секунд замість 30, протягом {minutes} хвилин",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "Кожні {seconds} секунд замість {usual}, протягом {minutes} хвилин",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Твоя країна використала 8 атак цієї хвилини. Ти наступний.",
   "Quick bot check. Tap the box and your attack goes off.": "Швидка перевірка на бота. Торкнися квадратика, і атака почнеться.",
   "Speed-up over": "Прискорення скінчилося",

@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "タイマーをタップすると、ゼロで次の攻撃が出るよ。",
   "From now on your points go here: {country}. The ones you made stay.": "これからのポイントは{country}に入ります。これまでの分はそのままです。",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "{wait}秒ごとに攻撃。自分の国に+{points}、相手の国に−{hit}ポイント。",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "{minutes}分間、30秒ではなく{seconds}秒ごと",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "{minutes}分間、{usual}秒ではなく{seconds}秒ごと",
   "Your country has used its 8 attacks this minute. Your turn is next.": "あなたの国はこの1分間の攻撃8回を使い切りました。もうすぐあなたの番です。",
   "Quick bot check. Tap the box and your attack goes off.": "かんたんなボット確認です。枠をタップすると攻撃が始まります。",
   "Speed-up over": "スピードアップ終了",

@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "Πάτα το χρονόμετρο και η επόμενη επίθεση φεύγει στο μηδέν.",
   "From now on your points go here: {country}. The ones you made stay.": "Από εδώ και πέρα οι πόντοι σου πάνε εδώ: {country}. Οι παλιοί μένουν.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Επίθεση κάθε {wait} δευτερόλεπτα. +{points} πόντοι για τη χώρα σου, −{hit} για τη δική τους.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "Κάθε {seconds} δευτερόλεπτα αντί για 30, για {minutes} λεπτά",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "Κάθε {seconds} δευτερόλεπτα αντί για {usual}, για {minutes} λεπτά",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Η χώρα σου χρησιμοποίησε τις 8 επιθέσεις αυτού του λεπτού. Σειρά σου μετά.",
   "Quick bot check. Tap the box and your attack goes off.": "Γρήγορος έλεγχος για bots. Πάτα το κουτάκι και η επίθεσή σου ξεκινά.",
   "Speed-up over": "Τέλος η επιτάχυνση",

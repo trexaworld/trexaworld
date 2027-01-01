@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "ঘড়িতে চাপুন, পরের আক্রমণ শূন্যে নিজেই ছুটবে।",
   "From now on your points go here: {country}. The ones you made stay.": "এখন থেকে তোমার পয়েন্ট এখানে যাবে: {country}। আগেরগুলো থেকে যাবে।",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "প্রতি {wait} সেকেন্ডে আক্রমণ। আপনার দেশ +{points} পয়েন্ট, প্রতিপক্ষ −{hit}।",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "{minutes} মিনিট ধরে 30-এর বদলে প্রতি {seconds} সেকেন্ডে",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "{minutes} মিনিট ধরে {usual}-এর বদলে প্রতি {seconds} সেকেন্ডে",
   "Your country has used its 8 attacks this minute. Your turn is next.": "আপনার দেশ এই মিনিটের ৮টি আক্রমণ শেষ করেছে। পরের পালা আপনার।",
   "Quick bot check. Tap the box and your attack goes off.": "ছোট্ট বট যাচাই। বক্সে ট্যাপ করুন, আপনার আক্রমণ শুরু হবে।",
   "Speed-up over": "দ্রুতগতি শেষ",

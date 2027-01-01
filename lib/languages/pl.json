@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "Dotknij zegara, a następny atak ruszy przy zerze.",
   "From now on your points go here: {country}. The ones you made stay.": "Od teraz twoje punkty idą tutaj: {country}. Stare zostają.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Atakuj co {wait} sekund. +{points} punkty dla twojego kraju, −{hit} dla rywala.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "Co {seconds} sekund zamiast 30, przez {minutes} minut",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "Co {seconds} sekund zamiast {usual}, przez {minutes} minut",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Twój kraj wykorzystał 8 ataków w tej minucie. Zaraz twoja kolej.",
   "Quick bot check. Tap the box and your attack goes off.": "Szybki test na bota. Dotknij pola, a atak ruszy.",
   "Speed-up over": "Koniec przyspieszenia",

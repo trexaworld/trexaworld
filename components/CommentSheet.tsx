@@ -148,8 +148,9 @@ export function CommentSheet({
       header={
         <SheetTitle
           title={t("Attack faster")}
-          subtitle={t("Every {seconds} seconds instead of 30, for {minutes} minutes", {
+          subtitle={t("Every {seconds} seconds instead of {usual}, for {minutes} minutes", {
             seconds: BOOST_PACE_SECONDS,
+            usual: COOLDOWN_SECONDS,
             minutes: BOOST_MINUTES,
           })}
         />

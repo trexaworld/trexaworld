@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "Ketik jam, serangan seterusnya dilancar pada sifar.",
   "From now on your points go here: {country}. The ones you made stay.": "Mulai sekarang mata anda masuk ke {country}. Mata lama kekal.",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "Serang setiap {wait} saat. +{points} mata untuk negara anda, −{hit} untuk lawan.",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "Setiap {seconds} saat, bukan 30, selama {minutes} minit",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "Setiap {seconds} saat, bukan {usual}, selama {minutes} minit",
   "Your country has used its 8 attacks this minute. Your turn is next.": "Negara anda sudah guna 8 serangan minit ini. Giliran anda seterusnya.",
   "Quick bot check. Tap the box and your attack goes off.": "Semakan bot ringkas. Ketik kotak itu dan serangan anda bermula.",
   "Speed-up over": "Kelajuan tamat",

@@ -391,7 +391,7 @@
   "Tap the clock and the next attack fires at zero.": "点击倒计时，归零时自动发起下一次攻击。",
   "From now on your points go here: {country}. The ones you made stay.": "从现在起，你的得分归{country}。之前的得分保持不变。",
   "Attack every {wait} seconds. +{points} points for your country, −{hit} for theirs.": "每 {wait} 秒攻击一次。你的国家 +{points} 分，对方 −{hit} 分。",
-  "Every {seconds} seconds instead of 30, for {minutes} minutes": "{minutes} 分钟内每 {seconds} 秒一次，而不是 30 秒",
+  "Every {seconds} seconds instead of {usual}, for {minutes} minutes": "{minutes} 分钟内每 {seconds} 秒一次，而不是 {usual} 秒",
   "Your country has used its 8 attacks this minute. Your turn is next.": "你的国家这一分钟的 8 次进攻已用完。马上轮到你。",
   "Quick bot check. Tap the box and your attack goes off.": "快速机器人检测。点一下方框，进攻马上开始。",
   "Speed-up over": "加速结束",

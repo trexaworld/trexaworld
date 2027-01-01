@@ -40,7 +40,7 @@ export const OWN_REASON = {
   certificate: "Had a complaint of their own.",
 } as const;
 
-export const COOLDOWN_SECONDS = 30;
+export const COOLDOWN_SECONDS = 60;
 
 export type ComplaintReason =
   | (typeof COMPLAINT_REASONS)[number]
