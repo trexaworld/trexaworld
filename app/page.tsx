@@ -97,11 +97,23 @@ const AFTER_CROWN_MS = 6_500;
 const WELCOMED_KEY = "ms_welcomed_v2";
 const NAME_HINT_KEY = "ms_name_hint_v1";
 
-/** True once per browser: the site named them, and they may not know it. */
+/** The site named whoever plays in this browser, which they may not know yet. */
+function rememberNamed() {
+  try {
+    window.localStorage.setItem(NAME_HINT_KEY, "named");
+  } catch {
+    // Private mode: they find it in the profile.
+  }
+}
+
+/**
+ * True once, and only where the nickname was made: another device on the same
+ * connection plays under it as well, but cannot change it.
+ */
 function mayShowName(): boolean {
   try {
-    if (window.localStorage.getItem(NAME_HINT_KEY)) return false;
-    window.localStorage.setItem(NAME_HINT_KEY, "1");
+    if (window.localStorage.getItem(NAME_HINT_KEY) !== "named") return false;
+    window.localStorage.setItem(NAME_HINT_KEY, "shown");
     return true;
   } catch {
     return false;
@@ -643,7 +655,10 @@ export default function HomePage() {
           if (!isNamed) {
             setIsJoining(true);
             const problem = await claimNickname(suggestName());
-            if (!problem) await launch(true);
+            if (!problem) {
+              rememberNamed();
+              await launch(true);
+            }
             setIsJoining(false);
             if (!problem) return;
           }
