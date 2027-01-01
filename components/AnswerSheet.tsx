@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, ChevronRight, Loader2, Zap } from "lucide-react";
 
 import { BrandLogo } from "@/components/BrandLogo";
@@ -52,13 +52,21 @@ export function AnswerSheet({
   const t = useT();
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [isSending, setIsSending] = useState(false);
+  /** The ready answer on its way, or "" for their own words. */
+  const [sending, setSending] = useState<string | null>(null);
+  const isSending = sending !== null;
+  const note = useRef<HTMLParagraphElement>(null);
+  // Below the edge of a small phone, a refusal would look like a dead button.
+  useEffect(() => {
+    if (error) note.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [error]);
   const [ready, setReady] = useState(pickReadyAnswers);
 
-  const post = async (text: string) => {
-    setIsSending(true);
+  const post = async (text: string, isReady = false) => {
+    setError(null);
+    setSending(isReady ? text : "");
     const problem = await onAnswer(text);
-    setIsSending(false);
+    setSending(null);
     setError(problem);
     return problem;
   };
@@ -73,7 +81,7 @@ export function AnswerSheet({
   };
   const sendReady = async (answer: ReadyAnswer) => {
     if (isSending) return;
-    const problem = await post(answer);
+    const problem = await post(answer, true);
     if (problem && problem !== "You said that before. Think of something new.") return;
     markReadyAnswer(answer);
     setReady(pickReadyAnswers());
@@ -110,7 +118,11 @@ export function AnswerSheet({
                   onClick={() => void sendReady(answer)}
                   className="ready-answer press flex min-h-[48px] w-full items-center gap-2.5 rounded-[14px] bg-fill-strong px-4 py-2 text-start text-[16px] leading-snug font-semibold text-ink disabled:opacity-55"
                 >
-                  <Zap aria-hidden="true" className="h-4 w-4 shrink-0 fill-current text-gold" strokeWidth={2} />
+                  {sending === answer ? (
+                    <Loader2 aria-label={t("Saving")} className="h-4 w-4 shrink-0 animate-spin" />
+                  ) : (
+                    <Zap aria-hidden="true" className="h-4 w-4 shrink-0 fill-current text-gold" strokeWidth={2} />
+                  )}
                   {t(answer)}
                 </button>
               ))}
@@ -134,7 +146,7 @@ export function AnswerSheet({
             disabled={isSending || !draft.trim()}
             className="press attack-button mt-2.5 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-[18px] px-4 text-[18px] font-bold text-white disabled:opacity-55"
           >
-            {isSending ? (
+            {sending === "" ? (
               <Loader2 aria-label={t("Saving")} className="h-5 w-5 animate-spin" />
             ) : (
               <>
@@ -144,8 +156,9 @@ export function AnswerSheet({
             )}
           </button>
           <p
+            ref={note}
             role={error ? "alert" : undefined}
-            className={`mt-3 text-center text-[13px] text-pretty ${error ? "font-semibold text-accent-text" : "text-sub"}`}
+            className={`mt-3 scroll-mb-6 text-center text-[13px] text-pretty ${error ? "font-semibold text-accent-text" : "text-sub"}`}
           >
             {t(error ?? "Everyone sees your answer in the chat.")}
           </p>
