@@ -24,7 +24,7 @@ export function parseWarSlug(slug: string) {
   const country = match && getCountryByCode(match[1] ?? "");
   if (!country) return null;
   const news = NEWS[match[2] ?? ""] ?? "";
-  return { country, news, title: `${country.name} ${news}` };
+  return { country, news, needsBackup: !match[2], title: `${country.name} ${news}` };
 }
 
 export function listWarSlugs() {

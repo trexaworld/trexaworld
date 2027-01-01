@@ -55,7 +55,7 @@ import type { Translate } from "@/lib/languages/translate";
 import { playVictory } from "@/lib/sound";
 import { mayAskToShare, postOnX } from "@/lib/share";
 import { ATTACK_POINTS, HIT_POINTS } from "@/lib/war";
-import { warPath } from "@/lib/warLink";
+import { parseWarSlug, warPath } from "@/lib/warLink";
 
 const loadCountryDrawer = () => import("@/components/CountryDrawer");
 const loadLeaderboard = () => import("@/components/LeaderboardDrawer");
@@ -100,6 +100,13 @@ function readWelcomed(): string | null {
 }
 
 
+
+/** The country of the link that was followed here, if it was one. */
+function readLinked() {
+  if (typeof window === "undefined") return null;
+  const slug = /^\/w\/([\w-]+)/.exec(window.location.pathname)?.[1];
+  return slug ? parseWarSlug(slug) : null;
+}
 
 const PANELS = [
   "country",
@@ -299,7 +306,12 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState<DockTabId>("map");
   const coinStats = useCoinStats(activeTab === "coin");
   /** The country they chose last; the attack button follows it. */
-  const [aim, setAim] = useState<CountryDefinition | null>(null);
+  const [linked] = useState(readLinked);
+  // Whoever comes from "Poland won the hour" starts by aiming at Poland.
+  const [aim, setAim] = useState<CountryDefinition | null>(
+    linked && !linked.needsBackup ? linked.country : null,
+  );
+  const calledBy = linked?.needsBackup ? linked.country.code : null;
   const [selectedCountry, setSelectedCountry] =
     useState<CountryDefinition | null>(null);
   const [homeSignal, setHomeSignal] = useState(0);
@@ -697,9 +709,11 @@ export default function HomePage() {
       ...winners.map(({ countryCode }) => countryCode),
       ...recentAttacks.map(({ countryCode }) => countryCode),
     ];
-    const code = codes.find((entry) => entry !== home.code && entry !== originCode);
+    const rivals = codes.filter((entry) => entry !== home.code && entry !== originCode);
+    // Not the country that called for backup, if there is anybody else.
+    const code = rivals.find((entry) => entry !== calledBy) ?? rivals[0];
     return (code && getCountryByCode(code)) || null;
-  }, [home, originCode, rankedCountries, recentAttacks, winners]);
+  }, [calledBy, home, originCode, rankedCountries, recentAttacks, winners]);
   /** The last few that hit this side, to hit back. */
   const hitBy = useMemo(() => {
     const codes = recentAttacks

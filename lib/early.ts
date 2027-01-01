@@ -11,8 +11,8 @@ declare global {
   }
 }
 
-/** In the head of the page. Only the game itself asks: "/" and "/tr". */
-export const ASK_EARLY = `if(/^\\/([a-z]{2,3})?\\/?$/.test(location.pathname)){window.__early={};${JSON.stringify(URLS)}.forEach(function(u){var p=window.__early[u]=fetch(u,u==="/api/nickname"?{cache:"no-store"}:{});p.catch(function(){})})}`;
+/** In the head of the page. Only the game itself asks: "/", "/tr" and the links people post. */
+export const ASK_EARLY = `if(/^\\/([a-z]{2,3}|[wa]\\/[\\w-]+)?\\/?$/.test(location.pathname)){window.__early={};${JSON.stringify(URLS)}.forEach(function(u){var p=window.__early[u]=fetch(u,u==="/api/nickname"?{cache:"no-store"}:{});p.catch(function(){})})}`;
 
 /** The early answer, once; after that, or without one, it asks again. */
 export function fetchEarly(url: EarlyUrl, init?: RequestInit): Promise<Response> {
