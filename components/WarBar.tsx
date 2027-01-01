@@ -102,7 +102,7 @@ function WarBarComponent({
         isCovered && "invisible opacity-0",
       )}
     >
-      <div className="short:absolute short:top-0 short:left-4 lg:relative lg:order-last flat:absolute flat:-top-[70px] flat:left-[204px] rtl:flat:left-[150px]">{chat}</div>
+      <div className="short:absolute short:top-0 short:start-4 lg:relative lg:order-last flat:absolute flat:-top-[70px] flat:left-[204px] rtl:flat:left-[150px]">{chat}</div>
       <div className="relative flex min-h-0 flex-col gap-2 lg:static lg:flex-1 lg:[@media(max-height:675px)]:grow-0 lg:[@media(max-height:675px)]:basis-auto flat:mt-auto flat:flex-none lg:rounded-[24px] lg:bg-panel lg:p-2 lg:shadow-(--float)">
         {/* Behind the chat's line too, but not behind what pops up above it. */}
         <div
