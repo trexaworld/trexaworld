@@ -54,7 +54,11 @@ function TopCountriesComponent({
       ]
     : entries.slice(0, ROWS_SHOWN);
 
-  const timer = <CooldownText endsAt={endsAt} urgentMs={LAST_CALL_MS} />;
+  const timer = endsAt ? (
+    <CooldownText endsAt={endsAt} urgentMs={LAST_CALL_MS} />
+  ) : (
+    <span aria-hidden="true" className="text-sub">--:--</span>
+  );
 
   return (
     <>

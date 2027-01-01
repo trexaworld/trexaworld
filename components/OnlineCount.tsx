@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export const onlineLabel = (t: Translate, count: number) =>
   t("{n} online", { n: count });
 
-/** How many people are here now, with a light that breathes. */
+/** How many people are here now, with a light that breathes. Keeps its place until that is known. */
 export function OnlineCount({
   count,
   className,
@@ -19,6 +19,7 @@ export function OnlineCount({
     <span
       className={cn(
         "inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-up tabular-nums",
+        count === 0 && "invisible",
         className,
       )}
     >

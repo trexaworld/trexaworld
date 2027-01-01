@@ -1028,7 +1028,7 @@ export default function HomePage() {
               {/* Would cover what little of the globe a short screen shows. */}
               {peek ? <div className="short:hidden flat:hidden">{peek}</div> : null}
               <ChatBar
-                latest={latestChat?.at(-1)}
+                latest={latestChat && latestChat.at(-1)}
                 activeUsers={activeUsers}
                 hasNew={hasNewChat}
                 onOpen={openChat}

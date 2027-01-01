@@ -556,7 +556,8 @@ export function useVoteWorld(
     attacksToday: world?.attacksToday ?? 0,
     war: war ?? NO_WAR,
     scoresByCode,
-    activeUsers: Math.max(1, online ?? world?.activeUsers ?? 1),
+    // 0 until it is known.
+    activeUsers: online === null && !world ? 0 : Math.max(1, online ?? world?.activeUsers ?? 1),
     recentAttacks: world?.recentAttacks ?? NO_ATTACKS,
     attackStream,
     latestChat: world?.chat ?? null,

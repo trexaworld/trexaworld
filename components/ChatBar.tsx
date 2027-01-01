@@ -19,7 +19,8 @@ function ChatBarComponent({
   onOpen,
   className,
 }: {
-  latest: ChatMessage | undefined;
+  /** Null until the chat has been read. */
+  latest: ChatMessage | null | undefined;
   activeUsers: number;
   /** Something they have not read yet. */
   hasNew: boolean;
@@ -58,6 +59,8 @@ function ChatBarComponent({
               <span className="font-semibold text-ink">{latest.name}</span>{" "}
               <ChatText body={latest.body} isShort />
             </>
+          ) : latest === null ? (
+            t("The whole world in one room")
           ) : (
             t("Say something first")
           )}
