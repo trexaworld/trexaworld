@@ -407,9 +407,7 @@
   "Attack!": "공격!",
   "Revenge": "복수",
   "Help": "도와줘",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "X에 있는 우리 글에 댓글을 달면 {minutes}분 동안 {pause}초마다 공격할 수 있어요.",
-  "Post your comment on X first.": "먼저 X에 댓글을 올려 주세요.",
-  "I commented": "댓글 달았어요",
-  "Comment on X": "X에 댓글 달기",
-  "Post it on X, then come back here. It shows up in the chat too.": "X에 올린 뒤 여기로 돌아오세요. 채팅에도 보입니다."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "질문에 답하면 {minutes}분 동안 {pause}초마다 공격할 수 있어요. 끝나면 또 답하세요.",
+  "Answer and speed up": "답하고 빨라지기",
+  "Everyone sees your answer in the chat.": "답은 채팅에서 모두에게 보입니다."
 }

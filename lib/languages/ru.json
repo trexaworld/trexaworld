@@ -407,9 +407,7 @@
   "Attack!": "В атаку!",
   "Revenge": "Месть",
   "Help": "Помогите",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "Оставь комментарий под нашим постом в X и атакуй каждые {pause} секунд в течение {minutes} минут.",
-  "Post your comment on X first.": "Сначала опубликуй комментарий в X.",
-  "I commented": "Комментарий оставлен",
-  "Comment on X": "Комментировать в X",
-  "Post it on X, then come back here. It shows up in the chat too.": "Опубликуй в X и вернись сюда. Комментарий появится и в чате."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Ответь на вопрос и атакуй каждые {pause} секунд в течение {minutes} минут. Потом отвечай снова.",
+  "Answer and speed up": "Ответить и ускориться",
+  "Everyone sees your answer in the chat.": "Твой ответ увидят все в чате."
 }

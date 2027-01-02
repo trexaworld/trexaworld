@@ -407,9 +407,7 @@
   "Attack!": "进攻！",
   "Revenge": "复仇",
   "Help": "救命",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "在我们的 X 帖子下评论，{minutes} 分钟内每 {pause} 秒就能攻击一次。",
-  "Post your comment on X first.": "请先在 X 上发布评论。",
-  "I commented": "我评论了",
-  "Comment on X": "去 X 评论",
-  "Post it on X, then come back here. It shows up in the chat too.": "在 X 上发布后回到这里。评论也会显示在聊天里。"
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "回答一个问题，{minutes} 分钟内每 {pause} 秒攻击一次。之后可以再答。",
+  "Answer and speed up": "回答并加速",
+  "Everyone sees your answer in the chat.": "大家都能在聊天里看到你的回答。"
 }

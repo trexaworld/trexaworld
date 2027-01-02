@@ -36,7 +36,6 @@ import { strikeLine } from "@/lib/ammo";
 import { keepHumanPass, proveHumanEarly } from "@/lib/humanCheck";
 import { getSuggestedWords, suggestName } from "@/lib/suggestName";
 import { BOOST_MINUTES, BOOST_PACE_SECONDS } from "@/lib/boost";
-import { readPendingComment } from "@/lib/pendingComment";
 import { MISSIONS, recordMissions } from "@/lib/missions";
 import { useCountriesInNewYear } from "@/lib/newYear";
 import { useNewYearNews } from "@/hooks/useNewYearNews";
@@ -536,15 +535,6 @@ export default function HomePage() {
     if (nickname) show();
     else askNickname(show);
   }, [askNickname, mountPanel, nickname]);
-  // X opened in place of the site, and now they are back.
-  const canGoOn = nickname !== null && home !== null;
-  useEffect(() => {
-    if (!canGoOn || !readPendingComment()) return;
-    const timer = window.setTimeout(openComment, 0);
-    return () => window.clearTimeout(timer);
-    // Only when the site starts: later on the sheet is open already.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canGoOn]);
   useBoostOver(boostPace, openComment);
   useSpeedHint(nextAttackAt, boostPace === null && !isCommentOpen, openComment);
   const sendComment = useCallback(

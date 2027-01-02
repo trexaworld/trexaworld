@@ -407,9 +407,7 @@
   "Attack!": "¡Al ataque!",
   "Revenge": "Venganza",
   "Help": "Ayuda",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "Comenta en nuestro post de X y ataca cada {pause} segundos durante {minutes} minutos.",
-  "Post your comment on X first.": "Primero publica tu comentario en X.",
-  "I commented": "Ya comenté",
-  "Comment on X": "Comentar en X",
-  "Post it on X, then come back here. It shows up in the chat too.": "Publícalo en X y vuelve aquí. También saldrá en el chat."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Responde una pregunta y ataca cada {pause} segundos durante {minutes} minutos. Luego responde otra vez.",
+  "Answer and speed up": "Responder y acelerar",
+  "Everyone sees your answer in the chat.": "Todos ven tu respuesta en el chat."
 }

@@ -407,9 +407,7 @@
   "Attack!": "Aanvallen!",
   "Revenge": "Wraak",
   "Help": "Help",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "Reageer op onze post op X en val {minutes} minuten lang elke {pause} seconden aan.",
-  "Post your comment on X first.": "Plaats eerst je reactie op X.",
-  "I commented": "Ik heb gereageerd",
-  "Comment on X": "Reageer op X",
-  "Post it on X, then come back here. It shows up in the chat too.": "Plaats het op X en kom dan hier terug. Het verschijnt ook in de chat."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Beantwoord een vraag en val {minutes} minuten lang elke {pause} seconden aan. Antwoord daarna opnieuw.",
+  "Answer and speed up": "Antwoord en versnel",
+  "Everyone sees your answer in the chat.": "Iedereen ziet je antwoord in de chat."
 }

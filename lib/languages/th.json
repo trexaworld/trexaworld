@@ -407,9 +407,7 @@
   "Attack!": "บุก!",
   "Revenge": "แก้แค้น",
   "Help": "ช่วยด้วย",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "คอมเมนต์ใต้โพสต์ของเราบน X แล้วโจมตีได้ทุก {pause} วินาทีนาน {minutes} นาที",
-  "Post your comment on X first.": "โพสต์คอมเมนต์ของคุณบน X ก่อน",
-  "I commented": "คอมเมนต์แล้ว",
-  "Comment on X": "คอมเมนต์บน X",
-  "Post it on X, then come back here. It shows up in the chat too.": "โพสต์บน X แล้วกลับมาที่นี่ คอมเมนต์จะขึ้นในแชทด้วย"
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "ตอบคำถามหนึ่งข้อ แล้วโจมตีได้ทุก {pause} วินาทีนาน {minutes} นาที จากนั้นตอบใหม่ได้อีก",
+  "Answer and speed up": "ตอบแล้วเร่งเลย",
+  "Everyone sees your answer in the chat.": "ทุกคนเห็นคำตอบของคุณในแชท"
 }

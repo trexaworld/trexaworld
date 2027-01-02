@@ -407,9 +407,7 @@
   "Attack!": "Atake!",
   "Revenge": "Ganti",
   "Help": "Saklolo",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "Mag-comment sa post namin sa X at umatake bawat {pause} segundo sa loob ng {minutes} minuto.",
-  "Post your comment on X first.": "I-post muna ang comment mo sa X.",
-  "I commented": "Nag-comment na ako",
-  "Comment on X": "Mag-comment sa X",
-  "Post it on X, then come back here. It shows up in the chat too.": "I-post ito sa X, tapos bumalik dito. Lalabas din ito sa chat."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Sumagot ng isang tanong at umatake bawat {pause} segundo sa loob ng {minutes} minuto. Tapos sumagot ulit.",
+  "Answer and speed up": "Sumagot at bumilis",
+  "Everyone sees your answer in the chat.": "Makikita ng lahat ang sagot mo sa chat."
 }

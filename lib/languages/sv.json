@@ -407,9 +407,7 @@
   "Attack!": "Anfall!",
   "Revenge": "Hämnd",
   "Help": "Hjälp",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "Kommentera vårt inlägg på X och attackera var {pause}:e sekund i {minutes} minuter.",
-  "Post your comment on X first.": "Lägg upp din kommentar på X först.",
-  "I commented": "Jag har kommenterat",
-  "Comment on X": "Kommentera på X",
-  "Post it on X, then come back here. It shows up in the chat too.": "Lägg upp den på X och kom sedan tillbaka hit. Den syns i chatten också."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Svara på en fråga och attackera var {pause}:e sekund i {minutes} minuter. Svara sedan igen.",
+  "Answer and speed up": "Svara och sätt fart",
+  "Everyone sees your answer in the chat.": "Alla ser ditt svar i chatten."
 }

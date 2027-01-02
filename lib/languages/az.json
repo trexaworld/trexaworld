@@ -407,9 +407,7 @@
   "Attack!": "Hücum!",
   "Revenge": "Qisas",
   "Help": "Kömək",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "X-dəki paylaşımımıza şərh yaz, {minutes} dəqiqə ərzində hər {pause} saniyədən bir hücum et.",
-  "Post your comment on X first.": "Əvvəlcə şərhini X-də paylaş.",
-  "I commented": "Şərh yazdım",
-  "Comment on X": "X-də şərh yaz",
-  "Post it on X, then come back here. It shows up in the chat too.": "X-də paylaş, sonra bura qayıt. Söhbətdə də görünəcək."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Bir suala cavab ver, {minutes} dəqiqə ərzində {pause} saniyədən bir hücum et. Sonra yenə cavab ver.",
+  "Answer and speed up": "Cavabla və sürətlən",
+  "Everyone sees your answer in the chat.": "Cavabını söhbətdə hamı görür."
 }

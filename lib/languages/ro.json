@@ -407,9 +407,7 @@
   "Attack!": "La atac!",
   "Revenge": "Răzbunare",
   "Help": "Ajutor",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "Comentează la postarea noastră de pe X și atacă la fiecare {pause} de secunde timp de {minutes} minute.",
-  "Post your comment on X first.": "Publică mai întâi comentariul pe X.",
-  "I commented": "Am comentat",
-  "Comment on X": "Comentează pe X",
-  "Post it on X, then come back here. It shows up in the chat too.": "Publică pe X, apoi întoarce-te aici. Apare și în chat."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Răspunde la o întrebare și atacă la fiecare {pause} de secunde timp de {minutes} minute. Apoi răspunde din nou.",
+  "Answer and speed up": "Răspunde și accelerează",
+  "Everyone sees your answer in the chat.": "Toți îți văd răspunsul în chat."
 }

@@ -5,7 +5,7 @@ export interface Boost {
   pace: number;
 }
 
-/** What a comment under the post on X is worth, right away and as often as they like. */
+/** What an answer in the chat is worth, right away and as often as they like. */
 export const BOOST_PACE_SECONDS = 30;
 export const BOOST_MINUTES = 5;
 export const COMMENT_MAX_LENGTH = 120;

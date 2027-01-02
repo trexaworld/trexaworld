@@ -20,10 +20,7 @@ const bodySchema = z.object({
   countryCode: z.string().trim().min(2).max(3),
 });
 
-/**
- * Why Anthropic is Misanthropic, as they wrote it under the post on X, for the chat and a faster pace. X tells
- * nobody for free who commented, so the site takes their word for it.
- */
+/** Why Anthropic is Misanthropic, in their own words, for the chat and a faster pace. */
 export async function POST(request: NextRequest) {
   await connection();
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));

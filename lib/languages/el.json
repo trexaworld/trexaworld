@@ -407,9 +407,7 @@
   "Attack!": "Επίθεση!",
   "Revenge": "Εκδίκηση",
   "Help": "Βοήθεια",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "Σχολίασε κάτω από το ποστ μας στο X και επιτέσου κάθε {pause} δευτερόλεπτα για {minutes} λεπτά.",
-  "Post your comment on X first.": "Ανέβασε πρώτα το σχόλιό σου στο X.",
-  "I commented": "Σχολίασα",
-  "Comment on X": "Σχολίασε στο X",
-  "Post it on X, then come back here. It shows up in the chat too.": "Ανέβασέ το στο X και γύρνα εδώ. Θα φανεί και στη συνομιλία."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Απάντησε σε μια ερώτηση και επιτέσου κάθε {pause} δευτερόλεπτα για {minutes} λεπτά. Μετά απάντησε ξανά.",
+  "Answer and speed up": "Απάντησε και επιτάχυνε",
+  "Everyone sees your answer in the chat.": "Όλοι βλέπουν την απάντησή σου στη συνομιλία."
 }

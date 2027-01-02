@@ -407,9 +407,7 @@
   "Attack!": "আক্রমণ!",
   "Revenge": "প্রতিশোধ",
   "Help": "বাঁচাও",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "X-এ আমাদের পোস্টের নিচে মন্তব্য করো, {minutes} মিনিট ধরে প্রতি {pause} সেকেন্ডে আক্রমণ করো।",
-  "Post your comment on X first.": "আগে X-এ তোমার মন্তব্য পোস্ট করো।",
-  "I commented": "মন্তব্য করেছি",
-  "Comment on X": "X-এ মন্তব্য করো",
-  "Post it on X, then come back here. It shows up in the chat too.": "X-এ পোস্ট করে এখানে ফিরে এসো। চ্যাটেও দেখা যাবে।"
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "একটি প্রশ্নের উত্তর দাও, {minutes} মিনিট ধরে প্রতি {pause} সেকেন্ডে আক্রমণ করো। তারপর আবার উত্তর দাও।",
+  "Answer and speed up": "উত্তর দাও, গতি বাড়াও",
+  "Everyone sees your answer in the chat.": "চ্যাটে সবাই তোমার উত্তর দেখে।"
 }

@@ -555,7 +555,7 @@ export function useVoteWorld(
     [addNews, isBusy, launch, onBoost, waitToAttack, t],
   );
 
-  /** A faster pace for a comment on X. Says what went wrong, or null. */
+  /** A faster pace for an answer in the chat. Says what went wrong, or null. */
   const comment = useCallback(
     async (country: CountryDefinition, body: string): Promise<string | null> => {
       const { boost, error, code, nextAt } = await post<{ boost: Boost | null }>("/api/comment", {

@@ -407,9 +407,7 @@
   "Attack!": "Saldırın!",
   "Revenge": "İntikam",
   "Help": "İmdat",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "X'teki gönderimize yorum yap, {minutes} dakika boyunca {pause} saniyede bir saldır.",
-  "Post your comment on X first.": "Önce yorumunu X'te paylaş.",
-  "I commented": "Yorum yaptım",
-  "Comment on X": "X'te yorum yap",
-  "Post it on X, then come back here. It shows up in the chat too.": "X'te paylaş, sonra buraya dön. Yorumun sohbette de görünür."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Bir soruyu cevapla, {minutes} dakika boyunca {pause} saniyede bir saldır. Sonra yine cevapla.",
+  "Answer and speed up": "Cevapla ve hızlan",
+  "Everyone sees your answer in the chat.": "Cevabını sohbette herkes görür."
 }

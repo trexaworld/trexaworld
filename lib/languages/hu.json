@@ -407,9 +407,7 @@
   "Attack!": "Támadás!",
   "Revenge": "Bosszú",
   "Help": "Segítség",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "Kommentelj a posztunk alá az X-en, és {minutes} percig {pause} másodpercenként támadhatsz.",
-  "Post your comment on X first.": "Előbb tedd ki a kommented az X-re.",
-  "I commented": "Kommenteltem",
-  "Comment on X": "Komment az X-en",
-  "Post it on X, then come back here. It shows up in the chat too.": "Tedd ki az X-re, aztán gyere vissza ide. A csevegésben is megjelenik."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Válaszolj egy kérdésre, és {minutes} percig {pause} másodpercenként támadhatsz. Aztán válaszolj újra.",
+  "Answer and speed up": "Válaszolj és gyorsíts",
+  "Everyone sees your answer in the chat.": "A válaszodat mindenki látja a csevegésben."
 }

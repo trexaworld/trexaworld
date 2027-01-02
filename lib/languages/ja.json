@@ -407,9 +407,7 @@
   "Attack!": "攻撃！",
   "Revenge": "リベンジ",
   "Help": "助けて",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "Xの投稿にコメントすると、{minutes}分間、{pause}秒ごとに攻撃できます。",
-  "Post your comment on X first.": "先にXでコメントを投稿してください。",
-  "I commented": "コメントした",
-  "Comment on X": "Xでコメントする",
-  "Post it on X, then come back here. It shows up in the chat too.": "Xで投稿したら、ここに戻ってきてください。チャットにも表示されます。"
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "質問に答えると{minutes}分間、{pause}秒ごとに攻撃できます。終わったらまた答えられます。",
+  "Answer and speed up": "答えて加速",
+  "Everyone sees your answer in the chat.": "答えはチャットで全員に見えます。"
 }

@@ -407,9 +407,7 @@
   "Attack!": "هجوم!",
   "Revenge": "انتقام",
   "Help": "النجدة",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "علّق تحت منشورنا على X وهاجم كل {pause} ثانية لمدة {minutes} دقائق.",
-  "Post your comment on X first.": "انشر تعليقك على X أولًا.",
-  "I commented": "علّقت",
-  "Comment on X": "علّق على X",
-  "Post it on X, then come back here. It shows up in the chat too.": "انشره على X ثم ارجع إلى هنا. سيظهر في الدردشة أيضًا."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "أجب عن سؤال وهاجم كل {pause} ثانية لمدة {minutes} دقائق. ثم أجب من جديد.",
+  "Answer and speed up": "أجب وأسرع",
+  "Everyone sees your answer in the chat.": "يرى الجميع إجابتك في الدردشة."
 }

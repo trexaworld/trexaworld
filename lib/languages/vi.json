@@ -407,9 +407,7 @@
   "Attack!": "Tấn công!",
   "Revenge": "Trả thù",
   "Help": "Cứu",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "Bình luận dưới bài đăng của chúng tôi trên X và tấn công mỗi {pause} giây trong {minutes} phút.",
-  "Post your comment on X first.": "Hãy đăng bình luận trên X trước.",
-  "I commented": "Tôi đã bình luận",
-  "Comment on X": "Bình luận trên X",
-  "Post it on X, then come back here. It shows up in the chat too.": "Đăng trên X rồi quay lại đây. Bình luận cũng hiện trong phần trò chuyện."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Trả lời một câu hỏi và tấn công mỗi {pause} giây trong {minutes} phút. Rồi lại trả lời tiếp.",
+  "Answer and speed up": "Trả lời và tăng tốc",
+  "Everyone sees your answer in the chat.": "Mọi người đều thấy câu trả lời của bạn trong phần trò chuyện."
 }

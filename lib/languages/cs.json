@@ -407,9 +407,7 @@
   "Attack!": "Útok!",
   "Revenge": "Pomsta",
   "Help": "Pomoc",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "Okomentuj náš příspěvek na X a {minutes} minut útoč každých {pause} sekund.",
-  "Post your comment on X first.": "Nejdřív zveřejni komentář na X.",
-  "I commented": "Komentář přidán",
-  "Comment on X": "Komentovat na X",
-  "Post it on X, then come back here. It shows up in the chat too.": "Zveřejni to na X a vrať se sem. Objeví se to i v chatu."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Odpověz na otázku a útoč každých {pause} sekund po dobu {minutes} minut. Pak odpověz znovu.",
+  "Answer and speed up": "Odpovědět a zrychlit",
+  "Everyone sees your answer in the chat.": "Tvou odpověď uvidí všichni v chatu."
 }

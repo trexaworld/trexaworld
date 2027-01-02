@@ -17,8 +17,3 @@ export const COIN_CHART_URL = `https://dexscreener.com/solana/${COIN_POOL}`;
 /** Public: names our bot check at Cloudflare. The other half stays on the server. */
 export const TURNSTILE_SITE_KEY =
   process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "0x4AAAAAAHIf19-aiIcKjF7t";
-
-/** The post people comment on for a faster attack. Another post: change these two. */
-export const POST_ID = "2139088224987545653";
-export const POST_TEXT = "anthropic’s dario → misanthropic’s dario with the filter turned off";
-export const POST_URL = `${X_URL}/status/${POST_ID}`;

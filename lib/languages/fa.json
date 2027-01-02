@@ -407,9 +407,7 @@
   "Attack!": "حمله!",
   "Revenge": "انتقام",
   "Help": "کمک",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "زیر پست ما در X نظر بده و {minutes} دقیقه هر {pause} ثانیه حمله کن.",
-  "Post your comment on X first.": "اول نظرت را در X منتشر کن.",
-  "I commented": "نظر دادم",
-  "Comment on X": "نظر بده در X",
-  "Post it on X, then come back here. It shows up in the chat too.": "در X منتشرش کن و بعد برگرد اینجا. در چت هم دیده می‌شود."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "به یک سؤال جواب بده و {minutes} دقیقه هر {pause} ثانیه حمله کن. بعد دوباره جواب بده.",
+  "Answer and speed up": "جواب بده و سریع شو",
+  "Everyone sees your answer in the chat.": "همه جوابت را در چت می‌بینند."
 }

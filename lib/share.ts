@@ -1,5 +1,3 @@
-import { POST_ID } from "@/lib/brand";
-
 /** The whole address of a page. */
 export const shareUrl = (path = "/"): string =>
   new URL(path, window.location.origin).toString();
@@ -16,12 +14,6 @@ export function postOnX(text: string, path = "/") {
     "_blank",
     "noopener,noreferrer",
   );
-}
-
-/** Opens X with a comment under our post. The visitor still presses Reply. */
-export function commentOnX(text: string) {
-  const params = new URLSearchParams({ in_reply_to: POST_ID, text });
-  window.open(`https://x.com/intent/post?${params}`, "_blank", "noopener,noreferrer");
 }
 
 const ASKED_KEY = "ms_share_asked_v1";

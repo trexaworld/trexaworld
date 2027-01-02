@@ -131,7 +131,7 @@ const NOTES = [
   { what: "Colors", how: "Red countries attack. Gray ones only get hit. The crown leads, and a country without points burns." },
   {
     what: "Attack faster",
-    how: "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.",
+    how: "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.",
   },
   { what: "Ask Misanthropic", how: "Claude's grumpy twin. Post its answers on X." },
   { what: "Chat", how: "Talk to everyone. Swearing gets starred out." },

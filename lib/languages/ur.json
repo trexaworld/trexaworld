@@ -407,9 +407,7 @@
   "Attack!": "حملہ!",
   "Revenge": "بدلہ",
   "Help": "مدد",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "X پر ہماری پوسٹ کے نیچے تبصرہ کریں اور {minutes} منٹ تک ہر {pause} سیکنڈ حملہ کریں۔",
-  "Post your comment on X first.": "پہلے X پر اپنا تبصرہ پوسٹ کریں۔",
-  "I commented": "تبصرہ کر دیا",
-  "Comment on X": "X پر تبصرہ کریں",
-  "Post it on X, then come back here. It shows up in the chat too.": "X پر پوسٹ کریں، پھر یہاں واپس آئیں۔ یہ چیٹ میں بھی نظر آئے گا۔"
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "ایک سوال کا جواب دیں اور {minutes} منٹ تک ہر {pause} سیکنڈ حملہ کریں۔ پھر دوبارہ جواب دیں۔",
+  "Answer and speed up": "جواب دیں، تیز ہوں",
+  "Everyone sees your answer in the chat.": "آپ کا جواب چیٹ میں سب دیکھتے ہیں۔"
 }

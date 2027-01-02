@@ -407,9 +407,7 @@
   "Attack!": "Serang!",
   "Revenge": "Balas dendam",
   "Help": "Tolong",
-  "Comment under our post on X and attack every {pause} seconds for {minutes} minutes.": "Komen pada siaran kami di X dan serang setiap {pause} saat selama {minutes} minit.",
-  "Post your comment on X first.": "Hantar komen anda di X dahulu.",
-  "I commented": "Sudah komen",
-  "Comment on X": "Komen di X",
-  "Post it on X, then come back here. It shows up in the chat too.": "Hantar di X, kemudian kembali ke sini. Ia muncul dalam sembang juga."
+  "Answer one question and attack every {pause} seconds for {minutes} minutes. Then answer again.": "Jawab satu soalan dan serang setiap {pause} saat selama {minutes} minit. Kemudian jawab lagi.",
+  "Answer and speed up": "Jawab dan pantaskan",
+  "Everyone sees your answer in the chat.": "Semua orang nampak jawapan anda dalam sembang."
 }
